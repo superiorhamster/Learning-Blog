@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyBlog — Không gian học tập nhẹ nhàng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/layout.css" />
+  <link rel="stylesheet" href="assets/css/prose.css" />
+  <link rel="stylesheet" href="assets/css/widgets.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button
+        id="sidebar-toggle-btn"
+        class="icon-btn"
+        type="button"
+        title="Ẩn/Hiện danh sách chương"
+        aria-label="Ẩn/Hiện danh sách chương"
+      >☰</button>
+      <a href="#/" class="brand" id="brand-home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>StudyBlog</span>
+      </a>
+    </div>
+
+    <nav class="subject-tabs-wrap" aria-label="Môn học">
+      <div id="subject-tabs" class="subject-tabs" role="tablist"></div>
+    </nav>
+
+    <div class="topbar-actions">
+      <button id="search-open-btn" class="chip-btn" type="button" title="Tìm kiếm bài học (Ctrl+K)">
+        <span aria-hidden="true">⌕</span>
+        <span class="chip-label-hide-sm">Tìm</span>
+        <span class="kbd-hint">Ctrl+K</span>
+      </button>
+
+      <button
+        id="pomo-chip-btn"
+        class="chip-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="pomo-popover"
+        title="Đồng hồ Pomodoro"
+      >
+        <span aria-hidden="true">◷</span>
+        <span id="pomo-chip-time" class="chip-mono">30:00</span>
+      </button>
+
+      <button
+        id="music-chip-btn"
+        class="chip-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="music-popover"
+        title="Nhạc nền tập trung"
+      >
+        <span aria-hidden="true">♫</span>
+        <span id="music-chip-label" class="chip-label-hide-sm">Nhạc</span>
+      </button>
+
+      <button
+        id="theme-toggle-btn"
+        class="icon-btn"
+        type="button"
+        title="Đổi giao diện (Sáng / Giấy đọc sách / Tối)"
+        aria-label="Đổi giao diện"
+      >☀</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    <aside id="chapter-sidebar" class="sidebar" aria-label="Danh sách chương">
+      <div class="sidebar-head">
+        <h2 id="sidebar-subject-title" class="sidebar-subject-title">Môn học</h2>
+        <p id="sidebar-subject-desc" class="sidebar-subject-desc"></p>
+      </div>
+      <div class="sidebar-section-label">Chương học</div>
+      <ul id="chapter-list" class="chapter-list"></ul>
+      <div class="sidebar-foot" id="sidebar-progress-summary">0/0 bài đã học</div>
+    </aside>
+
+    <main class="main-area">
+      <div class="lesson-subtabs-bar">
+        <div id="lesson-subtabs" class="lesson-subtabs-scroll" role="tablist" aria-label="Chủ đề bài học trong chương"></div>
+        <div class="lesson-bar-actions">
+          <button id="mark-done-btn" class="action-btn" type="button">✓ Đánh dấu đã học</button>
+          <button id="focus-mode-btn" class="action-btn" type="button" title="Chế độ tập trung">⤢ <span class="chip-label-hide-sm">Tập trung</span></button>
+        </div>
+      </div>
+
+      <div class="reader-grid">
+        <div class="reader-column">
+          <nav id="lesson-breadcrumb" class="breadcrumb" aria-label="Vị trí bài học"></nav>
+          <article id="lesson-article" class="prose">
+            <div class="empty-state">Đang tải nội dung bài học...</div>
+          </article>
+          <nav id="lesson-footer-nav" class="lesson-footer-nav" aria-label="Chuyển bài"></nav>
+        </div>
+
+        <aside class="toc-aside" aria-label="Mục lục bài học">
+          <h3 class="toc-heading">Trong bài này</h3>
+          <ul id="toc-list" class="toc-list"></ul>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Pomodoro Popover -->
+  <section id="pomo-popover" class="popover-panel" aria-label="Cài đặt Pomodoro" hidden>
+    <div class="popover-head">
+      <h3 class="popover-title">Đồng hồ Pomodoro</h3>
+      <button type="button" class="icon-btn" data-close-popover="pomo-popover" aria-label="Đóng">✕</button>
+    </div>
+
+    <div class="segmented-row" role="group" aria-label="Chế độ thời gian">
+      <button type="button" class="seg-btn" data-pomo-preset="30-5">30 / 5</button>
+      <button type="button" class="seg-btn" data-pomo-preset="60-10">60 / 10</button>
+      <button type="button" class="seg-btn" data-pomo-preset="custom">Custom</button>
+    </div>
+
+    <div id="pomo-custom-row" class="custom-pomo-row" hidden>
+      <label class="field-label">
+        Học (phút)
+        <input id="pomo-custom-focus" class="field-input" type="number" min="1" max="180" value="45" />
+      </label>
+      <label class="field-label">
+        Nghỉ (phút)
+        <input id="pomo-custom-break" class="field-input" type="number" min="1" max="60" value="10" />
+      </label>
+      <button id="pomo-apply-custom" type="button" class="primary-btn">Áp dụng</button>
+    </div>
+
+    <div class="pomo-display">
+      <div id="pomo-phase-badge" class="pomo-phase-badge">Phiên học</div>
+      <div id="pomo-timer-display" class="pomo-time">30:00</div>
+      <div id="pomo-subject-context" class="pomo-subject-context">Môn: —</div>
+    </div>
+
+    <div class="pomo-controls">
+      <button id="pomo-start-btn" type="button" class="primary-btn">Bắt đầu</button>
+      <button id="pomo-reset-btn" type="button" class="secondary-btn">Đặt lại</button>
+      <button id="pomo-skip-btn" type="button" class="secondary-btn" title="Chuyển sang phiên tiếp theo">Chuyển pha</button>
+    </div>
+
+    <label class="toggle-line">
+      <span>Tự động chuyển vòng Học ↔ Nghỉ</span>
+      <input id="pomo-auto-advance" type="checkbox" checked />
+    </label>
+
+    <div class="stats-box">
+      <div class="stats-header">
+        <span>Thống kê học theo môn</span>
+        <span id="pomo-today-total" class="chip-mono">Hôm nay: 0p</span>
+      </div>
+      <div id="pomo-stats-list" class="stats-list"></div>
+    </div>
+  </section>
+
+  <!-- Music Popover -->
+  <section id="music-popover" class="popover-panel" aria-label="Trình phát nhạc nền" hidden>
+    <div class="popover-head">
+      <h3 class="popover-title">Nhạc nền tập trung</h3>
+      <button type="button" class="icon-btn" data-close-popover="music-popover" aria-label="Đóng">✕</button>
+    </div>
+
+    <div id="music-genre-pills" class="genre-pills" role="tablist" aria-label="Chủ đề nhạc"></div>
+
+    <div class="player-now">
+      <div id="music-track-title" class="player-track-title">Chưa chọn bài nhạc</div>
+      <div id="music-track-meta" class="player-track-meta">Chọn bài hoặc bật Shuffle theo chủ đề</div>
+      <div class="player-seek-row">
+        <span id="music-current-time">0:00</span>
+        <input id="music-seek-bar" class="range-slider" type="range" min="0" max="100" value="0" aria-label="Tua nhạc" />
+        <span id="music-duration">0:00</span>
+      </div>
+      <div class="player-transport">
+        <div class="player-transport-main">
+          <button id="music-prev-btn" type="button" class="secondary-btn" title="Bài trước">⏮</button>
+          <button id="music-play-btn" type="button" class="primary-btn">Phát</button>
+          <button id="music-next-btn" type="button" class="secondary-btn" title="Bài tiếp theo">⏭</button>
+        </div>
+        <button id="music-shuffle-btn" type="button" class="pill-toggle" aria-pressed="false" title="Phát ngẫu nhiên theo chủ đề">
+          ⇄ Random
+        </button>
+      </div>
+      <div class="volume-row">
+        <span aria-hidden="true">🔈</span>
+        <input id="music-volume-bar" class="range-slider" type="range" min="0" max="1" step="0.02" value="0.65" aria-label="Âm lượng" />
+        <span id="music-volume-pct" class="chip-mono">65%</span>
+      </div>
+    </div>
+
+    <div class="ambient-box">
+      <span>Âm thanh không cần file:</span>
+      <div class="ambient-btns">
+        <button id="ambient-rain-btn" type="button" class="pill-toggle" data-ambient="rain">Mưa nhẹ</button>
+        <button id="ambient-brown-btn" type="button" class="pill-toggle" data-ambient="brown">Nhiễu nâu</button>
+      </div>
+    </div>
+
+    <ul id="music-track-list" class="track-list"></ul>
+    <div id="music-empty-hint" class="empty-music-hint" hidden>
+      Thư mục chủ đề này chưa có file nhạc. Bạn có thể thả <code>.mp3</code> / <code>.opus</code> / <code>.m4a</code> vào
+      <code>music/&lt;chủ-đề&gt;/</code> rồi chạy <code>npm run scan</code>, hoặc bật <strong>Mưa nhẹ / Nhiễu nâu</strong> ở trên.
+    </div>
+  </section>
+
+  <!-- Search Modal (Ctrl+K) -->
+  <div id="search-modal" class="modal-overlay" hidden>
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Tìm kiếm bài học">
+      <div class="search-input-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input
+          id="search-input"
+          class="search-input"
+          type="text"
+          placeholder="Tìm bài học, chương hoặc môn học (gõ không dấu được)..."
+          autocomplete="off"
+        />
+        <button id="search-close-btn" type="button" class="icon-btn" aria-label="Đóng tìm kiếm">✕</button>
+      </div>
+      <ul id="search-results" class="search-results"></ul>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div id="lightbox-overlay" class="lightbox-overlay" hidden>
+    <div class="lightbox-toolbar">
+      <span id="lightbox-caption" class="lightbox-caption">Xem phóng to</span>
+      <div class="lightbox-actions">
+        <button id="lb-zoom-out" type="button" class="lb-btn" title="Thu nhỏ">−</button>
+        <button id="lb-zoom-reset" type="button" class="lb-btn" title="Đặt lại tỷ lệ">100%</button>
+        <button id="lb-zoom-in" type="button" class="lb-btn" title="Phóng to">+</button>
+        <button id="lb-close" type="button" class="lb-btn" title="Đóng (Esc)">✕ Đóng</button>
+      </div>
+    </div>
+    <div id="lightbox-stage" class="lightbox-stage">
+      <div id="lightbox-content" class="lightbox-content"></div>
+    </div>
+  </div>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

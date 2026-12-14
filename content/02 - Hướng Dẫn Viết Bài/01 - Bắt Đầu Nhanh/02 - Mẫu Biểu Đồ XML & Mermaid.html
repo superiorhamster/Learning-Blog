@@ -1,0 +1,50 @@
+<h1>Mẫu Nhúng Biểu Đồ XML, Mermaid, Ảnh &amp; Toán</h1>
+<p class="lead">
+  Copy nhanh các đoạn HTML mẫu dưới đây khi soạn bài học mới. Tất cả thư viện nặng chỉ được nạp khi bài có sử dụng.
+</p>
+
+<h2>1. Biểu đồ Mermaid</h2>
+<pre><code class="language-html">&lt;pre class="mermaid"&gt;
+flowchart TD
+    A[Bắt đầu học] --&gt; B{Hiểu bài?}
+    B --&gt;|Có| C[Đánh dấu đã học]
+    B --&gt;|Chưa| D[Xem lại sơ đồ]
+&lt;/pre&gt;</code></pre>
+
+<h2>2. Biểu đồ draw.io XML (diagrams.net)</h2>
+<p><strong>Cách A — Dùng file <code>.drawio</code> đặt cùng thư mục bài học:</strong></p>
+<pre><code class="language-html">&lt;div class="drawio" data-src="./so-do.drawio" data-title="Kiến trúc hệ thống"&gt;&lt;/div&gt;</code></pre>
+
+<p><strong>Cách B — Nhúng trực tiếp XML <code>&lt;mxfile&gt;</code> vào file HTML:</strong></p>
+<pre><code class="language-html">&lt;script type="application/drawio-xml" data-title="Sơ đồ luồng dữ liệu"&gt;
+&lt;mxfile&gt;
+  &lt;diagram name="Page-1"&gt;
+    &lt;mxGraphModel&gt;...&lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+&lt;/mxfile&gt;
+&lt;/script&gt;</code></pre>
+
+<div class="callout warning">
+  <strong>Lưu ý quan trọng:</strong> Với draw.io XML nhúng trực tiếp, hãy đặt bên trong thẻ
+  <code>&lt;script type="application/drawio-xml"&gt;</code> hoặc <code>&lt;template class="drawio"&gt;</code>
+  để trình duyệt không tự động chuyển chữ hoa/thường của thẻ <code>&lt;mxGraphModel&gt;</code>.
+</div>
+
+<h2>3. Biểu đồ SVG XML thuần &amp; Ảnh</h2>
+<pre><code class="language-html">&lt;!-- Ảnh tương đối đặt cùng thư mục bài học --&gt;
+&lt;figure&gt;
+  &lt;img src="./so-do.png" alt="Mô tả ảnh" /&gt;
+  &lt;figcaption&gt;Chú thích hình ảnh&lt;/figcaption&gt;
+&lt;/figure&gt;
+
+&lt;!-- SVG XML nhúng trực tiếp --&gt;
+&lt;svg viewBox="0 0 320 100" xmlns="http://www.w3.org/2000/svg"&gt;
+  &lt;rect x="10" y="10" width="300" height="80" rx="8" fill="#d8ebe8" stroke="#28595a"/&gt;
+  &lt;text x="160" y="55" text-anchor="middle"&gt;SVG Tĩnh&lt;/text&gt;
+&lt;/svg&gt;</code></pre>
+
+<h2>4. Công thức toán LaTeX (KaTeX)</h2>
+<pre><code class="language-html">&lt;p&gt;Công thức cùng dòng: $E = mc^2$ hoặc \(a^2 + b^2 = c^2\).&lt;/p&gt;
+$$
+\int_{a}^{b} f(x)\,dx = F(b) - F(a)
+$$</code></pre>

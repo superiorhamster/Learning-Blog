@@ -1,0 +1,36 @@
+<h1>Cách Thêm Bài Học &amp; Nhạc Nền</h1>
+<p class="lead">
+  Toàn bộ trang blog hoạt động dựa trên cấu trúc thư mục thực tế trong <code>content/</code> và <code>music/</code>.
+  Bạn chỉ cần thả file vào đúng thư mục và chạy <code>npm run scan</code> (hoặc để <code>npm run dev</code> tự quét tức thì).
+</p>
+
+<h2>1. Cấu trúc thư mục 3 cấp</h2>
+<pre><code class="language-text">content/
+├── 01 - Tên Môn Học/                  ← Cấp 1: Tab Môn học trên cùng
+│   ├── _meta.json                     ← Tùy chọn: icon, description, title
+│   ├── 01 - Tên Chương/               ← Cấp 2: Sidebar Chương bên trái
+│   │   ├── 01 - Bài Học Một.html       ← Cấp 3: Tab con bài học ở đầu trang
+│   │   ├── 02 - Bài Học Hai.html
+│   │   └── hinh-minh-hoa.png          ← Dùng bằng &lt;img src="./hinh-minh-hoa.png"&gt;
+│   └── 02 - Chương Tiếp Theo/
+│       └── 01-slug-khong-dau.html     ← Nếu đặt tên không dấu, blog tự lấy &lt;h1&gt; làm tiêu đề</code></pre>
+
+<div class="callout tip">
+  <strong>Hai cách đặt tên đều được hỗ trợ:</strong> Bạn có thể đặt tên thư mục/file có dấu kèm prefix số như
+  <code>01 - Giải Tích.html</code>, hoặc đặt tên slug không dấu <code>01-giai-tich.html</code> và viết tiêu đề tiếng Việt trong thẻ <code>&lt;h1&gt;...&lt;/h1&gt;</code>.
+</div>
+
+<h2>2. Thêm nhạc nền &amp; tối ưu tốc độ</h2>
+<p>
+  Thả các file <code>.mp3</code>, <code>.opus</code>, <code>.m4a</code>, <code>.ogg</code> vào thư mục con theo chủ đề:
+</p>
+<pre><code class="language-text">music/
+├── lofi/          ← Chủ đề Lofi
+├── jazz/          ← Chủ đề Jazz
+├── yeu-thich/     ← Chủ đề Nhạc yêu thích
+└── piano-dem/     ← Tạo thư mục mới → Tự thành chủ đề mới!</code></pre>
+
+<ul>
+  <li>Trình phát sử dụng <code>&lt;audio preload="none"&gt;</code> và HTTP Range streaming nên <strong>không tải trước toàn bộ kho nhạc</strong>, bấm bài nào phát ngay bài đó.</li>
+  <li>Nếu bạn có nhiều file <code>.wav</code> hoặc <code>.mp3</code> dung lượng lớn, chạy <code>npm run optimize-music</code> (xem trước) rồi <code>npm run optimize-music -- --apply --format=opus</code> để nén nhẹ mà giữ chất lượng tốt.</li>
+</ul>

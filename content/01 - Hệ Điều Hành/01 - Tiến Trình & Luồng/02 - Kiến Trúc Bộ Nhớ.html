@@ -1,0 +1,73 @@
+<h1>Kiến Trúc Bộ Nhớ &amp; Ánh Xạ Địa Chỉ</h1>
+<p class="lead">
+  Hệ điều hành cung cấp cho mỗi tiến trình một <strong>không gian địa chỉ ảo (Virtual Address Space)</strong> liên tục,
+  sau đó phần cứng MMU ánh xạ sang địa chỉ vật lý trên RAM.
+</p>
+
+<h2>1. Sơ đồ vùng nhớ tiến trình (File <code>.drawio</code> ngoài)</h2>
+<p>
+  Biểu đồ dưới đây được vẽ bằng <strong>draw.io XML</strong> lưu ở file <code>./memory-layout.drawio</code> và tự động render:
+</p>
+<div class="drawio" data-src="./memory-layout.drawio" data-title="Bố cục vùng nhớ tiến trình"></div>
+
+<h2>2. Ánh xạ địa chỉ ảo qua MMU (draw.io XML nhúng trực tiếp)</h2>
+<p>
+  Khi kích thước đoạn XML nhỏ, bạn có thể nhúng thẳng <code>&lt;mxfile&gt;</code> vào bên trong thẻ
+  <code>&lt;script type="application/drawio-xml"&gt;</code> ngay trong file HTML:
+</p>
+<script type="application/drawio-xml" data-title="Luồng dịch địa chỉ MMU &amp; TLB">
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram id="mmu-inline" name="MMU">
+    <mxGraphModel dx="760" dy="300" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="220" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cpu" value="CPU&#xa;(Địa chỉ ảo)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d8ebe8;strokeColor=#28595a;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="70" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="tlb" value="TLB Cache&#xa;(Hit: siêu nhanh)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5ebd6;strokeColor=#9a6b2f;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="210" y="70" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="pt" value="Page Table&#xa;(Nếu TLB Miss)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eef5;strokeColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="210" y="150" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ram" value="RAM Vật Lý&#xa;(Frame + Offset)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="430" y="70" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;" edge="1" parent="1" source="cpu" target="tlb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;" edge="1" parent="1" source="tlb" target="ram">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;dashed=1;" edge="1" parent="1" source="tlb" target="pt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;dashed=1;" edge="1" parent="1" source="pt" target="ram">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
+</script>
+
+<h2>3. Phân tách bit trong địa chỉ phân trang (SVG XML thuần)</h2>
+<p>
+  Ví dụ trang kích thước $4\text{ KiB} = 2^{12}\text{ bytes}$ trên kiến trúc 32-bit: 20 bit đầu chọn số hiệu trang, 12 bit cuối là độ lệch (offset).
+</p>
+
+<svg viewBox="0 0 640 110" width="640" height="110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cấu trúc địa chỉ ảo 32-bit">
+  <rect x="20" y="24" width="380" height="52" rx="6" fill="#d8ebe8" stroke="#28595a" stroke-width="2" />
+  <rect x="400" y="24" width="220" height="52" rx="6" fill="#f5ebd6" stroke="#9a6b2f" stroke-width="2" />
+  <text x="210" y="48" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#163839">Page Number (p)</text>
+  <text x="210" y="66" text-anchor="middle" font-family="monospace" font-size="12" fill="#28595a">20 bit (bit 31 .. 12)</text>
+  <text x="510" y="48" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#4a3313">Page Offset (d)</text>
+  <text x="510" y="66" text-anchor="middle" font-family="monospace" font-size="12" fill="#9a6b2f">12 bit (bit 11 .. 0)</text>
+</svg>
+
+<h2>4. Minh họa bằng ảnh đính kèm tương đối</h2>
+<figure>
+  <img src="./cpu-cache.svg" alt="Phân cấp bộ nhớ đệm CPU" />
+  <figcaption>Hình 1: Bấm trực tiếp vào ảnh hoặc biểu đồ bất kỳ để mở trình xem phóng to (Lightbox).</figcaption>
+</figure>

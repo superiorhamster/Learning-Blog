@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-14T15:14:37.599Z",
+  "genres": [
+    {
+      "id": "jazz",
+      "name": "Jazz",
+      "folder": "jazz",
+      "count": 0
+    },
+    {
+      "id": "lofi",
+      "name": "Lofi",
+      "folder": "lofi",
+      "count": 0
+    },
+    {
+      "id": "yeu-thich",
+      "name": "Nhạc yêu thích",
+      "folder": "yeu-thich",
+      "count": 0
+    }
+  ],
+  "tracks": []
+}

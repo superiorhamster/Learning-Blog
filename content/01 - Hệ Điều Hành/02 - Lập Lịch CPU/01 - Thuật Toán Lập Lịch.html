@@ -1,0 +1,58 @@
+<h1>Thuật Toán Lập Lịch CPU</h1>
+<p class="lead">
+  Bộ lập lịch CPU quyết định tiến trình nào trong hàng đợi <em>Ready</em> được cấp phát CPU tiếp theo
+  nhằm tối ưu thông lượng, thời gian chờ và độ phản hồi.
+</p>
+
+<h2>1. Quy trình ra quyết định của bộ lập lịch</h2>
+<pre class="mermaid">
+flowchart LR
+    A[Hàng đợi Ready] --> B{Chiến lược chọn}
+    B -->|FCFS| C[Vào trước chạy trước]
+    B -->|SJF / SRTF| D[Thời gian ngắn nhất trước]
+    B -->|Round Robin| E[Xoay vòng theo Quantum q]
+    C --> F[Cấp phát CPU]
+    D --> F
+    E --> F
+</pre>
+
+<h2>2. Công thức tính thời gian chờ trung bình</h2>
+<p>
+  Với $n$ tiến trình có thời điểm đến $a_i$, thời gian chạy $b_i$ và thời điểm hoàn tất $c_i$:
+</p>
+
+$$
+\overline{W} = \frac{1}{n} \sum_{i=1}^{n} \bigl((c_i - a_i) - b_i\bigr)
+$$
+
+<h2>3. Bảng so sánh các thuật toán phổ biến</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Thuật toán</th>
+      <th>Độc quyền (Preemptive)</th>
+      <th>Ưu điểm</th>
+      <th>Nhược điểm</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>FCFS</td>
+      <td>Không</td>
+      <td>Đơn giản, không bị đói tài nguyên</td>
+      <td>Hiệu ứng hộ tống (Convoy effect)</td>
+    </tr>
+    <tr>
+      <td>SJF / SRTF</td>
+      <td>Không / Có</td>
+      <td>Thời gian chờ trung bình tối ưu</td>
+      <td>Khó dự đoán trước burst time, dễ gây starvation</td>
+    </tr>
+    <tr>
+      <td>Round Robin</td>
+      <td>Có</td>
+      <td>Phản hồi nhanh, công bằng cho tác vụ tương tác</td>
+      <td>Phụ thuộc mạnh vào việc chọn quantum $q$</td>
+    </tr>
+  </tbody>
+</table>

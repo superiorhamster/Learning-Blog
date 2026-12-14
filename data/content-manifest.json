@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-12-14T15:14:37.590Z",
+  "subjects": [
+    {
+      "id": "he-dieu-hanh",
+      "slug": "he-dieu-hanh",
+      "title": "Hệ Điều Hành",
+      "icon": "⌘",
+      "description": "Tiến trình, luồng, lập lịch CPU và kiến trúc quản lý bộ nhớ.",
+      "chapters": [
+        {
+          "id": "he-dieu-hanh/tien-trinh-luong",
+          "slug": "tien-trinh-luong",
+          "title": "Tiến Trình & Luồng",
+          "description": "",
+          "lessons": [
+            {
+              "id": "he-dieu-hanh/tien-trinh-luong/vong-doi-tien-trinh",
+              "slug": "vong-doi-tien-trinh",
+              "title": "Vòng Đời Tiến Trình",
+              "src": "content/01 - Hệ Điều Hành/01 - Tiến Trình & Luồng/01 - Vòng Đời Tiến Trình.html",
+              "dir": "content/01 - Hệ Điều Hành/01 - Tiến Trình & Luồng"
+            },
+            {
+              "id": "he-dieu-hanh/tien-trinh-luong/kien-truc-bo-nho",
+              "slug": "kien-truc-bo-nho",
+              "title": "Kiến Trúc Bộ Nhớ",
+              "src": "content/01 - Hệ Điều Hành/01 - Tiến Trình & Luồng/02 - Kiến Trúc Bộ Nhớ.html",
+              "dir": "content/01 - Hệ Điều Hành/01 - Tiến Trình & Luồng"
+            }
+          ]
+        },
+        {
+          "id": "he-dieu-hanh/lap-lich-cpu",
+          "slug": "lap-lich-cpu",
+          "title": "Lập Lịch CPU",
+          "description": "",
+          "lessons": [
+            {
+              "id": "he-dieu-hanh/lap-lich-cpu/thuat-toan-lap-lich",
+              "slug": "thuat-toan-lap-lich",
+              "title": "Thuật Toán Lập Lịch",
+              "src": "content/01 - Hệ Điều Hành/02 - Lập Lịch CPU/01 - Thuật Toán Lập Lịch.html",
+              "dir": "content/01 - Hệ Điều Hành/02 - Lập Lịch CPU"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "huong-dan-viet-bai",
+      "slug": "huong-dan-viet-bai",
+      "title": "Hướng Dẫn Viết Bài",
+      "icon": "",
+      "description": "",
+      "chapters": [
+        {
+          "id": "huong-dan-viet-bai/bat-dau-nhanh",
+          "slug": "bat-dau-nhanh",
+          "title": "Bắt Đầu Nhanh",
+          "description": "",
+          "lessons": [
+            {
+              "id": "huong-dan-viet-bai/bat-dau-nhanh/cach-them-bai-nhac",
+              "slug": "cach-them-bai-nhac",
+              "title": "Cách Thêm Bài & Nhạc",
+              "src": "content/02 - Hướng Dẫn Viết Bài/01 - Bắt Đầu Nhanh/01 - Cách Thêm Bài & Nhạc.html",
+              "dir": "content/02 - Hướng Dẫn Viết Bài/01 - Bắt Đầu Nhanh"
+            },
+            {
+              "id": "huong-dan-viet-bai/bat-dau-nhanh/mau-bieu-do-xml-mermaid",
+              "slug": "mau-bieu-do-xml-mermaid",
+              "title": "Mẫu Biểu Đồ XML & Mermaid",
+              "src": "content/02 - Hướng Dẫn Viết Bài/01 - Bắt Đầu Nhanh/02 - Mẫu Biểu Đồ XML & Mermaid.html",
+              "dir": "content/02 - Hướng Dẫn Viết Bài/01 - Bắt Đầu Nhanh"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

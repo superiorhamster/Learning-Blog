@@ -1,0 +1,92 @@
+<h1>Vòng Đời Tiến Trình &amp; Luồng</h1>
+<p class="lead">
+  Một <strong>tiến trình (Process)</strong> là một chương trình đang thực thi cùng không gian địa chỉ riêng,
+  trong khi <strong>luồng (Thread)</strong> là đơn vị lập lịch nhỏ nhất nằm trong tiến trình đó.
+</p>
+
+<div class="callout note">
+  <strong>Ghi nhớ nhanh:</strong> Các luồng trong cùng một tiến trình dùng chung vùng nhớ Heap, biến toàn cục và file descriptor,
+  nhưng mỗi luồng có <em>Stack</em> và <em>Thanh ghi (Registers)</em> riêng.
+</div>
+
+<h2>1. Biểu đồ trạng thái vòng đời tiến trình (Mermaid)</h2>
+<p>
+  Trong quá trình hoạt động, hệ điều hành chuyển tiến trình qua 5 trạng thái cơ bản dưới đây:
+</p>
+
+<pre class="mermaid">
+stateDiagram-v2
+    [*] --> New: Khởi tạo PCB
+    New --> Ready: Nạp vào hàng đợi sẵn sàng
+    Ready --> Running: Bộ lập lịch chọn (Dispatch)
+    Running --> Ready: Hết lượng tử thời gian (Interrupt)
+    Running --> Waiting: Chờ I/O hoặc sự kiện
+    Waiting --> Ready: I/O hoàn tất
+    Running --> Terminated: Kết thúc / exit()
+    Terminated --> [*]
+</pre>
+
+<h2>2. Tạo tiến trình con với <code>fork()</code></h2>
+<p>
+  Trên các hệ thống chuẩn POSIX (Linux/macOS), lời gọi hệ thống <code>fork()</code> nhân bản tiến trình hiện tại
+  theo cơ chế <em>Copy-on-Write (CoW)</em>:
+</p>
+
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+
+int main(void) {
+    pid_t pid = fork();
+
+    if (pid == 0) {
+        printf("Tiến trình con: PID = %d\n", getpid());
+    } else if (pid &gt; 0) {
+        wait(NULL);
+        printf("Tiến trình cha đã đợi con %d hoàn tất.\n", pid);
+    }
+    return 0;
+}
+</code></pre>
+
+<h2>3. Mô hình tính hiệu suất chuyển ngữ cảnh</h2>
+<p>
+  Nếu thời gian thực thi hữu ích là $T_{\text{run}}$ và chi phí chuyển ngữ cảnh (context switch) là $T_{\text{cs}}$,
+  hiệu suất sử dụng CPU thực tế cho mỗi lượng tử thời gian $q$ được tính bằng:
+</p>
+
+$$
+\eta = \frac{q}{q + T_{\text{cs}}} \times 100\%
+$$
+
+<div class="callout tip">
+  <strong>Mẹo cân bằng:</strong> Lượng tử $q$ quá nhỏ làm tăng số lần chuyển ngữ cảnh; $q$ quá lớn lại khiến hệ thống phản hồi chậm như chế độ xử lý theo lô.
+</div>
+
+<h2>4. So sánh Tiến trình và Luồng</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Tiêu chí</th>
+      <th>Tiến trình (Process)</th>
+      <th>Luồng (Thread)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Không gian địa chỉ</td>
+      <td>Độc lập, cách ly phần cứng</td>
+      <td>Dùng chung Heap &amp; Data trong tiến trình</td>
+    </tr>
+    <tr>
+      <td>Chi phí tạo &amp; chuyển đổi</td>
+      <td>Cao (đổi bảng trang TLB)</td>
+      <td>Thấp (chỉ đổi Stack pointer &amp; Registers)</td>
+    </tr>
+    <tr>
+      <td>Giao tiếp (IPC)</td>
+      <td>Pipe, Socket, Shared Memory</td>
+      <td>Đọc/ghi trực tiếp biến dùng chung (cần Mutex)</td>
+    </tr>
+  </tbody>
+</table>

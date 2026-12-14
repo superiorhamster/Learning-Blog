@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net" modified="2026-12-14T15:00:00.000Z" agent="StudyBlog" version="24.7.17">
+  <diagram id="memory-layout-diagram" name="Memory Layout">
+    <mxGraphModel dx="820" dy="520" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="460" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Bố cục không gian địa chỉ ảo của tiến trình (64-bit)" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fontColor=#1E242B;" vertex="1" parent="1">
+          <mxGeometry x="120" y="14" width="440" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="kernel" value="Kernel Space (Hệ điều hành)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontStyle=1;fontColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="160" y="54" width="320" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="stack" value="Stack (Biến cục bộ, khung gọi hàm) ↓" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d8ebe8;strokeColor=#28595a;fontStyle=1;fontColor=#163839;" vertex="1" parent="1">
+          <mxGeometry x="160" y="118" width="320" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="free" value="Vùng nhớ trống (Mở rộng Stack &amp; Heap)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#faf9f5;strokeColor=#94a3b8;fontColor=#5c6670;" vertex="1" parent="1">
+          <mxGeometry x="160" y="182" width="320" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="heap" value="↑ Heap (Cấp phát động: malloc / new)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5ebd6;strokeColor=#9a6b2f;fontStyle=1;fontColor=#4a3313;" vertex="1" parent="1">
+          <mxGeometry x="160" y="252" width="320" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="data" value="BSS &amp; Data (Biến toàn cục / static)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eef5;strokeColor=#475569;fontColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="160" y="316" width="320" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="text" value="Text Segment (Mã máy chương trình)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontColor=#2e1065;" vertex="1" parent="1">
+          <mxGeometry x="160" y="374" width="320" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="high" value="0xFFFF... (Cao)" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#5C6670;" vertex="1" parent="1">
+          <mxGeometry x="495" y="65" width="130" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="low" value="0x0000... (Thấp)" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#5C6670;" vertex="1" parent="1">
+          <mxGeometry x="495" y="383" width="130" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

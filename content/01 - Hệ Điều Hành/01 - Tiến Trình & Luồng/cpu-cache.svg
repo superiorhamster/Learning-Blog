@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" role="img" aria-label="Phân cấp bộ nhớ đệm CPU">
+  <rect width="720" height="260" rx="12" fill="#f7f5ef" stroke="#dfd9c9" />
+  <text x="360" y="34" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#1e242b">
+    Phân cấp tốc độ &amp; dung lượng bộ nhớ (Memory Hierarchy)
+  </text>
+
+  <polygon points="360,56 445,104 275,104" fill="#28595a" />
+  <text x="360" y="92" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#ffffff">Registers (~1 ns)</text>
+
+  <polygon points="270,110 450,110 495,152 225,152" fill="#3a7576" />
+  <text x="360" y="136" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#ffffff">L1 / L2 / L3 Cache (1 - 15 ns)</text>
+
+  <polygon points="220,158 500,158 550,200 170,200" fill="#6b8f71" />
+  <text x="360" y="184" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#ffffff">RAM Chính (50 - 100 ns)</text>
+
+  <polygon points="165,206 555,206 605,244 115,244" fill="#8b7355" />
+  <text x="360" y="230" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#ffffff">NVMe SSD / Ổ đĩa lưu trữ (10 µs - 10 ms)</text>
+
+  <text x="48" y="100" font-family="sans-serif" font-size="12" fill="#5c6670">Nhanh hơn ↑</text>
+  <text x="48" y="218" font-family="sans-serif" font-size="12" fill="#5c6670">Dung lượng lớn ↓</text>
+</svg>
