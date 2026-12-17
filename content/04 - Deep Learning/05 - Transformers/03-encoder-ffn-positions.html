@@ -1,0 +1,81 @@
+<h1>Part 2 – Encoder Block, FFN, Positions &amp; Code View</h1>
+<p class="lead">Cấu trúc bên trong một Encoder Block (Token Mixer + Channel Mixer + Residual), so sánh Pre-Norm vs Post-Norm, đếm tham số FFN \(8d^2\), các phương pháp mã hóa vị trí (Sinusoidal, Learned, RoPE/ALiBi) và bẫy API trong PyTorch &amp; Keras.</p>
+<p><em>Nguồn: <code>05-transformers/Lecture1-Transformer-Core-slides.pdf</code> (Slide 22–27, 40–52) &amp; <code>Transformers-notes.pdf</code> (§4, §7–9).</em></p>
+
+<h2>1. Giải phẫu Encoder Block: Pre-Norm vs Post-Norm</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="So sánh Pre-Norm và Post-Norm trong Transformer Encoder Block" viewBox="0 0 900 240" style="color:var(--ink);font:13px var(--font-sans)">
+    <defs>
+      <marker id="dl-ln-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6">
+      <rect x="20" y="18" width="415" height="202" rx="8"/>
+      <rect x="465" y="18" width="415" height="202" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="227" y="45" font-weight="600" font-size="14">Pre-Norm (Mặc định trong LLM hiện đại)</text>
+      <text x="227" y="78" fill="var(--accent)" font-weight="600">Z = X + MHA(LayerNorm(X))</text>
+      <text x="227" y="106" fill="var(--accent)" font-weight="600">Y = Z + FFN(LayerNorm(Z))</text>
+      <text x="227" y="142" font-size="12">Đường Skip đi thẳng sạch từ X đến Y không qua LN</text>
+      <text x="227" y="164" font-size="12">→ Gradient truyền mượt ở mạng rất sâu, ít cần warmup phức tạp</text>
+      <text x="227" y="186" font-size="12">(Thường thêm 1 LayerNorm cuối cùng trước Head)</text>
+
+      <text x="672" y="45" font-weight="600" font-size="14">Post-Norm (Paper gốc 2017 / BERT gốc)</text>
+      <text x="672" y="78" fill="var(--accent)" font-weight="600">Z = LayerNorm(X + MHA(X))</text>
+      <text x="672" y="106" fill="var(--accent)" font-weight="600">Y = LayerNorm(Z + FFN(Z))</text>
+      <text x="672" y="142" font-size="12">LN nằm trên trục chính sau phép cộng Residual</text>
+      <text x="672" y="164" font-size="12">→ Đôi khi đạt chất lượng tốt nếu tune kỹ LR Warmup,</text>
+      <text x="672" y="186" font-size="12">nhưng dễ mất ổn định hơn khi tăng số tầng L rất lớn</text>
+    </g>
+  </svg>
+  <figcaption>Hai cách đặt LayerNorm: Pre-Norm (bên trái) giữ đường tắt Residual nguyên vẹn qua cả \(L\) tầng; Post-Norm (bên phải) đặt LayerNorm ngay sau phép cộng Residual.</figcaption>
+</figure>
+
+<h2>2. Position-wise FFN &amp; Phép đếm tham số kinh điển</h2>
+<div class="chapter-math">\[ \operatorname{FFN}(x) = W_2\,\sigma(W_1 x + b_1) + b_2, \qquad W_1 \in \mathbb{R}^{d_{\text{ff}} \times d},\; W_2 \in \mathbb{R}^{d \times d_{\text{ff}}} \]</div>
+<ul>
+  <li><strong>Hai vai trò bổ trợ trong 1 Encoder:</strong> <strong>MHA</strong> là <em>token mixing</em> (trộn thông tin giữa các vị trí \(n\)), còn <strong>FFN</strong> là <em>channel mixing</em> (biến đổi phi tuyến từng vị trí độc lập theo chiều \(d\)).</li>
+  <li><strong>Số tham số FFN (không bias):</strong> \(d\cdot d_{\text{ff}} + d_{\text{ff}}\cdot d = 2 d d_{\text{ff}}\). Khi đặt chuẩn \(d_{\text{ff}} = 4d\), riêng FFN tốn <strong>\(8d^2\)</strong> tham số — lớn gấp đôi khối MHA (\(4d^2\))! Tổng 1 khối Transformer là \(4d^2 + 8d^2 = \mathbf{12 d^2}\) trọng số ma trận (+ bias và LN).</li>
+</ul>
+
+<h2>3. Token Embeddings &amp; Positional Encodings</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Phương pháp vị trí</th><th scope="col">Cơ chế</th><th scope="col">Ưu &amp; Nhược điểm</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Absolute Learned</strong></td><td>Bảng tra 1 vector/vị trí \(1 \dots n_{\max}\)</td><td>Đơn giản (BERT/GPT-2/ViT), nhưng không ngoại suy vượt quá \(n_{\max}\) lúc train.</td></tr>
+    <tr><td><strong>Sinusoidal (2017)</strong></td><td>Hàm \(\sin/\cos\) nhiều tần số cố định</td><td>0 tham số học thêm, ngoại suy độ dài tự nhiên hơn.</td></tr>
+    <tr><td><strong>Relative Bias / ALiBi</strong></td><td>Cộng độ lệch theo khoảng cách \(i - j\) trực tiếp vào attention logits</td><td>Tốt cho độ dài thay đổi; ít phụ thuộc vị trí tuyệt đối.</td></tr>
+    <tr><td><strong>RoPE (Rotary Position Embedding)</strong></td><td>Xoay cặp chiều của \(Q\) và \(K\) theo góc tỷ lệ với vị trí trước khi nhân \(QK^\top\)</td><td>Tích vô hướng chỉ phụ thuộc hiệu tương đối \(i - j\); tiêu chuẩn của Llama/Mistral/Qwen.</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li><strong>Tied Embeddings:</strong> LM Head chiếu \(d \to |V|\) thường dùng chung trọng số với bảng tra Embedding đầu vào để tiết kiệm hàng chục triệu tham số.</li>
+</ul>
+
+<h2>4. Code View: Từ công thức đến PyTorch &amp; Keras (Cẩn thận bẫy API!)</h2>
+<pre><code class="language-python"># 1) SDPA từ đầu &amp; Encoder Pre-Norm
+scores = (Q @ K.transpose(-2, -1)) / math.sqrt(d_h)
+scores = scores + M                     # M mang 0 hoặc -inf, CỘNG TRƯỚC softmax!
+A = torch.softmax(scores, dim=-1)
+Y = A @ V
+
+# 2) PyTorch TransformerEncoder: chú ý batch_first=True
+enc = nn.TransformerEncoder(
+    nn.TransformerEncoderLayer(d_model=512, nhead=8, dim_feedforward=2048,
+                               norm_first=True, batch_first=True),
+    num_layers=6,
+)
+# src_key_padding_mask: True = VỊ TRÍ BỊ BỎ QUA (PAD)!
+out = enc(X, src_key_padding_mask=pad_mask)  # (B, n, 512)
+
+# 3) Keras MultiHeadAttention: BẪY key_dim!
+# Trong Keras, key_dim là d_h (chiều MỖI head = 64), KHÔNG phải d_model = 512!
+attn = keras.layers.MultiHeadAttention(num_heads=8, key_dim=64)(x, x)</code></pre>
+
+<div class="callout warning">
+  <strong>4 bẫy API hay mất điểm khi viết code Transformer:</strong> (1) Quên <code>batch_first=True</code> trong PyTorch (mặc định là <code>(n, B, d)</code>); (2) Nhầm nghĩa boolean mask (<code>src_key_padding_mask=True</code> nghĩa là <em>ẩn/bỏ qua</em> vị trí PAD); (3) Đặt mask sau Softmax; (4) Truyền <code>key_dim=d_model</code> vào Keras <code>MultiHeadAttention</code> thay vì \(d_h = d_{\text{model}}/h\), làm mô hình phình to gấp \(h\) lần!
+</div>

@@ -1,0 +1,25 @@
+<h1>Cheat Sheet – Functional Dependencies</h1>
+<p class="lead">Tra nhanh công thức bao đóng, khóa, membership, cover và minimal cover.</p>
+<style>
+.chapter-one figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-one .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-one .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-one">
+<h2>12. Tổng hợp công thức – Cheat Sheet</h2>
+<table><thead><tr><th scope="col">Dạng bài</th><th scope="col">Công thức hoặc phương pháp</th></tr></thead><tbody>
+<tr><td>Attribute Closure</td><td>Bắt đầu từ X, áp dụng FD đến khi không đổi</td></tr>
+<tr><td>Superkey</td><td>\(X^+=R\)</td></tr>
+<tr><td>Candidate Key</td><td>Superkey và không thể bỏ thêm thuộc tính</td></tr>
+<tr><td>Tìm một Key</td><td>Bắt đầu từ R rồi loại dần thuộc tính</td></tr>
+<tr><td>Tìm tất cả Keys</td><td>Phương pháp N – D – L</td></tr>
+<tr><td>Necessary Attributes</td><td>\(N=U-RHS\)</td></tr>
+<tr><td>Dependent-only Attributes</td><td>\(D=RHS-LHS\)</td></tr>
+<tr><td>Remaining Attributes</td><td>\(L=U-(N^+\cup D)\)</td></tr>
+<tr><td>FD Membership</td><td>\(Y\subseteq X^+\)</td></tr>
+<tr><td>F covers G</td><td>\(G\subseteq F^+\)</td></tr>
+<tr><td>F equivalent to G</td><td>\(F^+=G^+\)</td></tr>
+<tr><td>Minimal Cover</td><td>Tách RHS → Rút gọn LHS → Xóa FD dư</td></tr>
+</tbody></table>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b200927-e0c8-83ec-94e9-5e53e14a9789" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Trích nguyên mục Cheat Sheet của Part 7 trong chat.</p>
+</div>

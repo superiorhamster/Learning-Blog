@@ -1,0 +1,172 @@
+<h1>Part 5 – Composite &amp; Function-based Indexes</h1>
+<p class="lead">Thứ tự từ điển, leftmost prefix và chỉ mục trên biểu thức.</p>
+
+<div class="chapter-indexing">
+<p><em>Slide 65–68 | Chỉ mục đa thuộc tính và chỉ mục dựa trên hàm</em></p>
+<p>Phần này mở rộng các loại Index đã học ở những phần trước. Thay vì chỉ xây dựng Index trên một thuộc tính, DBMS có thể xây dựng Index trên một tổ hợp nhiều thuộc tính hoặc kết quả của một hàm, biểu thức.</p>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>65</td><td>Composite Index – Indexes on Multiple Keys</td></tr><tr><td>66</td><td>Function-based Index</td></tr><tr><td>67</td><td>Ví dụ Function-based Index</td></tr><tr><td>68</td><td>Statements for Index Creation</td></tr></tbody></table>
+<h2>1. Composite Index – Indexes on Multiple Keys</h2>
+<p><em>Slide 65</em></p>
+<h3>1.1. Định nghĩa</h3>
+<p><strong>Composite Index</strong> (Compound Index) là chỉ mục được xây dựng trên nhiều thuộc tính của một bảng.</p>
+<p>Nếu Index được xây dựng trên các thuộc tính:</p>
+<div class="chapter-math">\[
+\langle A_1,A_2,\ldots,A_n\rangle
+\]</div>
+<p>Thì mỗi Search Key là một tuple gồm các giá trị:</p>
+<div class="chapter-math">\[
+\langle v_1,v_2,\ldots,v_n\rangle
+\]</div>
+<p>Composite Index hữu ích khi các thuộc tính thường xuyên xuất hiện cùng nhau trong điều kiện truy xuất hoặc cập nhật dữ liệu.</p>
+<h3>1.2. Ví dụ</h3>
+<p>Cho bảng Employee:</p>
+<table><thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Department</th><th scope="col">Salary</th></tr></thead><tbody><tr><td>1</td><td>Nam</td><td>IT</td><td>3000</td></tr><tr><td>2</td><td>An</td><td>HR</td><td>2000</td></tr><tr><td>3</td><td>Minh</td><td>IT</td><td>5000</td></tr><tr><td>4</td><td>Hoa</td><td>HR</td><td>4000</td></tr><tr><td>5</td><td>Huy</td><td>IT</td><td>2000</td></tr><tr><td>6</td><td>Lan</td><td>HR</td><td>3000</td></tr></tbody></table>
+<p>Tạo Composite Index trên hai thuộc tính Department và Salary:</p>
+<pre><code class="language-sql">CREATE INDEX idx_dept_salary
+ON Employee(Department, Salary);</code></pre>
+<p>Mỗi Index Entry có dạng:</p>
+<div class="chapter-math">\[
+\langle (Department,Salary),Pointer\rangle
+\]</div>
+<p>Composite Index được sắp xếp theo Department trước, sau đó theo Salary. Các con trỏ dẫn đến record thực tế trong Data File.</p>
+<h3>1.3. Lexicographic Ordering</h3>
+<p><strong>Lexicographic Ordering (thứ tự từ điển)</strong> là phương pháp sắp xếp các tuple bằng cách so sánh lần lượt các thành phần từ trái sang phải.</p>
+<p>Ví dụ, với Index <code>(Department, Salary)</code>:</p>
+<ul><li>Sắp xếp theo Department trước.</li><li>Nếu Department giống nhau, tiếp tục sắp xếp theo Salary.</li></ul>
+<table><thead><tr><th scope="col">Thứ tự</th><th scope="col">Department</th><th scope="col">Salary</th></tr></thead><tbody><tr><td>1</td><td>HR</td><td>2000</td></tr><tr><td>2</td><td>HR</td><td>3000</td></tr><tr><td>3</td><td>HR</td><td>4000</td></tr><tr><td>4</td><td>IT</td><td>2000</td></tr><tr><td>5</td><td>IT</td><td>3000</td></tr><tr><td>6</td><td>IT</td><td>5000</td></tr></tbody></table>
+<p>Về mặt toán học:</p>
+<div class="chapter-math">\[
+(a,b)&lt;(c,d)
+\]</div>
+<p>Khi:</p>
+<div class="chapter-math">\[
+a&lt;c\ \lor\ (a=c\land b&lt;d)
+\]</div>
+<p>Nhờ thứ tự này, Composite Index có thể hoạt động tương tự các Ordered Index đã học ở những phần trước.</p>
+<h3>1.4. Leftmost Prefix Rule</h3>
+<p>Đây là kiến thức bổ sung để hiểu ý nghĩa thực tế của Lexicographic Ordering ở slide 65.</p>
+<p>Giả sử có Composite B-tree Index:</p>
+<pre><code class="language-sql">CREATE INDEX idx_dept_salary
+ON Employee(Department, Salary);</code></pre>
+<section class="lesson-widget" data-lesson-widget="composite-index" ><h3>Mô phỏng Composite Index</h3><p>Dùng đúng sáu record Employee và Index (Department, Salary) trong bài. Phân biệt record khớp điều kiện với khả năng thu hẹp theo leftmost prefix.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<p>Ví dụ với Index <code>(A, B, C)</code>:</p>
+<table><thead><tr><th scope="col">Điều kiện truy vấn</th><th scope="col">Khả năng tận dụng Index thông thường</th></tr></thead><tbody><tr><td><code>WHERE A = 1</code></td><td>Tốt</td></tr><tr><td><code>WHERE A = 1 AND B = 2</code></td><td>Tốt</td></tr><tr><td><code>WHERE A = 1 AND B = 2 AND C = 3</code></td><td>Tốt</td></tr><tr><td><code>WHERE A = 1 AND C = 3</code></td><td>Tận dụng được prefix A</td></tr><tr><td><code>WHERE B = 2</code></td><td>Hạn chế</td></tr><tr><td><code>WHERE C = 3</code></td><td>Hạn chế</td></tr><tr><td><code>WHERE B = 2 AND C = 3</code></td><td>Hạn chế</td></tr></tbody></table>
+<p>Khả năng sử dụng Index thực tế còn phụ thuộc vào DBMS và Query Optimizer.</p>
+<p><strong>Điểm quan trọng:</strong> Thứ tự thuộc tính trong Composite Index có ý nghĩa. Index <code>(A, B)</code> không tương đương hoàn toàn với Index <code>(B, A)</code>.</p>
+<hr>
+<h2>2. Function-based Index</h2>
+<p><em>Slide 66–67</em></p>
+<h3>2.1. Vấn đề của Index thông thường</h3>
+<p>Giả sử có Index trên thuộc tính <code>Lname</code>:</p>
+<pre><code class="language-sql">CREATE INDEX idx_lname
+ON Employee(Lname);</code></pre>
+<p>Truy vấn sau có thể tận dụng Index thông thường:</p>
+<pre><code class="language-sql">SELECT *
+FROM Employee
+WHERE Lname = &#x27;Smith&#x27;;</code></pre>
+<p>Tuy nhiên, nếu áp dụng một hàm lên thuộc tính được lập chỉ mục:</p>
+<pre><code class="language-sql">SELECT *
+FROM Employee
+WHERE UPPER(Lname) = &#x27;SMITH&#x27;;</code></pre>
+<p>Index thông thường trên <code>Lname</code> có thể không hỗ trợ tìm kiếm trực tiếp hiệu quả, bởi vì Index lưu giá trị gốc của <code>Lname</code>, trong khi điều kiện truy vấn sử dụng kết quả của hàm <code>UPPER()</code>.</p>
+<h3>2.2. Định nghĩa</h3>
+<p><strong>Function-based Index</strong> là chỉ mục sử dụng kết quả của một hàm hoặc biểu thức trên một hoặc nhiều thuộc tính làm Index Key.</p>
+<div class="chapter-math">\[
+K_i=f(A_1,A_2,\ldots,A_n)
+\]</div>
+<p>Thay vì lập chỉ mục giá trị gốc:</p>
+<div class="chapter-math">\[
+\langle A,P\rangle
+\]</div>
+<p>Ta lập chỉ mục kết quả của biểu thức:</p>
+<div class="chapter-math">\[
+\langle f(A),P\rangle
+\]</div>
+<p>Theo slide 66, trong Oracle, Function-based Index có thể sử dụng cấu trúc B-tree hoặc Bitmap Index.</p>
+<h3>2.3. Ví dụ 1: Function-based Index với UPPER()</h3><div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Lname</strong></div><p>Giá trị gốc</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>UPPER(Lname)</strong></div><p>Chuẩn hóa thành Search Key</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Function-based Index</strong></div><p>Index Key = SMITH</p></section></div>
+<p><em>Ví dụ từ slide 67.</em></p>
+<pre><code class="language-sql">CREATE INDEX upper_ix
+ON Employee(UPPER(Lname));</code></pre>
+<p>Hàm UPPER() chuyển các giá trị khác nhau về chữ hoa thành cùng một search key trước khi lập chỉ mục.</p>
+<p>Index File được sắp xếp theo kết quả của hàm:</p>
+<table><thead><tr><th scope="col">Index Key</th><th scope="col">Record Pointer</th></tr></thead><tbody><tr><td>BROWN</td><td>P4</td></tr><tr><td>SMITH</td><td>P1</td></tr><tr><td>SMITH</td><td>P2</td></tr><tr><td>SMITH</td><td>P3</td></tr></tbody></table>
+<p>Khi thực hiện truy vấn:</p>
+<pre><code class="language-sql">SELECT First_name, Lname
+FROM Employee
+WHERE UPPER(Lname) = &#x27;SMITH&#x27;;</code></pre>
+<p>DBMS có thể tìm kiếm trực tiếp theo giá trị <code>SMITH</code> trong Function-based Index.</p>
+<h3>2.4. Ví dụ 2: Index trên biểu thức nhiều thuộc tính</h3>
+<p><em>Ví dụ từ slide 67.</em></p>
+<p>Giả sử thu nhập của nhân viên được tính bằng:</p>
+<div class="chapter-math">\[
+Income=Salary+(Salary\times Commission\_pct)
+\]</div>
+<p>Ta có thể tạo Index trực tiếp trên biểu thức tính thu nhập:</p>
+<pre><code class="language-sql">CREATE INDEX income_ix
+ON Employee(Salary + (Salary * Commission_pct));</code></pre>
+<p>Ví dụ dữ liệu:</p>
+<table><thead><tr><th scope="col">Employee</th><th scope="col">Salary</th><th scope="col">Commission_pct</th><th scope="col">Income</th></tr></thead><tbody><tr><td>E1</td><td>10000</td><td>0.1</td><td>11000</td></tr><tr><td>E2</td><td>12000</td><td>0.5</td><td>18000</td></tr><tr><td>E3</td><td>20000</td><td>0.1</td><td>22000</td></tr><tr><td>E4</td><td>10000</td><td>0.2</td><td>12000</td></tr></tbody></table>
+<figure><svg data-diagram-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" role="img" aria-label="Function-based Index trên Income" style="color:var(--ink);font:14px var(--font-sans)"><path d="M240.0 20V250" stroke="var(--border)"/><text x="240.0" y="272" text-anchor="middle" fill="currentColor">0</text><path d="M435.0 20V250" stroke="var(--border)"/><text x="435.0" y="272" text-anchor="middle" fill="currentColor">11000</text><path d="M630.0 20V250" stroke="var(--border)"/><text x="630.0" y="272" text-anchor="middle" fill="currentColor">22000</text><text x="230" y="43" text-anchor="end" fill="currentColor">E1</text><rect x="240" y="25" width="195.0" height="27" rx="4" fill="var(--accent)"/><text x="445.0" y="43" fill="currentColor">11000</text><text x="230" y="93" text-anchor="end" fill="currentColor">E2 · khớp điều kiện</text><rect x="240" y="75" width="319.0909090909091" height="27" rx="4" fill="var(--accent)"/><text x="569.0909090909091" y="93" fill="currentColor">18000</text><text x="230" y="143" text-anchor="end" fill="currentColor">E3 · khớp điều kiện</text><rect x="240" y="125" width="390.0" height="27" rx="4" fill="var(--accent)"/><text x="640.0" y="143" fill="currentColor">22000</text><text x="230" y="193" text-anchor="end" fill="currentColor">E4</text><rect x="240" y="175" width="212.72727272727272" height="27" rx="4" fill="var(--accent)"/><text x="462.72727272727275" y="193" fill="currentColor">12000</text><text x="435" y="286" text-anchor="middle" font-size="12" fill="currentColor">Income · tuyến tính</text></svg><figcaption>Function-based Index trên Income · Income · trục tuyến tính</figcaption></figure><details class="lesson-details"><summary>Số liệu biểu đồ</summary><table><thead><tr><th scope="col">Phương án</th><th scope="col">Income</th></tr></thead><tbody><tr><td>E1</td><td>11000</td></tr><tr><td>E2 · khớp điều kiện</td><td>18000</td></tr><tr><td>E3 · khớp điều kiện</td><td>22000</td></tr><tr><td>E4</td><td>12000</td></tr></tbody></table></details><p>Income &gt; 15000 chọn E2 và E3; đối chiếu bảng dữ liệu phía trên. Nhãn nêu rõ kết quả, không chỉ dựa vào màu.</p>
+<p>Truy vấn:</p>
+<pre><code class="language-sql">SELECT First_name, Lname
+FROM Employee
+WHERE Salary + (Salary * Commission_pct) &gt; 15000;</code></pre>
+<p>DBMS có thể sử dụng Index trên kết quả của biểu thức, thay vì phải tính biểu thức cho mọi record khi thực hiện truy vấn.</p>
+<p><strong>Điểm cần nhớ:</strong> Function-based Index không nhất thiết chỉ áp dụng trên một thuộc tính. Nó có thể sử dụng biểu thức kết hợp nhiều thuộc tính.</p>
+<hr>
+<h2>3. Statements for Index Creation</h2>
+<p><em>Slide 68</em></p>
+<h3>3.1. Cú pháp tổng quát</h3>
+<p>Slide giới thiệu cú pháp khái quát:</p>
+<pre><code class="language-sql">CREATE [UNIQUE] INDEX index_name
+ON table_name (
+    column_name [order],
+    ...
+)
+[CLUSTER];</code></pre>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td><code>CREATE INDEX</code></td><td>Tạo Index</td></tr><tr><td><code>UNIQUE</code></td><td>Đảm bảo tính duy nhất của Index Key</td></tr><tr><td><code>index_name</code></td><td>Tên Index</td></tr><tr><td><code>table_name</code></td><td>Bảng cần lập chỉ mục</td></tr><tr><td><code>column_name</code></td><td>Thuộc tính lập chỉ mục</td></tr><tr><td><code>order</code></td><td>Thứ tự sắp xếp</td></tr><tr><td><code>CLUSTER</code></td><td>Yêu cầu tổ chức dữ liệu theo thuộc tính lập chỉ mục trong mô hình cú pháp của slide</td></tr></tbody></table>
+<p>Lưu ý: Đây là cú pháp được trình bày trong giáo trình. Cú pháp <code>CLUSTER</code> và cách triển khai cụ thể không giống nhau giữa các DBMS.</p>
+<h3>3.2. Normal Index</h3>
+<pre><code class="language-sql">CREATE INDEX idx_salary
+ON Employee(Salary);</code></pre>
+<p>Cho phép các Index Key có giá trị trùng lặp.</p>
+<h3>3.3. Unique Index</h3>
+<pre><code class="language-sql">CREATE UNIQUE INDEX idx_ssn
+ON Employee(SSN);</code></pre>
+<p>Đảm bảo tính duy nhất của giá trị SSN theo quy tắc của DBMS.</p>
+<p>Unique Index cũng có thể được xây dựng trên nhiều thuộc tính:</p>
+<pre><code class="language-sql">CREATE UNIQUE INDEX idx_student_course
+ON Enrollment(StudentID, CourseID);</code></pre>
+<table><thead><tr><th scope="col">StudentID</th><th scope="col">CourseID</th><th scope="col">Hợp lệ</th></tr></thead><tbody><tr><td>S01</td><td>C01</td><td>Có</td></tr><tr><td>S01</td><td>C02</td><td>Có</td></tr><tr><td>S02</td><td>C01</td><td>Có</td></tr><tr><td>S01</td><td>C01</td><td>Không – trùng tổ hợp</td></tr></tbody></table>
+<p>Trong trường hợp này, từng thuộc tính riêng lẻ có thể trùng lặp, nhưng tổ hợp hai thuộc tính phải duy nhất.</p>
+<h3>3.4. CLUSTER</h3>
+<p>Theo ví dụ ở slide 68:</p>
+<pre><code class="language-sql">CREATE INDEX DnoIndex
+ON EMPLOYEE(Dno)
+CLUSTER;</code></pre>
+<p>Mục đích của <code>CLUSTER</code> trong slide là yêu cầu sắp xếp các data records theo indexing attribute.</p>
+<table><thead><tr><th scope="col">Indexing Attribute</th><th scope="col">Kết hợp CLUSTER</th></tr></thead><tbody><tr><td>Key Field (Unique)</td><td>Một biến thể của Primary Index</td></tr><tr><td>Non-key Field (Non-unique)</td><td>Một biến thể của Clustering Index</td></tr></tbody></table>
+<hr>
+<h2>4. So sánh các loại Index</h2>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Single-column Index</th><th scope="col">Composite Index</th><th scope="col">Function-based Index</th></tr></thead><tbody><tr><td>Index Key</td><td>Một thuộc tính</td><td>Tuple nhiều thuộc tính</td><td>Kết quả hàm hoặc biểu thức</td></tr><tr><td>Ví dụ</td><td><code>Salary</code></td><td><code>(Dept, Salary)</code></td><td><code>UPPER(Name)</code></td></tr><tr><td>Sắp xếp</td><td>Theo giá trị thuộc tính</td><td>Lexicographic Ordering</td><td>Theo kết quả biểu thức</td></tr><tr><td>Mục đích</td><td>Tìm kiếm trên một cột</td><td>Tìm kiếm kết hợp nhiều cột</td><td>Tìm kiếm theo giá trị đã biến đổi</td></tr><tr><td>Chi phí duy trì</td><td>Có</td><td>Có</td><td>Có, bao gồm tính biểu thức</td></tr></tbody></table>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Single-column Index</strong></div><p>Salary → Index Key</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Composite Index</strong></div><p>Dept + Salary → (Dept, Salary)</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Function-based Index</strong></div><p>Name → UPPER() → Index Key</p></section></div>
+<p>Cần lưu ý rằng Composite Index và Function-based Index không nhất thiết loại trừ nhau: một index có thể bao gồm nhiều search key, trong đó có key được tạo từ biểu thức, nếu DBMS hỗ trợ.</p>
+<h2>5. Các Concept quan trọng</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cần nhớ</th><th scope="col">Ưu tiên</th></tr></thead><tbody><tr><td>Composite Index</td><td>Index trên nhiều thuộc tính</td><td>★★★★★</td></tr><tr><td>Composite Search Key</td><td>Tuple gồm nhiều giá trị</td><td>★★★★★</td></tr><tr><td>Lexicographic Ordering</td><td>Sắp xếp tuple từ trái sang phải</td><td>★★★★★</td></tr><tr><td>Leftmost Prefix Rule</td><td>Vai trò của các thuộc tính đầu tiên</td><td>★★★★</td></tr><tr><td>Function-based Index</td><td>Index trên kết quả hàm</td><td>★★★★★</td></tr><tr><td>Expression-based Index</td><td>Index trên biểu thức</td><td>★★★★★</td></tr><tr><td>Unique Index</td><td>Đảm bảo tính duy nhất của Index Key</td><td>★★★★</td></tr><tr><td>Cluster</td><td>Tổ chức vật lý theo indexing field</td><td>★★★★</td></tr><tr><td>CREATE INDEX</td><td>Cú pháp tạo Index</td><td>★★★★</td></tr></tbody></table>
+<h2>6. Câu hỏi tự kiểm tra</h2>
+<div class="callout note">Nguồn có khung quiz nhưng không cung cấp đủ câu hỏi, lựa chọn và đáp án. Chưa nhập quiz gốc.</div>
+<hr>
+<h2>7. Key Takeaways</h2>
+<p>Sau khi học xong phần này, cần nắm vững:</p>
+<ul><li><strong>Composite Index:</strong> sử dụng nhiều thuộc tính làm Search Key.</li><li><strong>Lexicographic Ordering:</strong> sắp xếp các Composite Key lần lượt từ trái sang phải.</li><li><strong>Function-based Index:</strong> sử dụng kết quả của hàm hoặc biểu thức làm Search Key.</li><li><strong>UNIQUE:</strong> đảm bảo tính duy nhất của khóa được lập chỉ mục.</li><li><strong>CLUSTER:</strong> liên quan đến thứ tự tổ chức vật lý của Data File theo mô hình giáo trình.</li></ul>
+<p>Ba dạng Index Key cần phân biệt:</p>
+<div class="chapter-math">\[
+\begin{aligned}
+\text{Single-column:}\quad &amp;K=A\\
+\text{Composite:}\quad &amp;K=(A,B,C)\\
+\text{Function-based:}\quad &amp;K=f(A,B,C)
+\end{aligned}
+\]</div>
+<p>Phần này chủ yếu thiên về <strong>lý thuyết, hiểu cơ chế hoạt động và viết câu lệnh SQL</strong>, không có nhiều bài tập tính toán Block Access Cost như Part 3 và Part 4.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ba03-5190-83ec-96d7-549573b78aa7" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Nội dung sử dụng bản chat đọc được; các giới hạn được ghi tại mục liên quan.</p>
+</div>

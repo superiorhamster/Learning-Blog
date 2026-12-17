@@ -1,0 +1,157 @@
+{
+  "conversation": "https://chatgpt.com/c/6b20ba03-5190-83ec-96d7-549573b78aa7",
+  "lessons": [
+    {
+      "file": "01-tong-quan.html",
+      "title": "Tổng quan Chương 3.5 – Indexing & Query Performance",
+      "sourceMessage": "afd41b9c-17be-409d-99d6-4c14abec998a",
+      "truncated": false,
+      "note": ""
+    },
+    {
+      "file": "02-physical-storage-record-organization.html",
+      "title": "Part 1 – Physical Storage & Record Organization",
+      "sourceMessage": "bf196a56-23c3-4b0c-b722-1b7e644ae85b",
+      "truncated": false,
+      "note": ""
+    },
+    {
+      "file": "03-file-organization.html",
+      "title": "Part 2 – File Organization",
+      "sourceMessage": "afd41b9c-17be-409d-99d6-4c14abec998a",
+      "truncated": false,
+      "note": "Chưa có bản tóm tắt Part 2 chi tiết trong chat nguồn đọc được. Bài này trích mục File Organization của tổng quan; không bổ sung dữ liệu từ PDF."
+    },
+    {
+      "file": "04-single-level-ordered-indexes.html",
+      "title": "Part 3 – Single-level Ordered Indexes",
+      "sourceMessage": "fda1a276-8ef5-4af0-83a7-f4adf605f716",
+      "truncated": true,
+      "note": "Tin nhắn nguồn bị cắt trong bảng Concept cuối Part 3. Các đoạn, hàng bảng và công thức hoàn chỉnh được giữ; chưa có đủ phần cuối."
+    },
+    {
+      "file": "05-multilevel-indexes.html",
+      "title": "Part 4 – Multilevel Indexes",
+      "sourceMessage": "52414318-3c59-4d5f-8ee6-2304b8d6b89e",
+      "truncated": false,
+      "note": ""
+    },
+    {
+      "file": "06-composite-function-based-indexes.html",
+      "title": "Part 5 – Composite & Function-based Indexes",
+      "sourceMessage": "5f3b39bd-93a5-4200-b011-876b8ed36b92",
+      "truncated": false,
+      "note": ""
+    },
+    {
+      "file": "07-b-tree-b-plus-tree.html",
+      "title": "Part 6 – B-tree & B+-tree",
+      "sourceMessage": "46245d7f-732f-4b0a-8a93-51de173e0b61",
+      "truncated": false,
+      "note": ""
+    },
+    {
+      "file": "08-lsm-tree.html",
+      "title": "Part 7 – Log-Structured Merge-Tree (LSM-tree)",
+      "sourceMessage": "46344b52-84af-4832-b10e-e5f4eae0c242",
+      "truncated": false,
+      "note": ""
+    },
+    {
+      "file": "09-r-tree.html",
+      "title": "Part 8 – R-tree",
+      "sourceMessage": "b9cf970f-9921-4742-933b-ccc669e18f87",
+      "truncated": false,
+      "note": ""
+    },
+    {
+      "file": "10-hash-index-bloom-filter.html",
+      "title": "Part 9 – Hash Index & Bloom Filter",
+      "sourceMessage": "122300d6-f0a9-44ce-8ed8-32e0b21f1478",
+      "truncated": false,
+      "note": ""
+    },
+    {
+      "file": "11-bitmap-index.html",
+      "title": "Part 10 – Bitmap Index",
+      "sourceMessage": "83fab19e-4dba-4a63-bfc9-139f0ef021c6",
+      "truncated": false,
+      "note": ""
+    },
+    {
+      "file": "12-query-performance-improvement.html",
+      "title": "Part 11 – Query Performance Improvement",
+      "sourceMessage": "502e5e27-24b6-4d5b-9a9d-64b83166207a",
+      "truncated": true,
+      "note": "Tin nhắn nguồn bị cắt trong code CTE của Case 3 – Temporary Table & Semi-join. Bỏ khối code dang dở; chưa có đủ phần sau."
+    },
+    {
+      "file": "13-summary-review-questions.html",
+      "title": "Part 12 – Summary & Review Questions",
+      "sourceMessage": "ac5b21a9-9d25-4ab2-9f1c-7b3618b14dce",
+      "truncated": true,
+      "note": "Tin nhắn nguồn bị cắt tại Question 13. Có hướng giải đến Question 12; chưa có đầy đủ câu 13–15. Các hình cập nhật cây cho Question 9–11 chưa được cung cấp đầy đủ trong nguồn."
+    }
+  ],
+  "limitations": [
+    "Chỉ dùng chat, bỏ qua PDF.",
+    "Đọc hết hai trang của thread; không có liên kết chat riêng trong các tin nhắn. Part 2 chi tiết chưa có; trích mục tương ứng từ tổng quan.",
+    "Ba tin nhắn Part 3, 11, 12 bị cắt ở 20.000 ký tự; không suy đoán phần cuối.",
+    "Nội dung quiz/checklist, tọa độ Spatial Search và một số node/hình nguồn không có trong bản đọc; ghi rõ tại mục liên quan.",
+    "Bảng Review 15 record được khôi phục từ các bảng / chuỗi dữ liệu đầy đủ trong cùng tin nhắn, có đối chiếu anchors và ví dụ update/delete."
+  ],
+  "renderingAudit": {
+    "report": "../../../docs/chapter35-import-audit.md",
+    "latestReview": {
+      "date": "2026-12-15",
+      "report": "../../../docs/chapter35-rendering-audit.md",
+      "reviewedLessons": 13,
+      "changedLessons": 12,
+      "changedRegions": 70,
+      "sourceSvgPreserved": 11,
+      "sourceTablesPreserved": 168,
+      "sourceCodeBlocksPreserved": 42,
+      "sourceDisplayMathPreserved": 201,
+      "knownSourceLimitationsRemain": true
+    }
+  },
+  "diagramSlideReview": {
+    "date": "2026-12-15",
+    "report": "../../../docs/chapter345-diagram-slide-review.md",
+    "slidesRestored": [
+      86
+    ],
+    "updatedLessons": [
+      "09-r-tree.html"
+    ],
+    "scope": "Visually inventoried slide decks and compared selected diagrams; does not assert all individual diagrams are identical to the slides."
+  },
+  "notableConcepts": {
+    "type": "Authored exam cheatsheet based on chapter lessons and original slides, retaining the knowledge reference alongside general problem-solving methods; not an additional recovered chat message.",
+    "lesson": "14-notable-concepts.html",
+    "sources": [
+      "physical-storage-record-organization",
+      "file-organization",
+      "single-level-ordered-indexes",
+      "multilevel-indexes",
+      "composite-function-based-indexes",
+      "b-tree-b-plus-tree",
+      "summary-review-questions",
+      "lsm-tree",
+      "r-tree",
+      "hash-index-bloom-filter",
+      "bitmap-index",
+      "query-performance-improvement"
+    ],
+    "pdf": "../../../output/pdf/data-engineering-chapter-3.5-notable-concepts.pdf",
+    "pages": 25,
+    "layout": "Equal 50/50 columns: content on the left, monochrome white handwriting area on the right; body text 11px.",
+    "sourceLimitationsRemain": true,
+    "contentAudit": "../../../docs/notable-concepts-audit.md",
+    "report": "../../../docs/notable-concepts-cheatsheets.md",
+    "coverage": "../../../docs/notable-concepts-coverage.md",
+    "format": "Knowledge reference plus general problem-solving methods. Method sections contain no worked examples or per-question answers.",
+    "knowledgeCards": 18,
+    "methods": 20
+  }
+}

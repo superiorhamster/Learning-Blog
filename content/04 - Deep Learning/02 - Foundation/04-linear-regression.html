@@ -1,0 +1,87 @@
+<h1>Part 3 – Linear Regression</h1>
+<p class="lead">Mô hình hồi quy tuyến tính nhìn từ 4 góc độ (Kiến trúc FC, Toán học, Mã PyTorch/Keras) và so sánh 2 phương pháp huấn luyện: Nghiệm đóng (OLS / Ridge) vs Gradient Descent.</p>
+<p><em>Nguồn: <code>02-foundation/03-RegressionSummary.pdf</code> (Slide 1–21)</em></p>
+
+<h2>1. Góc nhìn Kiến trúc &amp; Toán học (Slide 3–8)</h2>
+<ul>
+  <li><strong>Bản chất:</strong> Linear Regression chính là <strong>mạng nơ-ron 1 tầng Fully-Connected (FC) không có hàm kích hoạt</strong>.</li>
+  <li><strong>Quy ước kích thước:</strong> \(\mathbf{X} \in \mathbb{R}^{B \times D}\), \(\mathbf{W} \in \mathbb{R}^{D \times K}\), \(\mathbf{b} \in \mathbb{R}^K\), đầu ra \(\hat{\mathbf{Y}} \in \mathbb{R}^{B \times K}\).</li>
+  <li><strong>Công thức 1 mẫu</strong> (\(\mathbf{x} \in \mathbb{R}^D\)) và <strong>1 Batch</strong> (\(\mathbf{X} \in \mathbb{R}^{B \times D}\)):
+    <div class="chapter-math">\[ \hat{\mathbf{y}} = \mathbf{W}^\top \mathbf{x} + \mathbf{b}, \qquad \hat{\mathbf{Y}} = \mathbf{X}\mathbf{W} + \mathbf{1}\mathbf{b}^\top \]</div>
+  </li>
+  <li><strong>Tầng tương ứng trong thư viện:</strong> PyTorch <code>torch.nn.Linear(D, K)</code>; Keras <code>layers.Dense(K)</code>.</li>
+</ul>
+
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Sơ đồ khối Linear Regression FC" viewBox="0 0 760 150" style="color:var(--ink);font:15px var(--font-sans)">
+    <defs>
+      <marker id="dl-lin-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.8">
+      <rect x="30" y="34" width="160" height="72" rx="8"/>
+      <rect x="275" y="24" width="210" height="92" rx="8"/>
+      <rect x="570" y="34" width="160" height="72" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="110" y="64" font-weight="600">Input X</text>
+      <text x="110" y="88" font-size="13">shape (B, D)</text>
+      <text x="380" y="58" font-weight="600">FC Layer (Linear)</text>
+      <text x="380" y="80" font-size="13">Params: W (D, K), b (K,)</text>
+      <text x="380" y="102" font-size="12">Ŷ = XW + 1bᵀ</text>
+      <text x="650" y="64" font-weight="600">Output Ŷ</text>
+      <text x="650" y="88" font-size="13">shape (B, K)</text>
+    </g>
+    <path d="M190 70H270" stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#dl-lin-arr)"/>
+    <path d="M485 70H565" stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#dl-lin-arr)"/>
+  </svg>
+  <figcaption>Linear Regression theo Slide 3–6: một biến đổi tuyến tính duy nhất (FC) ánh xạ từ không gian D chiều sang K đầu ra thực.</figcaption>
+</figure>
+
+<h2>2. Góc nhìn Lập trình (Slide 10–11)</h2>
+<pre><code class="language-python">import torch.nn as nn
+
+class LinearModel(nn.Module):
+    def __init__(self, input_dim, output_dim):
+        super().__init__()
+        self.fc = nn.Linear(input_dim, output_dim)
+
+    def forward(self, X):   # X: (B, D)
+        return self.fc(X)   # Y_hat: (B, K) — không gắn activation</code></pre>
+
+<h2>3. Hai phương pháp huấn luyện (Slide 13–21)</h2>
+<h3>3.1. Nghiệm đóng (Closed-form: OLS &amp; Ridge)</h3>
+<ul>
+  <li><strong>Gộp bias bằng ma trận mở rộng:</strong> \(\tilde{\mathbf{X}} = [\mathbf{X}\;\; \mathbf{1}]\), \(\tilde{\mathbf{W}} = \begin{bmatrix}\mathbf{W}\\\mathbf{b}^\top\end{bmatrix}\).</li>
+  <li><strong>Ordinary Least Squares (OLS):</strong>
+    <div class="chapter-math">\[ \min_{\tilde{\mathbf{W}}} \|\tilde{\mathbf{X}}\tilde{\mathbf{W}} - \mathbf{Y}\|_F^2 \;\Longrightarrow\; \tilde{\mathbf{W}} = (\tilde{\mathbf{X}}^\top \tilde{\mathbf{X}})^{-1}\tilde{\mathbf{X}}^\top \mathbf{Y} \]</div>
+  </li>
+  <li><strong>Ridge Regression (L2 Regularization, \(\lambda &gt; 0\)):</strong> phạt \(\lambda \|\mathbf{W}\|_F^2\) (không phạt bias):
+    <div class="chapter-math">\[ \tilde{\mathbf{W}} = \left(\tilde{\mathbf{X}}^\top \tilde{\mathbf{X}} + \lambda \begin{bmatrix}\mathbf{I}_D &amp; \mathbf{0} \\ \mathbf{0}^\top &amp; 0\end{bmatrix}\right)^{-1}\tilde{\mathbf{X}}^\top \mathbf{Y} \]</div>
+  </li>
+  <li><strong>Đặc điểm:</strong> Không cần lặp; Ridge luôn khả nghịch khi \(\lambda &gt; 0\) và giảm overfitting; nhưng <strong>tốn \(O(D^3)\)</strong> để nghịch đảo ma trận → không mở rộng được khi \(D\) lớn hoặc mô hình phi tuyến.</li>
+</ul>
+
+<h3>3.2. Gradient Descent (Tối ưu lặp)</h3>
+<ul>
+  <li>Cực tiểu hóa \(L(\mathbf{W}, \mathbf{b}) = \|\hat{\mathbf{Y}} - \mathbf{Y}\|_F^2\) bằng quy tắc cập nhật lặp:
+    <div class="chapter-math">\[ \mathbf{W}_{t+1} = \mathbf{W}_t - \eta \nabla_{\mathbf{W}} L, \qquad \mathbf{b}_{t+1} = \mathbf{b}_t - \eta \nabla_{\mathbf{b}} L \]</div>
+  </li>
+  <li><strong>Ưu thế:</strong> Không cần nghịch đảo ma trận, mở rộng tốt với dữ liệu lớn và áp dụng được cho <strong>mọi mạng nơ-ron sâu</strong>.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr><th scope="col">Tiêu chí</th><th scope="col">Closed-form (OLS / Ridge)</th><th scope="col">Gradient Descent</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Số vòng lặp</td><td>Giải trực tiếp 1 bước</td><td>Cập nhật lặp với learning rate \(\eta\)</td></tr>
+    <tr><td>Độ phức tạp theo \(D\)</td><td>\(O(D^3)\) do nghịch đảo ma trận</td><td>Tuyến tính theo kích thước batch &amp; số tham số</td></tr>
+    <tr><td>Phạm vi áp dụng</td><td>Chỉ mô hình tuyến tính đơn giản</td><td>Tổng quát cho mọi mô hình Deep Learning</td></tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <strong>Điểm hay hỏi thi:</strong> Trong ma trận phạt Ridge \(\lambda \operatorname{diag}(1,\dots,1, 0)\), phần tử góc dưới-phải bằng <strong>0</strong> vì thông thường <strong>không áp L2 regularization lên bias \(\mathbf{b}\)</strong>.
+</div>

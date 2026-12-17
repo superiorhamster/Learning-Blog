@@ -1,0 +1,40 @@
+<h1>Part 2 – Workload Analysis</h1>
+<p class="lead">Phân tích yêu cầu đo lường được, query shape, consistency, latency, recovery và polyglot persistence.</p>
+
+<div class="chapter-four">
+<p><em>Slide 7–8</em></p>
+<h2>2.1. Workload Analysis là gì?</h2>
+<p>Workload Analysis là quá trình phân tích các yêu cầu xử lý dữ liệu trước khi lựa chọn kiến trúc và công nghệ.</p>
+<p>Nguyên tắc quan trọng của slide là chuyển mỗi yêu cầu thành một tiêu chí có thể đo lường và kiểm thử dưới tải thực tế.</p>
+<p>Có 6 nhóm yêu cầu cần phân tích:</p>
+<table><thead><tr><th scope="col">Nhóm yêu cầu</th><th scope="col">Nội dung cần phân tích</th></tr></thead><tbody><tr><td>Access Pattern</td><td>Dữ liệu được truy cập như thế nào?</td></tr><tr><td>Consistency</td><td>Mức độ nhất quán cần thiết</td></tr><tr><td>Latency &amp; Throughput</td><td>Độ trễ và lưu lượng xử lý</td></tr><tr><td>Scale &amp; Locality</td><td>Kích thước và phân bố dữ liệu</td></tr><tr><td>Availability &amp; Recovery</td><td>Khả năng sẵn sàng và phục hồi</td></tr><tr><td>Governance &amp; Economics</td><td>Quản trị dữ liệu và chi phí</td></tr></tbody></table>
+<h3>A. Access Pattern</h3>
+<p>Các dạng truy cập dữ liệu phổ biến:</p>
+<ul><li><strong>Point Lookup:</strong> truy vấn một bản ghi bằng khóa.</li><li><strong>Range Scan:</strong> truy vấn dữ liệu trong một khoảng giá trị.</li><li><strong>Join:</strong> kết hợp dữ liệu từ nhiều bảng.</li><li><strong>Graph Traversal:</strong> duyệt các mối quan hệ trong đồ thị.</li><li><strong>Vector Similarity:</strong> tìm kiếm các vector tương đồng.</li></ul>
+<p>Mỗi access pattern có thể cần một data model và cơ chế indexing khác nhau.</p>
+<h3>B. Consistency</h3>
+<table><thead><tr><th scope="col">Consistency</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Strong Consistency</td><td>Đọc được giá trị mới nhất theo bảo đảm nhất quán của hệ thống</td></tr><tr><td>Transactional Consistency</td><td>Giao dịch phải bảo toàn các ràng buộc dữ liệu</td></tr><tr><td>Causal Consistency</td><td>Duy trì thứ tự của các thao tác có quan hệ nhân quả</td></tr><tr><td>Eventual Consistency</td><td>Các bản sao cuối cùng sẽ hội tụ nếu không có cập nhật mới</td></tr></tbody></table>
+<p>Ví dụ: chuyển khoản ngân hàng yêu cầu tính chính xác và nhất quán cao, trong khi số lượt thích trên mạng xã hội có thể chấp nhận cập nhật trễ.</p>
+<h3>C. Latency &amp; Throughput</h3>
+<p><strong>Latency:</strong> thời gian hoàn thành một yêu cầu.</p>
+<p><strong>Throughput:</strong> số lượng yêu cầu hoặc sự kiện được xử lý trong một đơn vị thời gian.</p>
+<h3>Ví dụ minh họa Latency Percentiles</h3>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg><strong>Mẫu đo</strong></div><p>10.000 request</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="13" r="8"/><path d="M9 1h6M12 5v8l4 2"/></svg><strong>p99 = 250 ms</strong></div><p>Khoảng 99% request hoàn thành trong 250 ms hoặc ít hơn.</p></section></div>
+<p>Ngoài ra cần quan tâm Reads/sec, Writes/sec, Event rate và Burst profile (đặc điểm tải tăng đột biến).</p>
+<h3>D. Scale &amp; Locality</h3>
+<p>Phân tích Data Volume, tốc độ tăng trưởng, phân bố địa lý và sự chênh lệch tải giữa các tenant.</p>
+<h3>E. Availability &amp; Recovery</h3>
+<p>Các khái niệm bổ sung giúp hiểu yêu cầu phục hồi trong slide:</p>
+<table><thead><tr><th scope="col">Thuật ngữ</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Failover</td><td>Chuyển sang thành phần dự phòng khi có lỗi</td></tr><tr><td>Backup</td><td>Sao lưu dữ liệu</td></tr><tr><td>Restore</td><td>Khôi phục dữ liệu từ bản sao lưu</td></tr><tr><td>RPO</td><td>Mức mất dữ liệu tối đa có thể chấp nhận</td></tr><tr><td>RTO</td><td>Thời gian phục hồi mục tiêu</td></tr></tbody></table>
+<h3>F. Governance &amp; Economics</h3>
+<p>Bao gồm Data Residency, Data Retention, Audit, Unit Cost và khả năng di chuyển sang nền tảng khác (Portability).</p>
+<h2>2.2. Match Data Model to Query Shape</h2>
+<p>Lựa chọn mô hình dữ liệu dựa trên dạng truy vấn.</p>
+<table><thead><tr><th scope="col">Data Model</th><th scope="col">Phù hợp với</th><th scope="col">Công nghệ</th></tr></thead><tbody><tr><td>Relational</td><td>Transaction, Join</td><td>PostgreSQL, MySQL, SQL Server</td></tr><tr><td>Distributed SQL</td><td>Distributed transactions</td><td>Spanner, CockroachDB, YugabyteDB</td></tr><tr><td>Document</td><td>Dữ liệu dạng document</td><td>MongoDB</td></tr><tr><td>Wide-column</td><td>Dữ liệu phân tán quy mô lớn</td><td>Cassandra</td></tr><tr><td>Key-value</td><td>Point lookup, Cache</td><td>DynamoDB, Redis, Valkey</td></tr><tr><td>Columnar</td><td>OLAP, Aggregation</td><td>ClickHouse, BigQuery, Snowflake</td></tr><tr><td>Graph</td><td>Quan hệ và traversal</td><td>Neo4j</td></tr><tr><td>Search</td><td>Full-text search</td><td>OpenSearch</td></tr><tr><td>Vector</td><td>Similarity search</td><td>pgvector, Milvus</td></tr></tbody></table>
+<h2>2.3. Polyglot Persistence</h2>
+<p>Polyglot Persistence là phương pháp sử dụng nhiều loại database trong cùng một hệ thống, mỗi database được lựa chọn để giải quyết một nhóm workload phù hợp.</p>
+<div class="callout note">Bản chat có caption ví dụ Polyglot Persistence nhưng không có sơ đồ phân bố database cụ thể. Giữ bảng Data Model → Query Shape và phần giải thích; chưa dựng lại hình ví dụ.</div>
+<p>Ưu điểm là tối ưu cho từng workload. Nhược điểm là gia tăng độ phức tạp về vận hành, đồng bộ, consistency và governance.</p>
+<p><strong>Không nên sử dụng nhiều database nếu một database đã đáp ứng đầy đủ yêu cầu.</strong></p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b1273a6-736c-83ec-8e8f-2639a946ca13" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn Chương 4</a>. Chỉ sử dụng nội dung chat đọc được, bỏ qua PDF.</p>
+</div>

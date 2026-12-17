@@ -1,0 +1,87 @@
+<h1>Part 1 – Conv2D cơ bản, Shapes &amp; Receptive Field</h1>
+<p class="lead">Vì sao MLP quá đắt và mất cấu trúc không gian trên ảnh, cách phép tích chập 2D trượt đa kênh tạo feature map, công thức tính output shape, đếm tham số/MACs, tính Receptive Field cộng dồn và mô phỏng tương tác trực tiếp.</p>
+<p><em>Nguồn: <code>03-cnn/01-Conv2d-Overview.pdf</code> (39 trang slide).</em></p>
+
+<h2>1. Tại sao dùng CNN thay cho MLP thuần trên ảnh?</h2>
+<ul>
+  <li><strong>Phá vỡ tính cục bộ không gian:</strong> Duỗi (flatten) ảnh \(224\times 224\times 3\) thành vector \(150{,}528\) chiều làm mất thông tin lân cận 2D.</li>
+  <li><strong>Bùng nổ tham số:</strong> Một tầng FC \(150{,}528 \to 1{,}000\) đã cần hơn \(150\text{ triệu}\) tham số, cực dễ overfit.</li>
+  <li><strong>Ba quy nạp thiên lệch (Inductive Biases) của Conv2D:</strong>
+    <ol>
+      <li><strong>Locality (Kết nối cục bộ):</strong> Mỗi điểm đầu ra chỉ nhìn một vùng \(k \times k\) xung quanh.</li>
+      <li><strong>Weight Sharing (Chia sẻ trọng số):</strong> Cùng một kernel quét toàn ảnh → giảm mạnh tham số.</li>
+      <li><strong>Translation Equivariance (Đẳng biến tịnh tiến):</strong> Vật thể dịch đi bao nhiêu pixel trên ảnh thì đáp ứng đặc trưng dịch tương ứng trên feature map.</li>
+    </ol>
+  </li>
+</ul>
+
+<h2>2. Quy ước Shape Tensor &amp; Cơ chế đa kênh – đa filter</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Framework</th><th scope="col">Input / Feature Tensor</th><th scope="col">Kernel Weight Tensor</th><th scope="col">Ghi chú ôn thi</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>PyTorch</strong></td><td>\((B, C_{\text{in}}, H, W)\) (NCHW)</td><td>\((C_{\text{out}}, C_{\text{in}}, k_h, k_w)\)</td><td>Channel đứng trước không gian.</td></tr>
+    <tr><td><strong>Keras / TF</strong></td><td>\((B, H, W, C_{\text{in}})\) (NHWC)</td><td>\((k_h, k_w, C_{\text{in}}, C_{\text{out}})\)</td><td>Channel đứng cuối; <code>Conv2D</code> mặc định <code>padding="valid"</code>.</td></tr>
+  </tbody>
+</table>
+
+<p>Phép toán tích chập (thực chất là cross-correlation trong DL) cho kênh đầu ra thứ \(k \in \{1,\dots,C_{\text{out}}\}\):</p>
+<div class="chapter-math">\[ Y_k(i, j) = b_k + \sum_{c=1}^{C_{\text{in}}} \sum_{u=0}^{k_h - 1} \sum_{v=0}^{k_w - 1} X_c(i\cdot s + u - p,\, j\cdot s + v - p)\, W_{k,c}(u, v) = b_k + \sum_{c=1}^{C_{\text{in}}} (X_c \star W_{k,c})(i,j) \]</div>
+
+<figure>
+  <img src="./_figures/conv2d-single-filter-slide10.png" alt="Minh họa một filter tích chập quét qua đầu vào 1 kênh để tạo 1 feature map" />
+  <figcaption>Trích slide 10 (<code>01-Conv2d-Overview.pdf</code>): Một filter \(k \times k\) trượt qua ma trận đầu vào 1 kênh và cộng kết quả từng ô để tạo 1 feature map đầu ra.</figcaption>
+</figure>
+
+<figure>
+  <img src="./_figures/conv2d-multi-channel-slide13.png" alt="Minh họa tích chập nhiều kênh đầu vào cộng lại tạo 1 feature map đầu ra" />
+  <figcaption>Trích slide 13: Khi đầu vào có \(C_{\text{in}}\) kênh, <strong>mỗi filter</strong> mang đủ \(C_{\text{in}}\) lát cắt \((C_{\text{in}} \times k \times k)\); nhân từng kênh rồi <strong>cộng dồn tất cả các kênh</strong> + 1 bias → tạo đúng <strong>1 kênh</strong> đầu ra.</figcaption>
+</figure>
+
+<figure>
+  <img src="./_figures/conv2d-multi-filter-slide15.png" alt="Minh họa C_out filters tạo C_out feature maps ở đầu ra" />
+  <figcaption>Trích slide 15: Để thu được \(C_{\text{out}}\) feature maps đầu ra, tầng Conv2D dùng \(C_{\text{out}}\) filter độc lập xếp chồng theo chiều kênh đầu ra.</figcaption>
+</figure>
+
+<h2>3. Công thức Output Shape, Tham số, MACs &amp; Receptive Field</h2>
+<ul>
+  <li><strong>Kích thước đầu ra (với dilation \(d=1\)):</strong>
+    <div class="chapter-math">\[ H_{\text{out}} = \left\lfloor \frac{H_{\text{in}} + 2p - k}{s} \right\rfloor + 1, \qquad W_{\text{out}} = \left\lfloor \frac{W_{\text{in}} + 2p - k}{s} \right\rfloor + 1 \]</div>
+    <p><em>Padding giữ nguyên kích thước khi \(s=1\) và \(k\) lẻ:</em> <code>padding = (k - 1) // 2</code> (vd. \(k=3 \Rightarrow p=1\); \(k=5 \Rightarrow p=2\)).</p>
+  </li>
+  <li><strong>Số tham số học được (Standard Conv2D):</strong>
+    <div class="chapter-math">\[ \text{Params} = C_{\text{out}} \times (C_{\text{in}} \cdot k_h \cdot k_w) + C_{\text{out}} \quad (\text{bỏ } +C_{\text{out}} \text{ nếu } \texttt{bias=False}) \]</div>
+  </li>
+  <li><strong>Chi phí tính toán MACs (Multiply–Accumulate):</strong>
+    <div class="chapter-math">\[ \text{MACs} = H_{\text{out}} \cdot W_{\text{out}} \cdot C_{\text{out}} \cdot C_{\text{in}} \cdot k_h \cdot k_w \qquad (\text{FLOPs} \approx 2 \times \text{MACs}) \]</div>
+  </li>
+  <li><strong>Receptive Field (Vùng cảm nhận) khi xếp tầng:</strong> Hai tầng liên tiếp với kernel \(k_1, k_2\) và stride tầng 1 là \(s_1\) cho vùng cảm nhận hiệu dụng ở tầng 2:
+    <div class="chapter-math">\[ \text{RF}_2 = k_1 + (k_2 - 1)s_1 \]</div>
+    Ví dụ kinh điển: hai tầng \(3\times 3\) (\(s=1\)) cho \(\text{RF} = 3 + 2\times 1 = 5\), bằng một tầng \(5\times 5\) nhưng ít tham số hơn (\(2 \times 9C^2 = 18C^2\) so với \(25C^2\)) và thêm 1 lần phi tuyến tính.
+  </li>
+</ul>
+
+<section class="lesson-widget" data-lesson-widget="dl-conv2d-calc">
+  <h3>Mô phỏng tương tác: Tính Shape, Tham số, MACs &amp; Receptive Field Conv2D</h3>
+  <p>Thay đổi kích thước ảnh vuông \(H=W\), kernel \(K\), stride \(S\), padding \(P\), dilation \(D\) và số kênh \((C_{\text{in}}, C_{\text{out}})\) hoặc chuyển chế độ Standard / Depthwise Separable / Dilated để đối chiếu ngay kết quả.</p>
+  <div data-widget-body>
+    <p>Bật JavaScript để dùng bộ tính Conv2D trực tiếp. Các công thức đầy đủ ở mục 3 vẫn dùng để tính tay khi làm bài thi.</p>
+  </div>
+</section>
+
+<h2>4. Code mẫu PyTorch &amp; TensorFlow/Keras</h2>
+<pre><code class="language-python"># PyTorch: mặc định padding=0 ("valid"), bias=True
+import torch, torch.nn as nn
+x = torch.randn(8, 3, 64, 64)                      # (B, C_in, H, W)
+conv = nn.Conv2d(in_channels=3, out_channels=32, kernel_size=3, stride=1, padding=1)
+y = conv(x)                                        # (8, 32, 64, 64)
+
+# TensorFlow / Keras: NHWC, padding="same" tự tính đệm khi strides=1
+import tensorflow as tf
+x_tf = tf.random.normal((8, 64, 64, 3))            # (B, H, W, C_in)
+y_tf = tf.keras.layers.Conv2D(32, kernel_size=3, strides=1, padding="same")(x_tf)</code></pre>
+
+<div class="callout warning">
+  <strong>Bẫy đi thi về tham số Conv2D:</strong> Rất nhiều thí sinh quên nhân \(C_{\text{in}}\) khi đếm tham số (nhầm thành \(C_{\text{out}}\cdot k^2\)), hoặc quên rằng <strong>kích thước ảnh \(H, W\) ảnh hưởng đến MACs và activation memory nhưng KHÔNG nằm trong công thức đếm trọng số</strong> của tầng Conv2D!
+</div>

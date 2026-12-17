@@ -1,0 +1,98 @@
+<h1>Part 8 – Multilayer Perceptron (MLP)</h1>
+<p class="lead">Kiến trúc Feature Transformer + Output Head, công thức truyền thẳng, đếm số tham số tầng FC, các hàm kích hoạt &amp; đạo hàm (Sigmoid, Tanh, ReLU, Leaky ReLU, SiLU), BatchNorm vs LayerNorm và mô phỏng Gradient Flow.</p>
+<p><em>Nguồn: <code>02-foundation/08-MLP.pdf</code> (Slide 1–30)</em></p>
+
+<h2>1. Kiến trúc &amp; Mô hình toán học của MLP (Slide 8–16)</h2>
+<ul>
+  <li><strong>Góc nhìn kiến trúc:</strong> <code>MLP = Feature Transformer (chồng L tầng [FC + Activation]) + Linear/Softmax Head</code>.</li>
+  <li>Nếu \(L = 0\) tầng ẩn → MLP suy biến về đúng mô hình tuyến tính (Linear / Logistic / Softmax Regression).</li>
+  <li><strong>Truyền thẳng từng tầng ẩn</strong> (\(l = 1, \dots, L\), với \(\mathbf{h}^{(0)} = \mathbf{x}\)):
+    <div class="chapter-math">\[ \mathbf{h}^{(l)} = \phi\!\left(\mathbf{W}^{(l)}\mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right), \qquad f(\mathbf{x};\theta) = f^{(L+1)} \circ \phi \circ f^{(L)} \circ \dots \circ \phi \circ f^{(1)}(\mathbf{x}) \]</div>
+  </li>
+  <li><strong>Universal Approximation Theorem (Slide 30):</strong> Với đủ số nơ-ron ẩn và hàm kích hoạt phi tuyến, MLP có thể xấp xỉ bất kỳ hàm liên tục nào trên miền đóng bị chặn — nhưng thực tế vẫn dễ <em>overfit</em> nếu thiếu dữ liệu hoặc regularization.</li>
+</ul>
+
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Kiến trúc MLP: Feature Transformer và Output Head" viewBox="0 0 880 180" style="color:var(--ink);font:15px var(--font-sans)">
+    <defs>
+      <marker id="dl-mlp-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <rect x="135" y="18" width="465" height="122" rx="10" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="367" y="40" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="600">Feature Transformer Φ(x) — L tầng ẩn [FC + Activation]</text>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.8">
+      <rect x="20" y="60" width="82" height="58" rx="8"/>
+      <rect x="155" y="60" width="80" height="58" rx="8"/>
+      <rect x="260" y="60" width="76" height="58" rx="8"/>
+      <rect x="400" y="60" width="80" height="58" rx="8"/>
+      <rect x="505" y="60" width="76" height="58" rx="8"/>
+      <rect x="645" y="60" width="115" height="58" rx="8"/>
+      <rect x="795" y="60" width="70" height="58" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="61" y="94" font-weight="600">x</text>
+      <text x="195" y="94" font-weight="600">FC₁</text>
+      <text x="298" y="94" font-weight="600">ϕ</text>
+      <text x="368" y="94" font-weight="600">…</text>
+      <text x="440" y="94" font-weight="600">FC_L</text>
+      <text x="543" y="94" font-weight="600">ϕ</text>
+      <text x="702" y="84" font-weight="600">Head (FC)</text>
+      <text x="702" y="105" font-size="12">Linear / Softmax</text>
+      <text x="830" y="94" font-weight="600">ŷ / p̂</text>
+    </g>
+    <g stroke="var(--accent)" stroke-width="2" fill="none">
+      <path d="M102 89H151" marker-end="url(#dl-mlp-arr)"/>
+      <path d="M235 89H256" marker-end="url(#dl-mlp-arr)"/>
+      <path d="M336 89H354"/>
+      <path d="M382 89H396" marker-end="url(#dl-mlp-arr)"/>
+      <path d="M480 89H501" marker-end="url(#dl-mlp-arr)"/>
+      <path d="M581 89H641" marker-end="url(#dl-mlp-arr)"/>
+      <path d="M760 89H791" marker-end="url(#dl-mlp-arr)"/>
+    </g>
+    <text x="612" y="80" text-anchor="middle" fill="currentColor" font-size="13">h^(L)</text>
+  </svg>
+  <figcaption>Theo Slide 10–12 (08-MLP): mỗi cặp [FC + ϕ] tạo một tầng biểu diễn phi tuyến; thiếu ϕ thì chồng nhiều FC sẽ sụp về một tầng FC duy nhất.</figcaption>
+</figure>
+
+<h2>2. Tầng Fully Connected (FC) &amp; Đếm tham số (Slide 18–21)</h2>
+<ul>
+  <li>Đầu vào \(\mathbf{x} \in \mathbb{R}^N\) (batch \(\mathbf{X} \in \mathbb{R}^{B \times N}\)), trọng số \(\mathbf{W} \in \mathbb{R}^{M \times N}\), bias \(\mathbf{b} \in \mathbb{R}^M\):
+    <div class="chapter-math">\[ \mathbf{y} = \mathbf{W}\mathbf{x} + \mathbf{b} \in \mathbb{R}^M, \qquad \mathbf{Y} = \mathbf{X}\mathbf{W}^\top + \mathbf{1}\mathbf{b}^\top \in \mathbb{R}^{B \times M} \]</div>
+  </li>
+  <li><strong>Công thức đếm tham số học được (hay ra thi):</strong>
+    <div class="chapter-math">\[ \text{Params}_{\text{FC}}(N \to M) = M \times N \text{ (weights)} + M \text{ (biases)} = M(N + 1) \]</div>
+    (Nếu <code>bias=False</code> thì chỉ còn \(M \times N\).)
+  </li>
+  <li><strong>Vì sao bắt buộc có Activation phi tuyến?</strong> Nếu chồng 2 tầng FC thuần không có \(\phi\): \(\mathbf{W}_2(\mathbf{W}_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 = (\mathbf{W}_2\mathbf{W}_1)\mathbf{x} + (\mathbf{W}_2\mathbf{b}_1 + \mathbf{b}_2)\) → <strong>sụp lại thành đúng 1 phép biến đổi tuyến tính</strong>.</li>
+</ul>
+
+<h2>3. Bảng tổng hợp các hàm kích hoạt (Slide 22–27)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Hàm</th><th scope="col">Công thức \(f(z)\)</th><th scope="col">Đạo hàm \(f'(z)\)</th><th scope="col">Miền giá trị &amp; Vị trí dùng</th><th scope="col">Ưu / Nhược điểm</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Sigmoid</strong></td><td>\(\dfrac{1}{1+e^{-z}}\)</td><td>\(\sigma(z)(1-\sigma(z))\)</td><td>\((0,1)\) · Output nhị phân</td><td>Max \(f'(0)=0.25\), bão hòa khi \(|z|\) lớn → <strong>vanishing gradient</strong>; không zero-centered.</td></tr>
+    <tr><td><strong>Tanh</strong></td><td>\(\dfrac{e^z - e^{-z}}{e^z + e^{-z}}\)</td><td>\(1 - \tanh^2(z)\)</td><td>\((-1,1)\) · Hidden cũ / RNN</td><td>Zero-centered (tốt hơn Sigmoid), nhưng vẫn bão hòa khi \(|z|\) lớn.</td></tr>
+    <tr><td><strong>ReLU</strong></td><td>\(\max(0, z)\)</td><td>\(1\) (\(z&gt;0\)); \(0\) (\(z&lt;0\))</td><td>\([0,\infty)\) · Hidden mặc định</td><td>Nhanh, giảm mạnh vanishing gradient; nhược điểm: <strong>dead neurons</strong> khi \(z&lt;0\).</td></tr>
+    <tr><td><strong>Leaky ReLU</strong></td><td>\(z\) (\(z\ge 0\)); \(\alpha z\) (\(z&lt;0\))</td><td>\(1\) (\(z&gt;0\)); \(\alpha\) (\(z&lt;0\))</td><td>\((-\infty,\infty)\) · Hidden</td><td>Giữ độ dốc nhỏ \(\alpha\) (vd. \(0.01\)) bên âm → tránh dead neurons.</td></tr>
+    <tr><td><strong>SiLU (Swish)</strong></td><td>\(z\sigma(z)\)</td><td>\(\sigma(z) + z\sigma(z)(1-\sigma(z))\)</td><td>\((-0.28,\infty)\) · Hidden hiện đại</td><td>Trơn, không đơn điệu; hiệu quả cao ở ConvNet/Transformer hiện đại.</td></tr>
+    <tr><td><strong>Softmax</strong></td><td>\(\dfrac{e^{z_k}}{\sum_j e^{z_j}}\)</td><td>Jacobian \(\hat{p}_i(\delta_{ij} - \hat{p}_j)\)</td><td>\((0,1)^K\), tổng \(=1\) · Output đa lớp</td><td>Chuẩn hóa vector logits thành phân phối xác suất.</td></tr>
+  </tbody>
+</table>
+
+<section class="lesson-widget" data-lesson-widget="dl-activation-grad">
+  <h3>Mô phỏng tương tác: Activation, Đạo hàm &amp; Suy giảm Gradient qua L tầng</h3>
+  <p>Chọn hàm kích hoạt, kéo đầu vào \(z\) và độ sâu \(L\) để quan sát trực tiếp hiện tượng <em>vanishing gradient</em> (Sigmoid/Tanh) và <em>dead neuron</em> (ReLU khi \(z &lt; 0\)).</p>
+  <div data-widget-body>
+    <p>Bật JavaScript để dùng mô phỏng. Ví dụ chuẩn: tại \(z = 0\), Sigmoid có \(f'(0) = 0.25\); qua 5 tầng \(0.25^5 \approx 9.77 \times 10^{-4}\).</p>
+  </div>
+</section>
+
+<h2>4. Batch Normalization vs Layer Normalization (Slide 28)</h2>
+<div class="chapter-math">\[ \hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \qquad y_i = \gamma \hat{x}_i + \beta \quad (\gamma, \beta \text{ là tham số học được}) \]</div>
+<ul>
+  <li><strong>BatchNorm:</strong> chuẩn hóa từng đặc trưng dọc theo <strong>chiều batch</strong>; thường đặt sau FC/Conv và trước Activation; giúp ổn định huấn luyện, ít phụ thuộc khởi tạo; mạnh cho CNN nhưng phụ thuộc <code>batch_size</code>.</li>
+  <li><strong>LayerNorm:</strong> chuẩn hóa dọc theo <strong>chiều đặc trưng của từng mẫu</strong> → độc lập hoàn toàn với <code>batch_size</code>, tiêu chuẩn cho Transformer &amp; RNN.</li>
+</ul>

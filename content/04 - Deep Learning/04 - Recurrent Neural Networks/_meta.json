@@ -1,0 +1,5 @@
+{
+  "title": "Chương 4 – Recurrent Neural Networks",
+  "order": 4,
+  "description": "Mô hình chuỗi thời gian, 5 mẫu bài toán tuần tự, Vanilla RNN, BPTT, Exploding/Vanishing Gradient, LSTM, GRU, Bidirectional RNN và Seq2Seq."
+}

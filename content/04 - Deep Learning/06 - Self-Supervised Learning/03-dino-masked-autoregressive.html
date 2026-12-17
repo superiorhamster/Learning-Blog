@@ -1,0 +1,90 @@
+<h1>Part 2 – Self-Distillation (DINO) &amp; Masked / Autoregressive SSL</h1>
+<p class="lead">Cách DINO tự chưng cất tri thức không cần mẫu âm nhờ EMA Teacher và cặp kỹ thuật chống sụp đổ biểu diễn (Centering + Sharpening), đối chiếu Next-Token Prediction vs Masked Prediction (BERT / MAE) và bản đồ các mô hình SSL hiện đại (MoCo, BYOL, DINOv2, CLIP, I-JEPA).</p>
+<p><em>Nguồn: <code>06-selfsupervised/Lecture-SelfSupervised-slides.pdf</code> (Slide 45–58) &amp; <code>SelfSupervised-notes.pdf</code> (§7–8).</em></p>
+
+<h2>1. Self-Distillation với DINO (Teacher–Student + EMA)</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Kiến trúc Self-Distillation của DINO giữa Student và EMA Teacher" viewBox="0 0 900 225" style="color:var(--ink);font:13px var(--font-sans)">
+    <defs>
+      <marker id="dl-dino-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6">
+      <rect x="20" y="75" width="90" height="72" rx="8"/>
+      <rect x="150" y="28" width="145" height="58" rx="8"/>
+      <rect x="150" y="138" width="145" height="58" rx="8"/>
+      <rect x="340" y="28" width="180" height="58" rx="8"/>
+      <rect x="340" y="138" width="180" height="58" rx="8"/>
+      <rect x="570" y="28" width="120" height="58" rx="8"/>
+      <rect x="570" y="138" width="120" height="58" rx="8"/>
+      <rect x="735" y="72" width="145" height="80" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="65" y="108" font-weight="600">Ảnh x</text>
+      <text x="65" y="128" font-size="12">không nhãn</text>
+
+      <text x="222" y="54" font-weight="600">Aug t (Global/Local)</text>
+      <text x="222" y="72" font-size="12">view x_i</text>
+
+      <text x="222" y="164" font-weight="600">Aug t′ (Global)</text>
+      <text x="222" y="182" font-size="12">view x_j</text>
+
+      <text x="430" y="54" font-weight="600">Student θ_s</text>
+      <text x="430" y="72" font-size="12">Cập nhật SGD/AdamW</text>
+
+      <text x="430" y="164" font-weight="600">Teacher θ_t (EMA)</text>
+      <text x="430" y="182" font-size="12">Stop-Gradient · không backprop</text>
+
+      <text x="630" y="54" font-weight="600">p_s = softmax(ℓ_s/τ_s)</text>
+      <text x="630" y="164" font-weight="600">p_t = softmax((ℓ_t−c)/τ_t)</text>
+
+      <text x="807" y="106" font-weight="600">Loss CE(p_t, p_s)</text>
+      <text x="807" y="128" font-size="12">Khớp p_s ≈ p_t</text>
+    </g>
+    <g stroke="var(--accent)" stroke-width="1.8" fill="none">
+      <path d="M110 100L146 58" marker-end="url(#dl-dino-arr)"/>
+      <path d="M110 122L146 164" marker-end="url(#dl-dino-arr)"/>
+      <path d="M295 57H336" marker-end="url(#dl-dino-arr)"/>
+      <path d="M295 167H336" marker-end="url(#dl-dino-arr)"/>
+      <path d="M520 57H566" marker-end="url(#dl-dino-arr)"/>
+      <path d="M520 167H566" marker-end="url(#dl-dino-arr)"/>
+      <path d="M690 57L732 95" marker-end="url(#dl-dino-arr)"/>
+      <path d="M690 167L732 128" marker-end="url(#dl-dino-arr)"/>
+      <path d="M430 86V134" stroke-dasharray="5 4" marker-end="url(#dl-dino-arr)"/>
+    </g>
+    <text x="458" y="114" font-size="12" fill="var(--accent)" font-weight="600">EMA (m ≈ 0.996)</text>
+  </svg>
+  <figcaption>DINO cho Student nhìn cả ảnh toàn cục lẫn ảnh cắt nhỏ (multi-crop) để học đoán phân phối mềm của Teacher (chỉ nhìn ảnh cắt toàn cục lớn). Quy mô mở rộng tạo ra DINOv2 rất mạnh khi đóng băng backbone.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Cập nhật EMA Teacher:</strong>
+    <div class="chapter-math">\[ \theta_{\text{teacher}} \leftarrow m\,\theta_{\text{teacher}} + (1 - m)\,\theta_{\text{student}}, \qquad m \approx 0.996 \in (0, 1) \]</div>
+    Vì \(m\) rất gần 1 và không lan truyền ngược qua Teacher, mục tiêu mềm \(p_t\) thay đổi từ từ, ổn định hơn hẳn tự so sánh trực tiếp.
+  </li>
+  <li><strong>Hai cơ chế chống sụp đổ biểu diễn (Collapse Prevention) của DINO:</strong>
+    <ol>
+      <li><strong>Centering (Trừ tâm trượt):</strong> \(c \leftarrow m_c c + (1 - m_c)\mathbb{E}_{\text{batch}}[\ell_t]\), rồi dịch \(\ell_t \leftarrow \ell_t - c\) trước Softmax. Ngăn chặn 1 chiều logit thống trị tuyệt đối mọi ảnh (sụp đổ thành dự đoán hằng số).</li>
+      <li><strong>Sharpening (Làm nhọn phân phối Teacher):</strong> Dùng nhiệt độ Teacher nhỏ \(\tau_t\) trong \(p_t = \operatorname{softmax}(\ell_t / \tau_t)\) để phân phối nhọn sắc, ngăn chặn sụp đổ về phân phối đều (uniform).</li>
+    </ol>
+  </li>
+</ul>
+
+<h2>2. Next-Token Prediction vs Masked Prediction &amp; Bản đồ SSL Hiện đại</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Tiêu chí</th><th scope="col">Next-Token Prediction (Autoregressive)</th><th scope="col">Masked Prediction (MLM / MAE)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Ngữ cảnh được thấy</strong></td><td>Chỉ bên trái (Causal Mask: \(x_{&lt;t}\))</td><td>Hai chiều trên mọi phần không bị che (\(x_{\text{vis}}\))</td></tr>
+    <tr><td><strong>Mục tiêu dự đoán</strong></td><td>Token tương lai \(x_t\) ngay tiếp theo</td><td>Các token bị [MASK] (BERT) hoặc patch ảnh bị che ~75% (MAE)</td></tr>
+    <tr><td><strong>Họ mô hình tiêu biểu</strong></td><td>GPT, Llama, Mistral (LLM sinh văn bản)</td><td>BERT (NLP), MAE (Vision Transformer)</td></tr>
+  </tbody>
+</table>
+
+<p><strong>Hai mở rộng đa phương thức &amp; không gian ẩn cần biết trên bản đồ SSL hiện đại:</strong></p>
+<ul>
+  <li><strong>CLIP (Image–Text Contrastive):</strong> Dùng cùng nguyên lý kéo-đẩy tương phản nhưng trên <em>cặp Ảnh – Văn bản</em> thay vì 2 góc nhìn của cùng 1 ảnh.</li>
+  <li><strong>I-JEPA:</strong> Thay vì tái tạo pixel chi tiết của vùng bị che như MAE, dự đoán trực tiếp <em>vector biểu diễn ngữ nghĩa trong không gian ẩn</em> của vùng bị che.</li>
+</ul>

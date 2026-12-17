@@ -1,4 +1,7 @@
 :root {
+  --notable-note-bg: #FFFFFF;
+  --notable-note-rule: #DEDEDE;
+  --notable-note-ink: #656565;
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: "Source Serif 4", "Noto Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -9,7 +12,7 @@
   --radius-pill: 999px;
 
   --topbar-height: 58px;
-  --sidebar-width: 268px;
+  --sidebar-width: 304px;
   --toc-width: 224px;
   --reading-width: 74ch;
 

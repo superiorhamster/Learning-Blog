@@ -1,0 +1,220 @@
+<h1>Part 4 – Data Indexing &amp; Processing Optimization</h1>
+<p class="lead">Indexing, pruning, data layout và cấu trúc lưu trữ tối ưu ghi.</p>
+<div class="callout note">Tin nhắn chi tiết bị cắt trong bảng Write-optimized Structures (slide 50); phần chi tiết slide 51–56 chưa đọc được.</div>
+<div class="chapter-three">
+<p><strong>Phạm vi:</strong> Slide 37–56, Chapter 3 – Data Engineering (CO5173).</p>
+<p>Đây là một trong những phần quan trọng nhất của chương 3, tập trung vào cách tối ưu hiệu năng truy vấn, lưu trữ và xử lý dữ liệu trên nhiều hệ thống khác nhau, từ Relational Database đến Data Warehouse, Lakehouse và Distributed NoSQL Database.</p>
+<p>Tư tưởng quan trọng nhất của phần này là: <strong>Indexing không đơn giản là tạo chỉ mục để tăng tốc truy vấn, mà là tối ưu toàn bộ workload của hệ thống, cân bằng giữa chi phí đọc, ghi và lưu trữ.</strong></p>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>37–38</td><td>Indexing Fundamentals</td></tr><tr><td>39–40</td><td>Row-oriented Database Indexing</td></tr><tr><td>41–42</td><td>Columnar Database Optimization</td></tr><tr><td>43–44</td><td>Lakehouse Indexing &amp; Data Layout</td></tr><tr><td>45–47</td><td>LSM-tree &amp; RocksDB</td></tr><tr><td>48</td><td>Wide-column NoSQL Indexing</td></tr><tr><td>49</td><td>Document Database Indexing</td></tr><tr><td>50</td><td>Write-optimized Structures</td></tr><tr><td>51</td><td>Read, Write &amp; Space Amplification</td></tr><tr><td>52</td><td>Indexing in Data Pipelines</td></tr><tr><td>53</td><td>Index Selection Framework</td></tr><tr><td>54</td><td>Production Rollout Checklist</td></tr><tr><td>55–56</td><td>References &amp; Summary</td></tr></tbody></table>
+<hr>
+<h2>1. Indexing Fundamentals (Slide 37–38)</h2>
+<h3>1.1. Index là gì?</h3>
+<p>Index là cấu trúc dữ liệu hoặc thông tin metadata hỗ trợ hệ thống thu hẹp phạm vi tìm kiếm dữ liệu, giúp giảm số lượng row, block, file hoặc partition cần đọc.</p>
+<p>Ví dụ, một database có 1.000.000 bản ghi khách hàng. Ta cần tìm khách hàng có <code>customer_id = 50000</code>.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Without Index — Full Table Scan</strong></div><p>Hệ thống phải quét dữ liệu để tìm bản ghi phù hợp.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>With Index — Index Lookup</strong></div><p>Index giúp xác định vị trí hoặc phạm vi dữ liệu cần truy cập.</p></section></div>
+<h3>1.2. Trade-off của Indexing</h3>
+<p>Tạo Index không phải lúc nào cũng làm hệ thống nhanh hơn.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Read Path</strong></div><p>Lợi ích</p><p>Giảm dữ liệu phải quét</p><p>Giảm Disk I/O</p><p>Giảm CPU usage</p><p>Giảm Query Latency</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Write Path</strong></div><p>Chi phí</p><p>Duy trì Index khi ghi</p><p>Tăng WAL và Disk I/O</p><p>Tốn CPU và Memory</p><p>Tăng dung lượng lưu trữ</p></section></div>
+<p>Index giúp giảm công việc khi đọc, nhưng có thể làm tăng công việc khi ghi vì hệ thống phải cập nhật cấu trúc chỉ mục khi dữ liệu thay đổi.</p>
+<p><strong>Indexing narrows the search space:</strong> Index thu hẹp không gian tìm kiếm, nhưng hệ thống vẫn phải định vị, đọc, giải mã, lọc, join và trả về dữ liệu.</p>
+<h3>1.3. Index trong các hệ thống khác nhau</h3>
+<p>Không phải mọi hệ thống dữ liệu đều sử dụng Index theo cùng một cách.</p>
+<table><thead><tr><th scope="col">System</th><th scope="col">Indexing Structures</th><th scope="col">Mục đích</th></tr></thead><tbody><tr><td>Row-oriented OLTP</td><td>B-tree, Hash, GIN, GiST</td><td>Tìm kiếm từng row</td></tr><tr><td>Columnar Warehouse</td><td>Zone Map, Sort Key, Bloom Filter</td><td>Bỏ qua block không cần thiết</td></tr><tr><td>Lakehouse</td><td>Partition, Manifest, File Statistics</td><td>Bỏ qua file và row group</td></tr><tr><td>LSM NoSQL / KV</td><td>Memtable, SSTable, Bloom Filter</td><td>Tối ưu ghi và kiểm soát chi phí đọc</td></tr><tr><td>Document Database</td><td>Compound, Multikey, Text Index</td><td>Tìm kiếm field, array và document</td></tr><tr><td>Wide-column Database</td><td>Partition Key, Clustering Key, SAI</td><td>Định tuyến truy vấn đến partition</td></tr></tbody></table>
+<p>Cần phân biệt Partitioning, Sorting, Clustering và Indexing. Đây là những kỹ thuật có liên quan nhưng không thể thay thế hoàn toàn cho nhau.</p>
+<hr>
+<h2>2. Row-oriented Database Indexing (Slide 39–40)</h2>
+<p>Row-oriented Database thường phù hợp với các hệ thống OLTP, trong đó truy vấn cần tìm kiếm, đọc hoặc cập nhật một số lượng nhỏ bản ghi.</p>
+<p>Ví dụ: PostgreSQL, MySQL.</p>
+<h3>2.1. B-tree Index</h3>
+<div class="callout note">Nguồn mô tả cây B+ tree tìm giá trị 60 nhưng không chứa đủ các node của hình. Giữ phần lý thuyết và SQL; chưa tái tạo cây minh họa gốc.</div>
+<p>B-tree là cấu trúc cây tìm kiếm cân bằng, hỗ trợ truy vấn bằng giá trị bằng nhau, truy vấn khoảng giá trị và truy xuất dữ liệu có thứ tự.</p>
+<p>Sơ đồ cây chỉ mục dạng B+ tree đơn giản hóa, minh họa quá trình tìm kiếm giá trị 60.</p>
+<p>B-tree hỗ trợ tốt các dạng truy vấn:</p>
+<pre><code class="language-sql">WHERE customer_id = 100</code></pre>
+<pre><code class="language-sql">WHERE price BETWEEN 100 AND 500</code></pre>
+<pre><code class="language-sql">ORDER BY created_at DESC</code></pre>
+<p>Việc duy trì B-tree cũng phát sinh chi phí khi dữ liệu được thêm, xóa hoặc cập nhật.</p>
+<h3>2.2. Các loại Index quan trọng</h3>
+<table><thead><tr><th scope="col">Index</th><th scope="col">Mục đích sử dụng</th></tr></thead><tbody><tr><td>B-tree</td><td>Equality, Range, Sorting</td></tr><tr><td>Hash</td><td>Tìm kiếm bằng giá trị bằng nhau</td></tr><tr><td>Composite Index</td><td>Tối ưu truy vấn trên nhiều cột</td></tr><tr><td>Covering Index</td><td>Có đủ dữ liệu cần thiết để giảm truy cập bảng gốc</td></tr><tr><td>Partial Index</td><td>Chỉ lập chỉ mục cho một phần dữ liệu</td></tr><tr><td>GIN</td><td>Array, JSON, Full-text Search</td></tr><tr><td>GiST</td><td>Geometry và các kiểu truy vấn chuyên biệt</td></tr><tr><td>BRIN</td><td>Bảng lớn có dữ liệu tương quan với thứ tự lưu trữ vật lý</td></tr></tbody></table>
+<h3>2.3. Composite Index</h3>
+<p>Composite Index là Index được xây dựng từ nhiều cột.</p>
+<p>Ví dụ trong slide 40:</p>
+<pre><code class="language-sql">SELECT order_id, order_date, total_amount
+FROM orders
+WHERE customer_id = ?
+  AND order_date &gt;= ?
+ORDER BY order_date DESC
+LIMIT 50;</code></pre>
+<p>Index phù hợp:</p>
+<pre><code class="language-sql">CREATE INDEX idx_orders_customer_date
+ON orders (customer_id, order_date DESC);</code></pre>
+<p>Tại sao chọn <code>customer_id</code> trước <code>order_date</code>?</p>
+<h3>Composite Index (customer_id, order_date)</h3>
+<div class="lesson-architecture"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>customer_id</strong></div><p>Thu hẹp theo cột đầu</p></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>order_date</strong></div><p>Khoảng thời gian và thứ tự ngày</p></section></div>
+<p>Hệ thống thu hẹp theo customer_id trước, sau đó tìm theo khoảng thời gian và thứ tự ngày.</p>
+<p>Cần hiểu <strong>Leading-column Rule</strong>: thứ tự cột trong B-tree Composite Index có ảnh hưởng lớn đến khả năng thu hẹp phạm vi tìm kiếm.</p>
+<table><thead><tr><th scope="col">Query Predicate</th><th scope="col">Mức độ phù hợp với Index (A, B)</th></tr></thead><tbody><tr><td><code>WHERE A = 1</code></td><td>Tốt</td></tr><tr><td><code>WHERE A = 1 AND B = 2</code></td><td>Tốt</td></tr><tr><td><code>WHERE A = 1 AND B &gt; 2</code></td><td>Tốt</td></tr><tr><td><code>WHERE B = 2</code></td><td>Thường kém hiệu quả hơn</td></tr></tbody></table>
+<p>Quy tắc này không có nghĩa truy vấn chỉ sử dụng B tuyệt đối không thể dùng Index; điều đó còn phụ thuộc query optimizer và database engine.</p>
+<h3>2.4. Covering Index</h3>
+<p>Slide 39 giới thiệu ví dụ:</p>
+<pre><code class="language-sql">CREATE INDEX idx_orders_customer_date
+ON orders (customer_id, order_date)
+INCLUDE (status, total_amount);</code></pre>
+<p><code>INCLUDE</code> cho phép lưu thêm các cột trong Index nhằm giảm số lần truy cập bảng gốc.</p>
+<p>Trong PostgreSQL, Index-only Scan còn phụ thuộc vào các điều kiện thực thi khác, không chỉ việc Index chứa đủ cột.</p>
+<h3>2.5. Các Anti-pattern cần tránh</h3>
+<table><thead><tr><th scope="col">Anti-pattern</th><th scope="col">Vấn đề</th></tr></thead><tbody><tr><td>Index mọi cột</td><td>Tăng chi phí ghi và lưu trữ</td></tr><tr><td>Low-selectivity Index</td><td>Có thể phải đọc quá nhiều bản ghi</td></tr><tr><td>Redundant Index</td><td>Nhiều Index có chức năng trùng lặp</td></tr><tr><td>Wide Composite Index</td><td>Index lớn, tốn bộ nhớ và chi phí bảo trì</td></tr><tr><td>Không kiểm tra Execution Plan</td><td>Không biết Index có thực sự mang lại lợi ích</td></tr></tbody></table>
+<p>Kiểm tra hiệu năng truy vấn bằng:</p>
+<pre><code class="language-sql">EXPLAIN (ANALYZE, BUFFERS)
+SELECT ...;</code></pre>
+<p>Cần quan sát số row phải kiểm tra so với số row trả về, heap fetches, sort và buffer reads.</p>
+<hr>
+<h2>3. Columnar Database Optimization (Slide 41–42)</h2>
+<h3>3.1. Row-oriented vs Column-oriented Storage</h3>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Row-oriented Storage</strong></div><p>Lưu trữ các giá trị thuộc cùng một row gần nhau.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Column-oriented Storage</strong></div><p>Lưu trữ các giá trị thuộc cùng một column gần nhau.</p></section></div>
+<p>Columnar Database thường được sử dụng cho OLAP và Analytical Workloads, trong đó truy vấn đọc một số cột trên số lượng lớn bản ghi.</p>
+<p>Các hệ thống này thường tối ưu ở cấp block hoặc granule, thay vì tạo con trỏ Index đến từng row như B-tree truyền thống.</p>
+<h3>3.2. Quy trình Data Pruning</h3><p class="lesson-visual-note">Nhãn các bước của hình slide 41 không có trong nguồn đọc. Chưa khôi phục chính xác hình này; các kỹ thuật pruning được trình bày ở các mục sau.</p>
+<p>Sơ đồ quy trình tối ưu truy vấn ở slide 41.</p>
+<h3>3.3. Zone Map / Min-Max Statistics</h3>
+<p>Zone Map lưu thông tin giá trị nhỏ nhất và lớn nhất của từng block dữ liệu.</p>
+<p>Giả sử có năm block chứa dữ liệu giá cổ phiếu.</p>
+<div class="callout note">Nguồn có slider 10–65 nhưng không cung cấp Min/Max của 5 block. Chưa dựng lại mô phỏng hoặc tỷ lệ pruning.</div>
+<p>Block có Min/Max phù hợp vẫn cần được đọc để kiểm tra giá trị thực tế. Dữ liệu trong ví dụ được giả định có thứ tự tốt.</p>
+<h3>3.4. Sort Key</h3>
+<p>Sort Key xác định thứ tự tổ chức dữ liệu vật lý, giúp tăng hiệu quả của Zone Map, Data Pruning và Compression khi thứ tự này phù hợp với các điều kiện lọc thường gặp.</p>
+<p>Ví dụ, nếu thường xuyên truy vấn theo <code>tenant_id</code> và <code>event_time</code>, dữ liệu có thể được sắp xếp theo hai cột này.</p>
+<h3>3.5. ClickHouse Example</h3>
+<p>Slide 42 minh họa:</p>
+<pre><code class="language-sql">CREATE TABLE events (
+    event_time DateTime,
+    tenant_id UInt64,
+    event_type LowCardinality(String),
+    payload String,
+    INDEX ix_event_type event_type
+        TYPE set(100) GRANULARITY 4
+)
+ENGINE = MergeTree
+ORDER BY (tenant_id, event_time);</code></pre>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td>MergeTree</td><td>Storage Engine</td></tr><tr><td>ORDER BY</td><td>Tổ chức dữ liệu theo tenant và thời gian</td></tr><tr><td>set(100)</td><td>Metadata tập giá trị phục vụ bỏ qua granule</td></tr><tr><td>GRANULARITY</td><td>Xác định phạm vi nhóm granule của Skip Index</td></tr></tbody></table>
+<p>Tư tưởng của slide 42: <strong>Primary Key first, Skip Index second.</strong> Ưu tiên tổ chức dữ liệu phù hợp với workload trước, sau đó mới bổ sung Skip Index nếu cần.</p>
+<p>Skip Index không hiệu quả nếu các giá trị phân bố khiến hầu hết granule vẫn phải được đọc.</p>
+<hr>
+<h2>4. Lakehouse Indexing &amp; Data Layout (Slide 43–44)</h2>
+<p>Các Lakehouse như Apache Iceberg và Delta Lake thường không duy trì một B-tree toàn cục trỏ đến từng row trong các file trên Object Storage.</p>
+<p>Thay vào đó, hệ thống sử dụng Metadata, Partitioning, File Statistics và Data Layout để giảm lượng dữ liệu phải đọc.</p>
+<h3>4.1. Kiến trúc Metadata Index</h3><p class="lesson-visual-note">Nguồn chỉ còn chú thích hình, không có tên các tầng metadata của slide 43. Chưa dựng lại cây phân cấp gốc.</p>
+<p>Sơ đồ phân cấp metadata theo slide 43. Mỗi tầng giúp loại bỏ công việc trước khi truy cập tầng tiếp theo.</p>
+<h3>4.2. Partition Pruning</h3>
+<p>Partitioning chia dữ liệu thành nhiều nhóm dựa trên một hoặc nhiều thuộc tính.</p>
+<p>Ví dụ, tổ chức dữ liệu OHLCV theo năm và tháng:</p>
+<div class="lesson-architecture" role="group" aria-label="Partition Pruning từ điều kiện SQL"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>market_data/</strong></div><p>Dữ liệu OHLCV partition theo năm / tháng</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Điều kiện truy vấn</strong></div><p>year = 2025 AND month = 2</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Partition liên quan</strong></div><p>Năm 2025, tháng 2</p></section></div>
+<p>Khi truy vấn dữ liệu tháng 2/2025, hệ thống có thể bỏ qua các partition còn lại nếu điều kiện truy vấn cho phép pruning.</p>
+<pre><code class="language-sql">SELECT *
+FROM market_data
+WHERE year = 2025
+  AND month = 2;</code></pre>
+<p>Không nên partition theo thuộc tính có cardinality quá cao nếu điều đó tạo ra quá nhiều partition nhỏ, gây hiện tượng <strong>Partition Explosion</strong>.</p>
+<h3>4.3. File Statistics và Clustering</h3>
+<table><thead><tr><th scope="col">Kỹ thuật</th><th scope="col">Chức năng</th></tr></thead><tbody><tr><td>Partition Pruning</td><td>Loại bỏ partition không liên quan</td></tr><tr><td>File Statistics</td><td>Dùng Min/Max, Null Count, Record Count để loại bỏ file</td></tr><tr><td>Row-group Statistics</td><td>Bỏ qua các nhóm row trong Parquet</td></tr><tr><td>Clustering</td><td>Đưa các dữ liệu thường được truy vấn cùng nhau đến gần nhau</td></tr><tr><td>Sorting</td><td>Sắp xếp dữ liệu nhằm tăng khả năng pruning</td></tr><tr><td>Compaction</td><td>Hợp nhất nhiều file nhỏ thành các file có kích thước phù hợp</td></tr></tbody></table>
+<h3>4.4. Small-file Problem</h3>
+<p>Nếu dữ liệu được ghi liên tục thành hàng nghìn file nhỏ, hệ thống phải thực hiện nhiều thao tác mở file, đọc metadata và lập kế hoạch truy vấn.</p>
+<div class="lesson-architecture"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Before Compaction</strong></div><p>30 small files</p><p>Compaction</p></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>After Compaction</strong></div><p>3 larger files — minh họa việc tổ chức lại dữ liệu, không làm thay đổi số lượng bản ghi logic.</p></section></div>
+<p>Compaction có thể giúp giảm chi phí đọc file và lập kế hoạch truy vấn, nhưng cũng làm phát sinh chi phí tính toán và ghi lại dữ liệu.</p>
+<h3>4.5. Delta Lake và Apache Iceberg</h3>
+<p>Slide 44 đưa ra hai hướng tối ưu Data Layout.</p>
+<table><thead><tr><th scope="col">Delta Lake</th><th scope="col">Apache Iceberg</th></tr></thead><tbody><tr><td>Liquid Clustering</td><td>Metadata Maintenance</td></tr><tr><td>Tổ chức dữ liệu theo các cột thường truy vấn</td><td>Kiểm tra file và manifest</td></tr><tr><td>Reclustering / OPTIMIZE</td><td>Rewrite Data Files</td></tr><tr><td>Tăng Data Locality</td><td>Rewrite Manifests</td></tr><tr><td>Giảm dữ liệu phải quét</td><td>Expire Snapshots an toàn</td></tr></tbody></table>
+<p>Các chỉ số cần theo dõi gồm Bytes Scanned, Files Opened, Planning Time, Small-file Count, Compaction Cost và Data Freshness.</p>
+<hr>
+<h2>5. Write-optimized Indexing – LSM-tree (Slide 45–47)</h2>
+<p><strong>Đây là phần trọng tâm nhất về cấu trúc lưu trữ tối ưu ghi.</strong></p>
+<h3>5.1. LSM-tree là gì?</h3>
+<p>LSM-tree (Log-Structured Merge-tree) là một họ cấu trúc dữ liệu tối ưu cho workload có tốc độ ghi cao.</p>
+<p>Thay vì cập nhật ngẫu nhiên trực tiếp vào các page trên ổ đĩa, LSM-tree tích lũy dữ liệu trong bộ nhớ rồi ghi thành các file đã được sắp xếp.</p>
+<p>Các hệ thống tiêu biểu trong giáo trình gồm RocksDB, Cassandra, HBase và LevelDB.</p>
+<h3>5.2. Các thành phần của LSM-tree</h3>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Chức năng</th></tr></thead><tbody><tr><td>WAL – Write-Ahead Log</td><td>Ghi log để hỗ trợ phục hồi khi xảy ra sự cố</td></tr><tr><td>Memtable</td><td>Cấu trúc dữ liệu có thể cập nhật trong bộ nhớ</td></tr><tr><td>Immutable Memtable</td><td>Memtable đã ngừng nhận dữ liệu mới và chờ flush</td></tr><tr><td>SSTable</td><td>Sorted String Table – file dữ liệu đã được sắp xếp</td></tr><tr><td>Bloom Filter</td><td>Kiểm tra khả năng một key tồn tại trong file</td></tr><tr><td>Block Index</td><td>Xác định block có khả năng chứa key</td></tr><tr><td>Block Cache</td><td>Cache các block được truy cập</td></tr><tr><td>Compaction</td><td>Hợp nhất và tổ chức lại các SSTable</td></tr></tbody></table>
+<h3>5.3. LSM-tree Write Path</h3>
+<div class="lesson-architecture"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Write Request — PUT(key, value)</strong></div></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>WAL</strong></div><p>Append log on disk</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Memtable</strong></div><p>In-memory updates</p></section></div><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>When full → Immutable Memtable</strong></div></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Flush → L0 — SSTables</strong></div></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Compaction</strong></div></section></div>
+<p>Pipeline ghi dữ liệu được diễn giải từ slide 45–47. Cách tổ chức các level phụ thuộc vào compaction strategy.</p>
+<p>Quy trình hoạt động:</p>
+<ol><li>Write Request được ghi vào WAL và cập nhật Memtable.</li><li>Khi Memtable đạt ngưỡng kích thước, hệ thống chuyển nó thành Immutable Memtable.</li><li>Flush dữ liệu thành SSTable trên ổ đĩa.</li><li>Compaction hợp nhất các SSTable theo chiến lược của storage engine.</li><li>Duy trì các file đã được sắp xếp để phục vụ truy vấn.</li></ol>
+<h3>5.4. Tại sao LSM-tree ghi nhanh?</h3>
+<table><thead><tr><th scope="col">Traditional In-place Update</th><th scope="col">LSM-tree</th></tr></thead><tbody><tr><td>Có thể cập nhật các page ở vị trí ngẫu nhiên</td><td>Tích lũy cập nhật trong Memory</td></tr><tr><td>Phát sinh Random I/O</td><td>Append WAL và Flush tuần tự</td></tr><tr><td>Tổ chức dữ liệu ngay khi cập nhật</td><td>Trì hoãn việc hợp nhất và tổ chức lại</td></tr></tbody></table>
+<p>Điểm quan trọng: LSM-tree không loại bỏ chi phí tổ chức dữ liệu mà <strong>chuyển một phần chi phí ghi sang hoạt động Compaction về sau</strong>.</p>
+<h3>5.5. Compaction</h3>
+<p>Giả sử tồn tại hai SSTable:</p>
+<div class="callout note">Nguồn có nhãn SSTable A (cũ), SSTable B (mới) và Merged Live Data nhưng không cung cấp các key/value. Chưa dựng lại bảng kết quả compaction.</div>
+<p>Ví dụ logic đơn giản hóa. Tombstone và các phiên bản cũ chỉ được loại bỏ vật lý khi thỏa mãn điều kiện an toàn của storage engine.</p>
+<p>Compaction giúp hợp nhất dữ liệu, giảm các phiên bản cũ và giảm số lượng file cần kiểm tra. Tuy nhiên, việc đọc và ghi lại SSTable làm tăng Write Amplification.</p>
+<h3>5.6. LSM-tree Read Path</h3>
+<p>Khi truy vấn một key, hệ thống có thể phải kiểm tra nhiều vị trí.</p>
+<div class="lesson-architecture"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>GET(key)</strong></div></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Memtable / Immutable Memtable</strong></div></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Nếu cần kiểm tra trên disk</strong></div><p>Block Index / Block Cache</p></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Return Latest Visible Value</strong></div></section></div>
+<p>Read Path minh họa: sử dụng metadata và filter để giảm số file hoặc block phải kiểm tra.</p>
+<h3>5.7. Bloom Filter</h3>
+<p>Bloom Filter là cấu trúc dữ liệu xác suất hỗ trợ Membership Testing – kiểm tra một phần tử có khả năng tồn tại trong một tập hợp hay không.</p>
+<p>Bloom Filter chỉ trả lời hai khả năng:</p>
+<table><thead><tr><th scope="col">Kết quả</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Definitely Absent</td><td>Chắc chắn không tồn tại</td></tr><tr><td>Maybe Present</td><td>Có khả năng tồn tại, cần kiểm tra tiếp</td></tr></tbody></table>
+<h3>Bloom Filter Illustration</h3><div class="lesson-bitset" role="group" aria-label="Các bit suy ra trực tiếp từ ví dụ"><p><strong>Các vị trí bit được nêu trong nguồn</strong></p><dl><div><dt>1</dt><dd>1</dd></div><div><dt>2</dt><dd>0</dd></div><div><dt>3</dt><dd>1</dd></div><div><dt>7</dt><dd>1</dd></div></dl><p>Key X kiểm tra [1, 3, 7]: Maybe present.<br>Key Y kiểm tra [1, 2, 7]: bit 2 = 0 → Definitely absent.</p></div><p class="lesson-visual-note">Chỉ hiển thị các vị trí có giá trị được xác định trong ví dụ; không bổ sung những bit còn thiếu của hình gốc.</p>
+<p>Giả sử các key đã được ánh xạ qua những hàm hash vào một Bit Array.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Key X → positions [1, 3, 7]</strong></div><p>Tất cả các bit đều bằng 1.</p><p>Maybe present</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Key Y → positions [1, 2, 7]</strong></div><p>Bit tại vị trí 2 bằng 0.</p><p>Definitely absent</p></section></div>
+<p>Bloom Filter có thể xuất hiện <strong>False Positive</strong>: báo rằng key có khả năng tồn tại trong khi thực tế không tồn tại.</p>
+<p>Bloom Filter chuẩn được xây dựng và duy trì đúng không có False Negative đối với các phần tử đã được thêm vào.</p>
+<p>Bloom Filter không trả về bản ghi, không thay thế Index và không loại bỏ hoàn toàn việc kiểm tra file. Vai trò chính là giúp hệ thống tránh những lần đọc chắc chắn không cần thiết.</p>
+<h3>5.8. RocksDB Optimization</h3>
+<p>Slide 47 sử dụng RocksDB làm ví dụ về cấu hình và theo dõi hiệu năng LSM-tree.</p>
+<table><thead><tr><th scope="col">Configuration</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td><code>write_buffer_size</code></td><td>Ngưỡng kích thước Memtable</td></tr><tr><td><code>max_write_buffer_number</code></td><td>Số lượng Memtable được phép duy trì</td></tr><tr><td><code>compression</code></td><td>Cân bằng kích thước SSTable và CPU</td></tr><tr><td><code>max_background_jobs</code></td><td>Năng lực thực hiện Flush và Compaction</td></tr><tr><td>Bloom Filter Policy</td><td>Tối ưu kiểm tra key trong SSTable</td></tr></tbody></table>
+<p>Các Production Metrics quan trọng:</p>
+<table><thead><tr><th scope="col">Metric</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Write Stall Time</td><td>Thời gian hoạt động ghi bị đình trệ</td></tr><tr><td>Compaction Backlog</td><td>Khối lượng dữ liệu đang chờ Compaction</td></tr><tr><td>Block Cache Hit Rate</td><td>Tỷ lệ truy cập được phục vụ từ Cache</td></tr><tr><td>Bloom Filter Behavior</td><td>Hiệu quả loại bỏ file không liên quan</td></tr><tr><td>Memtable Memory</td><td>Bộ nhớ sử dụng bởi Memtable</td></tr><tr><td>p50/p95/p99 Latency</td><td>Phân vị độ trễ truy vấn</td></tr></tbody></table>
+<p><strong>Điểm cần nhớ:</strong> Throughput ghi cao trong thời gian ngắn chưa chắc chứng minh hệ thống có hiệu năng tốt. Nếu Compaction không theo kịp tốc độ ghi, hệ thống có thể bị tăng độ trễ và dung lượng lưu trữ về sau.</p>
+<hr>
+<h2>6. Wide-column NoSQL Indexing (Slide 48)</h2>
+<p>Trong Distributed Wide-column Database, việc định tuyến truy vấn đến đúng Partition thường quan trọng hơn việc bổ sung Secondary Index.</p>
+<h3>6.1. Partition Key và Clustering Key</h3>
+<p>Ví dụ Cassandra trong slide 48:</p>
+<pre><code class="language-sql">PRIMARY KEY (
+    (tenant_id, day),
+    event_time,
+    event_id
+)</code></pre>
+<p>Trong đó:</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td><code>tenant_id</code>, <code>day</code></td><td>Composite Partition Key</td></tr><tr><td><code>event_time</code>, <code>event_id</code></td><td>Clustering Columns</td></tr></tbody></table>
+<div class="lesson-architecture" role="group" aria-label="Partition Key và Clustering Key"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Query</strong></div><p>tenant_id = 101 AND day = &#x27;2026-12-15&#x27;</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Partition Key Routing</strong></div><p>tenant_id + day</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Partition phù hợp</strong></div><p>Clustering Columns: event_time, event_id</p></section></div>
+
+<p>Partition Key xác định partition; Clustering Columns xác định thứ tự dữ liệu bên trong partition.</p>
+<h3>6.2. Các vấn đề cần tránh</h3>
+<table><thead><tr><th scope="col">Problem</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Hot Partition</td><td>Quá nhiều truy vấn hoặc hoạt động ghi tập trung vào một partition</td></tr><tr><td>Huge Partition</td><td>Một partition chứa quá nhiều dữ liệu</td></tr><tr><td>Query Fan-out</td><td>Truy vấn phải liên hệ với nhiều partition hoặc node</td></tr><tr><td>Poor Data Locality</td><td>Dữ liệu cần xử lý cùng nhau nằm phân tán</td></tr></tbody></table>
+<h3>6.3. Cassandra và HBase</h3>
+<table><thead><tr><th scope="col">Cassandra</th><th scope="col">HBase</th></tr></thead><tbody><tr><td>Partition Key định tuyến dữ liệu</td><td>Row Key xác định thứ tự truy cập</td></tr><tr><td>Clustering Columns sắp xếp row</td><td>Row Key được sắp xếp theo thứ tự từ điển</td></tr><tr><td>SAI hỗ trợ lập chỉ mục trên các cột phù hợp</td><td>HFile Index hỗ trợ tìm kiếm block</td></tr><tr><td>Index information gắn với SSTable</td><td>Bloom Filter giảm việc đọc không cần thiết</td></tr></tbody></table>
+<p><strong>Design Principle:</strong> Thiết kế Primary Key dựa trên Access Pattern, không chỉ dựa trên cấu trúc logic của dữ liệu.</p>
+<hr>
+<h2>7. Document Database Indexing (Slide 49)</h2>
+<p>Document Database có schema linh hoạt nhưng vẫn cần thiết kế Index phù hợp với workload.</p>
+<h3>7.1. Các loại Index trong MongoDB</h3>
+<table><thead><tr><th scope="col">Index</th><th scope="col">Chức năng</th></tr></thead><tbody><tr><td>Compound Index</td><td>Index trên nhiều field</td></tr><tr><td>Multikey Index</td><td>Index các giá trị trong array</td></tr><tr><td>Wildcard Index</td><td>Index các field linh hoạt</td></tr><tr><td>Partial Index</td><td>Index một tập con document</td></tr><tr><td>TTL Index</td><td>Hỗ trợ tự động hết hạn document</td></tr><tr><td>Text Index</td><td>Tìm kiếm văn bản</td></tr><tr><td>Geospatial Index</td><td>Truy vấn dữ liệu không gian địa lý</td></tr></tbody></table>
+<h3>7.2. Ví dụ Compound Index</h3>
+<pre><code class="language-javascript">db.orders.createIndex({
+    tenantId: 1,
+    createdAt: -1
+})</code></pre>
+<p>Phù hợp với những truy vấn lọc theo <code>tenantId</code> và truy xuất dữ liệu theo thứ tự thời gian.</p>
+<h3>7.3. Ví dụ Partial Index</h3>
+<pre><code class="language-javascript">db.orders.createIndex(
+    { status: 1, createdAt: -1 },
+    {
+        partialFilterExpression: {
+            status: &quot;OPEN&quot;
+        }
+    }
+)</code></pre>
+<p>Index này chỉ chứa những document có <code>status = &quot;OPEN&quot;</code>.</p>
+<h3>Collection Documents</h3>
+<div class="lesson-architecture" role="group" aria-label="Partial Index trong MongoDB"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Collection Documents</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Điều kiện Partial Index</strong></div><p>status = &quot;OPEN&quot;</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Partial Index</strong></div><p>Chỉ chứa document thỏa điều kiện</p></section></div>
+<p>Partial Index giúp giảm kích thước và chi phí bảo trì so với Index toàn bộ collection, nếu phù hợp với điều kiện truy vấn.</p>
+<p>Slide 49 nhấn mạnh rằng mỗi field được lập Index đều có thể làm tăng chi phí Mutation (Insert, Update, Delete).</p>
+<hr>
+<h2>8. Write-optimized Structures (Slide 50)</h2>
+<p>Các cấu trúc tối ưu ghi được tổng hợp như sau:</p>
+<table><thead><tr><th scope="col">Structure</th><th scope="col">Benefit</th><th scope="col">Trade-off</th></tr></thead><tbody><tr><td>LSM-tree + SSTable</td><td>High Write Throughput</td><td>Compaction, Read Amplification</td></tr><tr><td>Memtable + WAL</td><td>Hấp thụ lượng ghi lớn, phục hồi dữ liệu</td><td>Memory Pressure, Flush Backlog</td></tr><tr><td>Bloom Filter</td><td>Giảm các lần đọc không cần thiết</td><td>False Positive, Memory Cost</td></tr></tbody></table>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ae42-44e8-83ec-aa23-bb3203a7a14d" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Một số nội dung widget, flashcard hoặc bảng không có trong bản đọc; các giới hạn được ghi ngay tại mục liên quan.</p>
+</div>

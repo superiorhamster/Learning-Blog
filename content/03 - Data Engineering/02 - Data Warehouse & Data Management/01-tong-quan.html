@@ -1,0 +1,335 @@
+<h1>Tổng quan Chương 2 – Data Warehouse &amp; Data Management</h1>
+<p class="lead">Lộ trình 10 phần về kho dữ liệu, kiến trúc quản lý dữ liệu, mô hình đa chiều và data pipeline.</p>
+<div class="callout note"><strong>Phạm vi nội dung:</strong> Các sơ đồ và mô phỏng đã được dựng lại từ nội dung chat đọc được. Quiz và một số dữ liệu widget gốc chưa có đầy đủ trong nguồn; phần thiếu được ghi chú ở bài liên quan. Review hiện có lời giải câu 1–7.</div>
+<style>
+.chapter-two figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-two .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-two .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-two">
+<p><strong>Môn học:</strong> Data Engineering – CO5173</p>
+<p><strong>Tài liệu:</strong> 160 slides.</p>
+<p>Nếu Chapter 1 tập trung vào thiết kế cơ sở dữ liệu phục vụ hoạt động của ứng dụng, thì Chapter 2 tập trung vào việc <strong>tích hợp, tổ chức, lưu trữ và xử lý dữ liệu từ nhiều nguồn để phục vụ phân tích và hỗ trợ ra quyết định.</strong></p>
+<p>Chương này đặc biệt quan trọng đối với Data Engineer vì đề cập đến cả thiết kế kho dữ liệu truyền thống lẫn kiến trúc quản lý dữ liệu hiện đại.</p>
+<h2>1. Phân chia nội dung chương</h2>
+<p>Tôi chia chương thành 10 phần để thuận tiện cho việc học. Mức độ ưu tiên được đánh giá dựa trên nội dung và các câu hỏi Review cuối chương, không phải thang điểm chính thức của giảng viên.</p>
+<table><thead><tr><th scope="col">Part</th><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Ưu tiên</th></tr></thead><tbody>
+<tr><td>1</td><td>Data Management &amp; Data Warehouse Fundamentals</td><td>4–26</td><td>Cao</td></tr>
+<tr><td>2</td><td>Modern Data Management Architectures</td><td>27–41</td><td>Rất cao</td></tr>
+<tr><td>3</td><td>Data Warehouse Architecture</td><td>42–50</td><td>Cao</td></tr>
+<tr><td>4</td><td>Dimensional Modeling &amp; Star Schema</td><td>51–68</td><td>Rất cao</td></tr>
+<tr><td>5</td><td>Inmon &amp; Kimball Approaches</td><td>69–99</td><td>Rất cao</td></tr>
+<tr><td>6</td><td>Slowly Changing Dimensions (SCD)</td><td>100–113</td><td>Rất cao</td></tr>
+<tr><td>7</td><td>OLAP &amp; Multidimensional Analysis</td><td>114–121</td><td>Rất cao</td></tr>
+<tr><td>8</td><td>Data Mining &amp; Knowledge Discovery</td><td>122–126</td><td>Trung bình</td></tr>
+<tr><td>9</td><td>Data Pipeline &amp; Data Integration</td><td>127–143</td><td>Rất cao</td></tr>
+<tr><td>10</td><td>Related Technologies</td><td>144–151</td><td>Trung bình</td></tr>
+<tr><td></td><td>Summary, Case Study &amp; Review</td><td>152–160</td><td>Rất cao</td></tr>
+</tbody></table>
+<h2>2. Bức tranh tổng thể của chương</h2>
+<ol class="lesson-flow" aria-label="2. Bức tranh">
+<li><div class="lesson-flow-step"><strong>Data Sources</strong><p>Databases · APIs · Files · IoT · Applications</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Ingestion &amp; Integration</strong><p>ETL · ELT · Batch · Streaming · Data Cleaning</p>
+<p>Data Storage Architecture</p>
+<p>Data Mesh: tổ chức quyền sở hữu dữ liệu</p>
+<p>Data Fabric: kết nối và tích hợp dữ liệu phân tán</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Modeling</strong><p>Fact · Dimension · Star Schema · SCD</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Business Decision Making</strong><p>Biến dữ liệu thành thông tin hỗ trợ ra quyết định</p></div>
+</li>
+</ol>
+<p>Đây là sơ đồ tổng hợp các chủ đề trong chương; Data Modeling là hoạt động thiết kế, không nhất thiết là một bước xử lý vật lý diễn ra sau lưu trữ.</p>
+<h2>3. Tóm tắt chi tiết từng phần</h2>
+<h3>Part 1. Data Management &amp; Data Warehouse Fundamentals</h3>
+<p><em>Slide 4–26</em></p>
+<p><strong>Data Management</strong> là quá trình thu thập, lưu trữ và sử dụng dữ liệu một cách an toàn, hiệu quả và tối ưu chi phí.</p>
+<p><strong>Data Warehouse (DW)</strong> là kho dữ liệu tích hợp từ nhiều nguồn, phục vụ phân tích và hỗ trợ ra quyết định.</p>
+<p>Theo định nghĩa của Inmon, Data Warehouse có bốn đặc tính:</p>
+<table><thead><tr><th scope="col">Đặc tính</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Subject-oriented</td><td>Tổ chức dữ liệu theo chủ đề</td></tr>
+<tr><td>Integrated</td><td>Tích hợp và thống nhất dữ liệu từ nhiều nguồn</td></tr>
+<tr><td>Time-variant</td><td>Lưu trữ dữ liệu lịch sử theo thời gian</td></tr>
+<tr><td>Non-updatable</td><td>Chủ yếu đọc và nạp dữ liệu, không chỉnh sửa như hệ thống giao dịch</td></tr>
+</tbody></table>
+<p>Các khái niệm khác cần học:</p>
+<ul>
+<li><strong>Primitive Data:</strong> Dữ liệu chi tiết phục vụ hoạt động hằng ngày.</li>
+<li><strong>Derived Data:</strong> Dữ liệu được tính toán hoặc tổng hợp.</li>
+<li><strong>Metadata:</strong> Dữ liệu mô tả dữ liệu, hỗ trợ tích hợp và chuyển đổi dữ liệu.</li>
+<li><strong>Data Governance:</strong> Quản trị dữ liệu.</li>
+<li><strong>Data Granularity:</strong> Mức độ chi tiết của dữ liệu.</li>
+<li><strong>Dual Levels of Granularity:</strong> Lưu trữ dữ liệu ở nhiều mức độ chi tiết.</li>
+</ul>
+<p><strong>Grain</strong> cho biết mỗi dòng đại diện cho điều gì. Từ mịn đến thô, một dòng có thể là một giao dịch, tổng doanh thu một ngày hoặc tổng doanh thu một tháng.</p>
+<p>Dữ liệu càng chi tiết thì càng tốn dung lượng nhưng càng linh hoạt khi phân tích.</p>
+<hr>
+<h3>Part 2. Modern Data Management Architectures</h3>
+<p><em>Slide 27–41</em></p>
+<p>Phần này giúp hiểu và phân biệt 5 kiến trúc quản lý dữ liệu.</p>
+<p><strong>Data Warehouse</strong></p>
+<p>Lưu trữ dữ liệu đã được tổ chức, tích hợp và xử lý để phục vụ BI, SQL Analytics và Decision Support.</p>
+<hr>
+<p><strong>Data Lake</strong></p>
+<p>Lưu trữ dữ liệu đa dạng, bao gồm structured, semi-structured, textual và unstructured data. Hạn chế của mô hình truyền thống là quản trị và chất lượng dữ liệu.</p>
+<hr>
+<p><strong>Data Lakehouse</strong></p>
+<p>Kết hợp lưu trữ chi phí thấp, định dạng mở của Data Lake với ACID, versioning, indexing và query optimization của Data Warehouse.</p>
+<hr>
+<p><strong>Data Mesh</strong></p>
+<p>Phân quyền sở hữu dữ liệu theo các business domain. Mỗi đội ngũ phát triển và cung cấp Data Products.</p>
+<hr>
+<p><strong>Data Fabric</strong></p>
+<p>Kết nối dữ liệu phân tán thông qua metadata, automation, governance và data integration để tạo trải nghiệm truy cập thống nhất.</p>
+<p>Bảng so sánh theo nội dung slide 32:</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Warehouse</th><th scope="col">Lake</th><th scope="col">Lakehouse</th></tr></thead><tbody>
+<tr><td>Dữ liệu</td><td>Chủ yếu structured</td><td>Mọi loại</td><td>Mọi loại</td></tr>
+<tr><td>ACID</td><td>Có</td><td>Hạn chế ở mô hình truyền thống</td><td>Có</td></tr>
+<tr><td>Governance</td><td>Mạnh</td><td>Hạn chế</td><td>Mạnh</td></tr>
+<tr><td>Chi phí mở rộng</td><td>Có thể cao</td><td>Thấp</td><td>Thấp</td></tr>
+<tr><td>BI/Analytics</td><td>Tốt</td><td>Hạn chế</td><td>Tốt</td></tr>
+<tr><td>Machine Learning</td><td>Hạn chế hơn</td><td>Phù hợp</td><td>Phù hợp</td></tr>
+</tbody></table>
+<p><strong>Quan trọng:</strong> Data Mesh và Data Fabric không nhất thiết thay thế Warehouse hay Lakehouse. Chúng giải quyết những vấn đề kiến trúc khác nhau và có thể kết hợp với nhau.</p>
+<hr>
+<h3>Part 3. Data Warehouse Architecture</h3>
+<p><em>Slide 42–50</em></p>
+<p>Cần hiểu 4 loại kiến trúc Data Warehouse được trình bày trong giáo trình.</p>
+<p><strong>1. Two-level Architecture</strong></p>
+<p>Dữ liệu được ETL định kỳ vào kho tập trung.</p>
+<hr>
+<p><strong>2. Independent Data Mart Architecture</strong></p>
+<p>Mỗi Data Mart có ETL riêng; khó đảm bảo tính nhất quán toàn doanh nghiệp.</p>
+<hr>
+<p><strong>3. Dependent Data Mart Architecture</strong></p>
+<p>Data Mart lấy dữ liệu từ Enterprise Data Warehouse (EDW).</p>
+<hr>
+<p><strong>4. Logical Data Mart &amp; Active Data Warehouse</strong></p>
+<p>Data Mart là logical view thay vì cơ sở dữ liệu riêng; hỗ trợ xử lý gần thời gian thực.</p>
+<p>Các thuật ngữ cần nhớ: Data Staging Area, Data Mart, Enterprise Data Warehouse (EDW), Operational Data Store (ODS), Active Data Warehouse.</p>
+<hr>
+<h3>Part 4. Dimensional Modeling &amp; Star Schema</h3>
+<p><em>Slide 51–68</em></p>
+<p>Đây là một trong những phần quan trọng nhất của chương, đặc biệt đối với bài tập thiết kế.</p>
+<p>Thay vì tập trung vào Normalization như Chapter 1, Dimensional Modeling tập trung vào khả năng phân tích dữ liệu.</p>
+<p><strong>Star Schema</strong> gồm hai thành phần chính:</p>
+<div class="lesson-star" role="group" aria-label="Star Schema: Fact và Dimension">
+<section class="lesson-panel lesson-star-fact"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Fact Table</strong></div><p>Foreign Keys</p><p>Measures</p></section>
+<section class="lesson-panel lesson-star-north"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Product</strong></div><p>What?</p></section>
+<section class="lesson-panel lesson-star-west"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Time</strong></div><p>When?</p></section>
+<section class="lesson-panel lesson-star-east"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Store</strong></div><p>Where?</p></section>
+</div><p class="lesson-visual-note">Dimension → Fact: quan hệ 1:N, liên kết khóa PK → FK.</p>
+
+<p>Fact Table</p>
+<p>Dimension Table</p>
+<p><strong>Fact Table:</strong> Chứa dữ liệu sự kiện, khóa ngoại và các giá trị đo lường (measures).</p>
+<p><strong>Dimension Table:</strong> Chứa thông tin mô tả đối tượng và các chiều phân tích.</p>
+<p>Phân loại Measure:</p>
+<table><thead><tr><th scope="col">Loại</th><th scope="col">Đặc điểm</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Additive</td><td>Cộng được theo mọi dimension</td><td>Doanh thu</td></tr>
+<tr><td>Semi-additive</td><td>Chỉ cộng được theo một số dimension</td><td>Số dư tài khoản</td></tr>
+<tr><td>Non-additive</td><td>Không thể cộng trực tiếp</td><td>Tỷ suất lợi nhuận</td></tr>
+</tbody></table>
+<p>Các biến thể của Star Schema:</p>
+<ul>
+<li><strong>Multiple Fact Tables:</strong> Nhiều bảng fact cho nhiều nghiệp vụ.</li>
+<li><strong>Factless Fact Table:</strong> Không có numeric measure, dùng để ghi nhận sự kiện hoặc phạm vi sự kiện có thể xảy ra.</li>
+<li><strong>Snowflake Schema:</strong> Chuẩn hóa các dimension thành nhiều bảng liên quan.</li>
+</ul>
+<p>Star Schema</p>
+<p>Ít JOIN, dễ truy vấn</p>
+<p>Snowflake Schema</p>
+<p>Giảm dư thừa, nhiều JOIN</p>
+<p>Cần biết cách chuyển từ ER Model của operational database sang mô hình đa chiều của Data Warehouse.</p>
+<hr>
+<h3>Part 5. Inmon &amp; Kimball Approaches</h3>
+<p><em>Slide 69–99</em></p>
+<p>Giáo trình đề cập đến 4 phương pháp xây dựng Data Warehouse: Top-down, Bottom-up, Hybrid và Federated. Trong đó tập trung chủ yếu vào Inmon và Kimball.</p>
+<div class="lesson-panel-grid" role="group" aria-label="Part 5.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Inmon — Top-down</strong></div><p>Xây dựng kho dữ liệu toàn doanh nghiệp trước, sau đó xây Data Marts.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Kimball — Bottom-up</strong></div><p>Xây dựng Data Marts theo nghiệp vụ và tích hợp thông qua các dimension thống nhất.</p></section>
+</div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Inmon</th><th scope="col">Kimball</th></tr></thead><tbody>
+<tr><td>Phương pháp</td><td>Top-down</td><td>Bottom-up</td></tr>
+<tr><td>Trọng tâm</td><td>Subject/Data-oriented</td><td>Business process-oriented</td></tr>
+<tr><td>Modeling</td><td>ER Modeling</td><td>Dimensional Modeling</td></tr>
+<tr><td>Độ phức tạp</td><td>Cao hơn</td><td>Thấp hơn</td></tr>
+<tr><td>Đối tượng trọng tâm</td><td>IT Professionals</td><td>Business Users</td></tr>
+<tr><td>Khả năng truy cập của end-user</td><td>Thấp hơn</td><td>Cao hơn</td></tr>
+</tbody></table>
+<p><strong>Quan trọng nhất: Four-Step Dimensional Design Process của Kimball (slide 84–88).</strong></p>
+<ol class="lesson-numbered-steps" start="1">
+<li><strong>Select the Business Process</strong><p>Xác định nghiệp vụ cần phân tích.</p></li>
+<li><strong>Declare the Grain</strong><p>Xác định chính xác một dòng trong Fact Table đại diện cho điều gì.</p></li><li><strong>Choose the Dimensions</strong><p>Xác định các chiều phân tích phù hợp với Grain.</p></li><li><strong>Identify the Numeric Facts</strong></li></ol>
+<p>Xác định các giá trị cần đo lường.</p>
+<p>Cả Inmon và Kimball đều nhấn mạnh việc xây dựng Data Warehouse theo quá trình lặp và phát triển từng phần.</p>
+<hr>
+<h3>Part 6. Slowly Changing Dimensions (SCD)</h3>
+<p><em>Slide 100–113</em></p>
+<p>SCD giải quyết vấn đề các thuộc tính trong Dimension Table thay đổi theo thời gian.</p>
+<p>Ví dụ: Một khách hàng chuyển địa chỉ từ TP.HCM sang Hà Nội. Làm thế nào để phân tích chính xác các giao dịch trong quá khứ?</p>
+<table><thead><tr><th scope="col">SCD Type</th><th scope="col">Phương pháp</th></tr></thead><tbody>
+<tr><td>Type 0</td><td>Giữ nguyên giá trị ban đầu</td></tr>
+<tr><td>Type 1</td><td>Ghi đè giá trị cũ</td></tr>
+<tr><td>Type 2</td><td>Thêm dòng mới</td></tr>
+<tr><td>Type 3</td><td>Thêm thuộc tính/cột mới</td></tr>
+<tr><td>Type 4</td><td>Thêm Mini-dimension</td></tr>
+<tr><td>Type 5</td><td>Mini-dimension + Type 1 Outrigger</td></tr>
+<tr><td>Type 6</td><td>Thêm thuộc tính Type 1 vào Type 2 Dimension</td></tr>
+<tr><td>Type 7</td><td>Cung cấp cả góc nhìn Type 1 và Type 2</td></tr>
+</tbody></table>
+<p>Cần ưu tiên học kỹ Type 0–3 trước, đặc biệt là <strong>Type 2, Surrogate Key, Natural Key và quản lý lịch sử dữ liệu</strong>. Sau đó học các biến thể Type 4–7.</p>
+<p>Slide 113 có bảng tổng hợp toàn bộ SCD rất phù hợp để ôn tập.</p>
+<section class="lesson-widget" data-lesson-widget="scd" data-example="customer"><h3>So sánh SCD Type 0–3</h3><p>Khách hàng C001 chuyển từ TP.HCM sang Hà Nội.</p><div data-widget-body><p>Cần bật JavaScript để dùng mô phỏng này. Phần lý thuyết và dữ liệu gốc vẫn có trong bài.</p></div></section>
+
+<hr>
+<h3>Part 7. OLAP &amp; Multidimensional Analysis</h3>
+<p><em>Slide 114–121</em></p>
+<p>Phân biệt hai hệ thống:</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">OLTP</th><th scope="col">OLAP</th></tr></thead><tbody>
+<tr><td>Tên đầy đủ</td><td>Online Transaction Processing</td><td>Online Analytical Processing</td></tr>
+<tr><td>Mục đích</td><td>Vận hành nghiệp vụ</td><td>Phân tích nghiệp vụ</td></tr>
+<tr><td>Dữ liệu</td><td>Hiện tại, chi tiết</td><td>Lịch sử, tích hợp</td></tr>
+<tr><td>Truy vấn</td><td>Đơn giản, lặp lại</td><td>Phức tạp, ad-hoc</td></tr>
+<tr><td>Thao tác</td><td>INSERT, UPDATE, DELETE, READ</td><td>Chủ yếu READ, Aggregate</td></tr>
+<tr><td>Mô hình</td><td>ER Model</td><td>Multidimensional Model</td></tr>
+<tr><td>Người sử dụng</td><td>Nhân viên, ứng dụng</td><td>Manager, Analyst</td></tr>
+</tbody></table>
+<p><strong>Data Cube</strong> là cách biểu diễn dữ liệu trong không gian đa chiều.</p>
+<p>Data Cube gồm 3 dimensions: Product, Time, Store và measure là doanh thu.</p>
+<p><strong>7 phép toán OLAP cần nắm:</strong></p>
+<table><thead><tr><th scope="col">Operation</th><th scope="col">Ý nghĩa</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Roll-up</td><td>Tổng hợp lên cấp cao hơn</td><td>Ngày → Tháng</td></tr>
+<tr><td>Drill-down</td><td>Đi sâu vào chi tiết</td><td>Năm → Quý → Tháng</td></tr>
+<tr><td>Slice</td><td>Lựa chọn theo một dimension</td><td>Doanh thu năm 2025</td></tr>
+<tr><td>Dice</td><td>Lựa chọn theo nhiều dimension</td><td>Năm 2025, TP.HCM, Laptop</td></tr>
+<tr><td>Pivot</td><td>Xoay các trục phân tích</td><td>Đổi hàng thành cột</td></tr>
+<tr><td>Drill-across</td><td>Phân tích nhiều cube</td><td>Kết hợp Sales và Inventory</td></tr>
+<tr><td>Drill-through</td><td>Truy xuất về dữ liệu nguồn</td><td>Xem giao dịch gốc</td></tr>
+</tbody></table>
+<p>Ngoài ra cần nhận biết ROLAP (Relational OLAP), MOLAP (Multidimensional OLAP) và HOLAP (Hybrid OLAP).</p>
+<p>Đọc kỹ hình minh họa tại slide 119.</p>
+<hr>
+<h3>Part 8. Data Mining &amp; Knowledge Discovery</h3>
+<p><em>Slide 122–126</em></p>
+<p>Data Warehouse không chỉ phục vụ báo cáo mà còn là nguồn dữ liệu cho Data Mining và Machine Learning.</p>
+<p>Quá trình Knowledge Discovery:</p>
+<ol class="lesson-flow" aria-label="Part 8.">
+<li><div class="lesson-flow-step"><strong>Data Sources</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Cleaning &amp; Integration</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Warehouse</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Selection &amp; Transformation</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Mining</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Pattern Evaluation &amp; Presentation</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Knowledge</strong></div>
+</li>
+</ol>
+<p>Các bài toán Data Mining được đề cập gồm Classification, Regression, Association Rule Mining, Clustering, Sequence Analysis và Outlier Analysis.</p>
+<p>Ngoài ra, slide 126 giới thiệu quy trình <strong>CRISP-DM</strong> gồm 6 bước: Business Understanding → Data Understanding → Data Preparation → Model Building → Testing and Evaluation → Deployment.</p>
+<p>Phần này chủ yếu cần hiểu mối quan hệ giữa Data Warehouse và Data Mining, không yêu cầu đi sâu vào toán học của từng thuật toán.</p>
+<hr>
+<h3>Part 9. Data Pipeline &amp; Data Integration</h3>
+<p><em>Slide 127–143</em></p>
+<p>Đây là phần có tính ứng dụng trực tiếp nhất đối với công việc Data Engineer.</p>
+<p><strong>Data Pipeline</strong> là kiến trúc giúp thu thập, vận chuyển, chuyển đổi và lưu trữ dữ liệu một cách tự động.</p>
+<h3>Bốn trụ cột của Data Pipeline</h3>
+<table><thead><tr><th scope="col">Trụ cột</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Workflow Automation</td><td>DAG, dependency, scheduling, retry</td></tr>
+<tr><td>Schema Enforcement &amp; Data Contracts</td><td>Đảm bảo cấu trúc và định dạng dữ liệu</td></tr>
+<tr><td>Scalability &amp; Fault Tolerance</td><td>Mở rộng, phục hồi khi lỗi, idempotency</td></tr>
+<tr><td>Observability &amp; Monitoring</td><td>Logging, metrics, alerting, data freshness</td></tr>
+</tbody></table>
+<h3>Phân biệt ETL và ELT</h3>
+<p><strong>ETL — Extract, Transform, Load</strong></p>
+<p>Chuyển đổi dữ liệu trước khi đưa vào hệ thống đích.</p>
+<hr>
+<p><strong>ELT — Extract, Load, Transform</strong></p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Phân biệt ETL và ELT" viewBox="0 0 340 105" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="30" width="73" height="36" rx="5" fill="var(--accent)" fill-opacity=".15" stroke="var(--accent)" /><text x="40" y="51" font-size="11" text-anchor="middle" fill="currentColor">Source</text><rect x="111" y="5" width="179" height="95" rx="5" fill="var(--accent)" fill-opacity=".07" stroke="var(--accent)" /><text x="200" y="20" font-size="10" text-anchor="middle" fill="currentColor">Target Warehouse / Lakehouse</text><rect x="121" y="30" width="66" height="36" rx="4" fill="var(--accent)" fill-opacity=".18" stroke="var(--accent)" /><text x="154" y="51" font-size="10" text-anchor="middle" fill="currentColor">Raw</text><rect x="213" y="30" width="66" height="36" rx="4" fill="var(--accent)" fill-opacity=".18" stroke="var(--accent)" /><text x="246" y="51" font-size="10" text-anchor="middle" fill="currentColor">Curated</text><path d="M77 48 H121 M187 48 H213 M279 48 H320" stroke="currentColor" fill="none" /><text x="98" y="40" font-size="10" text-anchor="middle" fill="currentColor">E,L</text><text x="200" y="81" font-size="11" text-anchor="middle" fill="var(--accent)">Transform</text><text x="322" y="51" font-size="10" fill="currentColor" text-anchor="middle">BI</text></svg><figcaption>Phân biệt ETL và ELT</figcaption></figure>
+<p>Nạp dữ liệu trước, tận dụng hệ thống đích để thực hiện chuyển đổi.</p>
+<h3>Data Integration Development Lifecycle</h3>
+<table><thead><tr><th scope="col">Giai đoạn</th><th scope="col">Công việc</th></tr></thead><tbody>
+<tr><td>Plan and Analyze</td><td>Requirements, discovery, profiling, lineage, business rules</td></tr>
+<tr><td>Design</td><td>Architecture, source-to-target mapping, orchestration</td></tr>
+<tr><td>Develop</td><td>Data services, flows, migration, publication, metadata</td></tr>
+<tr><td>Implement and Monitor</td><td>Deployment, monitoring, alerting</td></tr>
+</tbody></table>
+<p>Cần hiểu thêm các khái niệm Data Lineage, Data Profiling, Data Orchestration, Batch Processing, Real-time Processing, Hub-and-spoke, Point-to-point và Publish-subscribe.</p>
+<p>Giáo trình cũng minh họa kiến trúc thực tế của Google BigQuery, Microsoft Azure, Oracle Lakehouse và Amazon AWS tại slide 129–136.</p>
+<hr>
+<h3>Part 10. Related Technologies</h3>
+<p><em>Slide 144–151</em></p>
+<p>Cần hiểu vai trò của từng công nghệ thay vì học thuộc toàn bộ chi tiết triển khai.</p>
+<table><thead><tr><th scope="col">Công nghệ trong giáo trình</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Apache Hive</td><td>SQL Analytics trên hệ thống dữ liệu phân tán</td></tr>
+<tr><td>IBM DB2 Cube Views</td><td>Multidimensional Analytics</td></tr>
+<tr><td>Amazon Redshift</td><td>Cloud Data Warehouse</td></tr>
+<tr><td>Google BigQuery</td><td>Cloud Data Warehouse</td></tr>
+<tr><td>Azure Synapse Analytics</td><td>Data Integration và Analytics</td></tr>
+<tr><td>Delta Lake</td><td>Lớp quản lý dữ liệu cho Lakehouse</td></tr>
+<tr><td>Teradata</td><td>Enterprise Analytics</td></tr>
+<tr><td>Apache Airflow</td><td>Workflow Orchestration</td></tr>
+<tr><td>Apache Kafka</td><td>Event Streaming</td></tr>
+<tr><td>Pentaho Kettle</td><td>ETL và Data Integration</td></tr>
+<tr><td>Talend</td><td>Data Integration</td></tr>
+<tr><td>Oracle Data Integrator</td><td>Data Integration</td></tr>
+<tr><td>Microsoft SSIS</td><td>ETL và Data Integration</td></tr>
+</tbody></table>
+<p>Các công nghệ trên được tóm tắt theo vai trò trong giáo trình, không phải bảng đánh giá phiên bản hoặc tình trạng sản phẩm hiện tại.</p>
+<hr>
+<h2>4. Dạng bài tập quan trọng nhất</h2>
+<p>Slide 156 đưa ra bài tập thiết kế Star Schema cho hệ thống thương mại điện tử.</p>
+<p>Operational Database ban đầu:</p>
+<pre><code class="language-text">Customer(Code, Fullname, Email, Address, Timeregistered)
+
+Product(ID, Name, Type, Origin,
+        Soldprice, Originalprice, Quantity)
+
+Order(ID, CustomerCode, Transactiontime, Status)
+
+Orderline(ProductID, OrderID, Soldquantity, Soldvalue)</code></pre>
+<p>Yêu cầu: Phân tích sản phẩm bán chạy theo ngày, tuần, tháng, quý, năm, loại sản phẩm và khu vực khách hàng.</p>
+<p>Áp dụng 4 bước của Kimball:</p>
+<table><thead><tr><th scope="col">Bước</th><th scope="col">Thiết kế đề xuất</th></tr></thead><tbody>
+<tr><td>Business Process</td><td>Sales</td></tr>
+<tr><td>Grain</td><td>Một dòng sản phẩm trong một đơn hàng</td></tr>
+<tr><td>Dimensions</td><td>Date, Product, Customer</td></tr>
+<tr><td>Measures</td><td>SoldQuantity, SoldValue</td></tr>
+</tbody></table>
+<p>Star Schema đề xuất cho bài tập cuối chương</p>
+<p>Giả định thiết kế: Region được xác định từ Address của khách hàng, chỉ tính các đơn hàng bán thành công, OrderID được lưu dưới dạng Degenerate Dimension (DD). Đây là lời giải minh họa do tôi đề xuất, không phải đáp án chính thức trong slide.</p>
+<hr>
+<h2>5. Kiến thức cần ưu tiên khi ôn thi</h2>
+<p>Dựa vào 13 câu hỏi Review tại slide 157–159 và bài tập cuối chương, tôi đề xuất checklist sau:</p>
+<p>/</p>
+<h2>6. Lộ trình học đề xuất</h2>
+<table><thead><tr><th scope="col">Buổi</th><th scope="col">Nội dung</th><th scope="col">Thời gian</th></tr></thead><tbody>
+<tr><td>1</td><td>Part 1 + Part 2: Fundamentals và Modern Architectures</td><td>60 phút</td></tr>
+<tr><td>2</td><td>Part 3 + Part 4: Architecture và Dimensional Modeling</td><td>90 phút</td></tr>
+<tr><td>3</td><td>Part 5: Inmon và Kimball</td><td>60 phút</td></tr>
+<tr><td>4</td><td>Part 6: Slowly Changing Dimensions</td><td>60 phút</td></tr>
+<tr><td>5</td><td>Part 7 + Part 8: OLAP và Data Mining</td><td>60 phút</td></tr>
+<tr><td>6</td><td>Part 9 + Part 10: Data Pipeline và Technologies</td><td>60 phút</td></tr>
+<tr><td>7</td><td>Case Study và Review Questions</td><td>90 phút</td></tr>
+<tr><td><strong>Tổng</strong></td><td></td><td><strong>8 giờ 20 phút</strong></td></tr>
+</tbody></table>
+<p><strong>Kết luận:</strong> Chương này có 5 nhóm kiến thức cốt lõi nhất:</p>
+<p><strong>Data Architecture → Dimensional Modeling → Inmon &amp; Kimball → SCD &amp; OLAP → Data Pipeline.</strong></p>
+<p>Sau khi học xong, bạn cần có khả năng tự lựa chọn kiến trúc quản lý dữ liệu, thiết kế một Data Warehouse từ cơ sở dữ liệu nghiệp vụ, quản lý dữ liệu lịch sử và xây dựng Data Pipeline phục vụ BI hoặc Machine Learning.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. </p>
+</div>

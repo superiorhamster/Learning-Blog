@@ -1,0 +1,39 @@
+<h1>Part 3 – Multitask Learning, Negative Transfer &amp; Loss Weighting</h1>
+<p class="lead">Kiến trúc Shared Trunk + nhiều Task Heads, hiện tượng xung đột gradient gây Negative Transfer, 5 phương pháp cân bằng trọng số Loss (từ Fixed Weights, Uncertainty Weighting, GradNorm đến PCGrad), xử lý batch thiếu nhãn từng tác vụ bằng Mask và Checklist thiết kế Multitask.</p>
+<p><em>Nguồn: <code>11-mm/mm.VNE.pdf</code> (Slide 85–94 / 94).</em></p>
+
+<h2>1. Kiến trúc Shared Trunk &amp; Hiện tượng Negative Transfer (Slide 86–89)</h2>
+<ul>
+  <li><strong>Cấu trúc chuẩn:</strong> Một thân mạng dùng chung trích biểu diễn \(h = f_{\theta_s}(x)\), phân nhánh sang các đầu ra chuyên biệt \(y_k = g_k(h)\). Tổng hàm mất mát:
+    <div class="chapter-math">\[ \mathcal{L}_{\text{total}} = \sum_{k} \lambda_k \mathcal{L}_k \]</div>
+  </li>
+  <li><strong>Negative Transfer (Chuyển giao âm):</strong> Là khi tối ưu cùng lúc nhiều task lại làm mô hình học <strong>tệ hơn</strong> so với train riêng lẻ từng task, xảy ra do hai tác vụ đòi hỏi đặc trưng trái ngược nhau hoặc chênh lệch thang đo gradient quá lớn.</li>
+  <li><strong>Ba dấu hiệu chẩn đoán sớm:</strong> (1) Loss task A giảm nhưng metric val task B tụt; (2) Tích vô hướng gradient trên tham số chia sẻ bị âm (\(\nabla \mathcal{L}_a \cdot \nabla \mathcal{L}_b &lt; 0\)); (3) Thêm task phụ làm giảm hiệu năng task chính.</li>
+</ul>
+
+<h2>2. Năm chiến lược cân bằng Loss &amp; Xử lý dữ liệu thiếu nhãn (Slide 90–92)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Chiến lược</th><th scope="col">Cơ chế</th><th scope="col">Ưu điểm</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Fixed Weights</strong></td><td>Chọn tay hệ số \(\lambda_k\) cố định qua validation</td><td>Đơn giản, minh bạch, cần chỉnh khi thang loss lệch nhau lớn.</td></tr>
+    <tr><td><strong>Uncertainty Weighting</strong></td><td>\(\sum_k \left(\frac{1}{2\sigma_k^2}\mathcal{L}_k + \log \sigma_k\right)\) (học \(\sigma_k\))</td><td>Tự cân chỉnh giữa tác vụ nhiễu cao và nhiễu thấp.</td></tr>
+    <tr><td><strong>GradNorm</strong></td><td>Điều chỉnh \(\lambda_k\) động sao cho tốc độ giảm loss &amp; chuẩn gradient tương đồng</td><td>Ngăn 1 task áp đảo hoàn toàn cập nhật trunk.</td></tr>
+    <tr><td><strong>DWA (Dynamic Weight Avg)</strong></td><td>Điều chỉnh trọng số theo tỷ lệ tốc độ giảm loss của các epoch gần nhất</td><td>Nhẹ hơn GradNorm (không cần tính gradient từng head riêng).</td></tr>
+    <tr><td><strong>PCGrad (Gradient Surgery)</strong></td><td>Nếu \(\mathbf{g}_a \cdot \mathbf{g}_b &lt; 0\), chiếu \(\mathbf{g}_a\) lên mặt phẳng vuông góc \(\mathbf{g}_b\)</td><td>Triệt tiêu trực tiếp thành phần xung đột hướng gradient!</td></tr>
+  </tbody>
+</table>
+
+<pre><code class="language-python"># Xử lý batch có nhãn không đồng đều (mẫu nào có nhãn task đó mới cộng loss)
+total_loss = 0.0
+for name, head in heads.items():
+    mask = batch[f"mask_{name}"].bool()          # True ở những mẫu có gán nhãn cho task `name`
+    if mask.any():
+        pred = head(shared_feat[mask])
+        target = batch[f"y_{name}"][mask]
+        total_loss = total_loss + w[name] * criterions[name](pred, target)</code></pre>
+
+<div class="callout tip">
+  <strong>Checklist 6 câu hỏi trước khi ghép Multitask (Slide 92):</strong> (1) Các task có thực sự chia sẻ đặc trưng nền ngữ nghĩa không? (2) Mỗi task có đủ dữ liệu/mask nhãn sạch không? (3) Đâu là task chính khi đánh đổi? (4) Thang đo loss đã chuẩn hóa tương đương chưa? (5) Có theo dõi <em>metric từng task riêng</em> (không chỉ tổng loss)? (6) Có benchmark với mô hình single-task để phát hiện negative transfer chưa?
+</div>

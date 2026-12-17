@@ -1,0 +1,184 @@
+<h1>Part 4 – Multilevel Indexes</h1>
+<p class="lead">Fan-out, số tầng, top-down search và sự chuyển tiếp sang chỉ mục động.</p>
+
+<div class="chapter-indexing">
+<p><em>Slide 51–64 | Chỉ mục đa cấp</em></p>
+<p>Phần này giải thích cách mở rộng Single-level Index thành nhiều tầng để tiếp tục giảm số lượng block cần truy xuất. Đây cũng là kiến thức nền tảng để hiểu <strong>B-tree và B+-tree</strong> ở các phần tiếp theo.</p>
+<h2>1. Multilevel Index là gì?</h2>
+<p><em>Slide 51</em></p>
+<p><strong>Multilevel Index (chỉ mục đa cấp)</strong> là cấu trúc chỉ mục được xây dựng bằng cách tạo thêm index trên chính một index đã tồn tại.</p>
+<p>Ở phần trước, chúng ta đã biết Single-level Ordered Index bản chất là một ordered file. Vì vậy, hoàn toàn có thể xây dựng một Primary Index trên index file đó.</p>
+<p>Quá trình này được lặp lại cho đến khi tầng index cao nhất chỉ còn một block.</p>
+<div class="lesson-architecture" role="group" aria-label="Vai trò các tầng Multilevel Index"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>Top-level Index</strong></div><p>Một block</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Các tầng Index bên dưới</strong></div><p>Mỗi entry dẫn đến một block ở tầng kế tiếp</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>First-level Index</strong></div><p>Dẫn đến Data File</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Data File</strong></div><p>Các block chứa record</p></section></div>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td>Data File</td><td>Chứa các record thực tế</td></tr><tr><td>First-level Index</td><td>Index trực tiếp trên Data File</td></tr><tr><td>Second-level Index</td><td>Index trên First-level Index</td></tr><tr><td>Third-level Index</td><td>Index trên Second-level Index</td></tr><tr><td>Top-level Index</td><td>Tầng cao nhất, chỉ chứa một block</td></tr></tbody></table>
+<p>First-level Index có thể là Primary Index, Clustering Index hoặc Secondary Index. Các tầng phía trên được xây dựng theo nguyên tắc Primary Index trên index file của tầng ngay bên dưới.</p>
+<hr>
+<h2>2. Fan-out và nguyên lý giảm chi phí tìm kiếm</h2>
+<p><em>Slide 52–53</em></p>
+<h3>2.1. Fan-out là gì?</h3>
+<p><strong>Fan-out (fo)</strong> là hệ số phân nhánh của Multilevel Index, thể hiện số block ở tầng dưới mà một index block có thể tham chiếu tới.</p>
+<p>Trong mô hình của slide, Fan-out bằng Index Blocking Factor:</p>
+<div class="chapter-math">\[
+\boxed{fo=bfr_i=\left\lfloor\frac{B}{R_i}\right\rfloor}
+\]</div>
+<p>Trong đó:</p>
+<table><thead><tr><th scope="col">Ký hiệu</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>\(fo\)</td><td>Fan-out</td></tr><tr><td>\(B\)</td><td>Block size</td></tr><tr><td>\(R_i\)</td><td>Index entry size</td></tr><tr><td>\(bfr_i\)</td><td>Số index entries trên một block</td></tr></tbody></table>
+<p>Ví dụ, nếu block có kích thước 512 bytes và mỗi index entry có kích thước 16 bytes:</p>
+<div class="chapter-math">\[
+fo=\left\lfloor\frac{512}{16}\right\rfloor=32
+\]</div>
+<p>Một index block có thể chứa 32 entries tham chiếu đến 32 block ở tầng dưới.</p>
+<h3>2.2. Binary Search vs. Multilevel Search</h3>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Binary Search</strong></div><p>16 → 8 → 4 → 2 → 1</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Multilevel Search · fan-out 4</strong></div><p>16 → 4 → 1</p></section></div>
+<table><thead><tr><th scope="col">Đặc điểm</th><th scope="col">Single-level Index</th><th scope="col">Multilevel Index</th></tr></thead><tbody><tr><td>Phương pháp</td><td>Binary Search</td><td>Duyệt qua các tầng</td></tr><tr><td>Hệ số thu hẹp</td><td>2</td><td>Fan-out</td></tr><tr><td>Độ phức tạp tìm kiếm</td><td>\(O(\log_2 b_i)\)</td><td>\(O(\log_{fo} b_i)\)</td></tr><tr><td>Khả năng mở rộng</td><td>Thấp hơn</td><td>Cao hơn</td></tr></tbody></table>
+<p>Thông thường, Fan-out lớn hơn 2 rất nhiều. Vì vậy, Multilevel Index giúp thu hẹp không gian tìm kiếm nhanh hơn Binary Search.</p>
+<hr>
+<h2>3. Cách xây dựng Multilevel Index</h2>
+<p><em>Slide 54–61</em></p>
+<h3>3.1. Quy trình xây dựng</h3>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Tầng hiện tại chỉ còn 1 block?</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>No</strong></div><p>Tiếp tục tạo tầng mới</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Yes</strong></div><p>Hoàn thành Top-level Index</p></section></div></div>
+<h3>3.2. Công thức tính số block mỗi tầng</h3>
+<p>Giả sử First-level Index có \(b_1\) blocks.</p>
+<p>Second-level Index có:</p>
+<div class="chapter-math">\[
+b_2=\left\lceil\frac{b_1}{fo}\right\rceil
+\]</div>
+<p>Third-level Index có:</p>
+<div class="chapter-math">\[
+b_3=\left\lceil\frac{b_2}{fo}\right\rceil
+\]</div>
+<p>Công thức tổng quát:</p>
+<div class="chapter-math">\[
+\boxed{b_{j+1}=\left\lceil\frac{b_j}{fo}\right\rceil}
+\]</div>
+<p>Lặp lại cho đến khi:</p>
+<div class="chapter-math">\[
+b_t=1
+\]</div>
+<p>Khi đó \(t\) là tổng số tầng của Multilevel Index.</p>
+<h3>3.3. Cách tính Search Cost</h3>
+<p>Khi tìm kiếm một record theo key, hệ thống đọc một block tại mỗi tầng index, sau đó đọc thêm một data block chứa record.</p>
+<div class="chapter-math">\[
+\boxed{Cost=t+1}
+\]</div>
+<p>Trong đó \(t\) là số tầng index. Công thức này áp dụng cho trường hợp truy xuất một record trực tiếp qua các tầng index, không có tầng Indirection bổ sung và không xét cache.</p>
+<hr>
+<h2>4. Bài tập Multilevel Index</h2>
+<p><em>Slide 55</em></p>
+<h3>4.1. Đề bài</h3>
+<p>Xây dựng Multilevel Index dựa trên Single-level Secondary Index trên thuộc tính SSN.</p>
+<table><thead><tr><th scope="col">Thông số</th><th scope="col">Giá trị</th></tr></thead><tbody><tr><td>First-level Index Blocks (\(b_1\))</td><td>938</td></tr><tr><td>Index Blocking Factor (\(bfr_i\))</td><td>32</td></tr><tr><td>Fan-out (\(fo\))</td><td>32</td></tr></tbody></table>
+<h3>4.2. Lời giải</h3>
+<p><strong>Bước 1. First-level Index</strong></p>
+<div class="chapter-math">\[
+b_1=938
+\]</div>
+<p><strong>Bước 2. Second-level Index</strong></p>
+<div class="chapter-math">\[
+b_2=\left\lceil\frac{938}{32}\right\rceil=30
+\]</div>
+<p><strong>Bước 3. Third-level Index</strong></p>
+<div class="chapter-math">\[
+b_3=\left\lceil\frac{30}{32}\right\rceil=1
+\]</div>
+<p>Vì tầng thứ ba chỉ còn một block nên dừng xây dựng.</p>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Level 1</strong></div><p>938 blocks</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Level 2</strong></div><p>30 blocks</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Level 3 · Top-level</strong></div><p>1 block</p></section></div><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Số tầng</strong></div><p>3</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Tổng số index blocks</strong></div><p>969</p></section></div>
+<p>Tổng số Index Blocks (tính bổ sung từ ví dụ):</p>
+<div class="chapter-math">\[
+b_{\text{total}}=938+30+1=969
+\]</div>
+<p><strong>Bước 4. Tính Search Cost</strong></p>
+<div class="chapter-math">\[
+Cost=3+1
+\]</div>
+<div class="chapter-math">\[
+\boxed{Cost=4\text{ block accesses}}
+\]</div>
+<h3>4.3. So sánh hiệu năng</h3>
+<figure><svg data-diagram-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" role="img" aria-label="Ví dụ slide 55" style="color:var(--ink);font:14px var(--font-sans)"><path d="M240.0 20V150" stroke="var(--border)"/><text x="240.0" y="172" text-anchor="middle" fill="currentColor">0</text><path d="M435.0 20V150" stroke="var(--border)"/><text x="435.0" y="172" text-anchor="middle" fill="currentColor">5.5</text><path d="M630.0 20V150" stroke="var(--border)"/><text x="630.0" y="172" text-anchor="middle" fill="currentColor">11</text><text x="230" y="43" text-anchor="end" fill="currentColor">Single-level</text><rect x="240" y="25" width="390.0" height="27" rx="4" fill="var(--accent)"/><text x="640.0" y="43" fill="currentColor">11</text><text x="230" y="93" text-anchor="end" fill="currentColor">Multilevel</text><rect x="240" y="75" width="141.8181818181818" height="27" rx="4" fill="var(--accent)"/><text x="391.8181818181818" y="93" fill="currentColor">4</text><text x="435" y="186" text-anchor="middle" font-size="12" fill="currentColor">block accesses · tuyến tính</text></svg><figcaption>Ví dụ slide 55 · block accesses · trục tuyến tính</figcaption></figure><details class="lesson-details"><summary>Số liệu biểu đồ</summary><table><thead><tr><th scope="col">Phương án</th><th scope="col">block accesses</th></tr></thead><tbody><tr><td>Single-level</td><td>11</td></tr><tr><td>Multilevel</td><td>4</td></tr></tbody></table></details><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="13" r="8"/><path d="M9 1h6M12 5v8l4 2"/></svg><strong>Giảm block accesses</strong></div><p>63,64%</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="13" r="8"/><path d="M9 1h6M12 5v8l4 2"/></svg><strong>Chi phí cũ / mới</strong></div><p>2,75 lần</p></section></div>
+<p>Multilevel Index chỉ cần 4 block accesses, trong khi Single-level Index cần 11 block accesses theo ví dụ của slide 55.</p>
+<p>Lưu ý: tỷ lệ 2,75 lần là tỷ lệ về số block accesses, không nhất thiết là tỷ lệ tăng tốc thời gian thực thi truy vấn.</p>
+<h3>4.4. Công cụ thực hành tính Multilevel Index</h3>
+<section class="lesson-widget" data-lesson-widget="multilevel-index" ><h3>Multilevel Index Calculator</h3><p>First-level Index 938 blocks, fan-out 32; tính từng tầng đến khi chỉ còn một block.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<hr>
+<h2>5. Search Operation trên Multilevel Index</h2>
+<p><em>Slide 62</em></p>
+<p>Quá trình xây dựng Multilevel Index được thực hiện từ dưới lên (Bottom-up), nhưng quá trình tìm kiếm được thực hiện từ trên xuống (Top-down).</p>
+<p>Ví dụ minh họa tìm kiếm SSN = 39:</p>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Top-level Index</strong></div><p>1 block</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Second-level Index</strong></div><p>1 block</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>First-level Index</strong></div><p>1 block</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Data File</strong></div><p>1 block chứa record SSN = 39</p></section></div><p>Mỗi bước đọc một block; tổng cộng bốn block accesses. Hình chỉ thể hiện đường đi và vai trò, không bổ sung key của các block chưa có trong nguồn.</p>
+<table><thead><tr><th scope="col">Bước</th><th scope="col">Hoạt động</th><th scope="col">Block accesses</th></tr></thead><tbody><tr><td>1</td><td>Tìm entry phù hợp trong Top-level Index</td><td>1</td></tr><tr><td>2</td><td>Truy xuất Second-level Index</td><td>1</td></tr><tr><td>3</td><td>Truy xuất First-level Index</td><td>1</td></tr><tr><td>4</td><td>Truy xuất Data Block</td><td>1</td></tr><tr><td></td><td><strong>Tổng cộng</strong></td><td><strong>4</strong></td></tr></tbody></table>
+<p>Không cần thực hiện Binary Search trên toàn bộ First-level Index File nữa. Thay vào đó, các tầng phía trên cung cấp đường dẫn đến block phù hợp.</p>
+<hr>
+<h2>6. Static vs. Dynamic Multilevel Index</h2>
+<p><em>Slide 63</em></p>
+<h3>6.1. Hạn chế của Static Multilevel Index</h3>
+<p>Mỗi tầng của Multilevel Index thông thường là một ordered file.</p>
+<p>Do đó, khi Insert hoặc Delete record, có thể xảy ra các vấn đề như phải thay đổi thứ tự các entries, di chuyển entries giữa các block, cập nhật Block Anchor và cập nhật những tầng index phía trên.</p>
+<p>Ví dụ:</p>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Static Index</strong></div><p>Block ban đầu đã đầy</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Insert 25</strong></div><p>Vượt sức chứa → tổ chức lại</p></section></div>
+<h3>6.2. Dynamic Multilevel Index</h3>
+<p>Để giải quyết hạn chế trên, Dynamic Multilevel Index giữ lại một phần dung lượng trống trong mỗi block và sử dụng các thuật toán Insert/Delete phù hợp để tạo hoặc loại bỏ index block khi dữ liệu thay đổi.</p>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Dynamic Index</strong></div><p>Block có dung lượng dự phòng</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Insert 25</strong></div><p>Chưa cần tạo block mới</p></section></div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Static Multilevel</th><th scope="col">Dynamic Multilevel</th></tr></thead><tbody><tr><td>Dung lượng dự phòng</td><td>Không chủ động để trống</td><td>Có</td></tr><tr><td>Insert/Delete</td><td>Khó khăn hơn</td><td>Linh hoạt hơn</td></tr><tr><td>Tạo và xóa index block</td><td>Có thể cần tổ chức lại</td><td>Có thuật toán quản lý</td></tr><tr><td>Cấu trúc tiêu biểu</td><td>ISAM-like structure</td><td>B-tree, B+-tree</td></tr></tbody></table>
+<p>Dynamic Multilevel Index là tiền đề dẫn đến B-tree và B+-tree.</p>
+<hr>
+<h2>7. Search Tree – Cây tìm kiếm</h2>
+<p><em>Slide 64</em></p>
+<p>Slide 64 giới thiệu cấu trúc Search Tree để chuẩn bị cho phần B-tree và B+-tree.</p>
+<h3>7.1. Cấu trúc một Node</h3>
+<p>Một node trong Search Tree có dạng:</p>
+<div class="chapter-math">\[
+\langle P_1,K_1,P_2,K_2,\ldots,K_{q-1},P_q\rangle
+\]</div>
+<p>Trong đó:</p>
+<table><thead><tr><th scope="col">Ký hiệu</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>\(P_i\)</td><td>Pointer trỏ tới cây con</td></tr><tr><td>\(K_i\)</td><td>Search Key</td></tr><tr><td>\(q\)</td><td>Số tree pointers trong node</td></tr><tr><td>\(p\)</td><td>Tree Order – số tree pointers tối đa</td></tr></tbody></table>
+<p>Các điều kiện:</p>
+<div class="chapter-math">\[
+q\leq p
+\]</div>
+<div class="chapter-math">\[
+K_1&lt;K_2&lt;\cdots&lt;K_{q-1}
+\]</div>
+<p>Một node có \(q\) pointers thì có \(q-1\) search keys.</p>
+<h3>7.2. Nguyên tắc phân chia cây con</h3><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>P₁</strong></div><p>Giá trị nhỏ hơn 5</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>P₂</strong></div><p>5 &lt; 7 &lt; 9 → tìm trong cây con giữa</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>P₃</strong></div><p>Giá trị lớn hơn 9</p></section></div>
+<p>Node có 3 tree pointers và 2 search keys, minh họa nguyên tắc ở slide 64.</p>
+<p>Ví dụ, khi tìm kiếm giá trị 7:</p>
+<div class="chapter-math">\[
+5&lt;7&lt;9
+\]</div>
+<p>Do đó, tiếp tục tìm kiếm trong cây con được trỏ bởi \(P_2\).</p>
+<h3>7.3. Tree Order</h3>
+<p>Giả sử Search Tree có order \(p=3\).</p>
+<table><thead><tr><th scope="col">Đại lượng</th><th scope="col">Giá trị tối đa</th></tr></thead><tbody><tr><td>Tree pointers/node</td><td>3</td></tr><tr><td>Search keys/node</td><td>2</td></tr></tbody></table>
+<p>Nếu order \(p=5\), một node có tối đa 5 tree pointers và 4 search keys.</p>
+<p>Đây là nguyên tắc quan trọng khi làm các bài tập xây dựng B-tree và B+-tree ở phần sau.</p>
+<hr>
+<h2>8. Tổng hợp công thức</h2>
+<table><thead><tr><th scope="col">Đại lượng</th><th scope="col">Công thức</th></tr></thead><tbody><tr><td>Index Entry Size</td><td>\(R_i=V+P\)</td></tr><tr><td>Index Blocking Factor</td><td>\(bfr_i=\lfloor B/R_i\rfloor\)</td></tr><tr><td>Fan-out</td><td>\(fo=bfr_i\)</td></tr><tr><td>First-level Index Blocks</td><td>\(b_1=\lceil r_i/bfr_i\rceil\)</td></tr><tr><td>Index Blocks ở tầng tiếp theo</td><td>\(b_{j+1}=\lceil b_j/fo\rceil\)</td></tr><tr><td>Tổng số Index Blocks</td><td>\(\sum_{j=1}^{t}b_j\)</td></tr><tr><td>Search Cost</td><td>\(t+1\)</td></tr><tr><td>Maximum Tree Pointers</td><td>\(p\)</td></tr><tr><td>Maximum Search Keys</td><td>\(p-1\)</td></tr></tbody></table>
+<p>Có thể suy ra thêm công thức tính trực tiếp số tầng index, nếu Fan-out cố định và First-level Index có \(b_1\) blocks:</p>
+<div class="chapter-math">\[
+\boxed{t=1+\left\lceil\log_{fo}b_1\right\rceil}
+\]</div>
+<p>Ví dụ:</p>
+<div class="chapter-math">\[
+t=1+\lceil\log_{32}938\rceil=3
+\]</div>
+<p>Lưu ý: Đây là công thức suy ra từ quá trình xây dựng từng tầng trong slide. Khi làm bài thi, nên tính lần lượt số block ở mỗi tầng để tránh nhầm lẫn khi tính số tầng và Search Cost.</p>
+<h2>9. Các Concept quan trọng</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cần nhớ</th><th scope="col">Ưu tiên</th></tr></thead><tbody><tr><td>Multilevel Index</td><td>Index trên Index</td><td>★★★★★</td></tr><tr><td>First-level Index</td><td>Index trực tiếp trên Data File</td><td>★★★★★</td></tr><tr><td>Top-level Index</td><td>Tầng cao nhất chỉ có một block</td><td>★★★★★</td></tr><tr><td>Fan-out</td><td>Hệ số phân nhánh</td><td>★★★★★</td></tr><tr><td>Index Construction</td><td>Xây dựng từ dưới lên</td><td>★★★★★</td></tr><tr><td>Index Search</td><td>Tìm kiếm từ trên xuống</td><td>★★★★★</td></tr><tr><td>Block Access Cost</td><td>Số tầng index + data access</td><td>★★★★★</td></tr><tr><td>Static Multilevel Index</td><td>Khó duy trì khi cập nhật</td><td>★★★★</td></tr><tr><td>Dynamic Multilevel Index</td><td>Linh hoạt khi thêm/xóa</td><td>★★★★</td></tr><tr><td>Search Tree</td><td>Cây tìm kiếm nhiều nhánh</td><td>★★★★</td></tr><tr><td>Tree Order</td><td>Số tree pointers tối đa</td><td>★★★★★</td></tr><tr><td>ISAM</td><td>Indexed Sequential Access Method</td><td>★★★</td></tr></tbody></table>
+<h2>10. Câu hỏi tự kiểm tra</h2>
+<div class="callout note">Nguồn có khung quiz nhưng không cung cấp đủ câu hỏi, lựa chọn và đáp án. Chưa nhập quiz gốc.</div>
+<hr>
+<h2>11. Key Takeaways</h2>
+<p>Sau khi học xong phần này, cần nắm vững:</p>
+<ul><li>Multilevel Index được xây dựng bằng cách lập chỉ mục trên chính index file.</li><li>First-level Index có thể là Primary, Clustering hoặc Secondary Index.</li><li>Các tầng cao hơn giúp giảm không gian tìm kiếm theo hệ số Fan-out.</li><li>Top-level Index chỉ chứa một block.</li><li>Dynamic Multilevel Index giải quyết hạn chế Insert/Delete của Static Multilevel Index.</li><li>B-tree và B+-tree là các cấu trúc Dynamic Multilevel Index quan trọng.</li></ul>
+<p><strong>Hai công thức quan trọng nhất khi làm bài tập:</strong></p>
+<div class="chapter-math">\[
+\boxed{b_{j+1}=\left\lceil\frac{b_j}{fo}\right\rceil}
+\]</div>
+<div class="chapter-math">\[
+\boxed{Search\ Cost=t+1}
+\]</div>
+<p>Đặc biệt, hãy luyện kỹ bài tập tại <strong>slide 55</strong>, hiểu quá trình tìm kiếm ở <strong>slide 62</strong> và nắm rõ cấu trúc Search Tree ở <strong>slide 64</strong> trước khi học B-tree và B+-tree.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ba03-5190-83ec-96d7-549573b78aa7" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Nội dung sử dụng bản chat đọc được; các giới hạn được ghi tại mục liên quan.</p>
+</div>

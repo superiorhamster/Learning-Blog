@@ -110,6 +110,9 @@ export function createMusicPlayer(initialManifest) {
   let currentTrack = null;
   let playQueueHistory = new Set();
   let duckTimeout = null;
+  let synthCtrl = null;
+  let synthPromise = null;
+  let synthTicker = null;
 
   const chipBtn = document.getElementById('music-chip-btn');
   const chipLabel = document.getElementById('music-chip-label');
@@ -129,10 +132,84 @@ export function createMusicPlayer(initialManifest) {
   const emptyHintEl = document.getElementById('music-empty-hint');
   const ambientRainBtn = document.getElementById('ambient-rain-btn');
   const ambientBrownBtn = document.getElementById('ambient-brown-btn');
+  const synthGenreBtns = [...document.querySelectorAll('[data-synth-genre]')];
 
   audio.volume = state.volume;
   volumeBar.value = String(state.volume);
   volumePctEl.textContent = `${Math.round(state.volume * 100)}%`;
+
+  async function ensureSynth() {
+    if (synthCtrl) return synthCtrl;
+    if (!synthPromise) {
+      synthPromise = import('./music-synth.js').then((mod) => {
+        synthCtrl = mod.createMusicSynth();
+        return synthCtrl;
+      });
+    }
+    return synthPromise;
+  }
+
+  function getSynthInfo() {
+    return synthCtrl ? synthCtrl.getInfo() : { running: false, paused: false, genreId: null };
+  }
+
+  function formatAmbientLayerSuffix() {
+    const mode = ambient.getMode();
+    if (!mode) return '';
+    return mode === 'rain' ? ' + Mưa nhẹ' : ' + Nhiễu nâu';
+  }
+
+  function syncSynthNowPlaying() {
+    const info = getSynthInfo();
+    if (!info.running) return;
+    trackTitleEl.textContent = `${info.genreName} · ${info.progressionName}`;
+    const stateNote = info.paused ? 'Đang tạm dừng' : 'Chạy liên tục';
+    trackMetaEl.textContent = `Web Audio · ${info.bpm} BPM · ${stateNote}${formatAmbientLayerSuffix()}`;
+    curTimeEl.textContent = formatTime(info.elapsedSec);
+    durationEl.textContent = '∞';
+    seekBar.value = '0';
+    seekBar.disabled = true;
+  }
+
+  function stopSynthTicker() {
+    if (synthTicker) {
+      clearInterval(synthTicker);
+      synthTicker = null;
+    }
+  }
+
+  function startSynthTicker() {
+    stopSynthTicker();
+    synthTicker = setInterval(() => {
+      const info = getSynthInfo();
+      if (!info.running) {
+        stopSynthTicker();
+        return;
+      }
+      curTimeEl.textContent = formatTime(info.elapsedSec);
+    }, 500);
+  }
+
+  function stopSynth({ resetDisplay = true } = {}) {
+    stopSynthTicker();
+    if (synthCtrl && synthCtrl.getGenreId()) {
+      synthCtrl.stop();
+    }
+    seekBar.disabled = false;
+    if (resetDisplay) {
+      if (ambient.getMode()) {
+        const mode = ambient.getMode();
+        trackTitleEl.textContent = mode === 'rain' ? 'Âm thanh: Mưa nhẹ' : 'Âm thanh: Nhiễu nâu';
+        trackMetaEl.textContent = 'Web Audio 0 KB · Chạy liên tục khi chuyển bài';
+      } else if (!currentTrack) {
+        trackTitleEl.textContent = 'Chưa chọn bài nhạc';
+        trackMetaEl.textContent = 'Chọn bài hoặc bật Shuffle theo chủ đề';
+      }
+      curTimeEl.textContent = '0:00';
+      durationEl.textContent = '0:00';
+      seekBar.value = '0';
+    }
+  }
 
   function getFavoritesSet() {
     return new Set(state.favorites || []);
@@ -156,21 +233,34 @@ export function createMusicPlayer(initialManifest) {
   function updateAmbientButtons() {
     const mode = ambient.getMode();
     ambientRainBtn.classList.toggle('is-active', mode === 'rain');
+    ambientRainBtn.setAttribute('aria-pressed', String(mode === 'rain'));
     ambientBrownBtn.classList.toggle('is-active', mode === 'brown');
+    ambientBrownBtn.setAttribute('aria-pressed', String(mode === 'brown'));
+
+    const synthInfo = getSynthInfo();
+    for (const btn of synthGenreBtns) {
+      const active = synthInfo.running && synthInfo.genreId === btn.dataset.synthGenre;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
   }
 
   function updateTransportUi() {
     const isPlayingAudio = !audio.paused && Boolean(audio.src);
     const isPlayingAmbient = Boolean(ambient.getMode());
-    const active = isPlayingAudio || isPlayingAmbient;
+    const synthInfo = getSynthInfo();
+    const isPlayingSynth = synthInfo.running && !synthInfo.paused;
+    const active = isPlayingAudio || isPlayingAmbient || isPlayingSynth;
 
-    playBtn.textContent = isPlayingAudio ? 'Tạm dừng' : 'Phát';
+    playBtn.textContent = isPlayingAudio || isPlayingSynth ? 'Tạm dừng' : 'Phát';
     chipBtn.classList.toggle('is-active', active);
 
-    if (isPlayingAmbient) {
-      chipLabel.textContent = ambient.getMode() === 'rain' ? 'Mưa nhẹ' : 'Nhiễu nâu';
+    if (isPlayingSynth) {
+      chipLabel.textContent = synthInfo.shortName;
     } else if (currentTrack && isPlayingAudio) {
       chipLabel.textContent = currentTrack.title.slice(0, 14);
+    } else if (isPlayingAmbient) {
+      chipLabel.textContent = ambient.getMode() === 'rain' ? 'Mưa nhẹ' : 'Nhiễu nâu';
     } else {
       chipLabel.textContent = 'Nhạc';
     }
@@ -259,11 +349,13 @@ export function createMusicPlayer(initialManifest) {
     if (ambient.getMode()) {
       ambient.stop();
     }
+    stopSynth({ resetDisplay: false });
     currentTrack = track;
     playQueueHistory.add(track.id);
     audio.src = encodePathSegments(track.src);
     trackTitleEl.textContent = track.title;
     trackMetaEl.textContent = `Chủ đề: ${track.genreName}`;
+    seekBar.disabled = false;
     audio.play().catch(() => {});
     renderTrackList();
     updateTransportUi();
@@ -288,7 +380,21 @@ export function createMusicPlayer(initialManifest) {
     return tracks[nextIdx];
   }
 
-  playBtn?.addEventListener('click', () => {
+  playBtn?.addEventListener('click', async () => {
+    const synthInfo = getSynthInfo();
+    if (synthInfo.running) {
+      if (synthInfo.paused) {
+        await synthCtrl.resume();
+        startSynthTicker();
+      } else {
+        await synthCtrl.pause();
+        stopSynthTicker();
+      }
+      syncSynthNowPlaying();
+      updateTransportUi();
+      return;
+    }
+
     if (!currentTrack) {
       const first = pickNextTrack(1);
       if (first) playTrack(first);
@@ -296,6 +402,7 @@ export function createMusicPlayer(initialManifest) {
     }
     if (audio.paused) {
       ambient.stop();
+      stopSynth({ resetDisplay: false });
       audio.play().catch(() => {});
     } else {
       audio.pause();
@@ -304,11 +411,23 @@ export function createMusicPlayer(initialManifest) {
   });
 
   nextBtn?.addEventListener('click', () => {
+    if (getSynthInfo().running) {
+      synthCtrl.cyclePreset(1);
+      syncSynthNowPlaying();
+      updateTransportUi();
+      return;
+    }
     const next = pickNextTrack(1);
     if (next) playTrack(next);
   });
 
   prevBtn?.addEventListener('click', () => {
+    if (getSynthInfo().running) {
+      synthCtrl.cyclePreset(-1);
+      syncSynthNowPlaying();
+      updateTransportUi();
+      return;
+    }
     const prev = pickNextTrack(-1);
     if (prev) playTrack(prev);
   });
@@ -324,11 +443,13 @@ export function createMusicPlayer(initialManifest) {
     state.volume = vol;
     audio.volume = vol;
     ambient.setVolume(vol);
+    synthCtrl?.setVolume(vol);
     volumePctEl.textContent = `${Math.round(vol * 100)}%`;
     saveState();
   });
 
   seekBar?.addEventListener('input', () => {
+    if (getSynthInfo().running) return;
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
       audio.currentTime = (Number.parseFloat(seekBar.value) / 100) * audio.duration;
     }
@@ -355,11 +476,44 @@ export function createMusicPlayer(initialManifest) {
       const mode = btn.dataset.ambient;
       if (ambient.getMode() === mode) {
         ambient.stop();
+        if (getSynthInfo().running) {
+          syncSynthNowPlaying();
+        } else if (!currentTrack) {
+          trackTitleEl.textContent = 'Chưa chọn bài nhạc';
+          trackMetaEl.textContent = 'Chọn bài hoặc bật Shuffle theo chủ đề';
+        }
       } else {
         if (!audio.paused) audio.pause();
         ambient.start(mode, state.volume);
-        trackTitleEl.textContent = mode === 'rain' ? 'Âm thanh: Mưa nhẹ' : 'Âm thanh: Nhiễu nâu';
-        trackMetaEl.textContent = 'Web Audio 0 KB · Chạy liên tục khi chuyển bài';
+        if (getSynthInfo().running) {
+          syncSynthNowPlaying();
+        } else {
+          trackTitleEl.textContent = mode === 'rain' ? 'Âm thanh: Mưa nhẹ' : 'Âm thanh: Nhiễu nâu';
+          trackMetaEl.textContent = 'Web Audio 0 KB · Chạy liên tục khi chuyển bài';
+        }
+      }
+      updateTransportUi();
+    });
+  }
+
+  for (const btn of synthGenreBtns) {
+    btn.addEventListener('click', async () => {
+      const targetGenre = btn.dataset.synthGenre;
+      if (getSynthInfo().genreId === targetGenre) {
+        stopSynth();
+        updateTransportUi();
+        return;
+      }
+
+      if (!audio.paused) audio.pause();
+      currentTrack = null;
+      renderTrackList();
+
+      const synth = await ensureSynth();
+      const started = await synth.start(targetGenre, state.volume);
+      if (started) {
+        syncSynthNowPlaying();
+        startSynthTicker();
       }
       updateTransportUi();
     });
@@ -368,8 +522,10 @@ export function createMusicPlayer(initialManifest) {
   // Smooth audio ducking when Pomodoro chime rings
   window.addEventListener('pomodoro:chime', () => {
     clearTimeout(duckTimeout);
-    audio.volume = Math.max(0.06, state.volume * 0.2);
-    ambient.setVolume(Math.max(0.06, state.volume * 0.2));
+    const duckVol = Math.max(0.06, state.volume * 0.2);
+    audio.volume = duckVol;
+    ambient.setVolume(duckVol);
+    synthCtrl?.duck(duckVol, 2400);
     duckTimeout = setTimeout(() => {
       audio.volume = state.volume;
       ambient.setVolume(state.volume);

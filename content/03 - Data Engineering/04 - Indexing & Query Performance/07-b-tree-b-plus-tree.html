@@ -1,0 +1,248 @@
+<h1>Part 6 – B-tree &amp; B+-tree</h1>
+<p class="lead">Order, node / leaf, quy ước upper-bound separator và các bước Insert.</p>
+
+<div class="chapter-indexing">
+<p><em>Slide 69–78 | Cấu trúc chỉ mục đa cấp động</em></p>
+<p>Đây là một trong những phần quan trọng nhất của chương <strong>Indexing and Query Performance</strong>, đặc biệt đối với các bài tập xây dựng, thêm, xóa và cập nhật Index.</p>
+<p>B-tree và B+-tree được phát triển nhằm giữ lại ưu điểm tìm kiếm nhanh của Multilevel Index, đồng thời giải quyết khó khăn khi Insert và Delete dữ liệu.</p>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>69</td><td>Phân loại Index Structures</td></tr><tr><td>70–72</td><td>Đặc điểm chung của B-tree và B+-tree</td></tr><tr><td>73–74</td><td>Cấu trúc và tính chất B-tree</td></tr><tr><td>75–76</td><td>Internal Node của B+-tree</td></tr><tr><td>77</td><td>Leaf Node của B+-tree</td></tr><tr><td>78</td><td>Ví dụ xây dựng B+-tree</td></tr></tbody></table>
+<h2>1. Dynamic Multilevel Index</h2>
+<p>Ở phần trước, Static Multilevel Index gặp khó khăn khi thêm hoặc xóa dữ liệu vì mỗi tầng Index là một ordered file.</p>
+<p>B-tree và B+-tree giải quyết vấn đề này bằng cách sử dụng <strong>Balanced Search Tree (cây tìm kiếm cân bằng)</strong>.</p>
+<h3>1.1. Các thành phần của cây</h3>
+<p>Cấu trúc Balanced Search Tree: tất cả các leaf node nằm cùng một level.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Root Node</td><td>Node gốc, không có parent</td></tr><tr><td>Parent Node</td><td>Node cha</td></tr><tr><td>Child Node</td><td>Node con</td></tr><tr><td>Internal Node</td><td>Node không phải lá</td></tr><tr><td>Leaf Node</td><td>Node không có con</td></tr><tr><td>Level</td><td>Mức của node, root có level bằng 0</td></tr><tr><td>Search Key</td><td>Giá trị dùng để tìm kiếm</td></tr><tr><td>Tree Pointer</td><td>Con trỏ đến node khác trong cây</td></tr><tr><td>Data Pointer</td><td>Con trỏ đến record hoặc data block</td></tr></tbody></table>
+<h3>1.2. Đặc điểm chung</h3>
+<p>Theo slide 70–72, B-tree và B+-tree có những đặc điểm sau:</p>
+<ul><li>Là Balanced Search Tree.</li><li>Mỗi node được lưu trong một disk block.</li><li>Các node thường được duy trì từ khoảng 50% đến 100% sức chứa, ngoại trừ các trường hợp đặc biệt như root.</li><li>Tất cả leaf nodes nằm cùng một level.</li><li>Hỗ trợ thay đổi cấu trúc động khi dữ liệu tăng hoặc giảm.</li></ul>
+<p>Ý nghĩa của Balanced Tree là kiểm soát chiều cao của cây, từ đó giới hạn số block cần truy xuất khi tìm kiếm.</p>
+<hr>
+<h2>2. B-tree</h2>
+<p><em>Slide 73–74</em></p>
+<h3>2.1. Định nghĩa</h3>
+<p><strong>B-tree</strong> là cây tìm kiếm cân bằng nhiều nhánh, trong đó Search Key và Data Pointer có thể xuất hiện ở cả Internal Node và Leaf Node.</p>
+<h3>2.2. Cấu trúc một Node</h3>
+<p>Một node có dạng:</p>
+<div class="chapter-math">\[
+\langle P_1,(K_1,Pr_1),P_2,
+(K_2,Pr_2),\ldots,P_q\rangle
+\]</div>
+<p>Trong đó:</p>
+<table><thead><tr><th scope="col">Ký hiệu</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>\(P_i\)</td><td>Tree Pointer</td></tr><tr><td>\(K_i\)</td><td>Search Key</td></tr><tr><td>\(Pr_i\)</td><td>Data Pointer</td></tr><tr><td>\(q\)</td><td>Số tree pointer slots</td></tr><tr><td>\(p\)</td><td>Order của B-tree</td></tr></tbody></table>
+<div class="lesson-index-slots" role="group" aria-label="B-tree node — vai trò các slot"><span>P₁</span><span>K₁ / Pr₁</span><span>P₂</span><span>K₂ / Pr₂</span><span>…</span><span>Pq</span></div><p>Mỗi Search Key có Data Pointer tương ứng. Tree Pointer dẫn đến cây con. Các slot biểu diễn vai trò theo công thức phía trên.</p>
+<h3>2.3. Các tính chất của B-tree</h3>
+<p>Đối với B-tree có order \(p\):</p>
+<p><strong>Tính chất 1 – Số lượng Tree Pointers</strong></p>
+<div class="chapter-math">\[
+q\leq p
+\]</div>
+<p>Mỗi node có tối đa \(p\) tree pointer slots.</p>
+<p><strong>Tính chất 2 – Số lượng Search Keys</strong></p>
+<div class="chapter-math">\[
+\boxed{\text{Max Keys}=p-1}
+\]</div>
+<p>Một node có \(q\) tree pointer slots thì chứa \(q-1\) Search Keys và \(q-1\) Data Pointers.</p>
+<p><strong>Tính chất 3 – Thứ tự Search Keys</strong></p>
+<div class="chapter-math">\[
+K_1&lt;K_2&lt;\cdots&lt;K_{q-1}
+\]</div>
+<p><strong>Tính chất 4 – Số lượng con tối thiểu</strong></p>
+<p>Theo slide 74, các internal node không phải root có ít nhất:</p>
+<div class="chapter-math">\[
+\left\lceil\frac{p}{2}\right\rceil
+\]</div>
+<p>tree pointers.</p>
+<p>Suy ra số key tối thiểu tại các internal node này:</p>
+<div class="chapter-math">\[
+\boxed{\text{Min Keys}=
+\left\lceil\frac{p}{2}\right\rceil-1}
+\]</div>
+<p><strong>Tính chất 5 – Root Node</strong></p>
+<p>Root có ít nhất hai con, trừ trường hợp root là node duy nhất trong cây.</p>
+<p><strong>Tính chất 6 – Leaf Node</strong></p>
+<p>Tất cả leaf nodes nằm cùng một level. Leaf node có cấu trúc tương tự internal node, nhưng các tree pointers đều bằng NULL.</p>
+<h3>2.4. Bảng Tree Order</h3>
+<table><thead><tr><th scope="col">Order \(p\)</th><th scope="col">Max children</th><th scope="col">Min children (non-root internal)</th><th scope="col">Max keys</th><th scope="col">Min keys (non-root internal)</th></tr></thead><tbody><tr><td>3</td><td>3</td><td>2</td><td>2</td><td>1</td></tr><tr><td>4</td><td>4</td><td>2</td><td>3</td><td>1</td></tr><tr><td>5</td><td>5</td><td>3</td><td>4</td><td>2</td></tr><tr><td>6</td><td>6</td><td>3</td><td>5</td><td>2</td></tr><tr><td>7</td><td>7</td><td>4</td><td>6</td><td>3</td></tr><tr><td>8</td><td>8</td><td>4</td><td>7</td><td>3</td></tr></tbody></table>
+<hr>
+<h2>3. Bài tập xây dựng B-tree</h2>
+<p><em>Slide 73</em></p>
+<p>Slide 73 đưa ra B-tree có order \(p=3\), với thứ tự Insert:</p>
+<div class="chapter-math">\[
+8,5,1,7,3,12,9,6
+\]</div>
+<p>Vì \(p=3\), mỗi node chứa tối đa hai keys.</p>
+<p>Slide cung cấp cây kết quả cuối cùng. Dưới đây là diễn giải bổ sung từng bước xây dựng cây để bạn dễ luyện tập.</p>
+<section class="lesson-widget" data-lesson-widget="index-tree" data-keys="8,5,1,7,3,12,9,6" data-order="3"><h3>Mô phỏng B-tree Insertion</h3><p>Dựng lại từ chuỗi Insert và quy ước của bài; có thể đi từng bước và phóng to cây. Các con trỏ dữ liệu được lược bỏ trong hình.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<h3>3.1. Kết quả cuối cùng</h3>
+<p>Chọn <strong>Bước cuối</strong> trong mô phỏng ngay phía trên: root [5, 8], ba leaf [1, 3], [6, 7], [9, 12]. Data Pointers được lược bỏ; đây là kết quả của chuỗi Insert đã cho.</p>
+<h3>3.2. Nguyên tắc Insertion</h3>
+<p>Khi thêm một key mới vào B-tree, tìm leaf phù hợp rồi chèn key theo thứ tự tăng dần. Nếu node bị overflow, thực hiện Split, đưa Median Key lên Parent Node và tiếp tục xử lý nếu Parent Node cũng overflow.</p>
+<p>Nếu Root Node bị split thì tạo Root Node mới. Khi đó chiều cao của cây tăng thêm một level.</p>
+<p><strong>Đặc điểm quan trọng:</strong> Median Key được chuyển lên parent, không còn nằm trong hai node con sau khi split.</p>
+<hr>
+<h2>4. B+-tree</h2>
+<p><em>Slide 75–78</em></p>
+<h3>4.1. Định nghĩa</h3>
+<p><strong>B+-tree</strong> là một biến thể của B-tree, trong đó Data Pointers chỉ được lưu tại Leaf Nodes.</p>
+<p>Internal Nodes chỉ có chức năng điều hướng tìm kiếm. Ngoài ra, các Leaf Nodes thường được liên kết với nhau để hỗ trợ truy xuất tuần tự.</p>
+<div class="lesson-architecture" role="group" aria-label="Vai trò Internal / Leaf của B+-tree"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>Internal Nodes</strong></div><p>Search Keys + Tree Pointers; separator = max(cây con trái)</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-4-4 3-3m-6 0 3-3"/></svg><strong>Leaf Nodes</strong></div><p>Search Keys + Data Pointers; liên kết Pnext</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Data Records</strong></div><p>Chỉ leaf dẫn đến dữ liệu</p></section></div>
+<p>Các đặc điểm quan trọng:</p>
+<ul><li>Internal Node chứa Search Keys và Tree Pointers.</li><li>Leaf Node chứa Search Keys và Data Pointers.</li><li>Tất cả giá trị tìm kiếm thực tế đều có mặt ở Leaf Nodes.</li><li>Giá trị tại Internal Node có thể xuất hiện lại ở Leaf Node.</li><li>Các Leaf Nodes nằm cùng một level.</li></ul>
+<hr>
+<h2>5. Cấu trúc Internal Node của B+-tree</h2>
+<p><em>Slide 75–76</em></p>
+<h3>5.1. Internal Node Structure</h3>
+<div class="chapter-math">\[
+\langle P_1,K_1,P_2,K_2,\ldots,
+K_{q-1},P_q\rangle
+\]</div>
+<p>Khác với B-tree, Internal Node của B+-tree không chứa Data Pointers.</p>
+<p>Internal Node chỉ chứa các con trỏ đến cây con, không chứa con trỏ đến data record.</p>
+<h3>5.2. Các tính chất</h3>
+<p>Với Internal Node có order \(p\):</p>
+<div class="chapter-math">\[
+\text{Max Tree Pointers}=p
+\]</div>
+<div class="chapter-math">\[
+\text{Max Keys}=p-1
+\]</div>
+<div class="chapter-math">\[
+\text{Min Tree Pointers}
+=\left\lceil\frac{p}{2}\right\rceil
+\]</div>
+<div class="chapter-math">\[
+\text{Min Keys}
+=\left\lceil\frac{p}{2}\right\rceil-1
+\]</div>
+<p>Các giới hạn tối thiểu trên áp dụng cho non-root internal nodes.</p>
+<h3>5.3. Quy tắc phân chia cây con</h3>
+<p><strong>Đặc biệt chú ý quy ước của bộ slide này.</strong></p>
+<table><thead><tr><th scope="col">Pointer</th><th scope="col">Phạm vi Search Key</th></tr></thead><tbody><tr><td>\(P_1\)</td><td>\(X\leq K_1\)</td></tr><tr><td>\(P_i\)</td><td>\(K_{i-1}&lt;X\leq K_i\)</td></tr><tr><td>\(P_q\)</td><td>\(K_{q-1}&lt;X\)</td></tr></tbody></table>
+<p>Khóa phân cách là giới hạn trên của cây con bên trái. Khi xây dựng cây theo ví dụ của slide, ta lấy giá trị lớn nhất của nhóm bên trái làm separator khi split leaf.</p>
+<p>Ví dụ Internal Node chứa <code>[5, 8]</code>:</p>
+<table><thead><tr><th scope="col">Search Key</th><th scope="col">Đi theo</th></tr></thead><tbody><tr><td>3</td><td>\(P_1\)</td></tr><tr><td>5</td><td>\(P_1\)</td></tr><tr><td>6</td><td>\(P_2\)</td></tr><tr><td>8</td><td>\(P_2\)</td></tr><tr><td>10</td><td>\(P_3\)</td></tr></tbody></table>
+<p>Một số tài liệu khác sử dụng quy ước lấy giá trị nhỏ nhất của cây con bên phải. Khi làm bài theo bộ slide này, cần sử dụng đúng quy ước tại slide 75–76.</p>
+<hr>
+<h2>6. Cấu trúc Leaf Node của B+-tree</h2>
+<p><em>Slide 77</em></p>
+<h3>6.1. Leaf Node Structure</h3>
+<p>Leaf Node có dạng:</p>
+<div class="chapter-math">\[
+\langle(K_1,Pr_1),(K_2,Pr_2),\ldots,
+(K_m,Pr_m),P_{next}\rangle
+\]</div>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>\(K_i\)</td><td>Search Key</td></tr><tr><td>\(Pr_i\)</td><td>Data Pointer</td></tr><tr><td>\(P_{next}\)</td><td>Pointer đến Leaf Node tiếp theo</td></tr><tr><td>\(p_{leaf}\)</td><td>Leaf Order</td></tr></tbody></table>
+<p>Data Pointer có thể trỏ đến một record, một data block chứa record hoặc một block chứa nhiều Record Pointers nếu Indexing Field không phải key.</p><div class="lesson-index-slots" role="group" aria-label="B+-tree leaf — vai trò các slot"><span>K₁ / Pr₁</span><span>K₂ / Pr₂</span><span>…</span><span>Km / Prm</span><span>Pnext → leaf kế tiếp</span></div>
+<h3>6.2. Leaf Order</h3>
+<p>Theo cách sử dụng \(p_{leaf}\) trong ví dụ tại slide 78:</p>
+<div class="chapter-math">\[
+\boxed{\text{Max Leaf Keys}=p_{leaf}}
+\]</div>
+<div class="chapter-math">\[
+\boxed{\text{Min Leaf Keys}
+=\left\lceil\frac{p_{leaf}}{2}\right\rceil}
+\]</div>
+<p>Giới hạn tối thiểu áp dụng cho leaf không phải root.</p>
+<table><thead><tr><th scope="col">Leaf Order</th><th scope="col">Max keys</th><th scope="col">Min keys</th></tr></thead><tbody><tr><td>2</td><td>2</td><td>1</td></tr><tr><td>3</td><td>3</td><td>2</td></tr><tr><td>4</td><td>4</td><td>2</td></tr><tr><td>5</td><td>5</td><td>3</td></tr><tr><td>6</td><td>6</td><td>3</td></tr></tbody></table>
+<p><strong>Lưu ý về sự không nhất quán trong slide:</strong> Slide 77 viết leaf chứa \(q-1\) keys với \(q\leq p_{leaf}\), nhưng slide 78 sử dụng \(p_{leaf}=3\) và có các leaf chứa 3 keys. Để giải bài tập theo ví dụ của giảng viên, phần tóm tắt này sử dụng \(p_{leaf}\) là số key tối đa của leaf, phù hợp với hình minh họa slide 78.</p>
+<h3>6.3. Phân biệt Internal Order và Leaf Order</h3>
+<section class="lesson-widget" data-lesson-widget="bplus-order" ><h3>B+-tree Order Calculator</h3><p>Theo quy ước slide 78: p là số con tối đa của internal node; p_leaf là số key tối đa của leaf. Giới hạn tối thiểu không áp dụng cho root.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<hr>
+<h2>7. Bài tập xây dựng B+-tree</h2>
+<p><em>Slide 78</em></p>
+<h3>7.1. Đề bài</h3>
+<p>Cho B+-tree có:</p>
+<div class="chapter-math">\[
+p=4,\qquad p_{leaf}=3
+\]</div>
+<p>Thứ tự Insert:</p>
+<div class="chapter-math">\[
+23,65,37,60,46,92,48,71,56,
+59,18,21,10,74,78,15,16
+\]</div>
+<p>Các giới hạn:</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Min (non-root)</th><th scope="col">Max</th></tr></thead><tbody><tr><td>Internal children</td><td>2</td><td>4</td></tr><tr><td>Internal keys</td><td>1</td><td>3</td></tr><tr><td>Leaf keys</td><td>2</td><td>3</td></tr></tbody></table>
+<h3>7.2. Nguyên tắc Insert vào B+-tree</h3>
+<p>Khi Leaf Node đầy và thêm một key mới, thực hiện Split Leaf, sau đó sao chép separator lên Parent Node.</p>
+<p>Ví dụ Insert lần lượt:</p>
+<div class="chapter-math">\[
+23,65,37,60
+\]</div>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Leaf đầy</strong></div><p>[23, 37, 65]</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Insert 60 → Overflow</strong></div><p>[23, 37, 60, 65]</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Leaf trái</strong></div><p>[23, 37]</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Leaf phải</strong></div><p>[60, 65]</p></section></div><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Root separator</strong></div><p>37 — sao chép từ max của leaf trái</p></section></div><div class="callout note">Key 37 xuất hiện ở cả root và leaf. Đây là khác biệt quan trọng với B-tree.</div>
+<p>Khi Internal Node bị overflow, thực hiện Split Internal Node và chuyển separator thích hợp lên tầng trên.</p>
+<h3>7.3. Các bước xây dựng cây</h3>
+<p>Bảng dưới đây diễn giải chuỗi Insert trong slide 78, chỉ biểu diễn các leaf sau mỗi bước.</p>
+<table><thead><tr><th scope="col">Insert</th><th scope="col">Các Leaf Nodes từ trái sang phải</th></tr></thead><tbody><tr><td>23</td><td><code>[23]</code></td></tr><tr><td>65</td><td><code>[23,65]</code></td></tr><tr><td>37</td><td><code>[23,37,65]</code></td></tr><tr><td>60</td><td><code>[23,37] → [60,65]</code></td></tr><tr><td>46</td><td><code>[23,37] → [46,60,65]</code></td></tr><tr><td>92</td><td><code>[23,37] → [46,60] → [65,92]</code></td></tr><tr><td>48</td><td><code>[23,37] → [46,48,60] → [65,92]</code></td></tr><tr><td>71</td><td><code>[23,37] → [46,48,60] → [65,71,92]</code></td></tr><tr><td>56</td><td><code>[23,37] → [46,48] → [56,60] → [65,71,92]</code></td></tr><tr><td>59</td><td><code>[23,37] → [46,48] → [56,59,60] → [65,71,92]</code></td></tr><tr><td>18</td><td><code>[18,23,37] → [46,48] → [56,59,60] → [65,71,92]</code></td></tr><tr><td>21</td><td><code>[18,21] → [23,37] → [46,48] → [56,59,60] → [65,71,92]</code></td></tr><tr><td>10</td><td><code>[10,18,21] → [23,37] → [46,48] → [56,59,60] → [65,71,92]</code></td></tr><tr><td>74</td><td><code>[10,18,21] → [23,37] → [46,48] → [56,59,60] → [65,71] → [74,92]</code></td></tr><tr><td>78</td><td><code>[10,18,21] → [23,37] → [46,48] → [56,59,60] → [65,71] → [74,78,92]</code></td></tr><tr><td>15</td><td><code>[10,15] → [18,21] → [23,37] → [46,48] → [56,59,60] → [65,71] → [74,78,92]</code></td></tr><tr><td>16</td><td><code>[10,15] → [16,18,21] → [23,37] → [46,48] → [56,59,60] → [65,71] → [74,78,92]</code></td></tr></tbody></table>
+<h3>7.4. Cây kết quả cuối cùng</h3>
+<section class="lesson-widget" data-lesson-widget="index-tree" data-keys="23,65,37,60,46,92,48,71,56,59,18,21,10,74,78,15,16" data-order="4" data-leaf-order="3" data-tree-kind="bplus"><h3>B+-tree — chuỗi Insert slide 78</h3><p>Dựng lại từ chuỗi Insert và quy ước của bài; có thể đi từng bước và phóng to cây. Các con trỏ dữ liệu được lược bỏ trong hình.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<p>B+-tree đúng theo cấu trúc cuối cùng trong slide 78, lược bỏ Data Pointers.</p>
+<hr>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>Internal Nodes</strong></div><p>3</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>Leaf Nodes</strong></div><p>7</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-4-4 3-3m-6 0 3-3"/></svg><strong>Data Keys</strong></div><p>17</p></section></div>
+<p>Cây kết quả có 3 levels (root ở level 0), 10 index nodes và 17 giá trị dữ liệu tại các leaf.</p>
+<hr>
+<h2>8. Search Operation</h2>
+<h3>8.1. Equality Search</h3>
+<p>Ví dụ tìm kiếm key bằng 59 trong cây B+-tree ở slide 78.</p>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Root: [37]</strong></div><p>59 &gt; 37</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Internal Node: [48, 60, 71]</strong></div><p>48 &lt; 59 ≤ 60</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Leaf Node: [56, 59, 60]</strong></div><p>Tìm thấy key 59</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Data Pointer</strong></div><p>Data Record</p></section></div>
+<p>Nếu mỗi node là một disk block và không xét cache:</p>
+<div class="chapter-math">\[
+Cost=3+1=4\text{ block accesses}
+\]</div>
+<h3>8.2. Range Search</h3>
+<p>Đây là một ưu điểm lớn của B+-tree so với B-tree.</p>
+<p>Ví dụ:</p>
+<pre><code class="language-sql">SELECT *
+FROM Employee
+WHERE ID BETWEEN 18 AND 59;</code></pre>
+<p>Tìm đến leaf chứa 18, sau đó sử dụng Pnext để duyệt tuần tự đến khi gặp giá trị lớn hơn 59.</p>
+<p>Kết quả:</p>
+<div class="chapter-math">\[
+18,21,23,37,46,48,56,59
+\]</div>
+<p>Không cần quay lại root để tìm kiếm từng key. Đây là lý do B+-tree rất phù hợp cho Range Query và Sequential Access.</p>
+<hr><div class="lesson-architecture" role="group" aria-label="Range Search [18,59]"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>Tìm leaf chứa 18</strong></div><p>Đi từ root theo separator</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-4-4 3-3m-6 0 3-3"/></svg><strong>Duyệt Pnext</strong></div><p>[16,18,21] → [23,37] → [46,48] → [56,59,60]</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Dừng sau 59</strong></div><p>Bỏ 16 và 60 ngoài khoảng; trả 18,21,23,37,46,48,56,59</p></section></div>
+<h2>9. Delete và Update Operations</h2>
+<p>Slide 69–78 chủ yếu trình bày cấu trúc và ví dụ Insertion, chưa mô tả chi tiết thuật toán Deletion. Tuy nhiên, các câu hỏi ôn tập ở slide 125–127 yêu cầu cập nhật và xóa record trên cả hai loại cây.</p>
+<p>Do đó, cần học thêm các nguyên tắc sau.</p>
+<h3>9.1. Node Splitting (Overflow)</h3>
+<p>Xảy ra khi số keys vượt quá sức chứa tối đa của node.</p>
+<p>Xem ví dụ Split Leaf đầy đủ ở mục 7.2: Insert 60 vào [23,37,65] tách thành [23,37] và [60,65], sao chép separator 37 lên parent.</p>
+<h3>9.2. Redistribution (Borrowing)</h3><div class="callout note">Nguồn không cung cấp đầy đủ key của hình Borrow; giữ nguyên tắc và giải thích, không tự điền key vào cây gốc.</div>
+<p>Khi xóa key làm một node thiếu số lượng keys tối thiểu (Underflow), có thể mượn key từ sibling nếu sibling vẫn còn đủ keys sau khi cho mượn.</p>
+<div class="lesson-architecture" role="group" aria-label="Redistribution khi có thể Borrow"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>Underflow</strong></div><p>Node thiếu số keys tối thiểu</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Sibling có thể cho mượn</strong></div><p>Sau khi cho mượn vẫn đủ Min Keys</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Borrow</strong></div><p>Cập nhật separator tại parent</p></section></div><details class="lesson-details"><summary>Các nhãn còn lại của hình nguồn chưa đầy đủ</summary><p>Trước khi mượn – Min leaf keys = 2</p><p>10</p><p>—</p><p>Underflow</p><p>Sibling</p><p>Borrow 20</p></details>
+<p>Cả hai leaf đều đủ keys. Cần cập nhật separator tại parent tương ứng.</p>
+<h3>9.3. Node Merging</h3><div class="callout note">Nguồn không cung cấp đầy đủ node của hình Merge; chưa dựng lại hình cập nhật cây gốc.</div>
+<p>Nếu node bị underflow nhưng sibling không thể cho mượn key, hợp nhất hai node và cập nhật Parent Node.</p>
+<div class="lesson-architecture" role="group" aria-label="Merge khi sibling không thể cho mượn"><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Node Underflow</strong></div></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Sibling ở mức tối thiểu</strong></div><p>Không thể Borrow</p></section></div><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>Merge</strong></div><p>Hợp nhất node và cập nhật parent</p></section></div>
+<p>Nếu parent tiếp tục bị underflow, quá trình xử lý có thể lan lên tầng trên.</p>
+<h3>9.4. Update</h3>
+<p>Nếu Update làm thay đổi giá trị của Indexing Field, có thể xử lý về mặt logic bằng cách:</p>
+<div class="chapter-math">\[
+\text{Update}=\text{Delete old key}+\text{Insert new key}
+\]</div>
+<p>Nếu Indexing Field không thay đổi, thông thường không cần tổ chức lại Search Key của cây.</p>
+<hr>
+<h2>10. So sánh B-tree và B+-tree</h2>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>B-tree</strong></div><p>Internal: Search Keys + Tree Pointers + Data Pointers</p><p>Leaf: Search Keys + Data Pointers</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>B+-tree</strong></div><p>Internal: chỉ điều hướng</p><p>Leaf: chứa Data Pointers; nối leaf bằng Pnext</p></section></div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">B-tree</th><th scope="col">B+-tree</th></tr></thead><tbody><tr><td>Balanced Tree</td><td>Có</td><td>Có</td></tr><tr><td>Leaf cùng level</td><td>Có</td><td>Có</td></tr><tr><td>Data Pointer</td><td>Internal và Leaf</td><td>Chỉ Leaf</td></tr><tr><td>Search Key</td><td>Không lặp trong ví dụ key field</td><td>Separator có thể lặp ở Leaf</td></tr><tr><td>Internal Node và Leaf Node</td><td>Cấu trúc tương tự</td><td>Cấu trúc khác nhau</td></tr><tr><td>Search kết thúc</td><td>Có thể tại internal node</td><td>Tại leaf node</td></tr><tr><td>Leaf liên kết nhau</td><td>Không bắt buộc</td><td>Thường có</td></tr><tr><td>Range Search</td><td>Kém thuận tiện hơn</td><td>Thuận tiện</td></tr><tr><td>Fan-out với cùng block size</td><td>Thường nhỏ hơn</td><td>Thường lớn hơn</td></tr><tr><td>Chiều cao với cùng lượng dữ liệu</td><td>Có thể lớn hơn</td><td>Thường thấp hơn</td></tr><tr><td>Split Leaf</td><td>Chuyển median lên parent</td><td>Sao chép separator lên parent</td></tr></tbody></table>
+<h3>Tại sao B+-tree thường có Fan-out lớn hơn B-tree?</h3>
+<p>Internal Node của B+-tree không cần lưu Data Pointers. Do đó, với cùng kích thước disk block, nó có thể chứa nhiều Tree Pointers và Search Keys hơn.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>B-tree Internal Node</strong></div><p>4 Tree Pointers · 3 Search Keys · 3 Data Pointers</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>B+-tree Internal Node</strong></div><p>Không cần Data Pointer; còn không gian cho Search Keys và Tree Pointers</p></section></div><p>So sánh vai trò các trường, không gán fan-out cụ thể cho B+-tree khi nguồn không có kích thước từng trường.</p>
+<p>Fan-out lớn hơn giúp giảm chiều cao cây và số lần truy xuất disk block. Đây là một trong những lý do B+-tree được sử dụng phổ biến làm Index Structure trong DBMS.</p>
+<hr>
+<h2>11. Tổng hợp công thức</h2>
+<table><thead><tr><th scope="col">Đại lượng</th><th scope="col">Công thức</th></tr></thead><tbody><tr><td>B-tree Max Keys</td><td>\(p-1\)</td></tr><tr><td>B-tree Max Children</td><td>\(p\)</td></tr><tr><td>B-tree Min Internal Children</td><td>\(\lceil p/2\rceil\)</td></tr><tr><td>B-tree Min Internal Keys</td><td>\(\lceil p/2\rceil-1\)</td></tr><tr><td>B+-tree Max Internal Keys</td><td>\(p-1\)</td></tr><tr><td>B+-tree Max Internal Children</td><td>\(p\)</td></tr><tr><td>B+-tree Min Internal Children</td><td>\(\lceil p/2\rceil\)</td></tr><tr><td>B+-tree Min Internal Keys</td><td>\(\lceil p/2\rceil-1\)</td></tr><tr><td>B+-tree Max Leaf Keys</td><td>\(p_{leaf}\)</td></tr><tr><td>B+-tree Min Leaf Keys</td><td>\(\lceil p_{leaf}/2\rceil\)</td></tr></tbody></table>
+<p>Các giới hạn tối thiểu trong bảng áp dụng cho non-root nodes tương ứng. Công thức Leaf Order sử dụng quy ước theo ví dụ slide 78 đã giải thích ở trên.</p>
+<h2>12. Các Concept quan trọng</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cần nhớ</th><th scope="col">Ưu tiên</th></tr></thead><tbody><tr><td>Balanced Search Tree</td><td>Các leaf cùng một level</td><td>★★★★★</td></tr><tr><td>Tree Pointer</td><td>Trỏ đến node trong cây</td><td>★★★★★</td></tr><tr><td>Data Pointer</td><td>Trỏ đến dữ liệu thực tế</td><td>★★★★★</td></tr><tr><td>Tree Order</td><td>Số con tối đa của internal node</td><td>★★★★★</td></tr><tr><td>Leaf Order</td><td>Sức chứa keys của leaf</td><td>★★★★★</td></tr><tr><td>Separator Key</td><td>Khóa phân chia phạm vi cây con</td><td>★★★★★</td></tr><tr><td>Overflow</td><td>Node vượt sức chứa tối đa</td><td>★★★★★</td></tr><tr><td>Underflow</td><td>Node thiếu số keys tối thiểu</td><td>★★★★★</td></tr><tr><td>Node Splitting</td><td>Chia node khi overflow</td><td>★★★★★</td></tr><tr><td>Redistribution</td><td>Mượn key từ sibling</td><td>★★★★★</td></tr><tr><td>Node Merging</td><td>Hợp nhất các node</td><td>★★★★★</td></tr><tr><td>Linked Leaf Nodes</td><td>Liên kết các leaf tuần tự</td><td>★★★★★</td></tr><tr><td>Range Search</td><td>Tìm kiếm trong một khoảng giá trị</td><td>★★★★</td></tr><tr><td>Fan-out</td><td>Hệ số phân nhánh</td><td>★★★★</td></tr></tbody></table>
+<h2>13. Câu hỏi tự kiểm tra</h2>
+<div class="callout note">Nguồn có khung quiz nhưng không cung cấp đủ câu hỏi, lựa chọn và đáp án. Chưa nhập quiz gốc.</div>
+<hr>
+<h2>14. Key Takeaways</h2>
+<p>Sau khi học xong phần này, bạn cần thành thạo năm dạng bài tập chính:</p>
+<table><thead><tr><th scope="col">Dạng bài</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody><tr><td>Xác định Min/Max Keys và Children theo Tree Order</td><td>★★★★★</td></tr><tr><td>Xây dựng B-tree từ một chuỗi Insert</td><td>★★★★★</td></tr><tr><td>Xây dựng B+-tree từ một chuỗi Insert</td><td>★★★★★</td></tr><tr><td>Delete, Redistribution và Merge</td><td>★★★★★</td></tr><tr><td>So sánh B-tree và B+-tree</td><td>★★★★★</td></tr></tbody></table>
+<p><strong>Hai sự khác biệt bắt buộc phải nhớ:</strong></p>
+<ul><li><strong>B-tree:</strong> Data Pointer tồn tại ở cả Internal Node và Leaf Node; khi split, median được chuyển lên parent.</li><li><strong>B+-tree:</strong> Data Pointer chỉ tồn tại ở Leaf Node; khi split leaf, separator được sao chép lên parent.</li></ul>
+<p>Khi ôn thi, hãy luyện kỹ hai ví dụ xây dựng cây ở <strong>slide 73 và slide 78</strong>, sau đó giải các Review Questions 7–11 ở slide 123–127. Đặc biệt chú ý quy ước separator của B+-tree và sự khác biệt giữa \(p\) và \(p_{leaf}\).</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ba03-5190-83ec-96d7-549573b78aa7" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Nội dung sử dụng bản chat đọc được; các giới hạn được ghi tại mục liên quan.</p>
+</div>

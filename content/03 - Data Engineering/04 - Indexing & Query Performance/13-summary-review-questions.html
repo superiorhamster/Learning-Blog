@@ -1,0 +1,253 @@
+<h1>Part 12 – Summary &amp; Review Questions</h1>
+<p class="lead">Hệ thống hóa kiến thức, Review và bài tập xây dựng / cập nhật cây chỉ mục.</p>
+<div class="callout note">Tin nhắn nguồn bị cắt tại Question 13. Có hướng giải đến Question 12; chưa có đầy đủ câu 13–15. Các hình cập nhật cây cho Question 9–11 chưa được cung cấp đầy đủ trong nguồn.</div>
+<div class="chapter-indexing">
+<p><em>Slide 116–128 | Tổng kết và ôn tập toàn chương</em></p>
+<p>Đây là phần cuối của chương <strong>Indexing and Query Performance</strong>, bao gồm tổng hợp kiến thức, tài liệu đọc thêm và 15 câu hỏi ôn tập.</p>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>116</td><td>Physical Storage, Data File, File Structures</td></tr><tr><td>117</td><td>Index Types và Multilevel Indexes</td></tr><tr><td>118</td><td>Index Structures và Query Performance Improvement</td></tr><tr><td>119</td><td>Further Reading</td></tr><tr><td>120</td><td>Giới thiệu phần câu hỏi ôn tập</td></tr><tr><td>121–122</td><td>Câu 1–6: Lý thuyết Index</td></tr><tr><td>123–127</td><td>Câu 7–11: Xây dựng và cập nhật B-tree, B+-tree</td></tr><tr><td>128</td><td>Câu 12–15: LSM-tree, R-tree, Bloom Filter</td></tr></tbody></table>
+<h2>I. Summary – Tổng hợp kiến thức toàn chương</h2>
+<h3>1. Bản đồ kiến thức</h3><div class="callout note">Các node chi tiết của mindmap gốc không có trong bản đọc; dùng các mục tổng hợp ngay bên dưới.</div>
+<p><strong>Indexing and Query Performance</strong></p>
+<h3>2. Physical Storage &amp; File Organization</h3>
+<p><em>Slide 116</em></p>
+<h3>2.1. Physical Storage</h3>
+<p>Cấu trúc lưu trữ vật lý:</p>
+<div class="chapter-math">\[
+Disk\ Drive\rightarrow Cylinder
+\rightarrow Track\rightarrow Block
+\]</div>
+<p>Cấu trúc tổ chức dữ liệu:</p>
+<div class="chapter-math">\[
+Bit\rightarrow Byte\rightarrow Field
+\rightarrow Record\rightarrow File
+\]</div>
+<p>Data File được lưu trữ dưới dạng Disk Blocks.</p>
+<h3>2.2. Block Allocation</h3>
+<table><thead><tr><th scope="col">Phương pháp</th><th scope="col">Đặc điểm</th></tr></thead><tbody><tr><td>Contiguous</td><td>Các block nằm liên tiếp</td></tr><tr><td>Linked</td><td>Các block liên kết bằng pointer</td></tr><tr><td>Cluster</td><td>Kết hợp Contiguous và Linked</td></tr><tr><td>Indexed</td><td>Sử dụng index block chứa các pointer</td></tr></tbody></table>
+<h3>2.3. File Organization</h3>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Unordered File (Heap File)</strong></div><p>Không có thứ tự lưu trữ theo key. Insert thường đơn giản, tìm kiếm có thể phải duyệt toàn bộ file.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Ordered File (Sequential File)</strong></div><p>Records được sắp xếp theo Ordering Field, hỗ trợ Binary Search.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Hash File</strong></div><p>Records được phân bổ vào bucket dựa trên Hash Function.</p></section></div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Heap File</th><th scope="col">Ordered File</th><th scope="col">Hash File</th></tr></thead><tbody><tr><td>Sắp xếp dữ liệu</td><td>Không</td><td>Có</td><td>Theo hash bucket</td></tr><tr><td>Insert</td><td>Đơn giản</td><td>Phức tạp hơn</td><td>Thường nhanh</td></tr><tr><td>Equality Search</td><td>Linear Search</td><td>Binary Search</td><td>Hiệu quả</td></tr><tr><td>Range Search</td><td>Kém</td><td>Tốt</td><td>Kém</td></tr><tr><td>Hạn chế</td><td>Full Scan</td><td>Duy trì thứ tự</td><td>Collision, Overflow</td></tr></tbody></table>
+<h3>3. Index Types</h3>
+<p><em>Slide 117</em></p>
+<p><strong>Index là Additional Access Structure</strong>, cung cấp một phương thức truy xuất dữ liệu bổ sung nhằm giảm chi phí tìm kiếm.</p>
+<h3>3.1. Phân loại Index</h3>
+<figure><svg role="img" aria-label="Indexing Field là · Ordering Field? · Yes" data-diagram-theme="auto" viewBox="0 0 350 212" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="75" y="5" width="200" height="38" rx="5" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".08" /><text x="175" y="20" font-size="11" text-anchor="middle" fill="currentColor">Indexing Field là</text><text x="175" y="34" font-size="11" font-weight="bold" text-anchor="middle" fill="currentColor">Ordering Field?</text><path d="M175 43 V62 H101 V79 M175 62 H280 V79" fill="none" stroke="var(--accent)" /><text x="110" y="56" font-size="10" fill="var(--tip-border)">Yes</text><text x="262" y="56" font-size="10" fill="var(--warn-border)">No</text><rect x="40" y="79" width="122" height="37" rx="4" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".08" /><text x="101" y="102" font-size="11" text-anchor="middle" fill="currentColor">Key Field?</text><rect x="219" y="79" width="122" height="50" rx="4" stroke="var(--ink-secondary)" fill="var(--ink-secondary)" fill-opacity=".09" /><text x="280" y="99" font-size="12" font-weight="bold" text-anchor="middle" fill="currentColor">Secondary</text><text x="280" y="114" font-size="11" text-anchor="middle" fill="currentColor">Index</text><path d="M101 116 V138 H48 V157 M101 138 H158 V157" fill="none" stroke="var(--accent)" /><text x="52" y="132" font-size="10" fill="var(--tip-border)">Yes</text><text x="160" y="132" font-size="10" fill="var(--warn-border)">No</text><rect x="2" y="157" width="92" height="48" rx="4" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".12" /><text x="48" y="177" font-size="11" font-weight="bold" text-anchor="middle" fill="currentColor">Primary</text><text x="48" y="191" font-size="11" text-anchor="middle" fill="currentColor">Index</text><rect x="105" y="157" width="106" height="48" rx="4" stroke="var(--tip-border)" fill="var(--tip-border)" fill-opacity=".12" /><text x="158" y="177" font-size="11" font-weight="bold" text-anchor="middle" fill="currentColor">Clustering</text><text x="158" y="191" font-size="11" text-anchor="middle" fill="currentColor">Index</text></svg></figure>
+<table><thead><tr><th scope="col">Index Type</th><th scope="col">Ordering Field</th><th scope="col">Unique Key</th><th scope="col">Dense/Sparse</th></tr></thead><tbody><tr><td>Primary</td><td>Có</td><td>Có</td><td>Sparse</td></tr><tr><td>Clustering</td><td>Có</td><td>Không</td><td>Sparse</td></tr><tr><td>Secondary (Key)</td><td>Không</td><td>Có</td><td>Dense</td></tr><tr><td>Secondary (Non-key)</td><td>Không</td><td>Không</td><td>Tùy triển khai</td></tr></tbody></table>
+<h3>3.2. Các phương thức tổ chức Index</h3>
+<table><thead><tr><th scope="col">Loại</th><th scope="col">Đặc điểm</th></tr></thead><tbody><tr><td>Single-level Index</td><td>Một tầng index</td></tr><tr><td>Multilevel Index</td><td>Index trên Index</td></tr><tr><td>Static Multilevel Index</td><td>Khó tổ chức lại khi cập nhật</td></tr><tr><td>Dynamic Multilevel Index</td><td>Hỗ trợ thêm, xóa và cân bằng động</td></tr><tr><td>Composite Index</td><td>Index trên nhiều thuộc tính</td></tr><tr><td>Function-based Index</td><td>Index trên kết quả hàm hoặc biểu thức</td></tr></tbody></table>
+<p>Cần phân biệt hai khía cạnh:</p>
+<ul><li><strong>Index Type:</strong> Quan hệ giữa Indexing Field và cách tổ chức Data File.</li><li><strong>Index Structure:</strong> Cấu trúc dữ liệu được sử dụng để hiện thực Index.</li></ul>
+<p>Ví dụ, một Secondary Index có thể được hiện thực bằng B+-tree hoặc Hash Index.</p>
+<h3>4. Tổng hợp các Index Structures</h3>
+<p><em>Slide 118</em></p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Tree-based</strong></div><p>B-tree · B+-tree · LSM-tree · R-tree · Fractal Tree · k-d tree</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Hash-based</strong></div><p>Hash Index · Bloom Filter</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Bitmap-based</strong></div><p>Bitmap Index</p></section></div>
+<h3>Bảng so sánh quan trọng</h3>
+<table><thead><tr><th scope="col">Structure</th><th scope="col">Cơ chế</th><th scope="col">Ưu điểm chính</th><th scope="col">Hạn chế chính</th></tr></thead><tbody><tr><td>B-tree</td><td>Balanced Tree</td><td>Equality và Range Search</td><td>Chi phí cập nhật cây</td></tr><tr><td>B+-tree</td><td>Linked Leaves</td><td>Range Search, Fan-out lớn</td><td>Random Writes</td></tr><tr><td>LSM-tree</td><td>Batched Writes, Merge</td><td>Write-intensive Workload</td><td>Read/Write Amplification</td></tr><tr><td>R-tree</td><td>Bounding Rectangles</td><td>Spatial Search</td><td>Overlapping</td></tr><tr><td>Hash Index</td><td>Hash Function, Bucket</td><td>Equality Search</td><td>Collision, Range Search kém</td></tr><tr><td>Bloom Filter</td><td>Hash Functions, Bitmap</td><td>Giảm Disk Lookup</td><td>False Positive</td></tr><tr><td>Bitmap Index</td><td>Bitmap theo giá trị</td><td>OLAP, nhiều điều kiện</td><td>Chi phí cập nhật, cardinality cao</td></tr></tbody></table>
+<p>Fractal Tree và k-d tree chỉ được liệt kê trong phần tổng kết và tài liệu đọc thêm, không được trình bày chi tiết như những cấu trúc còn lại.</p>
+<h3>5. Query Performance Improvement</h3>
+<p><em>Slide 118</em></p>
+<table><thead><tr><th scope="col">From Users</th><th scope="col">From DBMSs</th></tr></thead><tbody><tr><td>Database Design</td><td>Plan Caching</td></tr><tr><td>Normalization</td><td>Semantic Query Optimization</td></tr><tr><td>Partitioning</td><td>Query Rewriting</td></tr><tr><td>Index Selection</td><td>Cost-based Optimization</td></tr><tr><td>Programming</td><td>Execution Plan Selection</td></tr><tr><td>Hardware Tuning</td><td>Nested Subquery Optimization</td></tr></tbody></table>
+<p>Nguyên tắc quan trọng là cải thiện hiệu năng nhưng phải giữ nguyên ngữ nghĩa của truy vấn.</p>
+<div class="chapter-math">\[
+Result(Q_{\text{original}})
+=Result(Q_{\text{optimized}})
+\]</div>
+<hr>
+<h2>II. Review Questions – 15 câu hỏi ôn tập</h2>
+<h3>6. Phân loại câu hỏi</h3>
+<table><thead><tr><th scope="col">Câu</th><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Độ khó</th></tr></thead><tbody><tr><td>1</td><td>Định nghĩa Index, cho ví dụ</td><td>121</td><td>Dễ</td></tr><tr><td>2</td><td>Primary, Secondary, Clustering Index</td><td>121</td><td>Dễ</td></tr><tr><td>3</td><td>So sánh Dense và Sparse Index</td><td>121</td><td>Trung bình</td></tr><tr><td>4</td><td>Số lượng Index trên một Data File</td><td>122</td><td>Trung bình</td></tr><tr><td>5</td><td>Single-level vs. Multilevel Index</td><td>122</td><td>Trung bình</td></tr><tr><td>6</td><td>B-tree vs. B+-tree</td><td>122</td><td>Trung bình</td></tr><tr><td>7</td><td>Xây dựng B-tree</td><td>123</td><td>Khó</td></tr><tr><td>8</td><td>Xây dựng B+-tree</td><td>124</td><td>Khó</td></tr><tr><td>9</td><td>Update B-tree và B+-tree</td><td>125</td><td>Khó</td></tr><tr><td>10</td><td>Delete theo Name</td><td>126</td><td>Khó</td></tr><tr><td>11</td><td>Delete theo SSN</td><td>127</td><td>Khó</td></tr><tr><td>12</td><td>LSM-tree vs. B+-tree</td><td>128</td><td>Trung bình</td></tr><tr><td>13</td><td>LSM-tree trong Key-value Store</td><td>128</td><td>Trung bình</td></tr><tr><td>14</td><td>R-tree và các đặc điểm</td><td>128</td><td>Trung bình</td></tr><tr><td>15</td><td>Bloom Filter và hạn chế</td><td>128</td><td>Trung bình</td></tr></tbody></table>
+<h3>Phân bố nội dung 15 câu Review</h3><figure><svg data-diagram-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" aria-label="Phân bố 15 câu Review" style="color:var(--ink);font:14px var(--font-sans)"><path d="M240.0 20V200" stroke="var(--border)"/><text x="240.0" y="222" text-anchor="middle" fill="currentColor">0</text><path d="M435.0 20V200" stroke="var(--border)"/><text x="435.0" y="222" text-anchor="middle" fill="currentColor">3</text><path d="M630.0 20V200" stroke="var(--border)"/><text x="630.0" y="222" text-anchor="middle" fill="currentColor">6</text><text x="230" y="43" text-anchor="end" fill="currentColor">Index cơ bản · câu 1–5</text><rect x="240" y="25" width="325.0" height="27" rx="4" fill="var(--accent)"/><text x="575.0" y="43" fill="currentColor">5</text><text x="230" y="93" text-anchor="end" fill="currentColor">B/B+-tree · câu 6–11</text><rect x="240" y="75" width="390.0" height="27" rx="4" fill="var(--accent)"/><text x="640.0" y="93" fill="currentColor">6</text><text x="230" y="143" text-anchor="end" fill="currentColor">Nâng cao · câu 12–15</text><rect x="240" y="125" width="260.0" height="27" rx="4" fill="var(--accent)"/><text x="510.0" y="143" fill="currentColor">4</text><text x="435" y="236" text-anchor="middle" font-size="12" fill="currentColor">câu hỏi · tuyến tính</text></svg><figcaption>Phân bố 15 câu Review · câu hỏi · trục tuyến tính</figcaption></figure><details class="lesson-details"><summary>Số liệu biểu đồ</summary><table><thead><tr><th scope="col">Phương án</th><th scope="col">câu hỏi</th></tr></thead><tbody><tr><td>Index cơ bản · câu 1–5</td><td>5</td></tr><tr><td>B/B+-tree · câu 6–11</td><td>6</td></tr><tr><td>Nâng cao · câu 12–15</td><td>4</td></tr></tbody></table></details>
+<p>B-tree và B+-tree chiếm 6/15 câu hỏi ôn tập, tương đương 40%. Đây không phải tỷ trọng điểm thi chính thức.</p>
+<h2>7. Question 1 – Indexes</h2>
+<p><em>What are indexes? Give at least three examples.</em></p>
+<h3>Trả lời</h3>
+<p>Index là cấu trúc truy xuất bổ sung được xây dựng trên một hoặc nhiều thuộc tính của Data File nhằm cải thiện hiệu năng tìm kiếm và giảm chi phí truy xuất dữ liệu.</p>
+<p>Ba ví dụ:</p>
+<table><thead><tr><th scope="col">Index</th><th scope="col">Ví dụ ứng dụng</th></tr></thead><tbody><tr><td>Primary Index</td><td>Tìm Employee theo SSN khi file được sắp xếp theo SSN</td></tr><tr><td>Secondary Index</td><td>Tìm Employee theo Name khi file sắp xếp theo SSN</td></tr><tr><td>Clustering Index</td><td>Tìm nhóm Employee theo Department khi file sắp xếp theo Department</td></tr></tbody></table>
+<p>Có thể đưa thêm các ví dụ về cấu trúc hiện thực như B+-tree Index, Hash Index hoặc Bitmap Index.</p>
+<h2>8. Question 2 – Primary, Secondary, Clustering Index</h2>
+<p><em>What are primary, secondary, and clustering indexes? Give at least one example for each.</em></p>
+<h3>Trả lời</h3>
+<table><thead><tr><th scope="col">Loại</th><th scope="col">Định nghĩa</th><th scope="col">Ví dụ</th></tr></thead><tbody><tr><td>Primary Index</td><td>Index trên Ordering Key Field</td><td>File sắp xếp theo SSN duy nhất</td></tr><tr><td>Clustering Index</td><td>Index trên Ordering Non-key Field</td><td>File sắp xếp theo Department</td></tr><tr><td>Secondary Index</td><td>Index trên Non-ordering Field</td><td>Index trên Name khi file sắp xếp theo SSN</td></tr></tbody></table>
+<p>Ba định nghĩa này bắt buộc phải nhớ chính xác.</p>
+<h2>9. Question 3 – Dense vs. Sparse Index</h2>
+<p><em>Compare primary, secondary, and clustering indexes. Which are dense and which are not?</em></p>
+<h3>Trả lời</h3>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Primary Index – Sparse</strong></div><p>Một entry cho mỗi data block.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Clustering Index – Sparse</strong></div><p>Một entry cho mỗi distinct value, trỏ tới nhóm records liên tiếp.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Secondary Index (Key) – Dense</strong></div><p>Mỗi record có một index entry do dữ liệu không được sắp xếp theo indexing field.</p></section></div>
+<p>Primary Index có thể sparse vì các record được sắp xếp theo key và chỉ cần xác định block chứa record. Clustering Index cũng sparse vì các record có cùng giá trị thuộc tính được tổ chức thành nhóm.</p>
+<p>Secondary Index trên Key Field phải bao phủ mọi record vì Data File không có thứ tự vật lý theo thuộc tính đó.</p>
+<p>Riêng Secondary Index trên Non-key Field có thể Dense hoặc Non-dense tùy cách lưu duplicate entries hoặc danh sách con trỏ, theo bảng phân loại slide 50.</p>
+<h2>10. Question 4 – Số lượng Index trên Data File</h2>
+<p><em>Why can at most one primary or clustering index be created on a data file, but zero or many secondary indexes?</em></p>
+<h3>Trả lời</h3>
+<p>Primary Index và Clustering Index đều yêu cầu Indexing Field là Ordering Field.</p>
+<p>Một Data File trong mô hình của giáo trình chỉ có một thứ tự tổ chức vật lý chính tại một thời điểm. Vì vậy, chỉ có thể có tối đa một Primary Index <strong>hoặc</strong> một Clustering Index.</p>
+<p>Secondary Index không yêu cầu thay đổi thứ tự vật lý, do đó có thể xây dựng nhiều Secondary Index trên các thuộc tính khác nhau.</p>
+<p>Ví dụ, file được sắp xếp theo SSN:</p>
+<table><thead><tr><th scope="col">Indexing Field</th><th scope="col">Index Type</th></tr></thead><tbody><tr><td>SSN</td><td>Primary</td></tr><tr><td>Name (unique)</td><td>Secondary (Key)</td></tr><tr><td>Department</td><td>Secondary (Non-key)</td></tr><tr><td>Salary</td><td>Secondary (Non-key)</td></tr></tbody></table>
+<h2>11. Question 5 – Single-level vs. Multilevel Index</h2>
+<h3>Trả lời</h3>
+<div class="lesson-comparison"><div class="lesson-architecture" role="group" aria-label="Single-level search"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Single-level Index</strong></div><p>938 blocks</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Data File</strong></div><p>Search Cost = 11 block accesses</p></section></div><div class="lesson-architecture" role="group" aria-label="Multilevel search"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Top-level</strong></div><p>1 block</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Level 2</strong></div><p>30 blocks</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>First-level</strong></div><p>938 blocks</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Data File</strong></div><p>Search Cost = 4 block accesses</p></section></div></div><p>Ví dụ từ slide 55, với Fan-out bằng 32:</p>
+<div class="chapter-math">\[
+938\rightarrow30\rightarrow1
+\]</div>
+<p>Single-level Index:</p>
+<div class="chapter-math">\[
+Cost=\lceil\log_2 938\rceil+1=11
+\]</div>
+<p>Multilevel Index:</p>
+<div class="chapter-math">\[
+Cost=3+1=4
+\]</div>
+<p>Multilevel Index giảm chi phí tìm kiếm bằng cách xây dựng các tầng index phía trên để thu hẹp nhanh không gian tìm kiếm.</p>
+<h2>12. Question 6 – B-tree vs. B+-tree</h2>
+<h3>Trả lời</h3>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>B-tree</strong></div><p>Data Pointers ở internal và leaf</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>B+-tree</strong></div><p>Internal điều hướng; leaf chứa Data Pointers và liên kết Pnext</p></section></div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">B-tree</th><th scope="col">B+-tree</th></tr></thead><tbody><tr><td>Height-balanced</td><td>Có</td><td>Có</td></tr><tr><td>Data Pointer</td><td>Tất cả node</td><td>Chỉ leaf</td></tr><tr><td>Internal Node</td><td>Chứa data pointer</td><td>Chỉ điều hướng</td></tr><tr><td>Search</td><td>Có thể kết thúc tại internal node</td><td>Kết thúc tại leaf</td></tr><tr><td>Linked Leaves</td><td>Không bắt buộc</td><td>Có</td></tr><tr><td>Fan-out</td><td>Thường nhỏ hơn</td><td>Thường lớn hơn</td></tr><tr><td>Range Search</td><td>Có hỗ trợ</td><td>Hiệu quả hơn trong duyệt tuần tự</td></tr><tr><td>Split Leaf</td><td>Chuyển median lên parent</td><td>Sao chép separator lên parent</td></tr></tbody></table>
+<hr>
+<h2>III. Bài tập trọng tâm – Questions 7–11</h2>
+<p>Đây là nhóm bài tập khó nhất trong phần Review. Cả năm câu sử dụng chung một Data File.</p>
+<h3>13. Dataset trong slide 123–127</h3>
+<p>Cho Data File chứa 15 employee records trong 8 blocks, với:</p>
+<div class="chapter-math">\[
+bfr=2
+\]</div>
+<p>SSN là Primary Key, Name là Candidate Key, Dept là Foreign Key. Data File được sắp xếp tăng dần theo SSN.</p>
+<table><thead><tr><th scope="col">Block</th><th scope="col">SSN</th><th scope="col">Name</th><th scope="col">Dept</th></tr></thead><tbody><tr class="lesson-anchor-row"><td>B1</td><td>2 <span class="lesson-anchor-label">Anchor</span></td><td>F</td><td>2</td></tr><tr><td>B1</td><td>5</td><td>AA</td><td>5</td></tr><tr class="lesson-anchor-row"><td>B2</td><td>8 <span class="lesson-anchor-label">Anchor</span></td><td>U</td><td>4</td></tr><tr><td>B2</td><td>10</td><td>C</td><td>2</td></tr><tr class="lesson-anchor-row"><td>B3</td><td>11 <span class="lesson-anchor-label">Anchor</span></td><td>L</td><td>2</td></tr><tr><td>B3</td><td>15</td><td>EG</td><td>1</td></tr><tr class="lesson-anchor-row"><td>B4</td><td>18 <span class="lesson-anchor-label">Anchor</span></td><td>B</td><td>4</td></tr><tr><td>B4</td><td>19</td><td>FL</td><td>5</td></tr><tr class="lesson-anchor-row"><td>B5</td><td>21 <span class="lesson-anchor-label">Anchor</span></td><td>N</td><td>5</td></tr><tr><td>B5</td><td>23</td><td>Y</td><td>5</td></tr><tr class="lesson-anchor-row"><td>B6</td><td>28 <span class="lesson-anchor-label">Anchor</span></td><td>D</td><td>1</td></tr><tr><td>B6</td><td>34</td><td>O</td><td>2</td></tr><tr class="lesson-anchor-row"><td>B7</td><td>35 <span class="lesson-anchor-label">Anchor</span></td><td>NM</td><td>3</td></tr><tr><td>B7</td><td>36</td><td>T</td><td>5</td></tr><tr class="lesson-anchor-row"><td>B8</td><td>40 <span class="lesson-anchor-label">Anchor</span></td><td>P</td><td>7</td></tr></tbody></table><div class="callout note">Bảng khôi phục bằng cách ghép SSN tăng dần trong bảng Dept, chuỗi Name theo thứ tự Data File ở mục 14.2 và bfr=2. Các anchor / record xóa được đối chiếu với mục 14, 17–19; không lấy dữ liệu từ PDF.</div>
+<p>Block Anchors (record đầu mỗi block): <strong>2, 8, 11, 18, 21, 28, 35, 40</strong>. Các giá trị được tô nền và ghi nhãn trong bảng, theo cách phân bổ hai records trên mỗi block.</p>
+<h3>14. Chuẩn bị dữ liệu để xây dựng Index</h3>
+<p>Đây là bước đầu tiên trước khi vẽ B-tree hoặc B+-tree.</p>
+<h3>14.1. Index trên SSN</h3>
+<p>SSN là Ordering Key Field.</p>
+<div class="chapter-math">\[
+\boxed{Primary\ Index}
+\]</div>
+<p>Nếu sử dụng Sparse Primary Index theo mô hình slide 31–34, chỉ cần lập chỉ mục các Block Anchors.</p>
+<table><thead><tr><th scope="col">Index Key</th><th scope="col">Block Pointer</th></tr></thead><tbody><tr><td>2</td><td>B1</td></tr><tr><td>8</td><td>B2</td></tr><tr><td>11</td><td>B3</td></tr><tr><td>18</td><td>B4</td></tr><tr><td>21</td><td>B5</td></tr><tr><td>28</td><td>B6</td></tr><tr><td>35</td><td>B7</td></tr><tr><td>40</td><td>B8</td></tr></tbody></table>
+<p>Chuỗi key cần đưa vào cây:</p>
+<div class="chapter-math">\[
+2,8,11,18,21,28,35,40
+\]</div>
+<h3>14.2. Index trên Name</h3>
+<p>Name là Candidate Key nhưng không phải Ordering Field.</p>
+<div class="chapter-math">\[
+\boxed{Secondary\ Index\ (Key)}
+\]</div>
+<p>Đây là Dense Index, cần lập chỉ mục cả 15 records.</p>
+<p>Thứ tự key tăng dần để kiểm tra kết quả cuối:</p>
+<pre><code class="language-text">AA, B, C, D, EG, F, FL, L,
+N, NM, O, P, T, U, Y</code></pre>
+<p>Khi mô phỏng Insertion theo thứ tự xuất hiện trong Data File, chuỗi Insert sẽ là:</p>
+<pre><code class="language-text">F, AA, U, C, L, EG, B, FL,
+N, Y, D, O, NM, T, P</code></pre>
+<h3>14.3. Index trên Dept</h3>
+<p>Dept là Non-ordering Non-key Field.</p>
+<div class="chapter-math">\[
+\boxed{Secondary\ Index\ (Non-key)}
+\]</div>
+<p>Có thể sử dụng một index entry cho mỗi distinct Dept, kèm danh sách Record Pointers.</p>
+<table><thead><tr><th scope="col">Dept</th><th scope="col">SSN của các Employee tương ứng</th></tr></thead><tbody><tr><td>1</td><td>15, 28</td></tr><tr><td>2</td><td>2, 10, 11, 34</td></tr><tr><td>3</td><td>35</td></tr><tr><td>4</td><td>8, 18</td></tr><tr><td>5</td><td>5, 19, 21, 23, 36</td></tr><tr><td>7</td><td>40</td></tr></tbody></table>
+<p>Chuỗi distinct keys theo thứ tự xuất hiện:</p>
+<div class="chapter-math">\[
+2,5,4,1,3,7
+\]</div>
+<p><strong>Lưu ý khi làm bài:</strong> Slide 123–124 không quy định rõ thứ tự Insert, cách xử lý duplicate keys của Dept hay bắt buộc Index trên SSN phải sparse. Hướng giải dưới đây chọn Sparse Primary Index cho SSN, Dense Secondary Index cho Name và danh sách con trỏ cho Dept. Các quy ước khác có thể tạo ra cây hợp lệ với hình dạng khác.</p>
+<h2>15. Question 7 – Xây dựng B-tree</h2>
+<p><em>Slide 123</em></p>
+<p>Yêu cầu xây dựng B-tree trên cả ba thuộc tính SSN, Name và Dept với:</p>
+<div class="chapter-math">\[
+p=3
+\]</div>
+<h3>15.1. Xác định giới hạn</h3>
+<table><thead><tr><th scope="col">Đại lượng</th><th scope="col">Giá trị</th></tr></thead><tbody><tr><td>Max Children</td><td>3</td></tr><tr><td>Min Children của non-root internal node</td><td>2</td></tr><tr><td>Max Keys</td><td>2</td></tr><tr><td>Min Keys của non-root node</td><td>1</td></tr></tbody></table>
+<p>Khi một node có 3 keys, thực hiện Split và chuyển median lên parent.</p>
+<h3>15.2. Ví dụ lời giải B-tree trên SSN</h3>
+<p>Sử dụng các Block Anchors đã xác định:</p>
+<div class="chapter-math">\[
+2,8,11,18,21,28,35,40
+\]</div>
+<section class="lesson-widget" data-lesson-widget="index-tree" data-keys="2,8,11,18,21,28,35,40" data-order="3"><h3>Question 7 — B-tree trên SSN</h3><p>Dựng lại từ chuỗi Insert và quy ước của bài; có thể đi từng bước và phóng to cây. Các con trỏ dữ liệu được lược bỏ trong hình.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<p>Kết quả này là một B-tree hợp lệ trên Sparse Primary Index của SSN theo quy ước đã chọn.</p>
+<p>Đối với Name và Dept, thực hiện tương tự với chuỗi keys đã chuẩn bị ở mục 14.</p>
+<h2>16. Question 8 – Xây dựng B+-tree</h2>
+<p><em>Slide 124</em></p>
+<p>Yêu cầu xây dựng B+-tree trên SSN, Name và Dept với:</p>
+<div class="chapter-math">\[
+p=3,\qquad p_{leaf}=2
+\]</div>
+<h3>16.1. Xác định giới hạn</h3>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Min (non-root)</th><th scope="col">Max</th></tr></thead><tbody><tr><td>Internal Children</td><td>2</td><td>3</td></tr><tr><td>Internal Keys</td><td>1</td><td>2</td></tr><tr><td>Leaf Keys</td><td>1</td><td>2</td></tr></tbody></table>
+<p>Khi Leaf Node có 3 keys, cần Split Leaf và sao chép separator lên parent.</p>
+<h3>16.2. Ví dụ B+-tree trên SSN</h3>
+<section class="lesson-widget" data-lesson-widget="index-tree" data-keys="2,8,11,18,21,28,35,40" data-order="3" data-leaf-order="2" data-tree-kind="bplus"><h3>Question 8 — B+-tree trên SSN</h3><p>Dựng lại từ chuỗi Insert và quy ước của bài; có thể đi từng bước và phóng to cây. Các con trỏ dữ liệu được lược bỏ trong hình.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<p>Sử dụng quy ước separator của slide 75–78: lấy giá trị lớn nhất của node bên trái. Khi split leaf có 3 keys, ví dụ này chọn 2 keys bên trái và 1 key bên phải.</p>
+<p>Một B+-tree kết quả hợp lệ trên SSN theo cách chọn Split đã nêu.</p>
+<p>Tất cả 8 Block Anchors đều xuất hiện ở Leaf Nodes.</p>
+<h3>16.3. Kiểm tra kết quả sau khi vẽ cây</h3>
+<div class="callout note">Nguồn nhắc checklist 7 mục nhưng không cung cấp nội dung từng mục. Chưa nhập checklist gốc; vẫn giữ các quy tắc / giới hạn của cây trong bài.</div>
+<hr>
+<h2>17. Question 9 – Update Departments</h2>
+<p><em>Slide 125</em></p>
+<p>Đề bài: Departments 2 và 7 được hợp nhất thành Department 10. Hãy cập nhật tất cả cây trong Questions 7 và 8.</p>
+<h3>17.1. Xác định các records thay đổi</h3>
+<table><thead><tr><th scope="col">SSN</th><th scope="col">Name</th><th scope="col">Old Dept</th><th scope="col">New Dept</th></tr></thead><tbody><tr><td>2</td><td>F</td><td>2</td><td>10</td></tr><tr><td>10</td><td>C</td><td>2</td><td>10</td></tr><tr><td>11</td><td>L</td><td>2</td><td>10</td></tr><tr><td>34</td><td>O</td><td>2</td><td>10</td></tr><tr><td>40</td><td>P</td><td>7</td><td>10</td></tr></tbody></table>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Dept 2</strong></div><p>SSN: 2, 10, 11, 34</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Dept 7</strong></div><p>SSN: 40</p></section></div><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Merge → Dept 10</strong></div><p>SSN: 2, 10, 11, 34, 40</p></section></div>
+<h3>17.2. Các Index cần cập nhật</h3>
+<table><thead><tr><th scope="col">Index</th><th scope="col">Thay đổi</th></tr></thead><tbody><tr><td>SSN Index</td><td>Không thay đổi Search Keys</td></tr><tr><td>Name Index</td><td>Không thay đổi Search Keys</td></tr><tr><td>Dept Index</td><td>Delete(2), Delete(7), Insert(10)</td></tr></tbody></table>
+<p>Giả sử các records không bị thay đổi vị trí lưu trữ, không cần cập nhật các Data Pointer trong SSN Index và Name Index.</p>
+<p>Đối với Dept Index sử dụng danh sách con trỏ, sau khi cập nhật:</p>
+<table><thead><tr><th scope="col">Dept</th><th scope="col">Danh sách SSN</th></tr></thead><tbody><tr><td>1</td><td>15, 28</td></tr><tr><td>3</td><td>35</td></tr><tr><td>4</td><td>8, 18</td></tr><tr><td>5</td><td>5, 19, 21, 23, 36</td></tr><tr><td>10</td><td>2, 10, 11, 34, 40</td></tr></tbody></table>
+<p>Sau đó cần thực hiện cân bằng lại B-tree và B+-tree nếu phát sinh Overflow hoặc Underflow.</p>
+<h2>18. Question 10 – Delete Employees theo Name</h2>
+<p><em>Slide 126</em></p>
+<p>Đề bài: Xóa hai employees có Name bằng <code>NM</code> và <code>L</code>.</p>
+<h3>18.1. Xác định records cần xóa</h3>
+<table><thead><tr><th scope="col">SSN</th><th scope="col">Name</th><th scope="col">Dept</th><th scope="col">Block</th></tr></thead><tbody><tr><td>35</td><td>NM</td><td>3</td><td>B7</td></tr><tr><td>11</td><td>L</td><td>2</td><td>B3</td></tr></tbody></table>
+<h3>18.2. Ảnh hưởng đến Primary Index</h3>
+<p>Giả sử không thực hiện dồn records sang các block khác.</p>
+<p>Hai records bị xóa đều là Block Anchors, vì vậy Primary Index cần thay đổi anchor tương ứng.</p>
+<table><thead><tr><th scope="col">Block</th><th scope="col">Old Anchor</th><th scope="col">New Anchor</th></tr></thead><tbody><tr><td>B3</td><td>11</td><td>15</td></tr><tr><td>B7</td><td>35</td><td>36</td></tr></tbody></table>
+<h3>18.3. Cập nhật các Index</h3>
+<table><thead><tr><th scope="col">Index</th><th scope="col">Thao tác</th></tr></thead><tbody><tr><td>SSN</td><td>Thay key 11 bằng 15 và 35 bằng 36</td></tr><tr><td>Name</td><td>Delete(NM), Delete(L)</td></tr><tr><td>Dept</td><td>Xóa pointer của SSN 35 khỏi Dept 3; xóa pointer của SSN 11 khỏi Dept 2</td></tr></tbody></table>
+<p>Vì Dept 3 không còn record nào, có thể loại bỏ index entry của Dept 3.</p>
+<p>Dept 2 vẫn còn:</p>
+<div class="chapter-math">\[
+Dept(2)=\{2,10,34\}
+\]</div>
+<p>Do đó, không được xóa toàn bộ key Dept 2.</p>
+<h2>19. Question 11 – Delete Employees theo SSN</h2>
+<p><em>Slide 127</em></p>
+<p>Đề bài: Xóa employees có SSN bằng 18 và 11.</p>
+<h3>19.1. Records cần xóa</h3>
+<table><thead><tr><th scope="col">SSN</th><th scope="col">Name</th><th scope="col">Dept</th><th scope="col">Block</th></tr></thead><tbody><tr><td>18</td><td>B</td><td>4</td><td>B4</td></tr><tr><td>11</td><td>L</td><td>2</td><td>B3</td></tr></tbody></table>
+<h3>19.2. Cập nhật Primary Index</h3>
+<p>Block Anchors được cập nhật nếu các block còn lại giữ nguyên vị trí.</p>
+<table><thead><tr><th scope="col">Index</th><th scope="col">Thao tác</th></tr></thead><tbody><tr><td>SSN</td><td>Thay key 18 bằng 19 và 11 bằng 15</td></tr><tr><td>Name</td><td>Delete(B), Delete(L)</td></tr><tr><td>Dept</td><td>Xóa SSN 18 khỏi Dept 4 và SSN 11 khỏi Dept 2</td></tr></tbody></table>
+<p>Kết quả danh sách pointer:</p>
+<div class="chapter-math">\[
+Dept(4)=\{8\}
+\]</div>
+<div class="chapter-math">\[
+Dept(2)=\{2,10,34\}
+\]</div>
+<p>Không cần loại bỏ key Dept 4 hoặc Dept 2 vì cả hai vẫn còn records.</p>
+<h3>19.3. Tổng kết ba dạng bài cập nhật</h3>
+<table><thead><tr><th scope="col">Câu</th><th scope="col">SSN Index</th><th scope="col">Name Index</th><th scope="col">Dept Index</th></tr></thead><tbody><tr><td>Q9</td><td>Không đổi key</td><td>Không đổi key</td><td>Thay Dept 2, 7 bằng 10</td></tr><tr><td>Q10</td><td>Đổi anchors 11, 35</td><td>Xóa NM, L</td><td>Xóa pointers, loại bỏ Dept 3</td></tr><tr><td>Q11</td><td>Đổi anchors 18, 11</td><td>Xóa B, L</td><td>Xóa pointers, giữ Dept 4 và 2</td></tr></tbody></table>
+<p>Các câu 9–11 được xem là những tình huống độc lập, đều bắt đầu từ kết quả Questions 7 và 8.</p>
+<h3>Quy trình xử lý Deletion</h3>
+<div class="lesson-architecture" role="group" aria-label="Quy trình Deletion"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Xác định record / Index Entry</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Delete hoặc Update Index Entry</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Node bị Underflow?</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><div class="lesson-panel-grid"><div class="lesson-architecture" role="group" aria-label="Không underflow"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>No</strong></div><p>Cập nhật separator nếu cần</p></section></div><div class="lesson-architecture" role="group" aria-label="Có underflow"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Yes</strong></div><p>Node thiếu keys</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Sibling có thể cho mượn?</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Có → Borrow</strong></div><p>Cập nhật separator tại parent</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Không → Merge</strong></div><p>Cập nhật Parent Node; kiểm tra underflow ở tầng trên</p></section></div></div></div></div>
+<p>Phần trên tập trung hướng giải và xác định các index entries phải cập nhật; chưa phải lời giải vẽ đầy đủ cả sáu cây sau từng thao tác của Questions 7–11.</p>
+<hr>
+<h2>IV. Các câu hỏi về Index Structures nâng cao</h2>
+<h3>20. Question 12 – LSM-tree vs. B+-tree</h3>
+<p><em>Slide 128</em></p>
+<p><em>Describe the main characteristics of LSM trees. What are the strong points of LSM trees as compared to B+-tree?</em></p>
+<h3>Trả lời</h3>
+<p>LSM-tree là cấu trúc chỉ mục tối ưu thao tác ghi, bao gồm một thành phần trong Memory và nhiều thành phần trên Disk.</p>
+<table><thead><tr><th scope="col">Operation</th><th scope="col">LSM-tree</th></tr></thead><tbody><tr><td>Insert</td><td>Thêm vào \(C_0\)</td></tr><tr><td>Search</td><td>Lookup và Merge kết quả</td></tr><tr><td>Delete</td><td>Chèn Deletion Entry</td></tr><tr><td>Update</td><td>Insert + Delete</td></tr><tr><td>Maintenance</td><td>Merge các thành phần</td></tr></tbody></table>
+<p>Ưu điểm so với B+-tree là giảm Random Writes, tập hợp nhiều thao tác ghi và phù hợp với workload có tần suất Insert/Update cao.</p>
+<p>Hạn chế là Lookup có thể phải kiểm tra nhiều thành phần và dữ liệu có thể bị ghi lại nhiều lần trong quá trình Merge.</p>
+<h3>21. Question 13 – LSM-tree trong Key-value Store</h3><div class="callout note">Tin nhắn dừng giữa câu hỏi này. Chưa có đủ đề bài / đáp án để nhập Question 13; Question 14–15 chỉ xuất hiện trong bảng phân loại đầu bài.</div>
+<p><em>Slide 128</em></p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ba03-5190-83ec-96d7-549573b78aa7" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Nội dung sử dụng bản chat đọc được; các giới hạn được ghi tại mục liên quan.</p>
+</div>

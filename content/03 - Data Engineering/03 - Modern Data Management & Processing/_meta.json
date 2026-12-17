@@ -1,0 +1,5 @@
+{
+  "title": "Chương 3 – Data Management & Processing in Modern Applications",
+  "order": 3,
+  "description": "10 phần về modern applications, Big Data, indexing, database technologies, Hadoop/HDFS/YARN, MapReduce và Spark Structured Streaming."
+}

@@ -1,0 +1,46 @@
+<h1>Tổng quan Chương 6 – Self-Supervised Learning (SSL)</h1>
+<p class="lead">Tận dụng kho dữ liệu không nhãn khổng lồ bằng cách "tự phát minh nhãn" ngay từ chính \(x\): kiến trúc quy trình 2 pha (Pretrain với Pretext Head → bỏ Pretext Head → chuyển giao Encoder \(f_\theta\)) và bản đồ 6 trường phái SSL hiện đại.</p>
+<p><em>Nguồn: <code>06-selfsupervised/Lecture-SelfSupervised-slides.pdf</code> (72 slides) &amp; <code>SelfSupervised-notes.pdf</code> (10 trang).</em></p>
+
+<h2>1. Động lực &amp; Quy trình 2 pha của Self-Supervised Learning</h2>
+<ul>
+  <li><strong>Thực tế dữ liệu:</strong> Dữ liệu không nhãn \(x\) rất dồi dào và rẻ, trong khi nhãn \((x, y)\) tốn kém, chậm và dễ nhiễu. SSL <em>không phải là "không giám sát"</em> mà là <strong>tự tạo mục tiêu (invented target) ngay từ cấu trúc nội tại của \(x\)</strong>.</li>
+  <li><strong>Phân biệt Encoder \(h\) và Projector \(z\):</strong> Encoder \(f_\theta\) trích xuất biểu diễn tái sử dụng <strong>\(h = f_\theta(x)\)</strong>. Nếu có Projector \(g\) biến \(h \mapsto z = g(h)\) để tính hàm loss, ta <strong>giữ \(h\) (tức giữ \(f_\theta\)) và vứt bỏ \(g\)</strong> sau khi tiền huấn luyện!</li>
+</ul>
+
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Quy trình 2 pha của Self-Supervised Learning" viewBox="0 0 920 215" style="color:var(--ink);font:13px var(--font-sans)">
+    <defs>
+      <marker id="dl-ssl-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6">
+      <rect x="16" y="20" width="888" height="80" rx="8"/>
+      <rect x="16" y="116" width="888" height="80" rx="8"/>
+    </g>
+    <g fill="currentColor">
+      <text x="34" y="48" font-weight="600" fill="var(--accent)">Phase 1: Pretrain (KHÔNG cần nhãn y)</text>
+      <text x="34" y="74" font-size="13">Unlabeled x ──▶ Pretext Task ──▶ Encoder f_θ (h) ──▶ Pretext Head / Projector g ──▶ Pretext Target (tự tạo)</text>
+
+      <text x="34" y="144" font-weight="600" fill="var(--accent)">Phase 2: Downstream Adaptation (ít nhãn y)</text>
+      <text x="34" y="170" font-size="13">Labeled (x, y) ──▶ Giữ Encoder f_θ (Freeze hoặc Fine-tune) ──▶ Bỏ g, gắn Task Head mới ──▶ Dự đoán ŷ</text>
+    </g>
+  </svg>
+  <figcaption>Tài sản cốt lõi giữ lại sau Phase 1 là Encoder \(f_\theta\); còn Pretext Head / Projector \(g\) chỉ phục vụ tạo tín hiệu học và bị loại bỏ ở Phase 2.</figcaption>
+</figure>
+
+<h2>2. Bản đồ 6 trường phái SSL &amp; Quy tắc chọn nhanh</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Trường phái</th><th scope="col">Ý tưởng cốt lõi</th><th scope="col">Đại diện tiêu biểu</th><th scope="col">Khi nào nên dùng</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Reconstruction</strong></td><td>Tái tạo lại \(x\) từ mã nén hoặc bản nhiễu \(x'\)</td><td>Autoencoder, Denoising AE</td><td>Minh họa trực quan, khử nhiễu, nén chiều.</td></tr>
+    <tr><td><strong>Predictive Pretext</strong></td><td>Đoán thuộc tính biến đổi nhân tạo đã áp vào \(x\)</td><td>Rotation (0/90/180/270°), Jigsaw</td><td>Thử nghiệm đơn giản (chú ý dễ bị "học vẹt" đường tắt).</td></tr>
+    <tr><td><strong>Contrastive</strong></td><td>Kéo hai góc nhìn (views) cùng ảnh lại gần, đẩy ảnh khác ra xa</td><td>SimCLR, MoCo, CLIP (ảnh–chữ)</td><td>Đặc trưng thị giác mạnh (cần chọn Augmentation chuẩn).</td></tr>
+    <tr><td><strong>Self-Distillation</strong></td><td>Mạng Student khớp phân phối mềm của Teacher (EMA)</td><td>DINO, DINOv2 (BYOL/SimSiam)</td><td>Đặc trưng ảnh rất mạnh (dense + global) <strong>không cần negative batch lớn</strong>.</td></tr>
+    <tr><td><strong>Autoregressive</strong></td><td>Từ tiền tố \(x_{&lt;t}\) đoán chính xác token kế tiếp \(x_t\)</td><td>GPT / Causal LMs</td><td>Mô hình ngôn ngữ, sinh chuỗi thời gian.</td></tr>
+    <tr><td><strong>Masked Prediction</strong></td><td>Che bớt token/patch rồi dự đoán phần bị khuyết</td><td>BERT (MLM), MAE (ảnh), I-JEPA</td><td>Hiểu ngữ cảnh hai chiều (NLP) hoặc khôi phục vùng ảnh (Vision ViT).</td></tr>
+  </tbody>
+</table>

@@ -1,0 +1,80 @@
+<h1>Tổng quan Chương 5 – Transformers &amp; Application Pipeline</h1>
+<p class="lead">Lý do Attention vượt qua giới hạn tuần tự của RNN và cục bộ của CNN, khung pipeline 6 bước dùng chung cho mọi mô hình ngôn ngữ/thị giác/đa phương thức và bất biến kích thước tensor \((B, n, d)\).</p>
+<p><em>Nguồn: <code>05-transformers/Lecture1-Transformer-Core-slides.pdf</code> (Slide 1–20) &amp; <code>Transformers-notes.pdf</code> (§1–3).</em></p>
+
+<h2>1. Tại sao cần Transformer? (So sánh RNN, CNN và Attention)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Kiến trúc</th><th scope="col">Độ dài đường truyền (Path Length)</th><th scope="col">Song song hóa huấn luyện</th><th scope="col">Đặc tính quy nạp (Inductive Bias)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>RNN / LSTM / GRU</strong></td><td>\(O(n)\) bước tuần tự</td><td>Kém (bước \(t\) phải chờ \(t-1\))</td><td>Thiên lệch tuần tự mạnh, gradient dễ suy giảm trên chuỗi dài.</td></tr>
+    <tr><td><strong>CNN</strong></td><td>\(O(\log_k n)\) hoặc \(O(n/k)\) tầng</td><td>Rất tốt</td><td>Cục bộ không gian (mạnh cho ảnh, yếu cho quan hệ xa tùy ý trong câu).</td></tr>
+    <tr><td><strong>Transformer (Self-Attention)</strong></td><td><strong>\(O(1)\)</strong> (trực tiếp mọi cặp token trong 1 tầng)</td><td><strong>Song song toàn chuỗi</strong> (kể cả khi dùng causal mask lúc train!)</td><td>Ít thiên lệch vị trí → cần Positional Encoding; chi phí ghép cặp \(O(n^2 d)\).</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Khung Application Pipeline 6 bước</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Pipeline ứng dụng chuẩn của Transformer gồm 6 giai đoạn" viewBox="0 0 920 205" style="color:var(--ink);font:13px var(--font-sans)">
+    <defs>
+      <marker id="dl-tf-p-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6">
+      <rect x="12" y="30" width="124" height="84" rx="8"/>
+      <rect x="156" y="30" width="144" height="84" rx="8"/>
+      <rect x="320" y="30" width="152" height="84" rx="8"/>
+      <rect x="492" y="30" width="152" height="84" rx="8"/>
+      <rect x="664" y="30" width="124" height="84" rx="8"/>
+      <rect x="808" y="30" width="100" height="84" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="74" y="58" font-weight="600">Raw Data</text>
+      <text x="74" y="80" font-size="12">Văn bản, ảnh,</text>
+      <text x="74" y="98" font-size="12">âm thanh...</text>
+
+      <text x="228" y="58" font-weight="600">Tokenizer / Patch</text>
+      <text x="228" y="80" font-size="12">ids (B, n) + mask</text>
+      <text x="228" y="98" font-size="12">hoặc patches</text>
+
+      <text x="396" y="58" font-weight="600">Embed + Pos</text>
+      <text x="396" y="80" font-size="12">X₀ ∈ ℝ^(B, n, d)</text>
+      <text x="396" y="98" font-size="12">bơm thông tin thứ tự</text>
+
+      <text x="568" y="58" font-weight="600">Transformer Stack</text>
+      <text x="568" y="80" font-size="12">L khối giống nhau</text>
+      <text x="568" y="98" font-size="12">giữ nguyên (B, n, d)</text>
+
+      <text x="726" y="58" font-weight="600">Aggregation</text>
+      <text x="726" y="80" font-size="12">[CLS] / Mean Pool</text>
+      <text x="726" y="98" font-size="12">hoặc Last Token</text>
+
+      <text x="858" y="58" font-weight="600">Head</text>
+      <text x="858" y="80" font-size="12">Logits (B, C)</text>
+      <text x="858" y="98" font-size="12">hoặc (B, n, |V|)</text>
+    </g>
+    <g stroke="var(--accent)" stroke-width="2" fill="none">
+      <path d="M136 72H152" marker-end="url(#dl-tf-p-arr)"/>
+      <path d="M300 72H316" marker-end="url(#dl-tf-p-arr)"/>
+      <path d="M472 72H488" marker-end="url(#dl-tf-p-arr)"/>
+      <path d="M644 72H660" marker-end="url(#dl-tf-p-arr)"/>
+      <path d="M788 72H804" marker-end="url(#dl-tf-p-arr)"/>
+    </g>
+    <text x="460" y="155" text-anchor="middle" fill="currentColor" font-size="13">Ký hiệu siêu tham số: B (batch size) · n (sequence length) · d (model width) · L (depth) · h (heads, d_h = d/h)</text>
+  </svg>
+  <figcaption>Cùng một lõi Transformer Stack ở giữa: chỉ cần thay Tokenizer (từ vs patch ảnh) và Task Head là giải quyết từ NLP, Vision đến Audio và Multimodal.</figcaption>
+</figure>
+
+<details class="lesson-details">
+  <summary>Hai kiểu tác vụ chính trên cùng một lõi Transformer</summary>
+  <ul>
+    <li><strong>Encode-once (BERT / ViT):</strong> Đi qua stack 1 lần → tổng hợp bằng <code>[CLS]</code>, Mean/Max pool trên token không phải PAD, hoặc Attention Pooling → Linear Head cho phân loại, NER, retrieval.</li>
+    <li><strong>Autoregressive (GPT):</strong> Áp dụng causal mask \(M\) lúc huấn luyện (chạy song song mọi vị trí để tính Next-Token Cross-Entropy); lúc suy luận sinh tuần tự từng token một với LM Head chiếu \(d \to |V|\).</li>
+  </ul>
+</details>
+
+<div class="callout tip">
+  <strong>Bất biến hình dạng (Shape Invariant):</strong> Qua toàn bộ \(L\) tầng Transformer Encoder/Decoder, shape tensor đầu vào và đầu ra của mỗi khối luôn giữ nguyên <strong>\((B, n, d)\)</strong>. Luôn in kiểm tra shape qua từng bước trước khi tinh chỉnh siêu tham số!
+</div>

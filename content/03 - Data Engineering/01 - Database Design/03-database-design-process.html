@@ -1,0 +1,245 @@
+<h1>Part 2 – Database Design Process</h1>
+<p class="lead">Sáu giai đoạn thiết kế và triển khai database; phân biệt conceptual, logical và physical design.</p>
+<style>
+.chapter-one figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-one .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-one .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-one">
+<p>Phần này tập trung vào <strong>quy trình thiết kế và triển khai cơ sở dữ liệu</strong>, từ việc phân tích yêu cầu thực tế cho đến xây dựng database hoàn chỉnh và tối ưu hiệu năng.</p>
+<p>Khác với Part 1, phần này yêu cầu bạn hiểu quy trình, nhiệm vụ, Input và Output của từng giai đoạn thiết kế.</p>
+<h2>1. Hướng dẫn đọc slide</h2>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th><th scope="col">Ưu tiên</th></tr></thead><tbody>
+<tr><td>37</td><td>Khái niệm Database Design</td><td>Cao</td></tr>
+<tr><td>38–45</td><td>Ví dụ thiết kế COMPANY Database</td><td>Cao</td></tr>
+<tr><td>46–48</td><td>Ba cấp độ thiết kế và quy trình tổng quan</td><td>Rất cao</td></tr>
+<tr><td>49–50</td><td>Sáu giai đoạn thiết kế database</td><td>Rất cao</td></tr>
+<tr><td>51</td><td>Requirements Collection and Analysis</td><td>Cao</td></tr>
+<tr><td>52–55</td><td>Conceptual Database Design</td><td>Rất cao</td></tr>
+<tr><td>56</td><td>Choice of DBMS</td><td>Trung bình</td></tr>
+<tr><td>57</td><td>Logical Database Design</td><td>Rất cao</td></tr>
+<tr><td>58</td><td>Physical Database Design</td><td>Rất cao</td></tr>
+<tr><td>59</td><td>Implementation and Tuning</td><td>Cao</td></tr>
+</tbody></table>
+<h2>2. Database Design là gì? (Slide 37–46)</h2>
+<p>Database Design là quá trình chuyển đổi các yêu cầu thông tin trong thế giới thực thành các database schema và những ràng buộc dữ liệu được xác định chính xác.</p>
+<p>Ba mục tiêu chính của Database Design:</p>
+<ul>
+<li><strong>Information Requirements:</strong> Đáp ứng nhu cầu thông tin của người dùng và ứng dụng.</li>
+<li><strong>Data Structuring:</strong> Tổ chức dữ liệu một cách tự nhiên, logic và dễ hiểu.</li>
+<li><strong>Performance Requirements:</strong> Đáp ứng yêu cầu về thời gian phản hồi, thời gian xử lý và không gian lưu trữ.</li>
+</ul>
+<h3>Ba cấp độ thiết kế database</h3>
+<ol class="lesson-flow" aria-label="Ba cấp độ thiết kế database">
+<li><div class="lesson-flow-step"><strong>Real-world Requirements</strong>
+<p>Yêu cầu từ thế giới thực</p>
+</div><svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></li>
+<li><div class="lesson-flow-step"><strong>Conceptual Design</strong>
+<p>What data do we need?</p>
+<p>Entity, Attribute, Relationship</p>
+</div><svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></li>
+<li><div class="lesson-flow-step"><strong>Logical Design</strong>
+<p>How is the data logically organized?</p>
+<p>Table, Primary Key, Foreign Key</p>
+</div><svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></li>
+<li><div class="lesson-flow-step"><strong>Physical Design</strong>
+<p>How is the data physically stored?</p>
+<p>Index, Storage Structure, Access Path</p>
+</div><svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></li>
+<li class="lesson-flow-result"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Database</strong></li></ol>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Conceptual</th><th scope="col">Logical</th><th scope="col">Physical</th></tr></thead><tbody>
+<tr><td>Mức độ trừu tượng</td><td>Cao</td><td>Trung bình</td><td>Thấp</td></tr>
+<tr><td>Phụ thuộc DBMS</td><td>Không</td><td>Có, theo quy trình trong slide</td><td>Có</td></tr>
+<tr><td>Tập trung vào</td><td>Ý nghĩa dữ liệu</td><td>Cấu trúc logic</td><td>Cấu trúc lưu trữ</td></tr>
+<tr><td>Output</td><td>Conceptual Schema</td><td>Logical Schema</td><td>Internal Schema</td></tr>
+<tr><td>Ví dụ</td><td>ER Diagram</td><td>Relational Schema</td><td>Index, File Organization</td></tr>
+</tbody></table>
+<p>Cần đặc biệt phân biệt ba cấp độ thiết kế này với Three-Schema Architecture đã học ở Part 1. Chúng có liên hệ với nhau nhưng không phải là hai khái niệm hoàn toàn đồng nhất.</p>
+<h2>3. Sáu giai đoạn Database Design and Implementation (Slide 49–59)</h2>
+<p>Đây là <strong>nội dung quan trọng nhất của Part 2</strong>. Trong slide 49, giảng viên trình bày hai luồng thiết kế song song: thiết kế dữ liệu và thiết kế ứng dụng.</p>
+<div class="lesson-architecture" role="group" aria-label="Quy trình database: hai luồng thiết kế song song">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Phase 1 – Requirements Collection &amp; Analysis</strong></div><p>Data Requirements</p><p>Processing Requirements</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Phase 2a – Conceptual Schema Design</strong></div><p>Data Requirements</p><p>DBMS-independent</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Phase 2b – Transaction Design</strong></div><p>Processing Requirements</p><p>Transaction Specifications</p><p>Frequency · Performance Constraints · Application Behavior</p><p>Cung cấp yêu cầu cho Logical &amp; Physical Design</p></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Phase 3 – Choice of DBMS</strong></div><p>Điểm chuyển tiếp sang các phase DBMS-dependent</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Phase 4 – Logical Design</strong></div><p>Logical Schema &amp; Views</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Phase 5 – Physical Design</strong></div><p>Internal Schema</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Phase 6 – Implementation &amp; Tuning</strong></div><p>Database + Transactions + Applications</p></section>
+</div><p>Sơ đồ rút gọn từ slide 49.</p>
+<h3>Phase 1. Requirements Collection and Analysis (Slide 51)</h3>
+<p>Thu thập và phân tích các yêu cầu từ người dùng và ứng dụng sẽ tương tác với database.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Input</td><td>Miniworld, người dùng, tài liệu nghiệp vụ</td></tr>
+<tr><td>Process</td><td>Thu thập, phân tích yêu cầu</td></tr>
+<tr><td>Output</td><td>Data Requirements và Processing Requirements</td></tr>
+</tbody></table>
+<p>Các hoạt động chính gồm xác định nhóm người dùng, phân tích tài liệu hiện có, nghiên cứu môi trường vận hành, xác định tần suất giao dịch, luồng thông tin, dữ liệu đầu vào và đầu ra của giao dịch.</p>
+<p>Ví dụ: Hệ thống quản lý trường đại học.</p>
+<table><thead><tr><th scope="col">Data Requirements</th><th scope="col">Processing Requirements</th></tr></thead><tbody>
+<tr><td>Thông tin sinh viên</td><td>Đăng ký môn học</td></tr>
+<tr><td>Thông tin giảng viên</td><td>Tra cứu điểm</td></tr>
+<tr><td>Thông tin môn học</td><td>Nhập điểm</td></tr>
+<tr><td>Kết quả học tập</td><td>Tính GPA</td></tr>
+</tbody></table>
+<p>Đây là giai đoạn tốn thời gian nhưng có ảnh hưởng lớn đến sự thành công của hệ thống.</p>
+<h3>Phase 2. Conceptual Database Design (Slide 52–55)</h3>
+<p>Thiết kế ở mức khái niệm, <strong>chưa phụ thuộc vào DBMS cụ thể</strong>.</p>
+<p>Giai đoạn này gồm hai phần:</p>
+<table><thead><tr><th scope="col"></th><th scope="col">Phase 2a</th><th scope="col">Phase 2b</th></tr></thead><tbody>
+<tr><td>Tên</td><td>Conceptual Schema Design</td><td>Transaction Design</td></tr>
+<tr><td>Input</td><td>Data Requirements</td><td>Processing Requirements</td></tr>
+<tr><td>Process</td><td>Mô hình hóa dữ liệu</td><td>Thiết kế hành vi giao dịch</td></tr>
+<tr><td>Output</td><td>Conceptual Schema</td><td>Transaction Specifications</td></tr>
+</tbody></table>
+<p><strong>Phase 2a – Conceptual Schema Design</strong></p>
+<p>Xác định Entity Types, Relationship Types, Attributes, Key Attributes, Cardinality Constraints, Participation Constraints, Weak Entities và Specialization/Generalization.</p>
+<p>Ví dụ ER Diagram cho hệ thống đăng ký môn học:</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Phase 2. Conceptual Database Design (Slide 52–55)" viewBox="0 0 340 150" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.2" fill="none"><rect x="5" y="70" width="90" height="35" /><rect x="245" y="70" width="90" height="35" /><path d="M108 87 L170 55 L232 87 L170 119 Z" fill="var(--accent-soft)" /><path d="M95 87 H108 M232 87 H245" /><ellipse cx="170" cy="22" rx="44" ry="16" /><path d="M170 38 V55" /></g><g font-size="11" text-anchor="middle" fill="currentColor"><text x="50" y="91">STUDENT</text><text x="290" y="91">COURSE</text><text x="170" y="91">ENROLLS</text><text x="170" y="26">Semester</text><text x="101" y="77">M</text><text x="239" y="77">N</text></g></svg><figcaption>Phase 2. Conceptual Database Design (Slide 52–55)</figcaption></figure>
+<p>Ở bước này chưa cần viết SQL hoặc quyết định cách lưu trữ dữ liệu.</p>
+<p><strong>Phase 2b – Transaction Design</strong></p>
+<p>Xác định Input, Output và hành vi của từng giao dịch. Giáo trình chia transaction thành ba loại:</p>
+<table><thead><tr><th scope="col">Transaction</th><th scope="col">Ý nghĩa</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Retrieval</td><td>Truy xuất dữ liệu</td><td>Xem điểm sinh viên</td></tr>
+<tr><td>Update</td><td>Thay đổi dữ liệu</td><td>Cập nhật điểm</td></tr>
+<tr><td>Mixed</td><td>Kết hợp truy xuất và cập nhật</td><td>Kiểm tra sĩ số rồi đăng ký môn học</td></tr>
+</tbody></table>
+<p><strong>Hai phương pháp Conceptual Schema Design</strong></p>
+<p>Đây là nội dung cần phân biệt ở slide 54–55.</p>
+<div class="lesson-panel-grid" role="group" aria-label="Phase 2.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Centralized Design</strong></div><p>Tổng hợp yêu cầu trước, sau đó thiết kế một schema chung.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>View Integration</strong></div><p>Thiết kế schema riêng cho từng nhóm, sau đó tích hợp thành schema chung.</p></section>
+</div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Centralized</th><th scope="col">View Integration</th></tr></thead><tbody>
+<tr><td>Đối tượng tích hợp</td><td>Requirements</td><td>Schemas</td></tr>
+<tr><td>Thời điểm tích hợp</td><td>Trước khi thiết kế</td><td>Sau khi thiết kế riêng</td></tr>
+<tr><td>Cách tiếp cận</td><td>Tập trung</td><td>Từng nhóm người dùng</td></tr>
+<tr><td>Output</td><td>Global Conceptual Schema</td><td>Global Conceptual Schema</td></tr>
+</tbody></table>
+<h3>Phase 3. Choice of DBMS (Slide 56)</h3>
+<p>Lựa chọn hệ quản trị cơ sở dữ liệu phù hợp với yêu cầu hệ thống.</p>
+<table><thead><tr><th scope="col">Technical Factors</th><th scope="col">Non-technical Factors</th></tr></thead><tbody>
+<tr><td>Loại DBMS phù hợp</td><td>Chi phí phần mềm</td></tr>
+<tr><td>Storage Structures</td><td>Chi phí phần cứng</td></tr>
+<tr><td>Access Paths</td><td>Chi phí vận hành</td></tr>
+<tr><td>Query Languages</td><td>Chi phí đào tạo</td></tr>
+<tr><td>Development Tools</td><td>Chi phí bảo trì</td></tr>
+<tr><td>Portability</td><td>Hỗ trợ từ nhà cung cấp</td></tr>
+</tbody></table>
+<p>Input là yêu cầu hệ thống, conceptual schema và các đặc tả giao dịch đã xây dựng. Output là DBMS được lựa chọn.</p>
+<p>Ví dụ minh họa về lựa chọn công nghệ:</p>
+<table><thead><tr><th scope="col">DBMS</th><th scope="col">Bài toán phù hợp</th></tr></thead><tbody>
+<tr><td>PostgreSQL</td><td>Dữ liệu quan hệ, giao dịch nghiệp vụ</td></tr>
+<tr><td>MongoDB</td><td>Dữ liệu dạng document</td></tr>
+<tr><td>Neo4j</td><td>Dữ liệu có nhiều mối quan hệ dạng đồ thị</td></tr>
+<tr><td>Redis</td><td>Truy cập dữ liệu key-value với độ trễ thấp</td></tr>
+</tbody></table>
+<h3>Phase 4. Data Model Mapping – Logical Design (Slide 57)</h3>
+<p>Chuyển đổi Conceptual Schema sang Data Model mà DBMS được chọn hỗ trợ.</p>
+<ol class="lesson-flow" aria-label="Phase 4.">
+<li><div class="lesson-flow-step"><strong>Input</strong><p>Conceptual Schema + Selected DBMS</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Model Mapping</strong><p>ER Model → Relational Model</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Output</strong><p>Logical Schema + External Schemas + DDL Statements</p></div>
+</li>
+</ol>
+<p>Ví dụ chuyển ER Diagram STUDENT – COURSE ở trên thành relational schema:</p>
+<div class="lesson-schema-grid" role="group" aria-label="Phase 4.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>STUDENT</strong></div><p>StudentID (PK)</p>
+<p>Name</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>COURSE</strong></div><p>CourseID (PK)</p>
+<p>CourseName</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>ENROLLMENT</strong></div><p>StudentID (PK, FK)</p>
+<p>CourseID (PK, FK)</p>
+<p>Semester (PK)</p></section>
+</div>
+<p>DDL tương ứng:</p>
+<pre><code class="language-sql">CREATE TABLE ENROLLMENT (
+    StudentID INT,
+    CourseID INT,
+    Semester VARCHAR(20),
+    PRIMARY KEY (StudentID, CourseID, Semester),
+    FOREIGN KEY (StudentID)
+        REFERENCES STUDENT(StudentID),
+    FOREIGN KEY (CourseID)
+        REFERENCES COURSE(CourseID)
+);</code></pre>
+<p>Điểm quan trọng: Theo quy trình trong giáo trình, Logical Design là <strong>DBMS-dependent</strong>, vì đã lựa chọn DBMS ở Phase 3 và phải chuyển đổi sang Data Model của DBMS đó.</p>
+<h3>Phase 5. Physical Database Design (Slide 58)</h3>
+<p>Lựa chọn cấu trúc lưu trữ và phương thức truy cập dữ liệu phù hợp để đảm bảo hiệu năng.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Input</td><td>Logical Schema, transaction frequency, performance requirements</td></tr>
+<tr><td>Process</td><td>Lựa chọn Storage Structures và Access Paths</td></tr>
+<tr><td>Output</td><td>Internal Schema</td></tr>
+</tbody></table>
+<p>Ba mục tiêu tối ưu chính:</p>
+<ul class="lesson-card-grid" aria-label="Ba mục tiêu tối ưu chính">
+<li class="lesson-info-card"><svg class="lesson-icon" data-icon="timer" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 8v4m6-9 2 2"/></svg><strong>Response Time</strong><p>Thời gian phản hồi</p><p>Giảm ↓</p></li>
+<li class="lesson-info-card"><svg class="lesson-icon" data-icon="drive" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 12 3-8h12l3 8v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-7Zm0 0h18M6 16h.01M9 16h.01"/></svg><strong>Space Utilization</strong><p>Hiệu quả sử dụng lưu trữ</p><p>Tối ưu</p></li>
+<li class="lesson-info-card"><svg class="lesson-icon" data-icon="activity" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h4l2-5 4 10 2-5h4"/></svg><strong>Throughput</strong><p>Giao dịch trên đơn vị thời gian</p><p>Tăng ↑</p></li>
+</ul>
+<p>Cần ước lượng kích thước record, số lượng record, tần suất truy xuất và cập nhật, tốc độ tăng trưởng dữ liệu.</p>
+<p>Ví dụ minh họa: Hệ thống thường xuyên truy vấn sinh viên theo họ tên.</p>
+<pre><code class="language-sql">SELECT *
+FROM STUDENT
+WHERE Name = &#x27;Nguyen Van A&#x27;;</code></pre>
+<p>Có thể thiết kế thêm index:</p>
+<pre><code class="language-sql">CREATE INDEX idx_student_name
+ON STUDENT(Name);</code></pre>
+<p><strong>Không có index – Full Table Scan</strong></p>
+<p>Có thể phải kiểm tra lần lượt các bản ghi.</p>
+<hr>
+<p><strong>Có index – Index Lookup</strong></p>
+<p>Index hỗ trợ tìm kiếm bản ghi mà không nhất thiết phải quét toàn bộ bảng.</p>
+<p>Tuy nhiên, index cũng tiêu tốn dung lượng và có thể làm chậm thao tác ghi. Physical Design cần cân bằng các yếu tố này.</p>
+<h3>Phase 6. Implementation and Tuning (Slide 59)</h3>
+<p>Triển khai database và ứng dụng trên hệ thống thực tế.</p>
+<table><thead><tr><th scope="col">Hoạt động</th><th scope="col">Người phụ trách chính</th></tr></thead><tbody>
+<tr><td>Tạo database schema</td><td>DBA và Database Designer</td></tr>
+<tr><td>Tạo database files</td><td>DBA</td></tr>
+<tr><td>Chuyển đổi định dạng dữ liệu</td><td>Nhóm triển khai dữ liệu</td></tr>
+<tr><td>Load/Populate Data</td><td>Nhóm triển khai dữ liệu</td></tr>
+<tr><td>Implement Transactions</td><td>Application Programmer</td></tr>
+<tr><td>Viết và kiểm thử chương trình</td><td>Application Programmer</td></tr>
+<tr><td>Database Tuning</td><td>DBA và nhóm kỹ thuật</td></tr>
+</tbody></table>
+<p>Cần phân biệt ba nhóm ngôn ngữ:</p>
+<table><thead><tr><th scope="col">Ngôn ngữ</th><th scope="col">Viết tắt</th><th scope="col">Mục đích</th></tr></thead><tbody>
+<tr><td>Data Definition Language</td><td>DDL</td><td>Định nghĩa cấu trúc database</td></tr>
+<tr><td>Storage Definition Language</td><td>SDL</td><td>Định nghĩa cấu trúc lưu trữ</td></tr>
+<tr><td>Data Manipulation Language</td><td>DML</td><td>Truy vấn và thao tác dữ liệu</td></tr>
+</tbody></table>
+<p>Trong các DBMS hiện đại, chức năng SDL thường được tích hợp vào SQL hoặc các công cụ cấu hình.</p>
+<p><strong>Database Tuning là một quá trình liên tục</strong>, không kết thúc sau khi triển khai, bởi vì dữ liệu, workload và yêu cầu người dùng có thể thay đổi theo thời gian.</p>
+<hr>
+<h2>4. Tổng hợp Input – Process – Output</h2>
+<p>Đặc biệt lưu ý slide 48, giảng viên đặt trực tiếp câu hỏi <strong>Input? Output?</strong> cho các giai đoạn thiết kế.</p>
+<table><thead><tr><th scope="col">Phase</th><th scope="col">Input</th><th scope="col">Process</th><th scope="col">Output</th></tr></thead><tbody>
+<tr><td>1. Requirements</td><td>Miniworld</td><td>Phân tích yêu cầu</td><td>Data &amp; Processing Requirements</td></tr>
+<tr><td>2. Conceptual</td><td>Requirements</td><td>ER/EER Modeling, Transaction Design</td><td>Conceptual Schema, Transaction Specifications</td></tr>
+<tr><td>3. DBMS Selection</td><td>Yêu cầu hệ thống</td><td>Đánh giá công nghệ và chi phí</td><td>Selected DBMS</td></tr>
+<tr><td>4. Logical</td><td>Conceptual Schema, DBMS</td><td>Data Model Mapping</td><td>Logical Schema, Views, DDL</td></tr>
+<tr><td>5. Physical</td><td>Logical Schema, Workload</td><td>Thiết kế lưu trữ và truy cập</td><td>Internal Schema</td></tr>
+<tr><td>6. Implementation</td><td>Schemas, Transaction Specifications, Data</td><td>Triển khai, kiểm thử và tối ưu</td><td>Operational Database System</td></tr>
+</tbody></table>
+<h3>Phân biệt DBMS-independent và DBMS-dependent</h3>
+<div class="lesson-panel-grid" role="group" aria-label="Phân biệt DBMS-independent">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>DBMS-independent</strong></div><p>Phase 1 – Requirements Analysis</p>
+<p>Phase 2 – Conceptual Design</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Phase 3 – Choice of DBMS</strong></div><p>Điểm chuyển tiếp</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>DBMS-dependent</strong></div><p>Phase 4 – Logical Design</p>
+<p>Phase 5 – Physical Design</p>
+<p>Phase 6 – Implementation &amp; Tuning</p></section>
+</div>
+<hr>
+<h2>5. Những kiến thức cần nhớ để thi</h2>
+<p>Các ví dụ STUDENT, lựa chọn DBMS và Index ở trên là ví dụ minh họa bổ sung để dễ hiểu; ví dụ chính trong giáo trình là COMPANY Database.</p>
+<p><strong>Kết luận:</strong> Part 2 chủ yếu là lý thuyết quy trình. Bạn nên học kỹ slide <strong>47–59</strong>, đặc biệt là sơ đồ slide 49. Part 3 (ER/EER Modeling) sẽ đi sâu vào cách thực hiện Phase 2a, còn Part 5 (Data Model Mapping) sẽ đi sâu vào Phase 4.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b200927-e0c8-83ec-94e9-5e53e14a9789" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. </p>
+</div>

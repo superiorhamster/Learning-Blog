@@ -1,0 +1,64 @@
+<h1>Part 2 – LSTM, GRU &amp; Bidirectional RNN</h1>
+<p class="lead">Cấu tạo bên trong LSTM Cell (2 đường trạng thái \(c_t, h_t\) và 4 khối cổng tạo băng chuyền gradient cộng tính), GRU Cell rút gọn còn 3 cổng hợp nhất \(h_t\), công thức đếm tham số \(4\times\) / \(3\times\) và cơ chế ghép nối hai chiều Bidirectional RNN.</p>
+<p><em>Nguồn: <code>04-rnn/RNN-Summary.pdf</code> (Slide 23–37, gồm sơ đồ chi tiết tại Slide 25 &amp; Slide 31).</em></p>
+
+<h2>1. LSTM (Long Short-Term Memory) – Hai làn trạng thái &amp; 4 cổng</h2>
+<p>Khác biệt cốt lõi của LSTM so với Vanilla RNN là tách riêng <strong>Cell State \(c_t\)</strong> (băng chuyền trí nhớ dài hạn) và <strong>Hidden State \(h_t\)</strong> (trạng thái làm việc ngắn hạn). Đặt vector nối \(z_t = [h_{t-1};\, x_t] \in \mathbb{R}^{H + D}\):</p>
+<div class="chapter-math">\[
+\begin{aligned}
+f_t &= \sigma(W_f z_t + b_f) \quad &&\text{(Forget Gate: quyết định quên bao nhiêu } c_{t-1}\text{)} \\
+i_t &= \sigma(W_i z_t + b_i) \quad &&\text{(Input Gate: mức độ nạp thông tin mới)} \\
+g_t &= \tanh(W_g z_t + b_g) \quad &&\text{(Candidate Cell: ứng viên giá trị mới } \tilde{c}_t\text{)} \\
+c_t &= f_t \odot c_{t-1} + i_t \odot g_t \quad &&\text{(Cập nhật Cell State bằng PHÉP CỘNG)} \\
+o_t &= \sigma(W_o z_t + b_o) \quad &&\text{(Output Gate: lọc thông tin xuất ra } h_t\text{)} \\
+h_t &= o_t \odot \tanh(c_t)
+\end{aligned}
+\]</div>
+
+<figure>
+  <img src="./_figures/lstm-cell-slide25.png" alt="Sơ đồ cấu tạo bên trong một LSTM Cell với cell state c_t và 4 cổng" />
+  <figcaption>Trích slide 25 (<code>RNN-Summary.pdf</code>): Đường nằm ngang trên cùng \(c_{t-1} \to c_t\) chỉ đi qua phép nhân cổng quên \(f_t\) và phép cộng \(+ i_t \odot g_t\), tạo ra "băng chuyền" giúp gradient chảy ngược hàng trăm bước mà không bị nhân ma trận liên tiếp làm triệt tiêu.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Số tham số 1 tầng LSTM:</strong> Có 4 khối biến đổi tuyến tính cùng kích thước \(H \times (D + H) + H\), nên:
+    <div class="chapter-math">\[ \text{Params}_{\text{LSTM (slide)}} = 4 \cdot H(D + H + 1) \qquad (\text{PyTorch: } 4\cdot H(D + H + 2)) \]</div>
+  </li>
+</ul>
+
+<h2>2. GRU (Gated Recurrent Unit) – Rút gọn 3 cổng, không tách \(c_t\)</h2>
+<p>GRU gộp Cell State và Hidden State thành một vector \(h_t\) duy nhất, dùng <strong>Reset Gate \(r_t\)</strong> và <strong>Update Gate \(z_t\)</strong> với \(\xi_t = [h_{t-1};\, x_t]\):</p>
+<div class="chapter-math">\[
+\begin{aligned}
+r_t &= \sigma(W_r \xi_t + b_r) \quad &&\text{(Reset Gate: xóa bớt quá khứ không liên quan khi tạo ứng viên)} \\
+z_t &= \sigma(W_z \xi_t + b_z) \quad &&\text{(Update Gate: cân bằng giữa trạng thái cũ và mới)} \\
+\tilde{h}_t &= \tanh\!\big(W_h [r_t \odot h_{t-1};\, x_t] + b_h\big) \\
+h_t &= (1 - z_t) \odot \tilde{h}_t + z_t \odot h_{t-1} \quad &&\text{(hoặc viết đảo vai trò } z_t \text{ tùy tài liệu)}
+\end{aligned}
+\]</div>
+
+<figure>
+  <img src="./_figures/gru-cell-slide31.png" alt="Sơ đồ cấu tạo GRU Cell với Update Gate z_t và Reset Gate r_t" />
+  <figcaption>Trích slide 31 (<code>RNN-Summary.pdf</code>): GRU bỏ cổng Output và dùng chung một cơ chế nội suy tuyến tính thông qua Update Gate \(z_t\), giúp giảm ~25% số tham số so với LSTM (3 cổng thay vì 4).</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Số tham số 1 tầng GRU:</strong> Có 3 khối tuyến tính → \(\text{Params}_{\text{GRU (slide)}} = \mathbf{3 \cdot H(D + H + 1)}\) (PyTorch có thêm bias riêng cho từng nhánh nên thành \(3 \cdot H(D + H + 2)\)).</li>
+</ul>
+
+<h2>3. So sánh nhanh Vanilla RNN, LSTM, GRU &amp; Bidirectional</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Kiến trúc</th><th scope="col">Trạng thái truyền</th><th scope="col">Số cổng / Khối</th><th scope="col">Tỷ lệ tham số</th><th scope="col">Ghi chú chọn dùng</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Vanilla RNN</strong></td><td>Chỉ \(h_t\)</td><td>1 (\(\tanh\))</td><td>\(1\times\)</td><td>Dễ tiêu biến gradient, chỉ hợp chuỗi rất ngắn.</td></tr>
+    <tr><td><strong>LSTM</strong></td><td>\(h_t\) và \(c_t\)</td><td>4 (\(f, i, o, g\))</td><td>\(4\times\)</td><td>Mạnh trên chuỗi dài, nhiều ngữ cảnh phức tạp.</td></tr>
+    <tr><td><strong>GRU</strong></td><td>Chỉ \(h_t\)</td><td>3 (\(r, z, \tilde{h}\))</td><td>\(3\times\)</td><td>Nhanh hơn LSTM ~25%, ít dữ liệu dễ hội tụ hơn.</td></tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><strong>Bidirectional RNN/LSTM/GRU (<code>bidirectional=True</code>):</strong> Chạy song song 2 mạng độc lập — xuôi \(\overrightarrow{h}_t\) (từ \(1 \to T\)) và ngược \(\overleftarrow{h}_t\) (từ \(T \to 1\)), rồi <strong>Concat</strong> \(h_t^{\text{bi}} = [\overrightarrow{h}_t;\, \overleftarrow{h}_t] \in \mathbb{R}^{2H}\).</li>
+  <li><strong>Giới hạn bắt buộc nhớ:</strong> Bidirectional cần thấy <em>toàn bộ chuỗi tương lai</em> → hợp với phân loại câu, gán nhãn NER hoặc encoder; <strong>TUYỆT ĐỐI KHÔNG dùng trong sinh văn bản tự hồi quy (causal LM / next-token prediction)</strong> vì sẽ làm lộ thông tin tương lai (data leakage)!</li>
+</ul>

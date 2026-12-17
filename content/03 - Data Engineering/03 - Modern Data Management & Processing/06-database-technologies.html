@@ -1,0 +1,254 @@
+<h1>Part 5 – Database Technologies: SQL, NoSQL, NewSQL</h1>
+<p class="lead">Mô hình SQL, NoSQL, NewSQL và ví dụ thiết kế dữ liệu theo access pattern.</p>
+<div class="callout note">Tin nhắn chi tiết bị cắt sau Graph Database (slide 76); phần chi tiết NewSQL ở cuối Part chưa đọc được. Xem bảng tổng quan SQL / NoSQL / NewSQL trong bài tổng quan.</div>
+<div class="chapter-three">
+<p><strong>Phạm vi:</strong> Slide 57–78, Chapter 3 – Data Engineering (CO5173).</p>
+<p>Phần này tập trung vào các công nghệ cơ sở dữ liệu được sử dụng trong ứng dụng hiện đại, đặc biệt là sự khác biệt giữa SQL, NoSQL và NewSQL, cách tổ chức dữ liệu của từng mô hình và cách lựa chọn công nghệ phù hợp với yêu cầu hệ thống.</p>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>57–59</td><td>Database Complexities</td></tr><tr><td>60–61</td><td>Overview of Database Technologies</td></tr><tr><td>62–66</td><td>SQL Database Systems</td></tr><tr><td>67–68</td><td>NoSQL Database Systems</td></tr><tr><td>69</td><td>Key-Value Model – DynamoDB</td></tr><tr><td>70</td><td>Wide-column Model – BigTable</td></tr><tr><td>71–75</td><td>Document Model – MongoDB</td></tr><tr><td>76</td><td>Graph Model – Neo4j</td></tr><tr><td>77</td><td>NewSQL Database Systems</td></tr><tr><td>78</td><td>Big Data Systems</td></tr></tbody></table>
+<hr>
+<h2>1. Database Complexities (Slide 57–59)</h2>
+<p>Tại sao chúng ta cần nhiều loại Database khác nhau thay vì chỉ sử dụng Relational Database?</p>
+<p>Nguyên nhân là các ứng dụng hiện đại có yêu cầu khác nhau về cấu trúc dữ liệu, hiệu năng, quy mô và môi trường vận hành.</p>
+<table><thead><tr><th scope="col">Complexity</th><th scope="col">Các trường hợp</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td><strong>Structure</strong></td><td>Structured, Semi-structured, Unstructured</td><td>Cấu trúc dữ liệu ngày càng phức tạp</td></tr><tr><td><strong>Processing</strong></td><td>Batch vs Stream, Historical vs Real-time</td><td>Nhiều yêu cầu xử lý khác nhau</td></tr><tr><td><strong>Scalability</strong></td><td>Small vs Big</td><td>Quy mô dữ liệu và hệ thống</td></tr><tr><td><strong>User Environment</strong></td><td>Single-user vs Concurrent Multiuser</td><td>Số lượng người dùng đồng thời</td></tr><tr><td><strong>Evolution</strong></td><td>Gradual vs Rapid Changes</td><td>Tốc độ thay đổi của dữ liệu và ứng dụng</td></tr><tr><td><strong>Technologies</strong></td><td>Traditional vs Modern</td><td>Sự phát triển của công nghệ lưu trữ và xử lý</td></tr></tbody></table>
+<p>Ví dụ, hệ thống ngân hàng cần đảm bảo tính nhất quán của giao dịch, trong khi hệ thống IoT có thể cần tiếp nhận hàng triệu sự kiện liên tục. Hai hệ thống có workload khác nhau nên có thể cần các công nghệ lưu trữ khác nhau.</p>
+<hr>
+<h2>2. Tổng quan Database Technologies (Slide 60–61)</h2>
+<p>Giáo trình giới thiệu năm nhóm công nghệ: SQL Database Systems, NoSQL Database Systems, NewSQL Database Systems, Big Data Systems và Data Warehousing.</p>
+<p>Trong đó, ba nhóm cơ sở dữ liệu chính có thể được phân biệt như sau:</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>SQL</strong></div><p>Relational Data</p><p>Consistency &amp; Transactions</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>NoSQL</strong></div><p>Non-relational Models</p><p>Flexibility &amp; Scalability</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>NewSQL</strong></div><p>Modern Relational DBMS</p><p>ACID &amp; Scalable OLTP</p></section></div>
+<table><thead><tr><th scope="col">Database</th><th scope="col">Trọng tâm theo giáo trình</th><th scope="col">Ví dụ</th></tr></thead><tbody><tr><td>SQL</td><td>Tính nhất quán tức thời, ngôn ngữ truy vấn mạnh, dữ liệu có cấu trúc</td><td>PostgreSQL, Oracle, MySQL</td></tr><tr><td>NoSQL</td><td>Hiệu năng, Availability, Replication, Scalability, dữ liệu bán cấu trúc</td><td>MongoDB, Cassandra, HBase, Neo4j</td></tr><tr><td>NewSQL</td><td>Hiệu năng OLTP có khả năng mở rộng như NoSQL nhưng vẫn duy trì ACID</td><td>VoltDB, Google F1</td></tr></tbody></table>
+<hr>
+<h2>3. SQL Database Systems (Slide 62–66)</h2>
+<h3>3.1. Đặc điểm</h3>
+<p>SQL Database Systems tập trung vào lưu trữ dữ liệu có cấu trúc, khả năng truy vấn mạnh và đảm bảo tính nhất quán.</p>
+<p>Các đặc điểm thường gặp của cơ sở dữ liệu quan hệ bao gồm schema, table, primary key, foreign key, integrity constraints, SQL và ACID transactions.</p>
+<h3>3.2. Relational Data Model</h3>
+<p>Ví dụ, một hệ thống quản lý dự án có hai bảng Project và Worker.</p>
+<div class="lesson-panel-grid" role="group" aria-label="Primary Key — Foreign Key"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Project</strong></div><p>ProjectID — PK</p><table><thead><tr><th scope="col">ProjectID (PK)</th><th scope="col">Name</th><th scope="col">Location</th></tr></thead><tbody><tr><td>P1</td><td>ProductX</td><td>Bellaire</td></tr><tr><td>P2</td><td>ProductY</td><td>Houston</td></tr></tbody></table></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Worker</strong></div><p>WorkerID — PK</p><p>ProjectID — FK → Project.ProjectID</p><table><thead><tr><th scope="col">WorkerID (PK)</th><th scope="col">Name</th><th scope="col">ProjectID (FK)</th><th scope="col">Hours</th></tr></thead><tbody><tr><td>W1</td><td>John Smith</td><td>P1</td><td>32.5</td></tr><tr><td>W2</td><td>Joyce English</td><td>P1</td><td>20</td></tr><tr><td>W3</td><td>Alice</td><td>P2</td><td>25</td></tr></tbody></table></section></div>
+<p>Để truy vấn thông tin dự án và những người tham gia, ta có thể thực hiện JOIN:</p>
+<pre><code class="language-sql">SELECT p.Name, w.Name, w.Hours
+FROM Project p
+JOIN Worker w
+    ON p.ProjectID = w.ProjectID;</code></pre>
+<h3>3.3. Các mô hình được liệt kê trong slide 62</h3>
+<table><thead><tr><th scope="col">Model</th><th scope="col">Ý nghĩa khái quát</th></tr></thead><tbody><tr><td>Relational</td><td>Tổ chức dữ liệu dưới dạng các quan hệ (bảng)</td></tr><tr><td>Object-oriented</td><td>Biểu diễn dữ liệu dưới dạng đối tượng</td></tr><tr><td>Postrelational</td><td>Các hướng mở rộng hoặc phát triển vượt ra ngoài mô hình quan hệ truyền thống</td></tr><tr><td>Extended Relational</td><td>Mở rộng hệ quan hệ để hỗ trợ object, XML, JSON và các kiểu dữ liệu phức tạp</td></tr></tbody></table>
+<h3>3.4. Ưu điểm và hạn chế</h3>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Hạn chế thường gặp</th></tr></thead><tbody><tr><td>SQL hỗ trợ truy vấn linh hoạt</td><td>Thay đổi schema có thể phức tạp</td></tr><tr><td>Hỗ trợ JOIN và ràng buộc dữ liệu</td><td>Mở rộng phân tán có thể khó khăn</td></tr><tr><td>ACID Transaction</td><td>Chi phí điều phối transaction phân tán</td></tr><tr><td>Phù hợp với dữ liệu nghiệp vụ</td><td>Một số cấu trúc dữ liệu phức tạp khó biểu diễn bằng bảng truyền thống</td></tr></tbody></table>
+<p>Slide 63–66 liệt kê nhiều Relational DBMS cùng thông tin về nhà phát triển, phiên bản và giấy phép tại thời điểm năm 2022. Khi ôn thi, không cần học thuộc danh sách phiên bản; chỉ cần nhận diện các hệ thống tiêu biểu như PostgreSQL, MySQL, Oracle, MariaDB và SQL Server.</p>
+<hr>
+<h2>4. NoSQL Database Systems (Slide 67–68)</h2>
+<h3>4.1. NoSQL là gì?</h3>
+<p>NoSQL là nhóm các hệ thống cơ sở dữ liệu sử dụng những mô hình lưu trữ khác với mô hình quan hệ truyền thống, thường được thiết kế để hỗ trợ dữ liệu đa dạng, hiệu năng cao và khả năng mở rộng theo chiều ngang.</p>
+<p>Theo giáo trình, phần lớn hệ thống NoSQL tập trung vào:</p>
+<ul><li><strong>Semi-structured Data Storage:</strong> Lưu trữ dữ liệu bán cấu trúc.</li><li><strong>High Performance:</strong> Hiệu năng xử lý cao.</li><li><strong>Availability:</strong> Khả năng duy trì dịch vụ.</li><li><strong>Data Replication:</strong> Sao chép dữ liệu.</li><li><strong>Scalability:</strong> Khả năng mở rộng hệ thống.</li></ul>
+<h3>4.2. Phân loại NoSQL</h3>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Key-Value</strong></div><p>Truy cập giá trị thông qua một key.</p><p>Redis, DynamoDB, Couchbase</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Document</strong></div><p>Lưu trữ document có cấu trúc linh hoạt và lồng nhau.</p><p>MongoDB, Couchbase, OrientDB</p><figure class="lesson-document-example"><svg data-diagram-theme="auto" role="img" aria-label="Ví dụ Document trong chat nguồn" viewBox="0 0 120 90" width="120px" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="3" width="110" height="84" rx="5" fill="var(--accent)" fill-opacity=".07" stroke="var(--accent)" /><g font-size="10" font-family="monospace" fill="currentColor"><text x="13" y="17">{</text><text x="20" y="31">id: 101,</text><text x="20" y="45">name: "Bob",</text><text x="20" y="59">skills: ["SQL"]</text><text x="13" y="74">}</text></g></svg></figure></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Wide-column</strong></div><p>Tổ chức dữ liệu theo Row Key và Column Family.</p><p>HBase, BigTable, Cassandra</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Graph</strong></div><p>Biểu diễn dữ liệu bằng các node và mối quan hệ.</p><p>Neo4j, OrientDB, ArangoDB</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Multimodel</strong></div><p>Hỗ trợ nhiều mô hình NoSQL trong cùng một hệ thống.</p><p>ArangoDB, OrientDB</p><p></p></section></div>
+<h2>5. Key-Value Database – DynamoDB (Slide 69)</h2>
+<h3>5.1. Key-Value Model</h3>
+<p>Đây là mô hình dữ liệu trong đó mỗi giá trị được liên kết với một key.</p>
+<div class="chapter-math">\[
+\text{Key}\rightarrow\text{Value}
+\]</div>
+<p>Value có thể là một giá trị đơn giản, một object, record, document hoặc cấu trúc dữ liệu phức tạp hơn.</p>
+<p>Ví dụ minh họa:</p>
+<table><thead><tr><th scope="col">Key</th><th scope="col">Value</th></tr></thead><tbody><tr><td><code>user:101</code></td><td>Alice</td></tr><tr><td><code>user:102</code></td><td>Bob</td></tr><tr><td><code>session:abc</code></td><td>Session Data</td></tr><tr><td><code>stock:FPT</code></td><td>Latest Market Price</td></tr></tbody></table>
+<h3>5.2. DynamoDB Example</h3>
+<p>Slide 69 sử dụng bảng <code>Forum_Thread</code> để minh họa cách truy vấn bằng key.</p>
+<table><thead><tr><th scope="col">Forum</th><th scope="col">Subject</th><th scope="col">Date of Last Post</th><th scope="col">Tags</th></tr></thead><tbody><tr><td>S3</td><td>abc</td><td>2017...</td><td>a, b</td></tr><tr><td>S3</td><td>acd</td><td>2017...</td><td>c</td></tr><tr><td>S3</td><td>cbd</td><td>2017...</td><td>d, e</td></tr><tr><td>RDS</td><td>xyz</td><td>2017...</td><td>f</td></tr><tr><td>EC2</td><td>abc</td><td>2017...</td><td>a, e</td></tr><tr><td>EC2</td><td>xyz</td><td>2017...</td><td>f</td></tr></tbody></table>
+<p>Trong đó:</p>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Thuộc tính</th><th scope="col">Chức năng</th></tr></thead><tbody><tr><td>Hash Key (Partition Key)</td><td>Forum</td><td>Xác định partition</td></tr><tr><td>Range Key (Sort Key)</td><td>Subject</td><td>Xác định và sắp xếp item trong partition</td></tr><tr><td>Value Attributes</td><td>Date, Tags</td><td>Nội dung dữ liệu của item</td></tr></tbody></table>
+<h3>5.3. Cách thực hiện truy vấn</h3>
+<section class="lesson-widget" data-lesson-widget="dynamodb"><h3>Mô phỏng GetItem và Query</h3><p>Dùng đúng 6 item Forum_Thread trong bảng; Date và Tags giữ nguyên dạng dữ liệu minh họa.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Bảng, ví dụ và công thức gốc vẫn có trong bài.</p></div></section>
+<ul><li><code>GetItem</code> sử dụng đầy đủ Primary Key để lấy một item.</li><li><code>Query</code> xác định Partition Key và có thể bổ sung điều kiện trên Sort Key để lấy nhiều item.</li></ul>
+<h3>5.4. Ưu điểm và hạn chế</h3>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Hạn chế</th></tr></thead><tbody><tr><td>Truy cập theo key nhanh</td><td>Khả năng truy vấn tùy thuộc cách thiết kế key</td></tr><tr><td>Mô hình dữ liệu đơn giản</td><td>JOIN phức tạp không phải thế mạnh</td></tr><tr><td>Thuận lợi cho mở rộng phân tán</td><td>Cần dự đoán Access Pattern</td></tr><tr><td>Phù hợp Point Lookup</td><td>Phân tích tùy ý trên nhiều thuộc tính có thể kém hiệu quả</td></tr></tbody></table>
+<p>Ứng dụng minh họa: Cache, Session Management, Shopping Cart và lưu trữ trạng thái ứng dụng.</p>
+<hr>
+<h2>6. Wide-column Database – BigTable (Slide 70)</h2>
+<h3>6.1. Wide-column Model</h3>
+<p>Wide-column Database tổ chức dữ liệu thông qua Row Key, Column Family và các Column Key hoặc Column Qualifier.</p>
+<p>Khác với bảng quan hệ truyền thống, các row không nhất thiết phải chứa cùng một tập hợp cột.</p>
+<h3>BigTable Data Model</h3>
+<table><thead><tr><th scope="col">Row Key</th><th scope="col">Name Family</th><th scope="col">Email Family</th><th scope="col">Web Page</th></tr></thead><tbody><tr><td>100</td><td>Prefix: Dr.&lt;br&gt;&lt;br&gt;Last: Dobb</td><td>gmail.com: dobb\@gmail.com</td><td>HTML...</td></tr><tr><td>101</td><td>First: Alice&lt;br&gt;&lt;br&gt;Last: Martin</td><td>gmail.com: amartin\@gmail.com&lt;br&gt;&lt;br&gt;free.fr: amartin\@free.fr</td><td>HTML...</td></tr></tbody></table>
+<p>Ví dụ được diễn giải lại từ mô hình BigTable ở slide 70.</p>
+<h3>6.2. Các thành phần quan trọng</h3>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td>Row Key</td><td>Xác định một row</td></tr><tr><td>Column Family</td><td>Nhóm các cột có liên quan</td></tr><tr><td>Column Key / Qualifier</td><td>Xác định một cột bên trong Column Family</td></tr><tr><td>Cell Value</td><td>Giá trị dữ liệu</td></tr><tr><td>Version</td><td>Phiên bản của giá trị dữ liệu theo thời gian</td></tr></tbody></table>
+<p>Slide 70 mô tả Column Family như một dạng thuộc tính đa trị (Multi-valued Attribute). Trong mô hình BigTable được trình bày, Column Family còn là đơn vị phục vụ Access Control và Compression.</p>
+<h3>6.3. Sparse Data</h3>
+<p>Ví dụ Alice có hai địa chỉ email, trong khi Dobb chỉ có một địa chỉ email. Hai row không bắt buộc có cùng số lượng cột.</p>
+<p>Đây là đặc điểm hữu ích khi lưu trữ dữ liệu thưa (Sparse Data) hoặc dữ liệu có nhiều thuộc tính thay đổi.</p>
+<h3>6.4. Wide-column khác Columnar Database như thế nào?</h3>
+<p>Đây là hai khái niệm dễ nhầm với Part 4.</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Wide-column Database</th><th scope="col">Columnar Database</th></tr></thead><tbody><tr><td>Bản chất</td><td>Mô hình dữ liệu NoSQL</td><td>Cách tổ chức lưu trữ dữ liệu</td></tr><tr><td>Truy cập chính</td><td>Row Key, Column Family</td><td>Quét và tổng hợp theo cột</td></tr><tr><td>Workload</td><td>Distributed Reads/Writes</td><td>Analytical Queries</td></tr><tr><td>Schema</td><td>Có thể linh hoạt giữa các row</td><td>Thường có schema dạng bảng</td></tr><tr><td>Ví dụ</td><td>BigTable, HBase, Cassandra</td><td>ClickHouse, Snowflake</td></tr></tbody></table>
+<p><strong>Wide-column Database không đồng nghĩa với Column-oriented Analytical Database.</strong></p>
+<hr>
+<h2>7. Document Database – MongoDB (Slide 71–75)</h2>
+<p>Đây là mô hình NoSQL được trình bày chi tiết nhất trong Part 5.</p>
+<h3>7.1. Document Data Model</h3>
+<p>MongoDB lưu trữ dữ liệu dưới dạng Document, cho phép biểu diễn Object, Array và Nested Object.</p>
+<p>Ví dụ một bài viết dựa trên slide 71:</p>
+<pre><code class="language-json">{
+  &quot;_id&quot;: &quot;abc&quot;,
+  &quot;author&quot;: &quot;alex&quot;,
+  &quot;title&quot;: &quot;No Free Lunch&quot;,
+  &quot;text&quot;: &quot;This is ...&quot;,
+  &quot;tags&quot;: [&quot;business&quot;, &quot;ramblings&quot;],
+  &quot;comments&quot;: [
+    {
+      &quot;who&quot;: &quot;jane&quot;,
+      &quot;what&quot;: &quot;I agree.&quot;
+    },
+    {
+      &quot;who&quot;: &quot;joe&quot;,
+      &quot;what&quot;: &quot;No ...&quot;
+    }
+  ]
+}</code></pre>
+<p>Thay vì tách thông tin bài viết, tags và comments thành nhiều bảng, Document Model cho phép biểu diễn những thông tin liên quan trong cùng một document.</p>
+<h3>7.2. MongoDB vs Relational Database</h3>
+<table><thead><tr><th scope="col">Relational Database</th><th scope="col">MongoDB</th></tr></thead><tbody><tr><td>Database</td><td>Database</td></tr><tr><td>Table / Relation</td><td>Collection</td></tr><tr><td>Row / Record</td><td>Document</td></tr><tr><td>Column</td><td>Field</td></tr><tr><td>Primary Key</td><td><code>_id</code></td></tr><tr><td>Foreign Key</td><td>Reference theo ID</td></tr><tr><td>JOIN</td><td><code>$lookup</code> hoặc truy vấn kết hợp</td></tr></tbody></table>
+<div class="lesson-architecture" role="group" aria-label="Database → Collection → Document"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>MongoDB Database</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Collection</strong></div><p>Tập hợp các document</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Document</strong></div><p>Object · Array · Nested Object</p></section></div>
+
+<h3>7.3. BSON – Binary JSON</h3>
+<p>Theo slide 72–73, MongoDB lưu trữ document bằng BSON.</p>
+<table><thead><tr><th scope="col">JSON</th><th scope="col">BSON</th></tr></thead><tbody><tr><td>JavaScript Object Notation</td><td>Binary JSON</td></tr><tr><td>Biểu diễn dưới dạng text</td><td>Biểu diễn dưới dạng binary</td></tr><tr><td>Dễ đọc đối với con người</td><td>Phù hợp cho lưu trữ và xử lý của MongoDB</td></tr><tr><td>Tập hợp kiểu dữ liệu JSON</td><td>Hỗ trợ thêm các kiểu dữ liệu</td></tr></tbody></table>
+<p>BSON hỗ trợ các kiểu dữ liệu bổ sung như ObjectId, Date và Binary Data.</p>
+<p>Lưu ý bổ trợ: BSON không nhất thiết có kích thước nhỏ hơn JSON trong mọi trường hợp.</p>
+<h3>7.4. Tạo Collection</h3>
+<p>Ví dụ trong slide 72:</p>
+<pre><code class="language-javascript">db.createCollection(&quot;project&quot;, {
+    capped: true,
+    size: 1310720,
+    max: 500
+})</code></pre>
+<table><thead><tr><th scope="col">Option</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td><code>project</code></td><td>Tên Collection</td></tr><tr><td><code>capped: true</code></td><td>Sử dụng Capped Collection</td></tr><tr><td><code>size: 1310720</code></td><td>Giới hạn dung lượng theo byte</td></tr><tr><td><code>max: 500</code></td><td>Giới hạn số document</td></tr></tbody></table>
+<h3>7.5. CRUD Operations</h3>
+<p>CRUD là bốn nhóm thao tác cơ bản trong cơ sở dữ liệu.</p>
+<table><thead><tr><th scope="col">Operation</th><th scope="col">Ý nghĩa</th><th scope="col">MongoDB Method minh họa</th></tr></thead><tbody><tr><td>Create</td><td>Thêm dữ liệu</td><td><code>insertOne()</code></td></tr><tr><td>Read</td><td>Đọc dữ liệu</td><td><code>find()</code></td></tr><tr><td>Update</td><td>Cập nhật dữ liệu</td><td><code>updateOne()</code></td></tr><tr><td>Delete</td><td>Xóa dữ liệu</td><td><code>deleteOne()</code></td></tr></tbody></table>
+<p>Ví dụ:</p>
+<pre><code class="language-javascript">// Create
+db.project.insertOne({
+    _id: &quot;P1&quot;,
+    Pname: &quot;ProductX&quot;,
+    Plocation: &quot;Bellaire&quot;
+})
+
+// Read
+db.project.find({
+    _id: &quot;P1&quot;
+})
+
+// Update
+db.project.updateOne(
+    { _id: &quot;P1&quot; },
+    { $set: { Plocation: &quot;Houston&quot; } }
+)
+
+// Delete
+db.project.deleteOne({
+    _id: &quot;P1&quot;
+})</code></pre>
+<p>Tạo Index:</p>
+<pre><code class="language-javascript">db.project.createIndex({
+    Pname: 1
+})</code></pre>
+<p>Phần code trên sử dụng các phương thức CRUD minh họa thay cho <code>insert()</code> và <code>remove()</code> trong giáo trình; mục đích là giúp hiểu các thao tác, không phải hướng dẫn tương thích với một phiên bản MongoDB cụ thể.</p>
+<hr>
+<h2>8. MongoDB Data Modeling – Embedding vs Referencing (Slide 74)</h2>
+<p><strong>Đây là kiến thức rất quan trọng khi thiết kế Document Database.</strong></p>
+<p>Giáo trình đưa ra hai cách biểu diễn mối quan hệ giữa Project và Worker.</p>
+<h3>8.1. Embedded Document</h3>
+<p>Lưu thông tin Worker trực tiếp bên trong Project Document.</p>
+<pre><code class="language-json">{
+  &quot;_id&quot;: &quot;P1&quot;,
+  &quot;Pname&quot;: &quot;ProductX&quot;,
+  &quot;Plocation&quot;: &quot;Bellaire&quot;,
+  &quot;Workers&quot;: [
+    {
+      &quot;Ename&quot;: &quot;John Smith&quot;,
+      &quot;Hours&quot;: 32.5
+    },
+    {
+      &quot;Ename&quot;: &quot;Joyce English&quot;,
+      &quot;Hours&quot;: 20.0
+    }
+  ]
+}</code></pre>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Project P1</strong></div><p>ProductX — Bellaire</p><p>Embedded Workers Array</p><p>John Smith  </p><p>32.5 hours</p><p>Joyce English  </p><p>20 hours</p></section></div>
+<p>Tất cả thông tin nằm trong cùng một document.</p>
+<p>Phù hợp khi dữ liệu thường được đọc và cập nhật cùng nhau, có số lượng phần tử liên quan được kiểm soát và không cần truy cập độc lập thường xuyên.</p>
+<h3>8.2. Referenced Document</h3>
+<p>Lưu Worker thành các document riêng biệt. Project chỉ lưu danh sách Worker ID.</p>
+<p>Project Document:</p>
+<pre><code class="language-json">{
+  &quot;_id&quot;: &quot;P1&quot;,
+  &quot;Pname&quot;: &quot;ProductX&quot;,
+  &quot;Plocation&quot;: &quot;Bellaire&quot;,
+  &quot;WorkerIds&quot;: [&quot;W1&quot;, &quot;W2&quot;]
+}</code></pre>
+<p>Worker Documents:</p>
+<pre><code class="language-json">[
+  {
+    &quot;_id&quot;: &quot;W1&quot;,
+    &quot;Ename&quot;: &quot;John Smith&quot;,
+    &quot;Hours&quot;: 32.5
+  },
+  {
+    &quot;_id&quot;: &quot;W2&quot;,
+    &quot;Ename&quot;: &quot;Joyce English&quot;,
+    &quot;Hours&quot;: 20.0
+  }
+]</code></pre>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Project P1</strong></div><p>WorkerIds: [&quot;W1&quot;, &quot;W2&quot;]</p><p><strong>Worker W1</strong></p><p>John Smith</p><p>32.5 hours</p><p><strong>Worker W2</strong></p><p>Joyce English</p><p>20 hours</p></section></div>
+<p>Các Worker được lưu trữ độc lập với Project.</p>
+<h3>8.3. So sánh Embedding và Referencing</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Embedding</th><th scope="col">Referencing</th></tr></thead><tbody><tr><td>Lưu trữ</td><td>Cùng document</td><td>Document riêng</td></tr><tr><td>Read Operation</td><td>Có thể đọc cùng lúc</td><td>Có thể cần truy vấn bổ sung</td></tr><tr><td>Data Redundancy</td><td>Có thể cao hơn</td><td>Có thể thấp hơn</td></tr><tr><td>Data Independence</td><td>Thấp hơn</td><td>Cao hơn</td></tr><tr><td>Atomic Update</td><td>Thuận lợi trong một document</td><td>Có thể cần multidocument transaction</td></tr><tr><td>Quan hệ phù hợp</td><td>One-to-one, One-to-few</td><td>One-to-many lớn, Many-to-many</td></tr><tr><td>Kích thước document</td><td>Có thể tăng nhanh</td><td>Dễ kiểm soát hơn</td></tr></tbody></table>
+<p><strong>Design Principle:</strong> Trong Document Database, cần thiết kế dữ liệu dựa trên Access Pattern, thay vì áp dụng máy móc Normalization của Relational Database.</p>
+<hr>
+<h2>9. MongoDB Transactions, Replication &amp; Sharding (Slide 75)</h2>
+<h3>9.1. Transaction Support</h3>
+<p>Slide 75 nhấn mạnh tính Atomicity (All-or-nothing):</p>
+<ul><li>Một thao tác trên một document có tính nguyên tử.</li><li>Two-phase Commit được đề cập trong việc đảm bảo Atomicity và Consistency của multidocument transactions.</li></ul>
+<p>Lưu ý bổ trợ: Không nên diễn giải rằng MongoDB chỉ hỗ trợ Atomicity. Hệ thống còn hỗ trợ multidocument ACID transactions; các bảo đảm cụ thể phụ thuộc vào cấu hình và cách thực hiện transaction.</p>
+<h3>9.2. Replication</h3>
+<div class="lesson-architecture"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Application</strong></div><p>Read / Write</p></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Primary Node</strong></div><p>Accepts Writes</p></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Secondary</strong></div><p>Bản sao; có thể có replication lag</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Secondary</strong></div><p>Bản sao; có thể có replication lag</p></section></div></div>
+<p>Replication là kỹ thuật duy trì nhiều bản sao dữ liệu trên các node khác nhau.</p>
+
+<table><thead><tr><th scope="col">Component</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td>Primary</td><td>Tiếp nhận hoạt động ghi, có thể phục vụ đọc</td></tr><tr><td>Secondary</td><td>Duy trì bản sao dữ liệu, có thể phục vụ đọc tùy cấu hình</td></tr><tr><td>Replica Set</td><td>Tập hợp các node sao chép dữ liệu</td></tr></tbody></table>
+<p>Lợi ích của Replication là cải thiện Availability, Fault Tolerance và khả năng phục hồi.</p>
+<p>Slide 75 lưu ý rằng khi đọc từ Secondary, ứng dụng có thể không nhận được phiên bản dữ liệu mới nhất do Replication Lag.</p>
+<p>Mức độ nhất quán khi đọc trên Primary cũng phụ thuộc vào Read Concern, Write Concern và các tình huống chuyển đổi Primary; không nên xem việc đọc Primary là bảo đảm tuyệt đối trong mọi cấu hình.</p>
+<h3>9.3. Sharding</h3>
+<div class="lesson-architecture"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Original Dataset</strong></div><p>900.000 documents</p></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Shard Key / Routing</strong></div></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Shard 1</strong></div><p>300.000 documents</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Shard 2</strong></div><p>300.000 documents</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Shard 3</strong></div><p>300.000 documents</p></section></div></div>
+<p>Sharding là kỹ thuật phân chia dữ liệu theo chiều ngang (Horizontal Partitioning) và phân phối các phần dữ liệu lên nhiều node.</p>
+
+<p>Ví dụ giả định dữ liệu được phân bố đều giữa ba shard.</p>
+<h3>9.4. Replication vs Sharding</h3>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Replication</strong></div><p>Cùng một dữ liệu được sao chép trên nhiều node.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Sharding</strong></div><p>Các phần dữ liệu khác nhau nằm trên các node khác nhau.</p></section></div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Replication</th><th scope="col">Sharding</th></tr></thead><tbody><tr><td>Mục đích</td><td>Availability, Fault Tolerance</td><td>Scalability</td></tr><tr><td>Dữ liệu</td><td>Các bản sao</td><td>Các phân vùng</td></tr><tr><td>Storage Capacity logic</td><td>Không tăng chỉ nhờ sao chép</td><td>Có thể tăng khi thêm shard</td></tr><tr><td>Read Scaling</td><td>Có thể hỗ trợ</td><td>Có thể hỗ trợ</td></tr><tr><td>Write Scaling</td><td>Không phải mục tiêu chính</td><td>Có thể phân tải hoạt động ghi</td></tr></tbody></table>
+<p>Replication và Sharding có thể được kết hợp để một hệ thống vừa mở rộng được dung lượng, vừa tăng khả năng chịu lỗi.</p>
+<hr>
+<h2>10. Graph Database – Neo4j (Slide 76)</h2>
+<h3>10.1. Graph Data Model</h3>
+<p>Graph Database biểu diễn dữ liệu dưới dạng đồ thị.</p>
+<div class="chapter-math">\[
+G=(V,E)
+\]</div>
+<p>Trong đó, \(V\) là tập hợp các node và \(E\) là tập hợp các relationship.</p>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Node</td><td>Đại diện cho một thực thể</td></tr><tr><td>Relationship / Link</td><td>Mối quan hệ giữa hai thực thể</td></tr><tr><td>Property</td><td>Thuộc tính của node hoặc relationship</td></tr></tbody></table>
+<h3>10.2. Ví dụ trong giáo trình</h3>
+<figure><svg data-diagram-theme="auto" viewBox="0 0 580 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bob FRIEND Mary; Bob MEMBER Tennis; Mary LIKES Tennis" style="color:var(--ink);font:16px var(--font-sans)"><defs><marker id="ch3-graph-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M1 1l7 3-7 3" fill="none" stroke="var(--ink-secondary)"/></marker></defs><g stroke="var(--ink-secondary)" stroke-width="1.5" fill="none" marker-end="url(#ch3-graph-arrow)"><path d="M175 65H405"/><path d="M140 95l120 115"/><path d="M440 95L320 210"/></g><g fill="var(--ink-secondary)" text-anchor="middle"><text x="290" y="52">FRIEND</text><text x="165" y="174">MEMBER</text><text x="413" y="174">LIKES</text></g><g fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"><rect x="65" y="35" width="110" height="60" rx="12"/><rect x="405" y="35" width="110" height="60" rx="12"/><rect x="230" y="210" width="120" height="60" rx="12"/></g><g fill="currentColor" text-anchor="middle"><text x="120" y="72">Bob</text><text x="460" y="72">Mary</text><text x="290" y="247">Tennis</text></g></svg><figcaption>Node và quan hệ theo ví dụ Neo4j trong chat.</figcaption></figure>
+<p>Đồ thị được vẽ lại từ ví dụ Neo4j ở slide 76.</p>
+<p>Trong ví dụ này, Bob là bạn của Mary, Bob là thành viên nhóm Tennis và Mary thích nhóm Tennis.</p>
+<h3>10.3. Graph Traversal</h3>
+<p>Graph Traversal là quá trình tìm kiếm các node liên quan bằng cách di chuyển qua những relationship trong đồ thị.</p>
+<p>Ví dụ truy vấn Cypher minh họa:</p>
+<pre><code class="language-cypher">MATCH (p:Person {name: &quot;Bob&quot;})
+      -[:FRIEND]-&gt;(friend:Person)
+RETURN friend.name</code></pre>
+<p>Kết quả theo đồ thị trên là <code>Mary</code>.</p>
+<h3>10.4. Graph Database vs Relational Database</h3>
+<table><thead><tr><th scope="col">Relational Database</th><th scope="col">Graph Database</th></tr></thead><tbody><tr><td>Biểu diễn quan hệ thông qua khóa</td><td>Biểu diễn trực tiếp bằng relationship</td></tr><tr><td>JOIN để kết hợp các bảng</td><td>Traversal để tìm các node liên quan</td></tr><tr><td>Phù hợp dữ liệu dạng bảng</td><td>Phù hợp dữ liệu có nhiều liên kết</td></tr><tr><td>SQL</td><td>Cypher hoặc ngôn ngữ truy vấn đồ thị</td></tr></tbody></table>
+<p>Graph Database thường phù hợp với Social Network, Knowledge Graph, Recommendation System và phân tích mạng lưới giao dịch.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ae42-44e8-83ec-aa23-bb3203a7a14d" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Một số nội dung widget, flashcard hoặc bảng không có trong bản đọc; các giới hạn được ghi ngay tại mục liên quan.</p>
+</div>

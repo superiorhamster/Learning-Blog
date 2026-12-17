@@ -1,0 +1,78 @@
+<h1>Part 2 – Efficient Conv2D (Depthwise, Pointwise &amp; Grouped)</h1>
+<p class="lead">Cách tách phép tích chập không gian và trộn kênh để giảm 8–9 lần chi phí tính toán và tham số cho thiết bị biên (MobileNet, ShuffleNet, ResNeXt): Depthwise, Pointwise \(1\times 1\), Depthwise Separable và Grouped Convolution.</p>
+<p><em>Nguồn: <code>03-cnn/02-Conv2d-Efficient.pdf</code> (29 trang slide).</em></p>
+
+<h2>1. Động lực: Nút thắt chi phí của Standard Conv2D</h2>
+<p>Tích chập chuẩn \(k\times k\) từ \(C_{\text{in}}\) lên \(C_{\text{out}}\) làm <strong>hai việc cùng lúc</strong> trong một ma trận trọng số bậc 4: lọc không gian \(k\times k\) <em>và</em> kết hợp tuyến tính tất cả \(C_{\text{in}}\) kênh thành từng kênh đầu ra → tốn \(C_{\text{in}} C_{\text{out}} k^2\) trọng số (chưa kể bias).</p>
+
+<h2>2. Bốn phép toán Conv2D tiết kiệm</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="So sánh Standard Conv2D và Depthwise Separable Conv2D" viewBox="0 0 900 220" style="color:var(--ink);font:14px var(--font-sans)">
+    <defs>
+      <marker id="dl-eff-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.8">
+      <rect x="20" y="26" width="380" height="74" rx="8"/>
+      <rect x="20" y="122" width="180" height="78" rx="8"/>
+      <rect x="235" y="122" width="185" height="78" rx="8"/>
+      <rect x="470" y="26" width="410" height="174" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="210" y="54" font-weight="600">Standard Conv2D (Trộn không gian + kênh cùng lúc)</text>
+      <text x="210" y="78" font-size="12">Weights: C_out × C_in × k × k (+ C_out bias)</text>
+
+      <text x="110" y="148" font-weight="600">1. Depthwise (k×k)</text>
+      <text x="110" y="169" font-size="12">groups = C_in · lọc riêng kênh</text>
+      <text x="110" y="187" font-size="12">Weights: C_in · k²</text>
+
+      <text x="327" y="148" font-weight="600">2. Pointwise (1×1)</text>
+      <text x="327" y="169" font-size="12">trộn tuyến tính các kênh</text>
+      <text x="327" y="187" font-size="12">Weights: C_in · C_out</text>
+
+      <text x="675" y="56" font-weight="600">Grouped Conv2D (groups = G)</text>
+      <text x="675" y="84" font-size="13">Chia C_in và C_out thành G nhóm độc lập</text>
+      <text x="675" y="108" font-size="12">Weights giảm G lần: (C_out · C_in · k²) / G</text>
+      <text x="675" y="136" font-size="12">G = 1 → Standard Conv2D</text>
+      <text x="675" y="158" font-size="12">G = C_in (= C_out) → Depthwise Conv2D</text>
+      <text x="675" y="180" font-size="12">Nhược: các nhóm không trao đổi → cần Channel Shuffle (G &gt; 1)</text>
+    </g>
+    <path d="M200 161H232" stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#dl-eff-arr)"/>
+  </svg>
+  <figcaption>Phân tách Depthwise + Pointwise (trái dưới) so với Standard Conv2D (trái trên) và tổng quát hóa bằng Grouped Conv2D (phải).</figcaption>
+</figure>
+
+<details class="lesson-details">
+  <summary>Chi tiết các khối và công thức chuyển đổi</summary>
+  <table>
+    <thead><tr><th scope="col">Loại Conv</th><th scope="col">Weight (chưa bias)</th><th scope="col">Ghi chú quan trọng</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Pointwise (\(1\times 1\))</strong></td><td>\(C_{\text{in}} \cdot C_{\text{out}}\)</td><td>Không mở rộng Receptive Field, chỉ thay đổi số kênh hoặc nén/chiếu chiều kênh (bottleneck).</td></tr>
+      <tr><td><strong>Depthwise (\(k\times k\))</strong></td><td>\(C_{\text{in}} \cdot k^2\)</td><td><code>groups=C_in</code>, mỗi kênh đầu vào dùng 1 kernel riêng; <code>C_out</code> thường bằng <code>C_in</code> (hoặc bội số <code>depth_multiplier</code>).</td></tr>
+      <tr><td><strong>Depthwise Separable</strong></td><td>\(C_{\text{in}} k^2 + C_{\text{in}} C_{\text{out}}\)</td><td>Nối Depthwise → (thường có BN/ReLU) → Pointwise \(1\times 1\).</td></tr>
+      <tr><td><strong>Grouped (\(G\) nhóm)</strong></td><td>\(\dfrac{C_{\text{out}} C_{\text{in}} k^2}{G}\)</td><td>Yêu cầu <code>C_in % G == 0</code> và <code>C_out % G == 0</code>.</td></tr>
+    </tbody>
+  </table>
+</details>
+
+<h2>3. Tỷ lệ tiết kiệm tham số &amp; MACs (Công thức thi hay hỏi)</h2>
+<div class="chapter-math">\[ \frac{\text{Cost}_{\text{DW-Sep}}}{\text{Cost}_{\text{Std}}} = \frac{C_{\text{in}} k^2 + C_{\text{in}} C_{\text{out}}}{C_{\text{in}} C_{\text{out}} k^2} = \frac{1}{C_{\text{out}}} + \frac{1}{k^2} \]</div>
+<p>Với \(k=3\) và \(C_{\text{out}}=256\): \(\frac{1}{256} + \frac{1}{9} \approx 0.115 \Rightarrow\) <strong>giảm gần ~9 lần</strong> số phép nhân-cộng (MACs) và trọng số!</p>
+
+<h2>4. Cài đặt trong PyTorch vs TensorFlow/Keras</h2>
+<pre><code class="language-python"># PyTorch: PyTorch KHÔNG có lớp riêng tên DepthwiseConv2d; dùng groups=C_in
+dw = nn.Conv2d(64, 64, kernel_size=3, padding=1, groups=64, bias=False)
+pw = nn.Conv2d(64, 128, kernel_size=1, bias=False)
+dw_sep = nn.Sequential(dw, nn.BatchNorm2d(64), nn.ReLU(inplace=True), pw)
+
+# Grouped Conv với G=4 nhóm
+gconv = nn.Conv2d(64, 128, kernel_size=3, padding=1, groups=4)
+
+# TensorFlow / Keras: có lớp chuyên dụng
+dw_tf = tf.keras.layers.DepthwiseConv2D(kernel_size=3, padding="same")
+sep_tf = tf.keras.layers.SeparableConv2D(128, kernel_size=3, padding="same")</code></pre>
+
+<div class="callout note">
+  <strong>Channel Shuffle trong ShuffleNet:</strong> Khi dùng Grouped Conv ở nhiều tầng liên tiếp mà không trộn chéo kênh, mỗi nhóm chỉ thấy một phần kênh gốc mãi mãi. Giải pháp là phép <strong>Channel Shuffle</strong>: reshape kênh <code>(G, C/G)</code> → transpose <code>(C/G, G)</code> → flatten lại để trao đổi thông tin giữa các nhóm.
+</div>

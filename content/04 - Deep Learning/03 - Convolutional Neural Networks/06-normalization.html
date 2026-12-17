@@ -1,0 +1,77 @@
+<meta name="lesson-title" content="Part 5 – Normalization Layers (BN, IN, LN, GN)" />
+<h1>Part 5 – Normalization Layers (BN, IN, LN, GN)</h1>
+<p class="lead">Ổn định quá trình huấn luyện mạng sâu và phân biệt chính xác 4 tầng chuẩn hóa kinh điển trên tensor \((N, C, H, W)\): BatchNorm, InstanceNorm, LayerNorm và GroupNorm — trục lấy thống kê, số tham số \(2C\), hành vi Train vs Eval và lý do tắt <code>bias</code> ở Conv trước BN.</p>
+<p><em>Nguồn: <code>03-cnn/05-Normalization.pdf</code> (39 trang slide).</em></p>
+
+<h2>1. Công thức chuẩn hóa tổng quát</h2>
+<p>Mọi tầng chuẩn hóa đều gồm 2 bước: (1) chuẩn hóa theo tập trục \(S_i\) với \(\epsilon \approx 10^{-5}\) để tránh chia 0, sau đó (2) khôi phục sức biểu diễn nhờ cặp tham số học được <strong>scale \(\gamma\)</strong> và <strong>shift \(\beta\)</strong>:</p>
+<div class="chapter-math">\[ \hat{x}_i = \frac{x_i - \mu_{S_i}}{\sqrt{\sigma_{S_i}^2 + \epsilon}}, \qquad y_i = \gamma \hat{x}_i + \beta \]</div>
+<p>Số tham số học được (\(\gamma, \beta\)) cho \(C\) kênh là <strong>\(2C\)</strong> (ngoài ra BatchNorm còn lưu thêm 2 bộ đệm không học qua gradient: <code>running_mean</code> và <code>running_var</code>).</p>
+
+<h2>2. So sánh trục chuẩn hóa trên Tensor \((N, C, H, W)\)</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="So sánh trục chuẩn hóa của BatchNorm, LayerNorm, InstanceNorm và GroupNorm" viewBox="0 0 920 230" style="color:var(--ink);font:14px var(--font-sans)">
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.8">
+      <rect x="16" y="24" width="210" height="184" rx="8"/>
+      <rect x="242" y="24" width="210" height="184" rx="8"/>
+      <rect x="468" y="24" width="210" height="184" rx="8"/>
+      <rect x="694" y="24" width="210" height="184" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="121" y="54" font-weight="600">BatchNorm (BN)</text>
+      <text x="121" y="80" font-size="13" fill="var(--accent)" font-weight="600">Trục: (N, H, W)</text>
+      <text x="121" y="106" font-size="12">Mỗi kênh c lấy chung</text>
+      <text x="121" y="124" font-size="12">trên cả batch N &amp; H×W</text>
+      <text x="121" y="154" font-size="12">Phụ thuộc Batch Size</text>
+      <text x="121" y="176" font-size="12">Phân loại ảnh / ResNet</text>
+
+      <text x="347" y="54" font-weight="600">LayerNorm (LN)</text>
+      <text x="347" y="80" font-size="13" fill="var(--accent)" font-weight="600">Trục: (C, H, W) / D</text>
+      <text x="347" y="106" font-size="12">Mỗi mẫu n tự chuẩn hóa</text>
+      <text x="347" y="124" font-size="12">trên toàn bộ kênh &amp; H×W</text>
+      <text x="347" y="154" font-size="12">Độc lập Batch Size</text>
+      <text x="347" y="176" font-size="12">Transformer / ConvNeXt</text>
+
+      <text x="573" y="54" font-weight="600">InstanceNorm (IN)</text>
+      <text x="573" y="80" font-size="13" fill="var(--accent)" font-weight="600">Trục: (H, W)</text>
+      <text x="573" y="106" font-size="12">Từng cặp (n, c) chuẩn hóa</text>
+      <text x="573" y="124" font-size="12">riêng trên mỗi bản đồ H×W</text>
+      <text x="573" y="154" font-size="12">Khử độ tương phản từng ảnh</text>
+      <text x="573" y="176" font-size="12">Style Transfer / GAN ảnh</text>
+
+      <text x="799" y="54" font-weight="600">GroupNorm (GN)</text>
+      <text x="799" y="80" font-size="13" fill="var(--accent)" font-weight="600">Trục: (C/G, H, W)</text>
+      <text x="799" y="106" font-size="12">Mỗi mẫu chia C thành G nhóm</text>
+      <text x="799" y="124" font-size="12">nhiều kênh tương đồng</text>
+      <text x="799" y="154" font-size="12">Bền với Batch Size nhỏ (N=1,2)</text>
+      <text x="799" y="176" font-size="12">Detection / Segmentation</text>
+    </g>
+  </svg>
+  <figcaption>Trục tính trung bình \(\mu\) và phương sai \(\sigma^2\) của BN, LN, IN và GN. Lưu ý trường hợp biên: GroupNorm với \(G=1 \equiv \text{LayerNorm}\), với \(G=C \equiv \text{InstanceNorm}\).</figcaption>
+</figure>
+
+<details class="lesson-details">
+  <summary>Bảng so sánh nhanh Train vs Eval &amp; Tham số</summary>
+  <table>
+    <thead><tr><th scope="col">Loại Norm</th><th scope="col">Trục lấy \(\mu, \sigma^2\)</th><th scope="col">Train khác Eval?</th><th scope="col">Tham số \(\gamma, \beta\)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>BatchNorm2d</strong></td><td>\((N, H, W)\) cho mỗi kênh \(c\)</td><td><strong>Có</strong>: Train dùng batch stats + EMA update running stats; Eval dùng <code>running_mean/var</code></td><td>\(2C\) (+ \(2C\) running buffers)</td></tr>
+      <tr><td><strong>InstanceNorm2d</strong></td><td>\((H, W)\) cho mỗi cặp \((n, c)\)</td><td>Mặc định <code>track_running_stats=False</code> (giống nhau)</td><td>\(2C\) (khi <code>affine=True</code>)</td></tr>
+      <tr><td><strong>LayerNorm</strong></td><td>\((C, H, W)\) hoặc chiều cuối \(D\) cho mỗi mẫu \(n\)</td><td><strong>Không</strong> (tính trực tiếp theo mẫu)</td><td>\(2 \cdot \prod(\text{normalized\_shape})\)</td></tr>
+      <tr><td><strong>GroupNorm</strong></td><td>\((C/G, H, W)\) cho mỗi cặp \((n, g)\)</td><td><strong>Không</strong> (độc lập batch size)</td><td>\(2C\)</td></tr>
+    </tbody>
+  </table>
+</details>
+
+<h2>3. Hành vi Train vs Eval của BatchNorm &amp; mẹo <code>bias=False</code></h2>
+<ul>
+  <li><strong>Cập nhật Running Stats khi <code>model.train()</code>:</strong>
+    <div class="chapter-math">\[ \mu_{\text{run}} \leftarrow (1 - m)\,\mu_{\text{run}} + m\,\mu_{\text{batch}}, \qquad \sigma_{\text{run}}^2 \leftarrow (1 - m)\,\sigma_{\text{run}}^2 + m\,\sigma_{\text{batch}}^2 \]</div>
+    (Mặc định PyTorch dùng <code>momentum=0.1</code> — lưu ý công thức PyTorch đặt trọng số <code>0.1</code> cho batch mới, ngược ký hiệu với một số sách!). Khi suy luận, <strong>bắt buộc gọi <code>model.eval()</code></strong> để đóng băng thống kê cố định cho dù batch chỉ có 1 ảnh.
+  </li>
+  <li><strong>Tại sao đặt <code>bias=False</code> ở <code>Conv2d</code> ngay trước <code>BatchNorm2d</code>?</strong> Vì bất kỳ hằng số \(b_c\) nào cộng vào kênh \(c\) trước BN cũng sẽ làm cả \(x\) lẫn \(\mu_c\) tăng thêm đúng \(b_c\), khi trừ đi \(x - \mu_c\) thì <strong>\(b_c\) bị triệt tiêu hoàn toàn</strong>, và vai trò dịch chuyển đã do \(\beta_c\) của BN đảm nhiệm!</li>
+</ul>
+
+<div class="callout warning">
+  <strong>Khi Batch Size rất nhỏ (\(N \in \{1, 2, 4\}\)) trong Detection / Segmentation:</strong> BatchNorm bị nhiễu thống kê nặng làm tụt độ chính xác. Giải pháp chuẩn là dùng <strong>GroupNorm</strong> (ví dụ \(G=32\)) hoặc <strong>SyncBatchNorm</strong> (đồng bộ thống kê qua nhiều GPU).
+</div>

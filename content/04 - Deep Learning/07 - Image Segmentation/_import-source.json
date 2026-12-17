@@ -1,0 +1,13 @@
+{
+  "sourceDir": "/home/anhpd/HCMUT Learning on Linux/HK261/CO5085_DeepLearning/updated-slide-oct26/updated-slide-oct26/07-segmentation",
+  "mode": "pdf-slides-concise-notes",
+  "excludedMerged": [],
+  "figures": [],
+  "lessons": [
+    { "file": "01-tong-quan.html", "title": "Tổng quan Chương 7 – Image Segmentation & Taxonomy", "sourcePdf": "Segmentation.VNE.pdf & Segmentation.ENE.pdf", "pages": "1–11 / 92" },
+    { "file": "02-unet-encoder-decoder.html", "title": "Part 1 – Kiến trúc Encoder–Decoder, UNet, Neck & Head", "sourcePdf": "Segmentation.VNE.pdf & Segmentation.ENE.pdf", "pages": "12–46 / 92" },
+    { "file": "03-segmentation-losses.html", "title": "Part 2 – Hàm mất mát (CE, Dice, IoU, Hybrid, Focal, Tversky)", "sourcePdf": "Segmentation.VNE.pdf & Segmentation.ENE.pdf", "pages": "47–60 / 92" },
+    { "file": "04-metrics-data-advanced.html", "title": "Part 3 – Độ đo, Data Pipeline & Mô hình hiện đại", "sourcePdf": "Segmentation.VNE.pdf & Segmentation.ENE.pdf", "pages": "61–87 / 92" },
+    { "file": "05-cheat-sheet.html", "title": "Cheat Sheet – Ôn thi Chương 7", "sourcePdf": "Segmentation.VNE.pdf (tổng hợp)", "pages": "88–92 / 92" }
+  ]
+}

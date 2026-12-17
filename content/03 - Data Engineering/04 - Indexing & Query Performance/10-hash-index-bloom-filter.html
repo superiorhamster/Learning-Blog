@@ -1,0 +1,288 @@
+<h1>Part 9 – Hash Index &amp; Bloom Filter</h1>
+<p class="lead">Hash bucket, collision, bitmap Bloom Filter và xác suất false positive.</p>
+
+<div class="chapter-indexing">
+<p><em>Slide 88–95 | Chỉ mục băm và bộ lọc Bloom</em></p>
+<p>Phần này giới thiệu hai cấu trúc dữ liệu dựa trên <strong>Hash Function</strong> nhằm cải thiện hiệu năng truy xuất dữ liệu. Tuy cùng sử dụng kỹ thuật hashing, chúng phục vụ hai mục đích khác nhau:</p>
+<ul><li><strong>Hash Index:</strong> Xác định vị trí lưu trữ của dữ liệu.</li><li><strong>Bloom Filter:</strong> Kiểm tra nhanh khả năng tồn tại của dữ liệu trước khi thực hiện truy xuất thực tế.</li></ul>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>88</td><td>Định nghĩa Hash Index</td></tr><tr><td>89</td><td>Ví dụ Hash-based Indexing</td></tr><tr><td>90–91</td><td>Định nghĩa và cấu trúc Bloom Filter</td></tr><tr><td>92</td><td>Bloom Filter Lookup</td></tr><tr><td>93</td><td>Bài tập Bloom Filter</td></tr><tr><td>94</td><td>Tính xác suất False Positive</td></tr><tr><td>95</td><td>Các ứng dụng thực tế</td></tr></tbody></table>
+<h2>1. Hash Index</h2>
+<p><em>Slide 88–89</em></p>
+<h3>1.1. Định nghĩa</h3>
+<p><strong>Hash Index</strong> là một Secondary Access Structure sử dụng Hash Function trên một Search Key khác với key được sử dụng để tổ chức Data File ban đầu.</p>
+<p>Thay vì sử dụng Search Tree để tìm kiếm tuần tự qua các tầng, Hash Index sử dụng hàm băm để xác định bucket chứa Index Entry.</p>
+<div class="chapter-math">\[
+h(K)\rightarrow \text{Bucket Address}
+\]</div>
+<p>Mỗi bucket chứa các Search Keys và các con trỏ đến dữ liệu tương ứng.</p>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Search Key (K)</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Hash Function h(K)</strong></div><p>Hash Index</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Index Entry → Data Pointer</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Data Record</strong></div></section></div>
+<h3>1.2. Các loại Hashing</h3>
+<p>Slide 88 đề cập hai nhóm chính:</p>
+<table><thead><tr><th scope="col">Loại</th><th scope="col">Đặc điểm</th></tr></thead><tbody><tr><td>Static Hashing</td><td>Số lượng bucket được xác định trước</td></tr><tr><td>Dynamic Hashing</td><td>Cấu trúc hashing có thể thay đổi khi dữ liệu tăng hoặc giảm</td></tr><tr><td>Extendible Hashing</td><td>Mở rộng bucket thông qua directory</td></tr><tr><td>Linear Hashing</td><td>Mở rộng bucket dần dần</td></tr></tbody></table>
+<p>Extendible Hashing và Linear Hashing là những kỹ thuật thuộc nhóm Dynamic Hashing. Slide không đi sâu vào thuật toán của chúng.</p>
+<h3>1.3. Ví dụ Hash-based Indexing</h3>
+<p><em>Slide 89</em></p>
+<p>Cho bảng Employee với Hash Function:</p>
+<div class="math-block" data-source-latex="\[
+h(K)=\left(\sum\text{các chữ số của }K\right)\bmod 10
+\]">\(h(K)=\big(\sum\)<span lang="vi"> các chữ số của </span>\(K\big)\bmod 10\)</div>
+<p>Ví dụ:</p>
+<div class="chapter-math">\[
+h(13646)=(1+3+6+4+6)\bmod10=0
+\]</div>
+<div class="chapter-math">\[
+h(12676)=(1+2+6+7+6)\bmod10=2
+\]</div>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Bucket 0</strong></div><p>13646 · 21124</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Bucket 2</strong></div><p>12676</p></section></div><div class="callout note">Chỉ biểu diễn các key có phép tính hash được nêu đầy đủ trong mục 1.3–1.4; các entry khác không có trong bản đọc.</div>
+<p>Giả sử thực hiện truy vấn:</p>
+<pre><code class="language-sql">SELECT *
+FROM Employee
+WHERE Emp_id = 12676;</code></pre>
+<p>Hệ thống tính \(h(12676)=2\), truy xuất Bucket 2, tìm Index Entry có key chính xác bằng 12676, sau đó sử dụng Data Pointer để truy xuất record.</p>
+<h3>1.4. Hash Collision</h3>
+<p><strong>Hash Collision</strong> xảy ra khi hai hoặc nhiều Search Keys khác nhau được ánh xạ đến cùng một bucket.</p>
+<p>Ví dụ từ slide 89:</p>
+<div class="chapter-math">\[
+h(13646)=h(21124)=0
+\]</div>
+<p>Hai keys khác nhau nhưng cùng thuộc Bucket 0.</p>
+<p>Do đó, sau khi xác định bucket, hệ thống vẫn phải so sánh Search Key để xác định đúng record. Nếu bucket đầy, có thể cần các cơ chế xử lý overflow.</p>
+<h3>1.5. Ưu điểm và nhược điểm</h3>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Nhược điểm</th></tr></thead><tbody><tr><td>Tìm kiếm Equality Query hiệu quả</td><td>Không duy trì thứ tự Search Key</td></tr><tr><td>Xác định trực tiếp bucket</td><td>Không phù hợp với Range Query thông thường</td></tr><tr><td>Không cần duyệt Search Tree</td><td>Có thể xảy ra Hash Collision</td></tr><tr><td>Có thể mở rộng với Dynamic Hashing</td><td>Hiệu năng phụ thuộc Hash Function và phân phối dữ liệu</td></tr></tbody></table>
+<p>Ví dụ:</p>
+<table><thead><tr><th scope="col">Truy vấn</th><th scope="col">Hash Index</th></tr></thead><tbody><tr><td><code>WHERE ID = 100</code></td><td>Phù hợp</td></tr><tr><td><code>WHERE ID IN (100, 200)</code></td><td>Có thể sử dụng</td></tr><tr><td><code>WHERE ID &gt; 100</code></td><td>Không phù hợp</td></tr><tr><td><code>WHERE ID BETWEEN 100 AND 200</code></td><td>Không phù hợp</td></tr><tr><td><code>ORDER BY ID</code></td><td>Không cung cấp sẵn thứ tự</td></tr></tbody></table>
+<p><strong>Điểm quan trọng nhất của Hash Index trong slide 88 là hỗ trợ Equality Search.</strong></p>
+<hr>
+<h2>2. Bloom Filter</h2>
+<p><em>Slide 90–92</em></p>
+<h3>2.1. Định nghĩa</h3>
+<p><strong>Bloom Filter</strong> là một cấu trúc dữ liệu xác suất (Probabilistic Data Structure) sử dụng bitmap và các Hash Functions để kiểm tra một phần tử có khả năng thuộc một tập hợp hay không.</p>
+<p>Bloom Filter có hai đặc điểm quan trọng:</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h18l-7 8v7l-4 2v-9Z"/></svg><strong>No False Negative</strong></div><p>0%: không bỏ sót phần tử đã Insert khi duy trì đúng</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h18l-7 8v7l-4 2v-9Z"/></svg><strong>Possible False Positive</strong></div><p>Có thể kết luận nhầm phần tử không tồn tại</p></section></div>
+<p>Bloom Filter không trả lời chính xác tuyệt đối rằng một phần tử tồn tại. Nó chỉ đưa ra hai kết luận:</p>
+<table><thead><tr><th scope="col">Kết quả</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Definitely Absent</td><td>Chắc chắn không tồn tại</td></tr><tr><td>Possibly Present</td><td>Có khả năng tồn tại, cần kiểm tra thêm</td></tr></tbody></table>
+<h3>2.2. False Positive và False Negative</h3>
+<table><thead><tr><th scope="col">Trạng thái thực tế</th><th scope="col">Bloom Filter trả về</th><th scope="col">Phân loại</th></tr></thead><tbody><tr><td>Tồn tại</td><td>Possibly Present</td><td>True Positive</td></tr><tr><td>Không tồn tại</td><td>Definitely Absent</td><td>True Negative</td></tr><tr><td>Không tồn tại</td><td>Possibly Present</td><td>False Positive</td></tr><tr><td>Tồn tại</td><td>Definitely Absent</td><td>False Negative – không xảy ra trong mô hình chuẩn</td></tr></tbody></table>
+<p>Khả năng có False Positive thấp hay cao phụ thuộc vào kích thước bitmap, số phần tử và Hash Functions.</p>
+<h3>2.3. Cấu trúc Bloom Filter</h3>
+<p>Bloom Filter bao gồm:</p>
+<ul><li>Bitmap có \(N\) bits, ban đầu bằng 0.</li><li>Tập hợp gồm \(n\) phần tử.</li><li>\(k\) Hash Functions độc lập trong mô hình lý thuyết.</li></ul>
+<div class="chapter-math">\[
+h_1(x),h_2(x),\ldots,h_k(x)
+\]</div>
+<p>Theo slide 91, kích thước bitmap có thể lớn gấp vài lần số phần tử, ví dụ \(N=10n\).</p>
+<div class="lesson-architecture" role="group" aria-label="Một phần tử → ba hàm băm → bitmap"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Một phần tử x</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>h₁(x)</strong></div><p>Vị trí bit thứ nhất</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>h₂(x)</strong></div><p>Vị trí bit thứ hai</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>h₃(x)</strong></div><p>Vị trí bit thứ ba</p></section></div><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Bitmap</strong></div><p>Đặt các vị trí hash bằng 1; có thể trùng vị trí</p></section></div><p>Sơ đồ vai trò, không gán vị trí bit cụ thể khi nguồn chưa nêu. Ví dụ có số liệu đầy đủ nằm ở mục 4.</p>
+<hr>
+<h2>3. Bloom Filter Operations</h2>
+<h3>3.1. Insert Operation</h3>
+<p>Khi thêm phần tử \(v\) vào Bloom Filter, tính tất cả Hash Functions:</p>
+<div class="chapter-math">\[
+h_1(v),h_2(v),\ldots,h_k(v)
+\]</div>
+<p>Sau đó đặt tất cả các bit tương ứng bằng 1.</p>
+<div class="chapter-math">\[
+Bitmap[h_i(v)]=1,\quad i=1,\ldots,k
+\]</div>
+<p>Bloom Filter không lưu trực tiếp giá trị \(v\), mà chỉ lưu các bit tương ứng với kết quả băm.</p>
+<h3>3.2. Lookup Operation</h3>
+<p>Khi kiểm tra phần tử \(x\), hệ thống sử dụng lại các Hash Functions đã dùng khi Insert.</p>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Query(x)</strong></div><p>Tính h₁(x), h₂(x), ..., hₖ(x)</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Tất cả các bit tương ứng bằng 1?</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>No — có ít nhất một bit 0</strong></div><p>Definitely Absent</p><p>Bỏ qua Disk Lookup</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Yes — tất cả bit bằng 1</strong></div><p>Possibly Present</p><p>Kiểm tra dữ liệu thực tế</p></section></div></div>
+<p>Quy tắc bắt buộc phải nhớ:</p>
+<div class="chapter-math">\[
+\exists i:Bitmap[h_i(x)]=0
+\Rightarrow x\notin S
+\]</div>
+<div class="chapter-math">\[
+\forall i:Bitmap[h_i(x)]=1
+\Rightarrow x\text{ possibly in }S
+\]</div>
+<h3>3.3. Tại sao không có False Negative?</h3>
+<p>Khi một phần tử được Insert, tất cả các bit tương ứng với Hash Functions của nó đều được đặt bằng 1.</p>
+<p>Các lần Insert tiếp theo chỉ có thể chuyển bit từ 0 thành 1, không chuyển từ 1 thành 0. Vì vậy, một phần tử đã được thêm sẽ không bị kết luận nhầm là không tồn tại.</p>
+<h3>3.4. Tại sao có False Positive?</h3>
+<p>Nhiều phần tử khác nhau có thể được ánh xạ đến cùng một hoặc nhiều vị trí trong bitmap.</p>
+<p>Do đó, một phần tử chưa từng được Insert vẫn có thể có tất cả vị trí hash tương ứng bằng 1 do các phần tử khác đã thiết lập chúng trước đó.</p>
+<hr>
+<h2>4. Bài tập Bloom Filter</h2>
+<p><em>Slide 93</em></p>
+<p>Đây là bài tập quan trọng nhất trong phần này.</p>
+<h3>4.1. Đề bài</h3>
+<p>Cho tập hợp:</p>
+<div class="chapter-math">\[
+S=\{9,15,8\}
+\]</div>
+<p>Bitmap có 10 bits, đánh số từ 0 đến 9.</p>
+<p>Hai Hash Functions:</p>
+<div class="chapter-math">\[
+h_1(K)=K\bmod10
+\]</div>
+<div class="chapter-math">\[
+h_2(K)=2K\bmod10
+\]</div>
+<p>Kiểm tra các giá trị:</p>
+<div class="chapter-math">\[
+5,\quad13,\quad9
+\]</div>
+<h3>4.2. Xây dựng Bloom Filter</h3>
+<table><thead><tr><th scope="col">Element</th><th scope="col">\(h_1(K)\)</th><th scope="col">\(h_2(K)\)</th><th scope="col">Bits được đặt bằng 1</th></tr></thead><tbody><tr><td>9</td><td>9</td><td>8</td><td>8, 9</td></tr><tr><td>15</td><td>5</td><td>0</td><td>0, 5</td></tr><tr><td>8</td><td>8</td><td>6</td><td>6, 8</td></tr></tbody></table>
+<p>Bitmap cuối cùng:</p>
+<p>Bitmap = [1, 0, 0, 0, 0, 1, 1, 0, 1, 1]</p>
+<h3>4.3. Mô phỏng quá trình Insert</h3>
+<section class="lesson-widget" data-lesson-widget="bloom-example" data-mode="construction"><h3>Bloom Filter Construction</h3><p>Thêm lần lượt 9, 15, 8 vào bitmap 10 bit. h₁(K)=K mod 10, h₂(K)=2K mod 10.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<h3>4.4. Kiểm tra phần tử 5</h3>
+<div class="chapter-math">\[
+h_1(5)=5
+\]</div>
+<div class="chapter-math">\[
+h_2(5)=10\bmod10=0
+\]</div>
+<p>Ta có:</p>
+<div class="chapter-math">\[
+Bitmap[5]=1,\quad Bitmap[0]=1
+\]</div>
+<p>Bloom Filter kết luận <strong>Possibly Present</strong>.</p>
+<p>Tuy nhiên:</p>
+<div class="chapter-math">\[
+5\notin S
+\]</div>
+<p>Vì vậy đây là <strong>False Positive</strong>.</p>
+<h3>4.5. Kiểm tra phần tử 13</h3>
+<div class="chapter-math">\[
+h_1(13)=3
+\]</div>
+<div class="chapter-math">\[
+h_2(13)=26\bmod10=6
+\]</div>
+<p>Ta có:</p>
+<div class="chapter-math">\[
+Bitmap[3]=0,\quad Bitmap[6]=1
+\]</div>
+<p>Do có một bit bằng 0, Bloom Filter kết luận chắc chắn không tồn tại.</p>
+<p>Đây là <strong>True Negative</strong>.</p>
+<h3>4.6. Kiểm tra phần tử 9</h3>
+<div class="chapter-math">\[
+h_1(9)=9,\quad h_2(9)=8
+\]</div>
+<div class="chapter-math">\[
+Bitmap[9]=1,\quad Bitmap[8]=1
+\]</div>
+<p>Bloom Filter kết luận Possibly Present. Kiểm tra tập hợp thực tế cho thấy \(9\in S\).</p>
+<p>Đây là <strong>True Positive</strong>.</p>
+<h3>Tổng hợp kết quả</h3>
+<table><thead><tr><th scope="col">Query</th><th scope="col">Hash Positions</th><th scope="col">Bit Values</th><th scope="col">Bloom Filter</th><th scope="col">Kết quả thực tế</th></tr></thead><tbody><tr><td>5</td><td>5, 0</td><td>1, 1</td><td>Possibly Present</td><td>False Positive</td></tr><tr><td>13</td><td>3, 6</td><td>0, 1</td><td>Definitely Absent</td><td>True Negative</td></tr><tr><td>9</td><td>9, 8</td><td>1, 1</td><td>Possibly Present</td><td>True Positive</td></tr></tbody></table>
+<h3>4.7. Công cụ thực hành Bloom Filter</h3>
+<section class="lesson-widget" data-lesson-widget="bloom-example" ><h3>Bloom Filter Lookup Simulator</h3><p>Bitmap được xây từ S = {9,15,8}. Kiểm tra key 5 (false positive), 13 (true negative) và 9 (true positive).</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<p>Lưu ý: Hai Hash Functions trong ví dụ slide 93 có quan hệ với nhau, không độc lập. Đây là ví dụ minh họa cơ chế hoạt động của Bloom Filter, không phải thiết kế hàm băm tối ưu trong thực tế.</p>
+<hr>
+<h2>5. False Positive Probability</h2>
+<p><em>Slide 94</em></p>
+<h3>5.1. Các ký hiệu</h3>
+<table><thead><tr><th scope="col">Ký hiệu</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>\(d\)</td><td>Số Hash Functions</td></tr><tr><td>\(n\)</td><td>Số phần tử đã Insert</td></tr><tr><td>\(N\)</td><td>Tổng số bits trong bitmap</td></tr><tr><td>\(\phi\)</td><td>Tỷ lệ kỳ vọng các bit vẫn bằng 0</td></tr><tr><td>\(P\)</td><td>Xác suất False Positive</td></tr></tbody></table>
+<h3>5.2. Công thức theo slide</h3>
+<p>Tỷ lệ kỳ vọng các bit vẫn bằng 0 sau khi lưu \(n\) phần tử:</p>
+<div class="chapter-math">\[
+\boxed{\phi=\left(1-\frac{d}{N}\right)^n}
+\]</div>
+<p>Tỷ lệ kỳ vọng các bit bằng 1:</p>
+<div class="chapter-math">\[
+1-\phi
+\]</div>
+<p>Một False Positive xảy ra khi tất cả \(d\) bit được kiểm tra đều bằng 1.</p>
+<div class="chapter-math">\[
+\boxed{P=(1-\phi)^d}
+\]</div>
+<p>Kết hợp hai công thức:</p>
+<div class="chapter-math">\[
+\boxed{
+P=\left[1-\left(1-\frac{d}{N}\right)^n\right]^d
+}
+\]</div>
+<h3>5.3. Bài tập tại slide 94</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+n=100,\quad N=1000,\quad d=5
+\]</div>
+<p><strong>Bước 1. Tính tỷ lệ bit bằng 0</strong></p>
+<div class="chapter-math">\[
+\phi=\left(1-\frac{5}{1000}\right)^{100}
+\]</div>
+<div class="chapter-math">\[
+\phi=0.995^{100}\approx0.60577
+\]</div>
+<p><strong>Bước 2. Tính tỷ lệ bit bằng 1</strong></p>
+<div class="chapter-math">\[
+1-\phi\approx0.39423
+\]</div>
+<figure><svg data-diagram-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" role="img" aria-label="Tỷ lệ kỳ vọng của bitmap" style="color:var(--ink);font:14px var(--font-sans)"><path d="M240.0 20V150" stroke="var(--border)"/><text x="240.0" y="172" text-anchor="middle" fill="currentColor">0</text><path d="M435.0 20V150" stroke="var(--border)"/><text x="435.0" y="172" text-anchor="middle" fill="currentColor">30.29</text><path d="M630.0 20V150" stroke="var(--border)"/><text x="630.0" y="172" text-anchor="middle" fill="currentColor">60.58</text><text x="230" y="43" text-anchor="end" fill="currentColor">Bit 0 · khoảng 606 bits</text><rect x="240" y="25" width="390.0" height="27" rx="4" fill="var(--accent)"/><text x="640.0" y="43" fill="currentColor">60.58</text><text x="230" y="93" text-anchor="end" fill="currentColor">Bit 1 · khoảng 394 bits</text><rect x="240" y="75" width="253.77682403433477" height="27" rx="4" fill="var(--accent)"/><text x="503.77682403433477" y="93" fill="currentColor">39.42</text><text x="435" y="186" text-anchor="middle" font-size="12" fill="currentColor">% · tuyến tính</text></svg><figcaption>Tỷ lệ kỳ vọng của bitmap · % · trục tuyến tính</figcaption></figure><details class="lesson-details"><summary>Số liệu biểu đồ</summary><table><thead><tr><th scope="col">Phương án</th><th scope="col">%</th></tr></thead><tbody><tr><td>Bit 0 · khoảng 606 bits</td><td>60.58</td></tr><tr><td>Bit 1 · khoảng 394 bits</td><td>39.42</td></tr></tbody></table></details>
+<p><strong>Bước 3. Tính False Positive Probability</strong></p>
+<div class="chapter-math">\[
+P=(0.39423)^5
+\]</div>
+<div class="chapter-math">\[
+\boxed{P\approx0.00952\approx0.952\%}
+\]</div>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h18l-7 8v7l-4 2v-9Z"/></svg><strong>False Positive Probability</strong></div><p>0,952%</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h18l-7 8v7l-4 2v-9Z"/></svg><strong>True Negative</strong></div><p>99,048%</p></section></div>
+<p>Tính trên các truy vấn mà phần tử thực sự không tồn tại.</p>
+<p>Đây là kết quả xấp xỉ 1% được đưa ra tại slide 94.</p>
+<h3>5.4. Công thức lý thuyết phổ biến</h3>
+<p><em>Kiến thức bổ sung để tránh nhầm lẫn giữa công thức giáo trình và tài liệu khác.</em></p>
+<p>Với mô hình hash độc lập và phân phối đều, công thức tỷ lệ bit bằng 0 thường được biểu diễn là:</p>
+<div class="chapter-math">\[
+\phi=\left(1-\frac{1}{N}\right)^{dn}
+\]</div>
+<p>Từ đó, xác suất False Positive thường được xấp xỉ bằng:</p>
+<div class="chapter-math">\[
+P\approx(1-e^{-dn/N})^d
+\]</div>
+<p>Công thức slide 94 sử dụng giả định mỗi phần tử tác động đến \(d\) vị trí phân biệt, sau đó ước lượng xác suất các bit truy vấn đều bằng 1. Hai mô hình cho kết quả gần nhau khi \(N\) đủ lớn và \(d\) nhỏ so với \(N\).</p>
+<p><strong>Khi làm bài thi theo slide, ưu tiên sử dụng công thức tại mục 5.2.</strong></p>
+<h3>5.5. Công cụ tính xác suất False Positive</h3>
+<section class="lesson-widget" data-lesson-widget="bloom-probability" ><h3>False Positive Calculator</h3><p>Đối chiếu công thức slide với mô hình hash độc lập. Các xác suất là ước lượng theo giả định, không phải phép đo bộ lọc thực.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<hr>
+<h2>6. Hạn chế của Bloom Filter</h2>
+<p>Ngoài False Positive được trình bày trong slide, Bloom Filter thông thường còn có một số hạn chế cần hiểu thêm.</p>
+<table><thead><tr><th scope="col">Hạn chế</th><th scope="col">Giải thích</th></tr></thead><tbody><tr><td>False Positive</td><td>Có thể xác nhận nhầm phần tử không tồn tại</td></tr><tr><td>Không lưu dữ liệu gốc</td><td>Không thể lấy Record Pointer trực tiếp</td></tr><tr><td>Không hỗ trợ Range Search</td><td>Chỉ kiểm tra Membership</td></tr><tr><td>Bitmap Saturation</td><td>Quá nhiều bit bằng 1 làm tăng False Positive</td></tr><tr><td>Khó Delete trực tiếp</td><td>Nhiều phần tử có thể sử dụng chung một bit</td></tr></tbody></table>
+<h3>Tại sao không thể Delete bằng cách đặt bit về 0?</h3>
+<p>Xét ví dụ slide 93, phần tử 8 và 9 cùng sử dụng bit số 8.</p>
+<p>Nếu xóa phần tử 8 bằng cách đặt bit 8 thành 0, phần tử 9 có thể bị kết luận nhầm là không tồn tại.</p>
+<p>Do đó, Bloom Filter chuẩn không hỗ trợ Delete trực tiếp bằng cách xóa bit. Một biến thể gọi là <strong>Counting Bloom Filter</strong> sử dụng bộ đếm thay cho bit để hỗ trợ xóa trong những điều kiện phù hợp.</p>
+<hr>
+<h2>7. Ứng dụng Bloom Filter trong Database</h2>
+<p><em>Slide 95</em></p>
+<p>Bloom Filter đặc biệt hữu ích khi chi phí kiểm tra dữ liệu trên disk lớn hơn nhiều so với chi phí kiểm tra bitmap trong RAM.</p>
+<h3>7.1. Giảm Disk Lookup</h3>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Database Query</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Bloom Filter trong Memory</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Definitely Absent</strong></div><p>Skip Disk — không cần truy xuất</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Possibly Present</strong></div><p>Disk Lookup — kiểm tra dữ liệu thực tế</p></section></div></div>
+<h3>7.2. Kết hợp Bloom Filter với LSM-tree</h3>
+<p>Đây là kiến thức bổ sung liên kết với Part 7.</p>
+<p>Nhược điểm của LSM-tree là một truy vấn có thể phải thực hiện Lookup trên nhiều thành phần. Bloom Filter có thể giúp loại bỏ các thành phần chắc chắn không chứa Search Key.</p>
+<h3>Ví dụ: Lookup(Key = 100)</h3>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Không có Bloom Filter</strong></div><p>4 disk components cần kiểm tra</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h18l-7 8v7l-4 2v-9Z"/></svg><strong>Có Bloom Filter</strong></div><p>1 disk component cần kiểm tra</p></section></div>
+<p>Ví dụ minh họa khi bộ lọc loại bỏ được ba disk components không chứa key.</p>
+<p>Bloom Filter giúp giảm <strong>Read Amplification</strong> của LSM-tree bằng cách hạn chế các thao tác đọc không cần thiết.</p>
+<h3>7.3. Các hệ thống được đề cập trong slide</h3>
+<table><thead><tr><th scope="col">Hệ thống</th><th scope="col">Ứng dụng được nêu trong slide 95</th></tr></thead><tbody><tr><td>Google Bigtable</td><td>Giảm Disk Lookup đối với dữ liệu không tồn tại</td></tr><tr><td>Apache HBase</td><td>Giảm truy xuất disk không cần thiết</td></tr><tr><td>Apache Cassandra</td><td>Lọc các truy xuất dữ liệu không tồn tại</td></tr><tr><td>PostgreSQL</td><td>Hỗ trợ giảm truy xuất không cần thiết</td></tr><tr><td>Google Chrome</td><td>Nhận diện URL độc hại</td></tr><tr><td>Microsoft Bing</td><td>Search Index BitFunnel</td></tr><tr><td>Bitcoin</td><td>Tăng tốc Wallet Synchronization</td></tr></tbody></table>
+<p>Đây là danh sách ví dụ ứng dụng theo giáo trình, không phải xác nhận về kiến trúc hiện tại của từng hệ thống.</p>
+<hr>
+<h2>8. So sánh Hash Index, Bloom Filter và B+-tree</h2>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Hash Index</th><th scope="col">Bloom Filter</th><th scope="col">B+-tree</th></tr></thead><tbody><tr><td>Cơ chế</td><td>Hash Function</td><td>Bitmap + Hash Functions</td><td>Balanced Search Tree</td></tr><tr><td>Mục đích</td><td>Tìm vị trí record</td><td>Kiểm tra khả năng tồn tại</td><td>Tìm vị trí record</td></tr><tr><td>Lưu Data Pointer</td><td>Có</td><td>Không</td><td>Có</td></tr><tr><td>Equality Search</td><td>Tốt</td><td>Chỉ kiểm tra Membership</td><td>Tốt</td></tr><tr><td>Range Search</td><td>Kém</td><td>Không hỗ trợ</td><td>Tốt</td></tr><tr><td>Duy trì thứ tự</td><td>Không</td><td>Không</td><td>Có</td></tr><tr><td>False Positive</td><td>Không sau khi xác minh key</td><td>Có thể</td><td>Không</td></tr><tr><td>Hash Collision</td><td>Có</td><td>Là nguyên nhân gây False Positive</td><td>Không áp dụng</td></tr><tr><td>Delete</td><td>Có</td><td>Không trực tiếp trong bản chuẩn</td><td>Có</td></tr></tbody></table>
+<p><strong>Hash Index và Bloom Filter không thay thế trực tiếp cho nhau.</strong> Hash Index là cấu trúc truy xuất dữ liệu, còn Bloom Filter là cấu trúc hỗ trợ quyết định có cần truy xuất dữ liệu hay không.</p>
+<h2>9. Các Concept quan trọng</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cần nhớ</th><th scope="col">Ưu tiên</th></tr></thead><tbody><tr><td>Hash Index</td><td>Secondary Access Structure dựa trên hashing</td><td>★★★★★</td></tr><tr><td>Hash Function</td><td>Ánh xạ key đến bucket hoặc bit</td><td>★★★★★</td></tr><tr><td>Hash Collision</td><td>Nhiều key có cùng kết quả hash</td><td>★★★★★</td></tr><tr><td>Static Hashing</td><td>Số bucket cố định</td><td>★★★</td></tr><tr><td>Dynamic Hashing</td><td>Có khả năng mở rộng bucket</td><td>★★★</td></tr><tr><td>Equality Search</td><td>Tìm kiếm bằng điều kiện bằng</td><td>★★★★★</td></tr><tr><td>Bloom Filter</td><td>Kiểm tra Membership bằng bitmap</td><td>★★★★★</td></tr><tr><td>False Positive</td><td>Xác nhận nhầm phần tử không tồn tại</td><td>★★★★★</td></tr><tr><td>False Negative</td><td>Không xảy ra trong Bloom Filter chuẩn</td><td>★★★★★</td></tr><tr><td>Bitmap</td><td>Mảng các bits</td><td>★★★★★</td></tr><tr><td>Definitely Absent</td><td>Chắc chắn không tồn tại</td><td>★★★★★</td></tr><tr><td>Possibly Present</td><td>Có khả năng tồn tại</td><td>★★★★★</td></tr><tr><td>False Positive Probability</td><td>Xác suất xác nhận nhầm</td><td>★★★★★</td></tr><tr><td>Bitmap Saturation</td><td>Quá nhiều bit bằng 1</td><td>★★★★</td></tr><tr><td>Read Amplification</td><td>Chi phí đọc dữ liệu bổ sung</td><td>★★★★</td></tr></tbody></table>
+<h2>10. Câu hỏi tự kiểm tra</h2>
+<div class="callout note">Nguồn có khung quiz nhưng không cung cấp đủ câu hỏi, lựa chọn và đáp án. Chưa nhập quiz gốc.</div>
+<hr>
+<h2>11. Key Takeaways</h2>
+<p>Sau khi học xong phần này, bạn cần thành thạo các dạng bài sau:</p>
+<table><thead><tr><th scope="col">Dạng bài</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody><tr><td>Xây dựng Hash Index và xác định bucket</td><td>★★★★</td></tr><tr><td>So sánh Hash Index với B+-tree</td><td>★★★★</td></tr><tr><td>Xây dựng bitmap của Bloom Filter</td><td>★★★★★</td></tr><tr><td>Kiểm tra Membership</td><td>★★★★★</td></tr><tr><td>Xác định False Positive và False Negative</td><td>★★★★★</td></tr><tr><td>Tính xác suất False Positive</td><td>★★★★★</td></tr><tr><td>Giải thích ứng dụng Bloom Filter</td><td>★★★★</td></tr></tbody></table>
+<p><strong>Hai công thức bắt buộc phải nhớ theo slide 94:</strong></p>
+<div class="chapter-math">\[
+\boxed{\phi=\left(1-\frac{d}{N}\right)^n}
+\]</div>
+<div class="chapter-math">\[
+\boxed{P=(1-\phi)^d}
+\]</div>
+<p><strong>Hai nguyên tắc quan trọng nhất của Bloom Filter:</strong></p>
+<ul><li>Có ít nhất một bit bằng 0 → chắc chắn không tồn tại.</li><li>Tất cả bit bằng 1 → có khả năng tồn tại, cần xác minh.</li></ul>
+<p>Khi ôn thi, hãy tập trung đặc biệt vào <strong>bài tập xây dựng Bloom Filter ở slide 93, bài tập tính xác suất ở slide 94 và Review Question 15</strong> ở cuối chương.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ba03-5190-83ec-96d7-549573b78aa7" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Nội dung sử dụng bản chat đọc được; các giới hạn được ghi tại mục liên quan.</p>
+</div>

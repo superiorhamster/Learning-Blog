@@ -51,12 +51,20 @@ npm run optimize-music
 npm run optimize-music -- --apply --format=opus
 ```
 
-## Kiểm thử & Deploy tĩnh
+## Kiểm thử & Deploy tự động lên GitHub Pages
+
 ```bash
-# Cập nhật manifest thủ công trước khi commit/deploy
+# Cập nhật manifest thủ công trước khi commit
 npm run scan
+
+# Đóng gói bản static hoàn chỉnh vào _site/ (có .nojekyll cho thư mục _figures/, _pages/)
+npm run build:pages
 
 # Chạy unit & server tests
 npm test
 ```
-Toàn bộ thư mục dự án là static site thuần: bạn có thể deploy thẳng lên **GitHub Pages**, **Cloudflare Pages**, hoặc **Netlify** (chạy lệnh build `npm run scan` và publish thư mục gốc `.`).
+
+Repository đã cấu hình sẵn GitHub Actions tại `.github/workflows/deploy.yml`:
+1. Mỗi lần `git push` lên nhánh `main`, workflow tự động chạy `npm run scan`, `npm test`, đóng gói `_site/` qua `npm run build:pages` và publish lên GitHub Pages.
+2. Trong mục **Settings → Pages** của repository trên GitHub, chọn **Source: GitHub Actions**.
+3. Mọi đường dẫn tài nguyên đều dùng URL tương đối nên chạy đúng cả ở root domain lẫn project subpath (`/Learning-Blog/`), và đã kèm `.nojekyll` để giữ nguyên các thư mục `_figures/`, `_pages/`.

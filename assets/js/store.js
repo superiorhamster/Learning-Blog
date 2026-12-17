@@ -110,12 +110,14 @@ export const store = {
   },
 
   getMusicState() {
-    return readJson(KEYS.musicState, {
+    const saved = readJson(KEYS.musicState, {});
+    return {
       genre: 'all',
       shuffle: false,
       volume: 0.65,
       favorites: [],
-    });
+      ...(saved && typeof saved === 'object' ? saved : {}),
+    };
   },
   setMusicState(nextState) {
     writeJson(KEYS.musicState, nextState);

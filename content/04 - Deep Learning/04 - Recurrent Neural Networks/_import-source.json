@@ -1,0 +1,15 @@
+{
+  "sourceDir": "/home/anhpd/HCMUT Learning on Linux/HK261/CO5085_DeepLearning/updated-slide-oct26/updated-slide-oct26/04-rnn",
+  "mode": "pdf-slides-concise-notes",
+  "excludedMerged": [],
+  "figures": [
+    "_figures/lstm-cell-slide25.png",
+    "_figures/gru-cell-slide31.png"
+  ],
+  "lessons": [
+    { "file": "01-tong-quan.html", "title": "Tổng quan Chương 4 – RNN & Các mẫu bài toán chuỗi", "sourcePdf": "RNN-Summary.pdf", "pages": "1–10" },
+    { "file": "02-vanilla-rnn-bptt.html", "title": "Part 1 – Vanilla RNN, BPTT & Vấn đề Gradient", "sourcePdf": "RNN-Summary.pdf", "pages": "11–22" },
+    { "file": "03-lstm-gru-bidirectional.html", "title": "Part 2 – LSTM, GRU & Bidirectional RNN", "sourcePdf": "RNN-Summary.pdf", "pages": "23–37" },
+    { "file": "04-seq2seq-cheat-sheet.html", "title": "Part 3 – PyTorch/Keras Sequence API & Cheat Sheet Chương 4", "sourcePdf": "RNN-Summary.pdf", "pages": "38–42" }
+  ]
+}

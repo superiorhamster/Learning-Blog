@@ -1,0 +1,225 @@
+<h1>Tổng quan Chương 1 – Database Design</h1>
+<p class="lead">Lộ trình học 9 phần: từ nền tảng cơ sở dữ liệu đến thiết kế, ánh xạ, chuẩn hóa và tối ưu.</p>
+<div class="callout note"><strong>Phạm vi nội dung:</strong> Các sơ đồ và mô phỏng đã được dựng lại từ nội dung chat đọc được. Bộ câu hỏi quiz trong lộ trình chưa có đủ câu hỏi và đáp án từ nguồn để đưa vào web; một số bài có ghi chú về phần cuối bị cắt.</div>
+<style>
+.chapter-one figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-one .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-one .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-one">
+<p>Chương này gồm <strong>350 trang slide</strong>, thuộc môn Data Engineering của HCMUT. Mục tiêu chính là giúp bạn biết cách thiết kế một cơ sở dữ liệu từ yêu cầu thực tế, đảm bảo tính toàn vẹn dữ liệu, hạn chế dư thừa và tối ưu hiệu năng.</p>
+<p>Chương này không chỉ tập trung vào SQL mà còn đi sâu vào lý thuyết thiết kế cơ sở dữ liệu, đặc biệt là <strong>ER/EER Modeling, Data Model Mapping, Functional Dependencies và Normalization</strong>.</p>
+<h2>1. Bức tranh tổng quan của chương</h2>
+<p>Toàn bộ chương xoay quanh sáu giai đoạn thiết kế và triển khai cơ sở dữ liệu, được trình bày tại slide 49–59.</p>
+<div class="lesson-architecture" role="group" aria-label="Sáu giai đoạn thiết kế database">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Requirements Analysis</strong></div><p>Data Requirements · Processing Requirements</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Conceptual Schema Design</strong></div><p>Entity · Attribute · Relationship</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Transaction Design</strong></div><p>Input · Output · Processing Requirements</p></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Choice of DBMS</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Logical Design</strong></div><p>Relational Schema · Views</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Physical Design</strong></div><p>Storage Structures · Access Paths</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Implementation &amp; Tuning</strong></div><p>Database · Transactions · Applications</p></section>
+</div>
+
+<p>Bạn cần hiểu được <strong>Input, Output, mục đích và phương pháp thực hiện của từng giai đoạn</strong>.</p>
+<h2>2. Chia chương thành 9 phần để học</h2>
+<p>Tôi đề xuất chia giáo trình thành 9 phần dưới đây. Số slide được tính theo số in trên slide, không phải số trang PDF (có một số slide bị nhảy số).</p>
+<table><thead><tr><th scope="col">Part</th><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Ưu tiên</th></tr></thead><tbody>
+<tr><td>1</td><td>Database Fundamentals</td><td>4–36</td><td>Trung bình</td></tr>
+<tr><td>2</td><td>Database Design Process</td><td>37–59</td><td>Cao</td></tr>
+<tr><td>3</td><td>ER &amp; EER Modeling</td><td>60–109</td><td>Rất cao</td></tr>
+<tr><td>4</td><td>Relational Data Model</td><td>110–130</td><td>Cao</td></tr>
+<tr><td>5</td><td>Data Model Mapping</td><td>131–194</td><td>Rất cao</td></tr>
+<tr><td>6</td><td>Design Guidelines</td><td>195–209</td><td>Cao</td></tr>
+<tr><td>7</td><td>Functional Dependencies</td><td>210–254</td><td>Rất cao</td></tr>
+<tr><td>8</td><td>Normalization &amp; Decomposition</td><td>255–297</td><td>Rất cao</td></tr>
+<tr><td>9</td><td>Physical Design &amp; Optimization</td><td>298–319</td><td>Cao</td></tr>
+<tr><td>Ôn tập</td><td>50 câu hỏi và bài tập</td><td>320–353</td><td>Rất cao</td></tr>
+</tbody></table>
+<h2>3. Chi tiết kiến thức cần học</h2>
+<h2>Part 1. Database Fundamentals</h2>
+<p>Slide 4–36</p>
+<p>Các kiến thức nền tảng về cơ sở dữ liệu:</p>
+<ul>
+<li>DIKW: Data, Information, Knowledge, Wisdom.</li>
+<li>Metadata.</li>
+<li>Structured, Semi-structured, Unstructured Data.</li>
+<li>Database, Data Model, DBMS.</li>
+<li>File Processing vs. Database System.</li>
+<li>Các thành phần của DBMS.</li>
+<li>Three-Schema Architecture.</li>
+<li>Logical và Physical Data Independence.</li>
+</ul>
+<figure class="lesson-semantic-diagram"><svg xmlns="http://www.w3.org/2000/svg" data-diagram-kind="three-schema-overview" data-diagram-theme="auto" role="img" aria-label="Three-Schema Architecture — slide 31" viewBox="0 0 900 790" style="color:var(--ink);font:18px var(--font-sans)"><defs><marker id="three-schema-overview-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="var(--accent)"/></marker></defs><text x="450" y="30" text-anchor="middle" fill="currentColor">External Level · nhiều góc nhìn</text><text x="450" y="115" text-anchor="middle" fill="currentColor">…</text><text x="450" y="235" text-anchor="middle" fill="currentColor" font-size="17">External / Conceptual Mapping</text><g data-from="external-a" data-to="conceptual" data-direction="both"><path d="M220 155L345 300" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#three-schema-overview-arrow)" marker-start="url(#three-schema-overview-arrow)"/></g><g data-from="external-n" data-to="conceptual" data-direction="both"><path d="M695 155L555 300" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#three-schema-overview-arrow)" marker-start="url(#three-schema-overview-arrow)"/></g><g data-from="conceptual" data-to="internal" data-direction="both"><path d="M450 375V505" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#three-schema-overview-arrow)" marker-start="url(#three-schema-overview-arrow)"/><rect x="512.5" y="418" width="205" height="48" rx="4" fill="var(--bg)"/><text x="615" y="435" text-anchor="middle" fill="currentColor" font-size="16"><tspan x="615" dy="0">Conceptual / Internal</tspan><tspan x="615" dy="22">Mapping</tspan></text></g><g data-from="internal" data-to="stored" data-direction="none"><path d="M450 580V670" stroke="var(--accent)" stroke-width="2.2" fill="none"/></g><g data-node-id="external-a"><rect x="60" y="70" width="290" height="85" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="205.0" y="119.5" text-anchor="middle" fill="currentColor"><tspan x="205.0" dy="0">External View</tspan></text></g><g data-node-id="external-n"><rect x="550" y="70" width="290" height="85" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="695.0" y="119.5" text-anchor="middle" fill="currentColor"><tspan x="695.0" dy="0">External View</tspan></text></g><g data-node-id="conceptual"><rect x="270" y="300" width="360" height="75" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="450.0" y="344.5" text-anchor="middle" fill="currentColor"><tspan x="450.0" dy="0">Conceptual Schema</tspan></text></g><g data-node-id="internal"><rect x="270" y="505" width="360" height="75" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="450.0" y="549.5" text-anchor="middle" fill="currentColor"><tspan x="450.0" dy="0">Internal Schema</tspan></text></g><g data-node-id="stored"><path d="M270 684v62c0 20 360 20 360 0V684" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><ellipse cx="450.0" cy="684" rx="180.0" ry="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="450.0" y="728.0" text-anchor="middle" fill="currentColor"><tspan x="450.0" dy="0">Stored Database</tspan></text></g></svg><figcaption>Theo slide 31: nhiều External Views ánh xạ hai chiều tới một Conceptual Schema; Conceptual/Internal Mapping là nhãn quan hệ, không phải một bước xử lý.</figcaption></figure><details class="lesson-details"><summary>Đọc các quan hệ trong sơ đồ</summary><table><thead><tr><th scope="col">Từ</th><th scope="col">Đến</th><th scope="col">Quan hệ</th></tr></thead><tbody><tr><td>External View</td><td>Conceptual Schema</td><td>Hai chiều</td></tr><tr><td>External View</td><td>Conceptual Schema</td><td>Hai chiều</td></tr><tr><td>Conceptual Schema</td><td>Internal Schema</td><td>Conceptual / Internal Mapping</td></tr><tr><td>Internal Schema</td><td>Stored Database</td><td>Liên kết cấu trúc</td></tr></tbody></table></details>
+<p><strong>Yêu cầu:</strong> Hiểu khái niệm, phân biệt các thuật ngữ và lấy được ví dụ thực tế. Đặc biệt chú ý kiến trúc ở slide 31–33.</p>
+<hr>
+<h2>Part 2. Database Design Process</h2>
+<p>Slide 37–59</p>
+<p>Nắm vững sáu giai đoạn thiết kế, đặc biệt phân biệt ba cấp độ sau:</p>
+<table><thead><tr><th scope="col">Design</th><th scope="col">Câu hỏi cần giải quyết</th><th scope="col">Output</th></tr></thead><tbody>
+<tr><td>Conceptual</td><td>Cần lưu những dữ liệu gì?</td><td>ER/EER Schema</td></tr>
+<tr><td>Logical</td><td>Tổ chức dữ liệu như thế nào?</td><td>Logical Schema</td></tr>
+<tr><td>Physical</td><td>Lưu trữ và truy cập thế nào?</td><td>Internal Schema</td></tr>
+</tbody></table>
+<p>Ngoài ra, cần hiểu Centralized Schema Design, View Integration, Transaction Design và các tiêu chí lựa chọn DBMS.</p>
+<p><strong>Yêu cầu:</strong> Trình bày được pipeline thiết kế database từ đầu đến cuối.</p>
+<hr>
+<h2>Part 3. ER &amp; EER Modeling</h2>
+<p>Slide 60–109</p>
+<p>Đây là phần trọng tâm đầu tiên của chương.</p>
+<p><strong>Entity-Relationship Model (ER):</strong></p>
+<table><thead><tr><th scope="col">Kiến thức</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Entity</td><td>Entity type, Entity set, Weak entity</td></tr>
+<tr><td>Attribute</td><td>Simple, Composite, Multivalued, Derived</td></tr>
+<tr><td>Key</td><td>Key attribute, Partial key</td></tr>
+<tr><td>Relationship</td><td>Unary, Binary, Ternary</td></tr>
+<tr><td>Cardinality</td><td>1:1, 1:N, M:N</td></tr>
+<tr><td>Participation</td><td>Total, Partial</td></tr>
+</tbody></table>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Part 3. ER &amp; EER Modeling" viewBox="0 0 340 172" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.1" fill="none"><rect x="8" y="70" width="91" height="34" rx="1" /><rect x="244" y="70" width="88" height="34" rx="1" /><path d="M115 87 L171 60 L228 87 L171 114 Z" /><path d="M99 85 H119 M99 89 H119 M224 85 H244 M224 89 H244" /><ellipse cx="171" cy="23" rx="37" ry="17" /><path d="M171 40 V60" /><ellipse cx="53" cy="144" rx="34" ry="16" /><path d="M53 104 V128" /><ellipse cx="288" cy="144" rx="36" ry="16" /><path d="M288 104 V128" /></g><g font-size="10" fill="currentColor" text-anchor="middle"><text x="53" y="91">EMPLOYEE</text><text x="288" y="91">PROJECT</text><text x="171" y="91">WORKS_ON</text><text x="171" y="27">Hours</text><text x="108" y="77">M</text><text x="235" y="77">N</text><text x="53" y="147" text-decoration="underline">SSN</text><text x="288" y="147" text-decoration="underline">Pnumber</text></g></svg><figcaption>Part 3. ER &amp; EER Modeling</figcaption></figure>
+<p>Ví dụ rút gọn từ mô hình COMPANY: nhân viên làm việc trên nhiều dự án, số giờ làm là thuộc tính của relationship WORKS_ON.</p>
+<p><strong>Enhanced Entity-Relationship Model (EER):</strong></p>
+<ul>
+<li>Superclass và Subclass.</li>
+<li>Inheritance.</li>
+<li>Specialization và Generalization.</li>
+<li>Disjoint và Overlapping.</li>
+<li>Total và Partial Specialization.</li>
+<li>Category (Union Type).</li>
+<li>Multiple Inheritance.</li>
+</ul>
+<p><strong>Yêu cầu:</strong> Đọc được ER/EER Diagram và tự thiết kế diagram từ đề bài văn bản. Phân tích kỹ các ví dụ COMPANY, CONFERENCE_REVIEW và ONLINE_AUCTION.</p>
+<hr>
+<h2>Part 4. Relational Data Model</h2>
+<p>Slide 110–130</p>
+<p>Cần nắm ba thành phần của Data Model: Data Structures, Operations và Integrity Rules.</p>
+<table><thead><tr><th scope="col">Nhóm</th><th scope="col">Kiến thức</th></tr></thead><tbody>
+<tr><td>Data Structures</td><td>Relation, Tuple, Attribute, Domain, Degree, Cardinality</td></tr>
+<tr><td>Operations</td><td>Selection, Projection, Union, Intersection, Difference, Cartesian Product, Join</td></tr>
+<tr><td>Constraints</td><td>Domain, Key, NULL, Entity Integrity, Referential Integrity</td></tr>
+<tr><td>SQL</td><td>DDL, DML, SELECT</td></tr>
+</tbody></table>
+<p>Đặc biệt cần phân biệt Superkey, Candidate Key, Primary Key và Foreign Key.</p>
+<p><strong>Yêu cầu:</strong> Xác định được các ràng buộc toàn vẹn bị vi phạm khi thực hiện INSERT, UPDATE, DELETE.</p>
+<hr>
+<h2>Part 5. Data Model Mapping</h2>
+<p>Slide 131–194</p>
+<p>Đây là phần chuyển đổi ER/EER Diagram thành Relational Database Schema. Giáo trình trình bày thuật toán gồm <strong>9 bước</strong>.</p>
+<table><thead><tr><th scope="col">Bước</th><th scope="col">Đối tượng cần mapping</th></tr></thead><tbody>
+<tr><td>1</td><td>Regular Entity Type</td></tr>
+<tr><td>2</td><td>Weak Entity Type</td></tr>
+<tr><td>3</td><td>Binary 1:1 Relationship</td></tr>
+<tr><td>4</td><td>Binary 1:N Relationship</td></tr>
+<tr><td>5</td><td>Binary M:N Relationship</td></tr>
+<tr><td>6</td><td>Multivalued Attribute</td></tr>
+<tr><td>7</td><td>N-ary Relationship</td></tr>
+<tr><td>8</td><td>Specialization / Generalization</td></tr>
+<tr><td>9</td><td>Union Type / Category</td></tr>
+</tbody></table>
+<p>Ví dụ mapping quan hệ M:N:</p>
+<div class="lesson-schema-grid" role="group" aria-label="Part 5.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>EMPLOYEE</strong></div><p>SSN (PK)</p>
+<p>Name</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>PROJECT</strong></div><p>Pnumber (PK)</p>
+<p>Pname</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>WORKS_ON</strong></div><p>ESSN (PK, FK)</p>
+<p>PNO (PK, FK)</p>
+<p>Hours</p></section>
+</div>
+<p><strong>Yêu cầu:</strong> Thành thạo cả 9 quy tắc mapping, xác định chính xác PK, FK, composite key và viết SQL tạo bảng từ schema thu được.</p>
+<hr>
+<h2>Part 6. Database Design Guidelines</h2>
+<p>Slide 195–209</p>
+<p>Phần này giải thích thế nào là một database được thiết kế tốt.</p>
+<table><thead><tr><th scope="col">Vấn đề</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Attribute Semantics</td><td>Ý nghĩa của các thuộc tính phải rõ ràng</td></tr>
+<tr><td>Data Redundancy</td><td>Dữ liệu bị lặp lại không cần thiết</td></tr>
+<tr><td>Insertion Anomaly</td><td>Bất thường khi thêm dữ liệu</td></tr>
+<tr><td>Deletion Anomaly</td><td>Bất thường khi xóa dữ liệu</td></tr>
+<tr><td>Update Anomaly</td><td>Bất thường khi cập nhật dữ liệu</td></tr>
+<tr><td>Excessive NULLs</td><td>Quá nhiều giá trị NULL</td></tr>
+<tr><td>Spurious Tuples</td><td>Sinh ra bản ghi không hợp lệ khi JOIN</td></tr>
+</tbody></table>
+<p><strong>Yêu cầu:</strong> Nhìn vào một schema và giải thích được tại sao nó được thiết kế tốt hoặc chưa tốt.</p>
+<hr>
+<h2>Part 7. Functional Dependencies</h2>
+<p>Slide 210–254</p>
+<p>Đây là một trong những phần có nhiều bài tập tính toán và suy luận nhất.</p>
+<p>Các kiến thức bắt buộc:</p>
+<ul>
+<li>Functional Dependency (FD) – Phụ thuộc hàm.</li>
+<li>Armstrong&#x27;s Axioms: Reflexivity, Augmentation, Transitivity.</li>
+<li>Các quy tắc suy diễn bổ sung.</li>
+<li>Attribute Closure \(X^+\) và FD Closure \(F^+\).</li>
+<li>Tìm một khóa và tất cả Candidate Keys.</li>
+<li>Functional Dependency Membership.</li>
+<li>Kiểm tra hai tập FD tương đương.</li>
+<li>Minimal Cover (Phủ tối tiểu).</li>
+</ul>
+<p><strong>Ví dụ dạng bài cần làm được:</strong></p>
+<p>Cho quan hệ:</p>
+<div class="chapter-math">\[
+R(A,B,C,D,E)
+\]</div>
+<p>Và tập phụ thuộc hàm:</p>
+<div class="chapter-math">\[
+F=\{A\to B,\ B\to C,\ CD\to E\}
+\]</div>
+<p>Tìm bao đóng của AD:</p>
+<p>AD là một Candidate Key.</p>
+<p><strong>Yêu cầu:</strong> Tự giải được bài tìm khóa, bao đóng và phủ tối tiểu mà không cần công cụ hỗ trợ.</p>
+<hr>
+<h2>Part 8. Normalization &amp; Decomposition</h2>
+<p>Slide 255–297</p>
+<p>Phần này sử dụng kiến thức Functional Dependencies để chuẩn hóa cơ sở dữ liệu.</p>
+<p>Ngoài việc xác định dạng chuẩn, bạn còn cần học:</p>
+<table><thead><tr><th scope="col">Kiến thức</th><th scope="col">Mục đích</th></tr></thead><tbody>
+<tr><td>Attribute Preservation</td><td>Không làm mất thuộc tính</td></tr>
+<tr><td>Dependency Preservation</td><td>Bảo toàn phụ thuộc hàm</td></tr>
+<tr><td>Lossless Join</td><td>JOIN lại được dữ liệu ban đầu</td></tr>
+<tr><td>3NF Synthesis Algorithm</td><td>Phân rã về 3NF, bảo toàn FD và thông tin</td></tr>
+<tr><td>BCNF Decomposition Algorithm</td><td>Phân rã về BCNF, bảo toàn thông tin</td></tr>
+</tbody></table>
+<p>Lưu ý: Phân rã BCNF không phải lúc nào cũng bảo toàn được tất cả phụ thuộc hàm.</p>
+<p><strong>Yêu cầu:</strong> Tìm khóa, xác định dạng chuẩn hiện tại, thực hiện phân rã và kiểm chứng các tính chất của phép phân rã.</p>
+<hr>
+<h2>Part 9. Physical Design &amp; Optimization</h2>
+<p>Slide 298–319</p>
+<p>Phần cuối liên hệ thiết kế database với công việc thực tế của Data Engineer.</p>
+<table><thead><tr><th scope="col">Kiến thức</th><th scope="col">Mục đích</th></tr></thead><tbody>
+<tr><td>NoSQL Data Models</td><td>Key-value, Wide-column, Document, Graph</td></tr>
+<tr><td>Storage Structures</td><td>Tổ chức lưu trữ dữ liệu</td></tr>
+<tr><td>Indexing</td><td>Tăng tốc truy vấn</td></tr>
+<tr><td>Horizontal Partitioning</td><td>Chia dữ liệu theo hàng</td></tr>
+<tr><td>Vertical Partitioning</td><td>Chia dữ liệu theo cột</td></tr>
+<tr><td>Controlled Denormalization</td><td>Chấp nhận dư thừa có kiểm soát để tối ưu hiệu năng</td></tr>
+<tr><td>Query Optimization</td><td>Tối ưu quá trình truy vấn</td></tr>
+<tr><td>Database Tuning</td><td>Điều chỉnh hệ thống theo workload</td></tr>
+</tbody></table>
+<p>Cần hiểu ba tiêu chí hiệu năng chính: Response Time, Space Utilization và Transaction Throughput.</p>
+<p><strong>Yêu cầu:</strong> Biết giải thích sự đánh đổi giữa hiệu năng, dung lượng lưu trữ và tính toàn vẹn dữ liệu.</p>
+<h2>4. Những dạng bài tập cần luyện để thi</h2>
+<p>Dựa trên 50 câu Review cuối chương, tôi phân loại các dạng bài như sau:</p>
+<table><thead><tr><th scope="col">Dạng bài</th><th scope="col">Câu Review</th><th scope="col">Mức ưu tiên</th></tr></thead><tbody>
+<tr><td>Lý thuyết Database, DBMS</td><td>1–4</td><td>Trung bình</td></tr>
+<tr><td>Phân tích và thiết kế ER/EER</td><td>5–13</td><td>Rất cao</td></tr>
+<tr><td>Fan Trap, Chasm Trap</td><td>14</td><td>Cao</td></tr>
+<tr><td>Kiểm tra Integrity Constraints</td><td>15</td><td>Cao</td></tr>
+<tr><td>Mapping ER sang Relational Schema</td><td>16–18</td><td>Rất cao</td></tr>
+<tr><td>Phân tích chất lượng schema</td><td>19–23</td><td>Cao</td></tr>
+<tr><td>Functional Dependencies và Normal Forms</td><td>24–33</td><td>Rất cao</td></tr>
+<tr><td>Tính chất phép phân rã</td><td>34–37</td><td>Rất cao</td></tr>
+<tr><td>Bài tập thiết kế, tìm khóa, chuẩn hóa</td><td>38–50</td><td>Rất cao</td></tr>
+</tbody></table>
+<p>Đặc biệt nên làm kỹ câu 41–50 vì chúng kết hợp nhiều kiến thức về Candidate Key, Functional Dependencies, Normalization và Decomposition.</p>
+<h2>5. Lộ trình học đề xuất</h2>
+<p>Nếu đã có kiến thức cơ sở dữ liệu đại cương, tôi đề xuất dành khoảng 18 giờ cho chương này.</p>
+<p>Mức độ ưu tiên và thời lượng trên là đề xuất của tôi dựa trên nội dung và bài tập cuối chương, không phải phân bố điểm thi chính thức của giảng viên.</p>
+<p><strong>Kết luận:</strong> Nếu thời gian học hạn chế, hãy tập trung vào bốn phần quan trọng nhất: <strong>ER/EER Modeling → Data Model Mapping → Functional Dependencies → Normalization</strong>. Đây là chuỗi kiến thức liên kết với nhau, đồng thời chiếm phần lớn nội dung bài tập trong giáo trình.</p>
+<p>Tôi đề xuất học theo hình thức mentor gồm 9 part, mỗi part có hướng dẫn đọc slide, giảng lý thuyết, ví dụ thực hành và 5 câu quiz trắc nghiệm, sau đó làm một bài kiểm tra tổng hợp cuối chương.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b200927-e0c8-83ec-94e9-5e53e14a9789" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. </p>
+</div>

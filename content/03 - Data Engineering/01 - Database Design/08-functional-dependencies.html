@@ -1,0 +1,567 @@
+<h1>Part 7 – Functional Dependencies</h1>
+<p class="lead">Phụ thuộc hàm, bao đóng, candidate keys, tương đương và minimal cover với các ví dụ trong chat.</p>
+<style>
+.chapter-one figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-one .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-one .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-one">
+<p>Đây là một trong những phần quan trọng nhất của Chapter 1, đồng thời là phần có nhiều bài tập tính toán và suy luận.</p>
+<p>Nếu Part 6 giúp bạn nhận diện những vấn đề của một Database Schema, thì Part 7 cung cấp công cụ toán học để phân tích các mối phụ thuộc giữa các thuộc tính. Đây là kiến thức bắt buộc trước khi học Normalization ở Part 8.</p>
+<h2>1. Hướng dẫn đọc slide</h2>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th><th scope="col">Ưu tiên</th></tr></thead><tbody>
+<tr><td>210–213</td><td>Định nghĩa Functional Dependency</td><td>Cao</td></tr>
+<tr><td>214–217</td><td>Inference Rules – Armstrong&#x27;s Axioms</td><td>Rất cao</td></tr>
+<tr><td>218–219</td><td>FD Closure và Attribute Closure</td><td>Rất cao</td></tr>
+<tr><td>220–222</td><td>Thuật toán tính Attribute Closure</td><td>Rất cao</td></tr>
+<tr><td>223</td><td>Superkey, Candidate Key, Prime Attribute</td><td>Rất cao</td></tr>
+<tr><td>224–228</td><td>Thuật toán tìm một Candidate Key</td><td>Rất cao</td></tr>
+<tr><td>229–235</td><td>Thuật toán tìm tất cả Candidate Keys</td><td>Rất cao</td></tr>
+<tr><td>236–238</td><td>FD Membership</td><td>Cao</td></tr>
+<tr><td>239–242</td><td>Cover và Equivalence</td><td>Rất cao</td></tr>
+<tr><td>243–245</td><td>Minimal Cover</td><td>Rất cao</td></tr>
+<tr><td>246–252</td><td>Bài tập tìm Minimal Cover</td><td>Rất cao</td></tr>
+<tr><td>253–254</td><td>Bài tập tìm khóa tổng hợp</td><td>Cao</td></tr>
+</tbody></table>
+<h2>2. Tổng quan kiến thức</h2>
+<div class="lesson-panel-grid" role="group" aria-label="2. Tổng quan">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Functional Dependencies</strong></div><p>\(X\rightarrow Y\)</p>
+<p>Biểu diễn phụ thuộc giữa các thuộc tính</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Armstrong&#x27;s Axioms</strong></div><p>Các quy tắc suy diễn phụ thuộc hàm</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Attribute Closure</strong></div><p>\(X^+\)</p>
+<p>Công cụ tính toán quan trọng nhất</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Normalization – Part 8</strong></div><p>1NF, 2NF, 3NF, BCNF</p></section>
+</div>
+<p>Bạn cần đặc biệt thành thạo Attribute Closure, vì hầu hết các dạng bài còn lại đều sử dụng thuật toán này.</p>
+<hr>
+<h2>3. Functional Dependency – Phụ thuộc hàm (Slide 210–213)</h2>
+<h3>3.1. Định nghĩa</h3>
+<p>Cho một Relation Schema:</p>
+<div class="chapter-math">\[
+R(A_1,A_2,\ldots,A_n)
+\]</div>
+<p>Với hai tập thuộc tính \(X,Y\subseteq R\), Functional Dependency được ký hiệu:</p>
+<div class="chapter-math">\[
+X\rightarrow Y
+\]</div>
+<p>Có nghĩa là giá trị của X xác định duy nhất giá trị của Y.</p>
+<p>Về mặt hình thức, với mọi cặp tuple \(t_1,t_2\) trong một trạng thái hợp lệ của relation:</p>
+<div class="chapter-math">\[
+t_1[X]=t_2[X]\Rightarrow t_1[Y]=t_2[Y]
+\]</div>
+<p>Trong đó X được gọi là Determinant (vế xác định), còn Y là tập thuộc tính phụ thuộc vào X.</p>
+<h3>3.2. Ví dụ</h3>
+<p>Cho relation EMPLOYEE:</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="3.2. Ví dụ" viewBox="0 0 340 75" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="var(--accent)" fill="var(--accent-soft)"><rect x="4" y="5" width="90" height="28" rx="3" /><rect x="125" y="5" width="90" height="28" rx="3" /><rect x="246" y="5" width="90" height="28" rx="3" /><path d="M94 19 H125 M119 14 L125 19 L119 24 M215 19 H246 M240 14 L246 19 L240 24" fill="none" /><path d="M49 33 V60 H291 V33 M286 39 L291 33 L296 39" stroke-dasharray="4 3" fill="none" /></g><g fill="currentColor" text-anchor="middle" font-size="12"><text x="49" y="23">Ssn</text><text x="170" y="23">Dnumber</text><text x="291" y="23">Dname</text><text x="170" y="55" font-size="10">Transitive dependency</text></g></svg><figcaption>3.2. Ví dụ</figcaption></figure>
+<p>Theo ngữ nghĩa nghiệp vụ, ta có:</p>
+<div class="chapter-math">\[
+Ssn\rightarrow Ename
+\]</div>
+<div class="chapter-math">\[
+Ssn\rightarrow Dnumber
+\]</div>
+<div class="chapter-math">\[
+Dnumber\rightarrow Dname
+\]</div>
+<p>Từ đó có thể suy ra:</p>
+<div class="chapter-math">\[
+Ssn\rightarrow Dname
+\]</div>
+<p>Tuy nhiên, \(Dnumber\rightarrow Ssn\) không đúng vì một phòng ban có thể có nhiều nhân viên.</p>
+<h3>3.3. Lưu ý quan trọng</h3>
+<ul>
+<li>\(X\rightarrow Y\) không đồng nghĩa với \(Y\rightarrow X\).</li>
+<li>FD được xác định dựa trên ngữ nghĩa của dữ liệu, không chỉ dựa trên một bảng dữ liệu mẫu.</li>
+<li>Một cặp tuple vi phạm đủ để bác bỏ một FD đối với trạng thái dữ liệu đó, nhưng không thể khẳng định FD luôn đúng chỉ vì một tập dữ liệu mẫu thỏa mãn nó.</li>
+</ul>
+<p>Đây là điểm được nhấn mạnh ngay ở slide 210.</p>
+<h2>4. Inference Rules – Các quy tắc suy diễn (Slide 214–217)</h2>
+<p>Cho một tập Functional Dependencies \(F\), chúng ta có thể suy diễn ra những FD mới từ các FD đã biết.</p>
+<h3>4.1. Armstrong&#x27;s Axioms</h3>
+<p>Ba quy tắc cơ bản là Reflexivity, Augmentation và Transitivity.</p>
+<p><strong>IR1 – Reflexivity (Phản xạ)</strong></p>
+<div class="chapter-math">\[
+Y\subseteq X\Rightarrow X\rightarrow Y
+\]</div>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="4.1. Armstrong&#x27;s Axioms" viewBox="0 0 340 95" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="35" y="5" width="270" height="85" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" /><rect x="50" y="34" width="120" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" /><g text-anchor="middle" fill="currentColor" font-size="13"><text x="170" y="23">X = ABC</text><text x="110" y="61">Y = AB</text><text x="238" y="61">C</text></g></svg><figcaption>4.1. Armstrong&#x27;s Axioms</figcaption></figure>
+<p>Ví dụ: \(ABC\rightarrow AB\).</p>
+<hr>
+<p><strong>IR2 – Augmentation (Tăng cường)</strong></p>
+<div class="chapter-math">\[
+X\rightarrow Y\Rightarrow XZ\rightarrow YZ
+\]</div>
+<p>Ví dụ: \(A\rightarrow B\Rightarrow AC\rightarrow BC\).</p>
+<hr>
+<p><strong>IR3 – Transitivity (Bắc cầu)</strong></p>
+<div class="chapter-math">\[
+X\rightarrow Y,\ Y\rightarrow Z
+\Rightarrow X\rightarrow Z
+\]</div>
+<p>Ví dụ: \(A\rightarrow B,\ B\rightarrow C\Rightarrow A\rightarrow C\).</p>
+<p>Armstrong&#x27;s Axioms có hai tính chất quan trọng:</p>
+<table><thead><tr><th scope="col">Tính chất</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Soundness</td><td>Mọi FD suy ra từ các quy tắc đều đúng đối với các trạng thái relation thỏa mãn F</td></tr>
+<tr><td>Completeness</td><td>Có thể suy ra tất cả FD được hàm ý bởi F bằng cách áp dụng các quy tắc nhiều lần</td></tr>
+</tbody></table>
+<h3>4.2. Ba quy tắc suy diễn bổ sung</h3>
+<p>Ba quy tắc sau có thể được chứng minh từ Armstrong&#x27;s Axioms.</p>
+<table><thead><tr><th scope="col">Quy tắc</th><th scope="col">Công thức</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>IR4 – Decomposition</td><td>\(X\to YZ\Rightarrow X\to Y,\ X\to Z\)</td><td>\(A\to BC\Rightarrow A\to B,\ A\to C\)</td></tr>
+<tr><td>IR5 – Union</td><td>\(X\to Y,\ X\to Z\Rightarrow X\to YZ\)</td><td>\(A\to B,\ A\to C\Rightarrow A\to BC\)</td></tr>
+<tr><td>IR6 – Pseudotransitivity</td><td>\(X\to Y,\ WY\to Z\Rightarrow WX\to Z\)</td><td>\(A\to B,\ CB\to D\Rightarrow CA\to D\)</td></tr>
+</tbody></table>
+<p><strong>Lỗi thường gặp:</strong> Bạn được phép tách vế phải của FD, nhưng không được tùy tiện tách vế trái.</p>
+<div class="chapter-math">\[
+AB\rightarrow C
+\]</div>
+<p>Không có nghĩa là \(A\rightarrow C\) hoặc \(B\rightarrow C\).</p>
+<hr>
+<h2>5. Closure – Bao đóng (Slide 218–222)</h2>
+<p>Có hai loại Closure cần phân biệt.</p>
+<table><thead><tr><th scope="col"></th><th scope="col">FD Closure \(F^+\)</th><th scope="col">Attribute Closure \(X^+\)</th></tr></thead><tbody>
+<tr><td>Input</td><td>Tập FD</td><td>Tập thuộc tính X và tập FD</td></tr>
+<tr><td>Output</td><td>Tập tất cả FD suy ra được</td><td>Tập tất cả thuộc tính suy ra được từ X</td></tr>
+<tr><td>Bản chất</td><td>Tập phụ thuộc hàm</td><td>Tập thuộc tính</td></tr>
+<tr><td>Ứng dụng</td><td>So sánh tập FD</td><td>Tìm khóa, Membership, Minimal Cover</td></tr>
+</tbody></table>
+<h3>5.1. FD Closure – Bao đóng của tập phụ thuộc hàm</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+F=\{A\to B,\ B\to C\}
+\]</div>
+<p>Một phần của \(F^+\) là:</p>
+<div class="chapter-math">\[
+F^+=\left\{
+\begin{array}{l}
+A\to B,\ B\to C,\\
+A\to A,\ B\to B,\ C\to C,\\
+A\to C,\ A\to BC,\\
+AB\to C,\ldots
+\end{array}
+\right\}
+\]</div>
+<p>Số lượng FD trong \(F^+\) có thể rất lớn. Vì vậy, khi giải bài tập, chúng ta thường tính Attribute Closure thay vì liệt kê toàn bộ FD Closure.</p>
+<h3>5.2. Attribute Closure – Bao đóng của tập thuộc tính</h3>
+<p>\(X^+\) là tập hợp tất cả các thuộc tính có thể được xác định từ X dựa trên tập FD cho trước.</p>
+<p>Thuật toán tại slide 220 có thể diễn giải bằng pseudocode:</p>
+<pre><code class="language-text">Closure(X, F):
+    X_plus = X
+
+    repeat:
+        old = X_plus
+
+        for each Y → Z in F:
+            if Y ⊆ X_plus:
+                X_plus = X_plus ∪ Z
+
+    until X_plus == old
+
+    return X_plus</code></pre>
+<h3>5.3. Giải bài tập slide 221–222</h3>
+<p>Cho tập FD:</p>
+<div class="chapter-math">\[
+F=\{AB\to C,\ A\to DE,\ B\to M,
+M\to GH,\ D\to IJ\}
+\]</div>
+<p>Tính bao đóng của AB.</p>
+<div class="chapter-math">\[
+(AB)^+=\{A,B,C,D,E,M,G,H,I,J\}
+\]</div>
+<p>Các bao đóng khác trong bài:</p>
+<table><thead><tr><th scope="col">X</th><th scope="col">\(X^+\)</th></tr></thead><tbody>
+<tr><td>A</td><td>A, D, E, I, J</td></tr>
+<tr><td>B</td><td>B, M, G, H</td></tr>
+<tr><td>M</td><td>M, G, H</td></tr>
+<tr><td>D</td><td>D, I, J</td></tr>
+</tbody></table>
+<section class="lesson-widget" data-lesson-widget="closure" ><h3>Attribute Closure Calculator</h3><p>F = {AB → C, A → DE, B → M, M → GH, D → IJ}. Chọn X để xem kết quả và từng bước áp dụng FD.</p><div data-widget-body><p>Cần bật JavaScript để dùng mô phỏng này. Phần lý thuyết và dữ liệu gốc vẫn có trong bài.</p></div></section>
+
+<h2>6. Keys – Các loại khóa (Slide 223)</h2>
+<p>Đây là kiến thức bắt buộc để hiểu Normalization.</p>
+<table><thead><tr><th scope="col">Khái niệm</th><th scope="col">Định nghĩa</th></tr></thead><tbody>
+<tr><td>Superkey</td><td>Tập thuộc tính xác định duy nhất toàn bộ tuple</td></tr>
+<tr><td>Key</td><td>Superkey tối tiểu (Minimal Superkey)</td></tr>
+<tr><td>Candidate Key</td><td>Một Key của Relation Schema</td></tr>
+<tr><td>Primary Key</td><td>Một Candidate Key được chọn để triển khai</td></tr>
+<tr><td>Secondary Key</td><td>Các Candidate Key còn lại, có UNIQUE và NOT NULL</td></tr>
+<tr><td>Prime Attribute</td><td>Thuộc tính thuộc ít nhất một Candidate Key</td></tr>
+<tr><td>Non-prime Attribute</td><td>Thuộc tính không thuộc bất kỳ Candidate Key nào</td></tr>
+</tbody></table>
+<h3>Điều kiện xác định Superkey</h3>
+<div class="chapter-math">\[
+X^+=R
+\]</div>
+<h3>Điều kiện xác định Candidate Key</h3>
+<div class="chapter-math">\[
+X^+=R
+\]</div>
+<p>Và với mọi thuộc tính \(A\in X\):</p>
+<div class="chapter-math">\[
+(X-\{A\})^+\neq R
+\]</div>
+<p>Nghĩa là nếu bỏ bất kỳ thuộc tính nào khỏi X thì X không còn là Superkey.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Điều kiện xác định Candidate Key" viewBox="0 0 340 185" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="330" height="175" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" /><rect x="38" y="40" width="264" height="130" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" /><rect x="75" y="78" width="190" height="78" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" /><g fill="currentColor" font-size="12" text-anchor="middle"><text x="170" y="26">Tất cả tập thuộc tính</text><text x="170" y="60" font-weight="600">Superkeys</text><text x="170" y="98" font-weight="600">Candidate Keys</text></g><rect x="90" y="115" width="75" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" /><rect x="175" y="115" width="75" height="28" rx="4" stroke="var(--accent)" fill="none" /><g fill="currentColor" font-size="10" text-anchor="middle"><text x="127.5" y="127">Primary</text><text x="127.5" y="138">Key</text><text x="212.5" y="127">Secondary</text><text x="212.5" y="138">Keys</text></g></svg><figcaption>Điều kiện xác định Candidate Key</figcaption></figure>
+<p><strong>Lưu ý:</strong> Minimal không có nghĩa là có số lượng thuộc tính ít nhất trong tất cả các khóa. Một relation có thể có Candidate Key gồm một thuộc tính và Candidate Key khác gồm nhiều thuộc tính.</p>
+<hr>
+<h2>7. Dạng bài 1 – Tìm một Candidate Key (Slide 224–228)</h2>
+<h3>7.1. Thuật toán</h3>
+<p>Bắt đầu với tập toàn bộ thuộc tính \(K=R\). Sau đó thử loại bỏ lần lượt từng thuộc tính.</p>
+<pre><code class="language-text">K = R
+
+for each attribute A in R:
+    if Closure(K - {A}, F) == R:
+        K = K - {A}
+
+return K</code></pre>
+<h3>7.2. Giải bài tập slide 225–226</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+R(A,B,C,D,E,G)
+\]</div>
+<div class="chapter-math">\[
+F=\{C\to E,\ A\to EG,\ E\to AD\}
+\]</div>
+<p>Tìm một Candidate Key.</p>
+<p>Khởi tạo \(K=ABCDEG\).</p>
+<table><thead><tr><th scope="col">Thử loại bỏ</th><th scope="col">Bao đóng sau khi loại bỏ</th><th scope="col">Kết quả</th><th scope="col">K hiện tại</th></tr></thead><tbody>
+<tr><td>A</td><td>ABCDEG</td><td>Loại A</td><td>BCDEG</td></tr>
+<tr><td>B</td><td>ACDEG</td><td>Giữ B</td><td>BCDEG</td></tr>
+<tr><td>C</td><td>ABDEG</td><td>Giữ C</td><td>BCDEG</td></tr>
+<tr><td>D</td><td>ABCDEG</td><td>Loại D</td><td>BCEG</td></tr>
+<tr><td>E</td><td>ABCDEG</td><td>Loại E</td><td>BCG</td></tr>
+<tr><td>G</td><td>ABCDEG</td><td>Loại G</td><td>BC</td></tr>
+</tbody></table>
+<p>Kết quả:</p>
+<div class="chapter-math">\[
+\boxed{K=\{B,C\}}
+\]</div>
+<p>Kiểm tra lại:</p>
+<div class="chapter-math">\[
+(BC)^+=ABCDEG
+\]</div>
+<p>Trong khi:</p>
+<div class="chapter-math">\[
+B^+=B,\qquad C^+=CADEG
+\]</div>
+<p>Vì cả B và C đều không thể bị loại bỏ, BC là Candidate Key.</p>
+<p><strong>Hạn chế:</strong> Thuật toán này chỉ tìm được một Candidate Key. Thứ tự loại bỏ thuộc tính có thể ảnh hưởng đến Candidate Key tìm được.</p>
+<hr>
+<h2>8. Dạng bài 2 – Tìm tất cả Candidate Keys (Slide 229–235)</h2>
+<p>Đây là một trong những dạng bài quan trọng nhất khi thi.</p>
+<h3>8.1. Phương pháp N – D – L trong giáo trình</h3>
+<p>Đặt:</p>
+<ul>
+<li>\(U\): tập toàn bộ thuộc tính của relation.</li>
+<li>\(LHS\): hợp tất cả thuộc tính ở vế trái các FD.</li>
+<li>\(RHS\): hợp tất cả thuộc tính ở vế phải các FD.</li>
+</ul>
+<p>Tính ba tập sau:</p>
+<p>\(N=U-RHS\)</p>
+<p><strong>Necessary Attributes</strong></p>
+<p>Các thuộc tính không xuất hiện ở RHS. Chúng bắt buộc phải xuất hiện trong mọi Candidate Key.</p>
+<hr>
+<p>\(D=RHS-LHS\)</p>
+<p><strong>Dependent-only Attributes</strong></p>
+<p>Các thuộc tính chỉ xuất hiện ở RHS. Không cần đưa chúng vào Candidate Key.</p>
+<hr>
+<p>\(L=U-(N^+\cup D)\)</p>
+<p><strong>Remaining Attributes</strong></p>
+<p>Các thuộc tính còn lại cần xét tổ hợp để tìm khóa.</p>
+<p>Thuật toán:</p><div class="lesson-architecture" role="group" aria-label="Tìm tất cả Candidate Keys theo N – D – L">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>N = U − RHS</strong></div><p>Tính N⁺</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Nếu N⁺ = U</strong></div><p>K = N; đây là khóa duy nhất</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Nếu N⁺ ≠ U</strong></div><p>D = RHS − LHS</p><p>L = U − (N⁺ ∪ D)</p><p>Xét N ∪ Lᵢ với các tập con Lᵢ của L; giữ các superkey tối tiểu</p></section></div>
+</div><details class="lesson-details"><summary>Các biểu thức và bước kiểm tra</summary><p>\(N=U-RHS\)</p>
+<p>Tính \(N^+\)</p>
+<p>\(N^+=U?\)</p>
+<div class="lesson-connector"><svg class="lesson-connector-svg" aria-hidden="true" role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="8.1. Phương pháp N – D – L trong giáo trình" viewBox="0 0 300 35" width="100%" height="35px" xmlns="http://www.w3.org/2000/svg"><path d="M150 0 V12 H70 V35 M150 12 H230 V35" stroke="currentColor" fill="none" /><text x="60" y="25" font-size="10" fill="currentColor">Yes</text><text x="240" y="25" font-size="10" fill="currentColor">No</text></svg></div>
+<p><strong>Kết thúc</strong></p>
+<p>\(K=N\)</p>
+<p>Khóa duy nhất</p>
+<p>\(D=RHS-LHS\)</p>
+<p>\(L=U-(N^+\cup D)\)</p>
+<p>Xét các tập con của L</p>
+<p>\((N\cup L_i)^+=U?\)</p>
+<p>Giữ các Superkey tối tiểu</p></details>
+<h3>8.2. Giải bài tập slide 230–231</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+R(A,B,C,E,G)
+\]</div>
+<div class="chapter-math">\[
+F=\{A\to B,\ BC\to E,\ EG\to A\}
+\]</div>
+<p><strong>Bước 1: Xác định N.</strong></p>
+<div class="chapter-math">\[
+RHS=\{A,B,E\}
+\]</div>
+<div class="chapter-math">\[
+N=R-RHS=\{C,G\}
+\]</div>
+<p>Mọi Candidate Key đều phải chứa C và G.</p>
+<p><strong>Bước 2: Tính bao đóng của N.</strong></p>
+<div class="chapter-math">\[
+(CG)^+=\{C,G\}\neq R
+\]</div>
+<p>Vì vậy CG chưa phải là Superkey.</p>
+<p><strong>Bước 3: Tính D và L.</strong></p>
+<div class="chapter-math">\[
+D=RHS-LHS=\emptyset
+\]</div>
+<div class="chapter-math">\[
+L=R-(N^+\cup D)=\{A,B,E\}
+\]</div>
+<p><strong>Bước 4: Xét các tập con của L, bắt đầu từ tập nhỏ nhất.</strong></p>
+<table><thead><tr><th scope="col">Tập thử nghiệm</th><th scope="col">Bao đóng</th><th scope="col">Candidate Key?</th></tr></thead><tbody>
+<tr><td>CG</td><td>CG</td><td>Không</td></tr>
+<tr><td>ACG</td><td>ACG → ABCG → ABCEG</td><td>Có</td></tr>
+<tr><td>BCG</td><td>BCG → BCEG → ABCEG</td><td>Có</td></tr>
+<tr><td>CEG</td><td>CEG → ACEG → ABCEG</td><td>Có</td></tr>
+</tbody></table>
+<p>Các tổ hợp lớn hơn chứa những khóa đã tìm được nên không cần xét tiếp.</p>
+<p>Kết quả:</p>
+<div class="chapter-math">\[
+\boxed{K_1=ACG,\ K_2=BCG,\ K_3=CEG}
+\]</div>
+<p>Tất cả thuộc tính A, B, C, E, G đều là Prime Attribute vì mỗi thuộc tính xuất hiện trong ít nhất một Candidate Key.</p>
+<h3>8.3. Bài tập khó hơn – Slide 234–235</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+R(A,B,C,E,G)
+\]</div>
+<div class="chapter-math">\[
+F=\{A\to BC,\ CG\to E,\ B\to G,\ E\to A\}
+\]</div>
+<p>Ở đây \(N=\emptyset\) và \(D=\emptyset\), nên cần xét các thuộc tính trong L.</p>
+<table><thead><tr><th scope="col">X</th><th scope="col">\(X^+\)</th><th scope="col">Kết luận</th></tr></thead><tbody>
+<tr><td>A</td><td>ABCEG</td><td>Key</td></tr>
+<tr><td>B</td><td>BG</td><td>Không</td></tr>
+<tr><td>C</td><td>C</td><td>Không</td></tr>
+<tr><td>E</td><td>ABCEG</td><td>Key</td></tr>
+<tr><td>G</td><td>G</td><td>Không</td></tr>
+<tr><td>BC</td><td>ABCEG</td><td>Key</td></tr>
+<tr><td>BG</td><td>BG</td><td>Không</td></tr>
+<tr><td>CG</td><td>ABCEG</td><td>Key</td></tr>
+</tbody></table>
+<p>Kết quả:</p>
+<div class="chapter-math">\[
+\boxed{K_1=A,\ K_2=E,\ K_3=BC,\ K_4=CG}
+\]</div>
+<p>Ví dụ này chứng minh rằng các Candidate Key không nhất thiết có cùng số lượng thuộc tính.</p>
+<hr>
+<h2>9. Dạng bài 3 – FD Membership (Slide 236–238)</h2>
+<p>FD Membership là bài toán kiểm tra một FD có thể được suy ra từ tập FD cho trước hay không.</p>
+<p>Cho tập F và phụ thuộc hàm \(X\to Y\).</p>
+<div class="chapter-math">\[
+F\models X\to Y
+\iff Y\subseteq X^+_F
+\]</div>
+<p>Nghĩa là chỉ cần tính bao đóng của vế trái rồi kiểm tra vế phải có nằm trong bao đóng hay không.</p>
+<h3>Ví dụ slide 237–238</h3>
+<div class="chapter-math">\[
+F=\{A\to C,\ AC\to D,\ E\to AD,\ E\to H\}
+\]</div>
+<p>Kiểm tra \(F\models A\to CD\).</p>
+<div class="chapter-math">\[
+A^+=A\Rightarrow AC\Rightarrow ACD
+\]</div>
+<p>Vì:</p>
+<div class="chapter-math">\[
+\{C,D\}\subseteq A^+
+\]</div>
+<p>Nên FD này được suy ra từ F.</p>
+<p>Tương tự, kiểm tra \(E\to AH\):</p>
+<div class="chapter-math">\[
+E^+=E\Rightarrow EAD\Rightarrow EADH
+\Rightarrow EADHC
+\]</div>
+<p>Do đó \(E\to AH\) cũng thuộc \(F^+\).</p>
+<hr>
+<h2>10. Dạng bài 4 – Cover và Equivalence (Slide 239–242)</h2>
+<h3>10.1. Cover – Phủ</h3>
+<p>F được gọi là phủ G (F covers G) nếu mọi FD trong G đều có thể suy ra từ F.</p>
+<div class="chapter-math">\[
+G\subseteq F^+
+\]</div>
+<h3>10.2. Equivalence – Tương đương</h3>
+<p>Hai tập Functional Dependencies tương đương khi:</p>
+<div class="chapter-math">\[
+F^+=G^+
+\]</div>
+<p>Để chứng minh điều này, phải kiểm tra theo cả hai chiều:</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="10.2. Equivalence – Tương đương" viewBox="0 0 340 110" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="80" height="65" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" /><rect x="240" y="20" width="80" height="65" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" /><path d="M100 39 H240 M233 33 L240 39 L233 45" stroke="currentColor" fill="none" /><path d="M240 68 H100 M107 62 L100 68 L107 74" stroke="currentColor" fill="none" /><g fill="currentColor" font-size="12" text-anchor="middle"><text x="60" y="58" font-size="22">F</text><text x="280" y="58" font-size="22">G</text><text x="170" y="30">F covers G</text><text x="170" y="84">G covers F</text></g></svg><figcaption>10.2. Equivalence – Tương đương</figcaption></figure>
+<div class="chapter-math">\[
+F\equiv G\iff (G\subseteq F^+)\land(F\subseteq G^+)
+\]</div>
+<h3>Ví dụ slide 240–242</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+F=\{A\to C,\ AC\to D,\ E\to AD,\ E\to H\}
+\]</div>
+<div class="chapter-math">\[
+G=\{A\to CD,\ E\to AH\}
+\]</div>
+<p>Kiểm tra F và G có tương đương không.</p>
+<p><strong>Chiều 1: F covers G</strong></p>
+<table><thead><tr><th scope="col">FD trong G</th><th scope="col">Bao đóng theo F</th><th scope="col">Hợp lệ?</th></tr></thead><tbody>
+<tr><td>\(A\to CD\)</td><td>\(A^+=ACD\)</td><td>Có</td></tr>
+<tr><td>\(E\to AH\)</td><td>\(E^+=EADHC\)</td><td>Có</td></tr>
+</tbody></table>
+<p><strong>Chiều 2: G covers F</strong></p>
+<table><thead><tr><th scope="col">FD trong F</th><th scope="col">Bao đóng theo G</th><th scope="col">Hợp lệ?</th></tr></thead><tbody>
+<tr><td>\(A\to C\)</td><td>\(A^+=ACD\)</td><td>Có</td></tr>
+<tr><td>\(AC\to D\)</td><td>\((AC)^+=ACD\)</td><td>Có</td></tr>
+<tr><td>\(E\to AD\)</td><td>\(E^+=EAHCD\)</td><td>Có</td></tr>
+<tr><td>\(E\to H\)</td><td>\(E^+=EAHCD\)</td><td>Có</td></tr>
+</tbody></table>
+<p>Kết luận:</p>
+<div class="chapter-math">\[
+\boxed{F\equiv G}
+\]</div>
+<p><strong>Lỗi thường gặp:</strong> Chỉ kiểm tra F covers G mà quên kiểm tra G covers F.</p>
+<hr>
+<h2>11. Dạng bài 5 – Minimal Cover (Slide 243–252)</h2>
+<p>Đây là phần khó nhất của Part 7 và đặc biệt quan trọng đối với thuật toán 3NF Synthesis ở Part 8.</p>
+<h3>11.1. Minimal Cover là gì?</h3>
+<p>Minimal Cover (phủ tối tiểu) của tập FD là một tập FD tương đương với tập ban đầu, nhưng đã được loại bỏ các phụ thuộc và thuộc tính dư thừa.</p>
+<p>Một Minimal Cover phải thỏa mãn ba điều kiện:</p>
+<table><thead><tr><th scope="col">Điều kiện</th><th scope="col">Yêu cầu</th></tr></thead><tbody>
+<tr><td>Single RHS</td><td>Mỗi FD chỉ có một thuộc tính ở vế phải</td></tr>
+<tr><td>No Extraneous LHS Attribute</td><td>Không thể loại bỏ thuộc tính nào ở vế trái mà vẫn giữ tính tương đương</td></tr>
+<tr><td>No Redundant FD</td><td>Không thể loại bỏ FD nào mà vẫn giữ tính tương đương</td></tr>
+</tbody></table>
+<p>Lưu ý Minimal Cover không nhất thiết duy nhất.</p>
+<h3>11.2. Thuật toán ba bước</h3>
+<ol class="lesson-flow" aria-label="11.2.">
+<li><div class="lesson-flow-step"><strong>Step 1. Decompose RHS</strong><p>\(A\to BC\Rightarrow A\to B, A\to C\)</p>
+<p>Tách vế phải thành từng thuộc tính đơn.</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Step 2. Remove Extraneous LHS Attributes</strong><p>\(AB\to C\Rightarrow A\to C\text{ nếu tương đương}\)</p>
+<p>Loại bỏ thuộc tính dư thừa ở vế trái.</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Step 3. Remove Redundant FDs</strong><p>\(\{A\to B,B\to C,A\to C\}\)</p>
+<p>\(\Downarrow\)</p>
+<p>\(\{A\to B,B\to C\}\)</p>
+<p>Loại bỏ FD có thể suy ra từ các FD còn lại.</p></div>
+</li>
+</ol>
+<h3>11.3. Ví dụ đơn giản để hiểu thuật toán</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+F=\{A\to BC,\ B\to C,\ AB\to D\}
+\]</div>
+<p><strong>Bước 1:</strong> Tách RHS.</p>
+<div class="chapter-math">\[
+F_1=\{A\to B,\ A\to C,\ B\to C,\ AB\to D\}
+\]</div>
+<p><strong>Bước 2:</strong> Loại thuộc tính dư thừa ở LHS.</p>
+<p>Xét \(AB\to D\). Thử loại B:</p>
+<div class="chapter-math">\[
+A^+_{F_1}=\{A,B,C,D\}
+\]</div>
+<p>Vì D thuộc bao đóng của A nên có thể thay \(AB\to D\) bằng \(A\to D\).</p>
+<div class="chapter-math">\[
+F_2=\{A\to B,\ A\to C,\ B\to C,\ A\to D\}
+\]</div>
+<p><strong>Bước 3:</strong> Loại bỏ FD dư thừa.</p>
+<p>Tạm loại \(A\to C\) khỏi tập FD rồi tính lại:</p>
+<div class="chapter-math">\[
+A^+_{F_2-\{A\to C\}}=\{A,B,C,D\}
+\]</div>
+<p>Vẫn suy ra được C nhờ \(A\to B\) và \(B\to C\).</p>
+<p>Kết quả:</p>
+<div class="chapter-math">\[
+\boxed{F_{\min}=\{A\to B,\ B\to C,\ A\to D\}}
+\]</div>
+<hr>
+<h3>11.4. Giải bài tập trong giáo trình – Slide 246–252</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+E=\left\{
+\begin{array}{l}
+A\to B,\\
+ABCD\to I,\\
+IJ\to G,\\
+IJ\to H,\\
+ACDJ\to GI
+\end{array}
+\right\}
+\]</div>
+<p>Tìm Minimal Cover của E.</p>
+<p><strong>Bước 1: Tách RHS</strong></p>
+<p>Tách \(ACDJ\to GI\) thành hai FD:</p>
+<div class="chapter-math">\[
+F_1=\left\{
+\begin{array}{l}
+A\to B,\\
+ABCD\to I,\\
+IJ\to G,\\
+IJ\to H,\\
+ACDJ\to G,\\
+ACDJ\to I
+\end{array}
+\right\}
+\]</div>
+<p><strong>Bước 2: Loại bỏ các thuộc tính dư thừa ở LHS</strong></p>
+<p>Xét \(ABCD\to I\):</p>
+<table><thead><tr><th scope="col">Thuộc tính thử loại</th><th scope="col">LHS còn lại</th><th scope="col">Suy ra I?</th></tr></thead><tbody>
+<tr><td>A</td><td>BCD</td><td>Không</td></tr>
+<tr><td>B</td><td>ACD</td><td>Có</td></tr>
+<tr><td>C</td><td>AD (sau khi bỏ B)</td><td>Không</td></tr>
+<tr><td>D</td><td>AC (sau khi bỏ B)</td><td>Không</td></tr>
+</tbody></table>
+<p>B là thuộc tính dư thừa vì \(A\to B\). Từ ACD có thể suy ra ABCD, rồi suy ra I.</p>
+<div class="chapter-math">\[
+ABCD\to I\quad\Rightarrow\quad ACD\to I
+\]</div>
+<p>Tương tự, \(ACDJ\to I\) có thể rút gọn thành \(ACD\to I\), vì J không cần thiết. FD này bị trùng với FD đã có.</p>
+<p>Sau khi xử lý LHS:</p>
+<div class="chapter-math">\[
+F_2=\{A\to B,\ ACD\to I,\ IJ\to G,
+IJ\to H,\ ACDJ\to G\}
+\]</div>
+<p><strong>Bước 3: Loại bỏ FD dư thừa</strong></p>
+<p>Xét \(ACDJ\to G\).</p>
+<p>Tạm bỏ FD này ra khỏi F và tính bao đóng của ACDJ theo các FD còn lại.</p>
+<p>Vẫn suy ra được G mà không cần FD ACDJ → G.</p>
+<p>Vậy loại bỏ \(ACDJ\to G\).</p>
+<p>Minimal Cover cuối cùng:</p>
+<p>Minimal Cover</p>
+<div class="chapter-math">\[
+\boxed{F_{\min}=\{A\to B,\ ACD\to I,\ IJ\to G,\ IJ\to H\}}
+\]</div>
+<hr>
+<p>FD ban đầu</p>
+<p>FD sau tách RHS</p>
+<p>Minimal Cover</p>
+<p>Kết quả này cũng chính là đáp án ở slide 252.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>FD ban đầu</strong></div><p>5</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>FD sau tách RHS</strong></div><p>6</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Minimal Cover</strong></div><p>4</p></section></div>
+
+<h3>11.5. Phân biệt hai thao tác loại bỏ</h3>
+<table><thead><tr><th scope="col"></th><th scope="col">Extraneous Attribute</th><th scope="col">Redundant FD</th></tr></thead><tbody>
+<tr><td>Đối tượng loại bỏ</td><td>Một thuộc tính ở LHS</td><td>Toàn bộ một FD</td></tr>
+<tr><td>Ví dụ</td><td>\(AB\to C\) thành \(A\to C\)</td><td>Xóa \(A\to C\)</td></tr>
+<tr><td>Cách kiểm tra</td><td>Tính \((X-\{a\})^+\) theo F hiện tại</td><td>Tính \(X^+\) theo \(F-\{X\to A\}\)</td></tr>
+<tr><td>Điều kiện</td><td>Vẫn suy ra được RHS</td><td>Vẫn suy ra được RHS</td></tr>
+</tbody></table>
+<p>Đây là hai thao tác rất dễ nhầm lẫn khi làm bài Minimal Cover.</p>
+<hr>
+<h2>12. Tổng hợp công thức – Cheat Sheet</h2>
+<table><thead><tr><th scope="col">Dạng bài</th><th scope="col">Công thức hoặc phương pháp</th></tr></thead><tbody>
+<tr><td>Attribute Closure</td><td>Bắt đầu từ X, áp dụng FD đến khi không đổi</td></tr>
+<tr><td>Superkey</td><td>\(X^+=R\)</td></tr>
+<tr><td>Candidate Key</td><td>Superkey và không thể bỏ thêm thuộc tính</td></tr>
+<tr><td>Tìm một Key</td><td>Bắt đầu từ R rồi loại dần thuộc tính</td></tr>
+<tr><td>Tìm tất cả Keys</td><td>Phương pháp N – D – L</td></tr>
+<tr><td>Necessary Attributes</td><td>\(N=U-RHS\)</td></tr>
+<tr><td>Dependent-only Attributes</td><td>\(D=RHS-LHS\)</td></tr>
+<tr><td>Remaining Attributes</td><td>\(L=U-(N^+\cup D)\)</td></tr>
+<tr><td>FD Membership</td><td>\(Y\subseteq X^+\)</td></tr>
+<tr><td>F covers G</td><td>\(G\subseteq F^+\)</td></tr>
+<tr><td>F equivalent to G</td><td>\(F^+=G^+\)</td></tr>
+<tr><td>Minimal Cover</td><td>Tách RHS → Rút gọn LHS → Xóa FD dư</td></tr>
+</tbody></table>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b200927-e0c8-83ec-94e9-5e53e14a9789" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Tin nhắn nguồn dài bị cắt; bài giữ các mục khôi phục trọn vẹn. Phần cuối chưa khôi phục đầy đủ.</p>
+</div>

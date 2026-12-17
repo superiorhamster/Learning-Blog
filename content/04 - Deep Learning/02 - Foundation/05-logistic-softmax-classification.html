@@ -1,0 +1,62 @@
+<h1>Part 4 – Logistic &amp; Softmax Classification</h1>
+<p class="lead">Kiến trúc FC + Activation cho 3 bài toán phân loại (Binary, Single-label Multi-class, Multi-label), công thức Sigmoid/Softmax và khác biệt cốt lõi giữa PyTorch vs Keras khi ghép Loss.</p>
+<p><em>Nguồn: <code>02-foundation/04-ClassificationSummary.pdf</code> (Slide 1–28)</em></p>
+
+<h2>1. Kiến trúc chung: FC → Logits → Activation (Slide 3–11)</h2>
+<ul>
+  <li><strong>Bước 1 — Biến đổi tuyến tính (Logits):</strong> \(\mathbf{Z} = \mathbf{X}\mathbf{W} + \mathbf{1}\mathbf{b}^\top \in \mathbb{R}^{B \times K}\) (với 1 mẫu: \(\mathbf{z} = \mathbf{W}^\top\mathbf{x} + \mathbf{b}\)).</li>
+  <li><strong>Bước 2 — Hàm kích hoạt (Xác suất):</strong> \(\hat{\mathbf{Y}} = \text{Activation}(\mathbf{Z})\).</li>
+</ul>
+
+<table>
+  <thead>
+    <tr><th scope="col">Bài toán phân loại</th><th scope="col">Logits \(\mathbf{Z}\)</th><th scope="col">Activation</th><th scope="col">Diễn giải xác suất</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Binary</strong> (2 lớp)</td><td>\(\mathbb{R}^{B \times 1}\)</td><td><strong>Sigmoid</strong></td><td>\(\hat{y} = \sigma(z) = \dfrac{1}{1 + e^{-z}} = P(y=1\mid \mathbf{x})\)</td></tr>
+    <tr><td><strong>Single-label Multi-class</strong> (\(K&gt;1\))</td><td>\(\mathbb{R}^{B \times K}\)</td><td><strong>Softmax</strong></td><td>\(\hat{y}_k = \dfrac{e^{z_k}}{\sum_{j=1}^K e^{z_j}} = P(y=k\mid \mathbf{x})\), tổng \(= 1\)</td></tr>
+    <tr><td><strong>Multi-label</strong> (\(K\) nhãn độc lập)</td><td>\(\mathbb{R}^{B \times K}\)</td><td><strong>Sigmoid theo từng lớp</strong></td><td>\(\hat{Y}_{n,k} = \sigma(Z_{n,k})\), mỗi nhãn là 1 bài toán nhị phân riêng</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Bản chất Sigmoid &amp; Softmax (Slide 7–8)</h2>
+<ul>
+  <li><strong>Sigmoid:</strong> Ánh xạ logit \(z \in (-\infty, +\infty)\) sang xác suất \((0, 1)\); tại \(z = 0 \Rightarrow \sigma(0) = 0.5\).</li>
+  <li><strong>Softmax:</strong> Chuyển vector điểm số \(\mathbf{z} \in \mathbb{R}^K\) thành phân phối xác suất rời rạc (\(\hat{y}_k \ge 0,\; \sum_{k=1}^K \hat{y}_k = 1\)).
+    <div class="chapter-math">\[ \operatorname{softmax}(\mathbf{z})_k = \frac{e^{z_k - c}}{\sum_{j=1}^K e^{z_j - c}}, \qquad c = \max_j z_j \;\text{(mẹo chống tràn số overflow)} \]</div>
+  </li>
+  <li><strong>Dự đoán nhãn cứng:</strong> Binary dùng ngưỡng \(\hat{y} = \mathbb{1}\{\hat{p} \ge \tau\}\) (mặc định \(\tau = 0.5\)); Multi-class dùng \(\hat{y} = \arg\max_k \hat{p}_k = \arg\max_k z_k\).</li>
+</ul>
+
+<h2>3. Khác biệt cốt lõi khi code PyTorch vs Keras (Slide 13–20)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Bài toán</th><th scope="col">PyTorch: đầu ra <code>forward()</code></th><th scope="col">PyTorch Loss (đã tích hợp Activation)</th><th scope="col">Keras: Activation lớp cuối + Loss mặc định</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Binary</strong></td><td>Logits \((B, 1)\) — <em>không Sigmoid</em></td><td><code>nn.BCEWithLogitsLoss()</code></td><td><code>Dense(1, 'sigmoid')</code> + <code>BinaryCrossentropy</code></td></tr>
+    <tr><td><strong>Single-label</strong></td><td>Logits \((B, K)\) — <em>không Softmax</em></td><td><code>nn.CrossEntropyLoss()</code></td><td><code>Dense(K, 'softmax')</code> + <code>CategoricalCrossentropy</code></td></tr>
+    <tr><td><strong>Multi-label</strong></td><td>Logits \((B, K)\) — <em>không Sigmoid</em></td><td><code>nn.BCEWithLogitsLoss()</code></td><td><code>Dense(K, 'sigmoid')</code> + <code>BinaryCrossentropy</code></td></tr>
+    <tr><td><strong>Regression</strong></td><td>\(\hat{\mathbf{Y}}\) \((B, K)\) — tuyến tính</td><td><code>nn.MSELoss()</code></td><td><code>Dense(K)</code> (linear) + <code>MeanSquaredError</code></td></tr>
+  </tbody>
+</table>
+
+<pre><code class="language-python">import torch.nn as nn
+
+class SoftmaxClassifier(nn.Module):
+    def __init__(self, input_dim, num_classes):
+        super().__init__()
+        self.fc = nn.Linear(input_dim, num_classes)
+
+    def forward(self, X):      # X: (B, D)
+        return self.fc(X)      # Trả về LOGITS (B, K); CrossEntropyLoss tự áp LogSoftmax</code></pre>
+
+<div class="callout warning">
+  <strong>Lỗi kinh điển khi thi &amp; code PyTorch (Slide 17):</strong> Nếu đặt <code>nn.Sigmoid()</code> hoặc <code>nn.Softmax()</code> ở cuối <code>forward()</code> rồi truyền vào <code>BCEWithLogitsLoss</code> / <code>CrossEntropyLoss</code>, activation sẽ bị áp dụng <strong>2 lần</strong> → gradient sai, hội tụ chậm hoặc mất ổn định số học. Chỉ dùng Sigmoid/Softmax khi <em>inference</em> để đọc xác suất (hoặc khi dùng <code>BCELoss</code> / <code>NLLLoss(log_softmax)</code>).
+</div>
+
+<h2>4. Huấn luyện mô hình phân loại (Slide 22–28)</h2>
+<ul>
+  <li><strong>Không có nghiệm đóng (Closed-form):</strong> do xuất hiện hàm phi tuyến Sigmoid / Softmax trong hàm mất mát Cross-Entropy.</li>
+  <li><strong>Bắt buộc dùng tối ưu lặp (Gradient Descent):</strong> lặp qua chu trình <em>Forward → Compute Loss → Backward (\(\nabla_{\mathbf{W}} L, \nabla_{\mathbf{b}} L\)) → Update</em>.</li>
+</ul>

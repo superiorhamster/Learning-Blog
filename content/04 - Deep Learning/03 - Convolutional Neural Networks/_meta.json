@@ -1,0 +1,5 @@
+{
+  "title": "Chương 3 – Convolutional Neural Networks",
+  "order": 3,
+  "description": "Conv2D cơ bản, Depthwise Separable & Group Conv, Transposed Conv, Dilated/ASPP, Normalization, Pooling/Dropout, Building Blocks, Kiến trúc CNN và Data Pipeline."
+}

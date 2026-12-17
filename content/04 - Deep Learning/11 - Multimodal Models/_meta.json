@@ -1,0 +1,5 @@
+{
+  "title": "Chương 11 – Multimodal Models",
+  "order": 11,
+  "description": "Taxonomy học đa phương thức (Early/Late/Embedding/Cross-Attention/Q-Former/VLM), CLIP & SigLIP, CLAP/ImageBind, Grounding DINO & Grounded-SAM, BLIP-2, LLaVA, Flamingo và Multitask Learning."
+}

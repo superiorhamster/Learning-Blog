@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StudyBlog — Không gian học tập nhẹ nhàng</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2328595A'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='%23fff'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,6 +14,7 @@
   <link rel="stylesheet" href="assets/css/tokens.css" />
   <link rel="stylesheet" href="assets/css/layout.css" />
   <link rel="stylesheet" href="assets/css/prose.css" />
+  <link rel="stylesheet" href="assets/css/notable.css" />
   <link rel="stylesheet" href="assets/css/widgets.css" />
 </head>
 <body>
@@ -25,7 +27,7 @@
         title="Ẩn/Hiện danh sách chương"
         aria-label="Ẩn/Hiện danh sách chương"
       >☰</button>
-      <a href="#/" class="brand" id="brand-home">
+      <a href="#/" class="brand" id="brand-home" aria-label="StudyBlog">
         <span class="brand-mark" aria-hidden="true">✦</span>
         <span>StudyBlog</span>
       </a>
@@ -78,20 +80,23 @@
 
   <div class="workspace">
     <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
-    <aside id="chapter-sidebar" class="sidebar" aria-label="Danh sách chương">
+    <aside id="chapter-sidebar" class="sidebar" aria-label="Chương và bài học">
       <div class="sidebar-head">
         <h2 id="sidebar-subject-title" class="sidebar-subject-title">Môn học</h2>
         <p id="sidebar-subject-desc" class="sidebar-subject-desc"></p>
+        <button id="export-subject-btn" class="export-action" type="button">⎙ Xuất PDF môn học</button>
       </div>
-      <div class="sidebar-section-label">Chương học</div>
-      <ul id="chapter-list" class="chapter-list"></ul>
+      <div class="sidebar-section-label">Chương và bài học</div>
+      <nav aria-label="Điều hướng bài học">
+        <ul id="chapter-list" class="chapter-list"></ul>
+      </nav>
       <div class="sidebar-foot" id="sidebar-progress-summary">0/0 bài đã học</div>
     </aside>
 
     <main class="main-area">
-      <div class="lesson-subtabs-bar">
-        <div id="lesson-subtabs" class="lesson-subtabs-scroll" role="tablist" aria-label="Chủ đề bài học trong chương"></div>
+      <div class="lesson-toolbar">
         <div class="lesson-bar-actions">
+          <button id="export-lesson-btn" class="action-btn" type="button">⎙ Xuất PDF Part</button>
           <button id="mark-done-btn" class="action-btn" type="button">✓ Đánh dấu đã học</button>
           <button id="focus-mode-btn" class="action-btn" type="button" title="Chế độ tập trung">⤢ <span class="chip-label-hide-sm">Tập trung</span></button>
         </div>
@@ -113,6 +118,16 @@
       </div>
     </main>
   </div>
+
+  <dialog id="export-dialog" class="export-dialog" aria-labelledby="export-dialog-title">
+    <form method="dialog" id="export-form">
+      <h2 id="export-dialog-title">Xuất PDF</h2>
+      <p id="export-scope-label"></p>
+      <label class="export-choice"><input type="checkbox" id="export-include-slides" /> Kèm các trang slide tham chiếu sau từng Part</label>
+      <p class="export-hint">Bản in dùng ví dụ mặc định và mở hộp thoại in để bạn chọn Lưu thành PDF.</p>
+      <div class="export-dialog-actions"><button value="cancel" type="submit">Hủy</button><button id="export-submit" value="export" type="submit">Chuẩn bị bản in</button></div>
+    </form>
+  </dialog>
 
   <!-- Pomodoro Popover -->
   <section id="pomo-popover" class="popover-panel" aria-label="Cài đặt Pomodoro" hidden>
@@ -200,17 +215,29 @@
     </div>
 
     <div class="ambient-box">
-      <span>Âm thanh không cần file:</span>
-      <div class="ambient-btns">
-        <button id="ambient-rain-btn" type="button" class="pill-toggle" data-ambient="rain">Mưa nhẹ</button>
-        <button id="ambient-brown-btn" type="button" class="pill-toggle" data-ambient="brown">Nhiễu nâu</button>
+      <div class="sound-group">
+        <span class="sound-group-label">Âm thanh nền 0 KB:</span>
+        <div class="ambient-btns">
+          <button id="ambient-rain-btn" type="button" class="pill-toggle" data-ambient="rain" aria-pressed="false">Mưa nhẹ</button>
+          <button id="ambient-brown-btn" type="button" class="pill-toggle" data-ambient="brown" aria-pressed="false">Nhiễu nâu</button>
+        </div>
+      </div>
+      <div class="sound-group">
+        <span class="sound-group-label">Nhạc tự tổng hợp (Web Audio):</span>
+        <div class="synth-btns">
+          <button type="button" class="pill-toggle" data-synth-genre="lofi" aria-pressed="false">Lofi Chill</button>
+          <button type="button" class="pill-toggle" data-synth-genre="jazz" aria-pressed="false">Study Jazz</button>
+          <button type="button" class="pill-toggle" data-synth-genre="ambient-piano" aria-pressed="false">Piano / Ambient</button>
+          <button type="button" class="pill-toggle" data-synth-genre="soft-synth" aria-pressed="false">Soft Synth</button>
+        </div>
       </div>
     </div>
 
     <ul id="music-track-list" class="track-list"></ul>
     <div id="music-empty-hint" class="empty-music-hint" hidden>
-      Thư mục chủ đề này chưa có file nhạc. Bạn có thể thả <code>.mp3</code> / <code>.opus</code> / <code>.m4a</code> vào
-      <code>music/&lt;chủ-đề&gt;/</code> rồi chạy <code>npm run scan</code>, hoặc bật <strong>Mưa nhẹ / Nhiễu nâu</strong> ở trên.
+      Thư mục chủ đề này chưa có file nhạc. Bạn có thể bật <strong>Nhạc tự tổng hợp</strong> hoặc
+      <strong>Mưa nhẹ / Nhiễu nâu</strong> ở trên, hoặc thả <code>.mp3</code> / <code>.opus</code> / <code>.m4a</code> vào
+      <code>music/&lt;chủ-đề&gt;/</code> rồi chạy <code>npm run scan</code>.
     </div>
   </section>
 

@@ -1,0 +1,43 @@
+<h1>Part 1 – Embedding Matching: CLIP, SigLIP, CLAP &amp; ImageBind</h1>
+<p class="lead">Biểu diễn chung đa phương thức với Dual-Encoder: cơ chế đối xứng CLIP InfoNCE trên ma trận tương đồng \((B, B)\), cải tiến SigLIP thay Softmax bằng Sigmoid pairwise ổn định trên batch nhỏ, mở rộng sang âm thanh/đa giác quan (CLAP, ImageBind), kiến trúc tìm kiếm 3 bước (ANN Retrieve + Rerank) và giới hạn Modality Gap.</p>
+<p><em>Nguồn: <code>11-mm/mm.VNE.pdf</code> (Slide 27–50 / 94).</em></p>
+
+<h2>1. CLIP vs SigLIP: Hàm mất mát &amp; Code PyTorch (Slide 28–38)</h2>
+<ul>
+  <li><strong>CLIP (Contrastive Language–Image Pretraining):</strong> Hai encoder riêng rẽ (Image Encoder + Text Encoder) + Projector đưa cặp \((x_{\text{img}}, x_{\text{txt}})\) về cùng chiều \(D\) và chuẩn hóa L2. Trên một batch \(B\) cặp ảnh–chữ, tạo ma trận tương đồng chuẩn hóa theo nhiệt độ \(S = \frac{\hat{Z}_{\text{img}} \hat{Z}_{\text{txt}}^\top}{\tau} \in \mathbb{R}^{B\times B}\). Đường chéo \((i, i)\) là <strong>positive</strong>, ngoài đường chéo là negatives. Loss đối xứng hai chiều:
+    <div class="chapter-math">\[ \mathcal{L}_{\text{CLIP}} = \frac{1}{2}\big(\mathcal{L}_{i \to t} + \mathcal{L}_{t \to i}\big) = \frac{1}{2}\Big(\operatorname{CE}(S,\, \mathbf{y}) + \operatorname{CE}(S^\top,\, \mathbf{y})\Big), \qquad \mathbf{y} = [0, 1, \dots, B-1] \]</div>
+  </li>
+  <li><strong>SigLIP (Sigmoid Loss for Language Image Pre-training):</strong> Thay Softmax toàn cục qua cả hàng/cột bằng bài toán <strong>phân loại nhị phân từng cặp (pairwise BCE)</strong> với \(y_{ij} = +1\) trên đường chéo và \(-1\) ngoài đường chéo:
+    <div class="chapter-math">\[ \mathcal{L}_{\text{SigLIP}} = -\log \sigma(y_{ij}\, s_{ij}) = \operatorname{softplus}(-y_{ij}\, s_{ij}) \]</div>
+    Giảm phụ thuộc đồng bộ batch size cực lớn và hội tụ ổn định hơn ở batch vừa/nhỏ.
+  </li>
+</ul>
+
+<pre><code class="language-python">def clip_loss(z_img, z_txt, tau=0.07):
+    z_img = F.normalize(z_img, dim=-1)                       # (B, D)
+    z_txt = F.normalize(z_txt, dim=-1)                       # (B, D)
+    logits = (z_img @ z_txt.T) / tau                         # (B, B)
+    labels = torch.arange(logits.size(0), device=logits.device)
+    return 0.5 * (F.cross_entropy(logits, labels) + F.cross_entropy(logits.T, labels))
+
+def siglip_loss(z_img, z_txt):
+    logits = F.normalize(z_img, dim=-1) @ F.normalize(z_txt, dim=-1).T
+    sign = 2.0 * torch.eye(logits.size(0), device=logits.device) - 1.0  # +1 diag, -1 off-diag
+    return F.softplus(-sign * logits).mean()</code></pre>
+
+<h2>2. CLAP, ImageBind &amp; Pipeline Retrieval Production 3 bước (Slide 39–50)</h2>
+<ul>
+  <li><strong>CLAP (Audio–Text):</strong> Cấu trúc y hệt CLIP nhưng thay Image Encoder bằng Audio Encoder (khác Whisper vốn thiên về sinh lời thoại ASR); mạnh cho audio tagging và truy vấn âm thanh zero-shot.</li>
+  <li><strong>ImageBind:</strong> Neo đồng thời 6+ phương thức (Image, Text, Audio, Depth, Thermal, IMU) vào chung 1 không gian nhúng nhờ liên kết bắc cầu qua ảnh.</li>
+  <li><strong>Pipeline Retrieval 3 bước trong công nghiệp:</strong>
+    <ol>
+      <li><strong>Stage 1 – Align:</strong> Tiền huấn luyện Dual-Encoder theo kiểu CLIP/SigLIP.</li>
+      <li><strong>Stage 2 – Build Offline Index:</strong> Encode toàn bộ kho ảnh 1 lần, chuẩn hóa L2 và nạp vào Vector Database (FAISS / HNSW).</li>
+      <li><strong>Stage 3 – Online Retrieve + Rerank:</strong> Truy vấn tìm nhanh Top-\(k\) ứng viên bằng ANN (Approximate Nearest Neighbor — độ trễ mili-giây), sau đó dùng Cross-Encoder / VLM nặng hơn để <strong>rerank</strong> lại top ứng viên.</li>
+    </ol>
+  </li>
+</ul>
+
+<div class="callout warning">
+  <strong>Giới hạn cố hữu của Dual-Encoder CLIP-like:</strong> Chỉ nén mỗi ảnh thành <em>1 vector toàn cục duy nhất</em> → <strong>yếu trong suy luận đếm vật thể, quan hệ không gian ("con chó bên trái chiếc xe") hay định vị bounding box chi tiết</strong>, đồng thời thường tồn tại <strong>Modality Gap</strong> (cụm ảnh và cụm văn bản tách nhau nhẹ trong không gian nhúng). Cần nâng lên Cross-Attention khi cần Grounding!
+</div>

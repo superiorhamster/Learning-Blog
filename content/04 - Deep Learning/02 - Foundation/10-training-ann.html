@@ -1,0 +1,103 @@
+<h1>Part 9 – Training Algorithms for ANN</h1>
+<p class="lead">Chu trình 3 bước Forward – Backward (Chain Rule trên Computational Graph) – Update, bảng so sánh toàn bộ Optimizers (SGD+Momentum, NAG, AdaGrad, RMSProp, Adam, AdamW, LAMB, SAM, Lion), kỹ thuật Regularization, LR Schedule, Initialization và xử lý Vanishing/Exploding Gradients.</p>
+<p><em>Nguồn: <code>02-foundation/09-TrainingANN.pdf</code> (71 trang: Problem Setup, Training Process, Optimizers, Techniques &amp; Practical Considerations)</em></p>
+
+<h2>1. Bề mặt mất mát &amp; Chu trình huấn luyện 3 bước (Slide 4–25)</h2>
+<ul>
+  <li>Mạng sâu phi tuyến, không gian tham số rất lớn → <strong>không giải nghiệm đóng được</strong> → phải tối ưu lặp theo gradient trên từng mini-batch:
+    <strong>Data → Forward → Loss → Backward (Backprop) → Update → Repeat</strong>.
+  </li>
+  <li><strong>3 thuật ngữ thời gian hay hỏi thi (Slide 25):</strong>
+    <ul>
+      <li><strong>Mini-batch:</strong> tập con \(B\) mẫu cho 1 lần cập nhật.</li>
+      <li><strong>Iteration (Step):</strong> 1 lần cập nhật tham số từ 1 mini-batch (có \(\lceil N/B \rceil\) steps trong 1 epoch).</li>
+      <li><strong>Epoch:</strong> 1 lượt đi qua toàn bộ \(N\) mẫu huấn luyện.</li>
+    </ul>
+  </li>
+</ul>
+
+<figure>
+  <img src="./_figures/loss-surface-gd-slide5.png" alt="Bề mặt mất mát 3D với quỹ đạo Gradient Descent và đường đồng mức" />
+  <figcaption>Slide 5 (09-TrainingANN): Bề mặt mất mát phi lồi 3D \(L(W_1, W_2)\) với đường đồng mức và quỹ đạo bước xuống theo hướng ngược gradient \(-\nabla_\theta L\).</figcaption>
+</figure>
+
+<h2>2. Chain Rule &amp; Ví dụ Computational Graph (Slide 17–23)</h2>
+<div class="chapter-math">\[ \frac{\partial L}{\partial w} = \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial z_1} \cdot \frac{\partial z_1}{\partial z_2} \cdots \frac{\partial z_k}{\partial w} \]</div>
+<ul>
+  <li><strong>Forward pass:</strong> tính đầu ra từ trái sang phải và <strong>lưu (cache) các giá trị trung gian</strong> cần cho đạo hàm cục bộ (vd. nút nhân \(m = w u\) cần cache \(u\) để tính \(\partial m/\partial w = u\)).</li>
+  <li><strong>Backward pass:</strong> nhân ngược gradient từ đầu ra về từng tham số; tại điểm <strong>rẽ nhánh (fan-out)</strong> như biến \(t\) đi vào cả \(F(\cdot)\) lẫn \(G(\cdot)\), gradient <strong>cộng tổng các nhánh</strong>.</li>
+</ul>
+
+<figure>
+  <img src="./_figures/computational-graph-slide20.png" alt="Đồ thị tính toán ví dụ với hai nhánh F(t) và G(t)" />
+  <figcaption>Slide 20 (09-TrainingANN): Đồ thị tính toán \(t = x_1 + x_2\), \(u = F(t)\), \(v = G(t)\), \(m = wu\), \(n = v + b\), \(y = m + n\).</figcaption>
+</figure>
+
+<table>
+  <thead>
+    <tr><th scope="col">Nút</th><th scope="col">Forward</th><th scope="col">Local Backward</th><th scope="col">Gradient từ đầu ra \(y\)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>\(y = m + n\)</td><td>Cộng 2 nhánh</td><td>\(\frac{\partial y}{\partial m}=1,\; \frac{\partial y}{\partial n}=1\)</td><td>\(\frac{\partial y}{\partial w} = \frac{\partial y}{\partial m}\frac{\partial m}{\partial w} = 1 \cdot u = \mathbf{u}\)</td></tr>
+    <tr><td>\(m = w \cdot u\)</td><td>Nhân (cache \(u, w\))</td><td>\(\frac{\partial m}{\partial w}=u,\; \frac{\partial m}{\partial u}=w\)</td><td>\(\frac{\partial y}{\partial b} = \frac{\partial y}{\partial n}\frac{\partial n}{\partial b} = 1 \cdot 1 = \mathbf{1}\)</td></tr>
+    <tr><td>\(n = v + b\)</td><td>Cộng bias</td><td>\(\frac{\partial n}{\partial v}=1,\; \frac{\partial n}{\partial b}=1\)</td><td>\(\frac{\partial y}{\partial t} = wF'(t) + G'(t)\) (cộng 2 nhánh)</td></tr>
+    <tr><td>\(t = x_1 + x_2\)</td><td>Rẽ nhánh vào \(F, G\)</td><td>\(\frac{\partial t}{\partial x_1}=1,\; \frac{\partial t}{\partial x_2}=1\)</td><td>\(\frac{\partial y}{\partial x_1} = \frac{\partial y}{\partial x_2} = \mathbf{w F'(t) + G'(t)}\)</td></tr>
+  </tbody>
+</table>
+
+<div class="callout note">
+  <strong>Đối chiếu slide 23:</strong> Vì \(t = x_1 + x_2\) đối xứng theo \(x_1\) và \(x_2\), cả \(\frac{\partial y}{\partial x_1}\) lẫn \(\frac{\partial y}{\partial x_2}\) đều bằng \(w F'(t) + G'(t)\) (dòng cuối slide 23 in sót hệ số \(w\) ở \(\frac{\partial y}{\partial x_2}\)).
+</div>
+
+<h2>3. Bảng so sánh các Thuật toán Tối ưu (Slide 27–57)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Optimizer</th><th scope="col">Công thức cập nhật chính</th><th scope="col">Ưu điểm</th><th scope="col">Nhược / Ứng dụng chuẩn</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>SGD + Momentum</strong></td><td>\(v_t = \mu v_{t-1} + g_t,\;\; \theta \leftarrow \theta - \eta v_t\)</td><td>Giảm dao động ở hẻm hẹp, tổng quát hóa rất tốt.</td><td>Nhạy với \(\eta\); baseline mạnh cho <strong>CNN train from-scratch</strong> (\(\mu=0.9\)).</td></tr>
+    <tr><td><strong>Nesterov (NAG)</strong></td><td>\(g_t = \nabla L(\theta - \eta\mu v_{t-1})\), rồi như Momentum</td><td>Lookahead trước khi lấy gradient → giảm overshoot.</td><td>Cần chỉnh \(\eta\) kỹ; dùng tốt trong Vision/convex.</td></tr>
+    <tr><td><strong>AdaGrad</strong></td><td>\(G_t = G_{t-1} + g_t^2,\;\; \theta \leftarrow \theta - \dfrac{\eta}{\sqrt{G_t+\epsilon}}g_t\)</td><td>Tự chỉnh LR riêng cho từng tham số; hợp <strong>dữ liệu thưa</strong>.</td><td>\(G_t\) tăng đơn điệu → LR tắt dần quá sớm (ngưng học).</td></tr>
+    <tr><td><strong>RMSProp</strong></td><td>\(s_t = \rho s_{t-1} + (1-\rho)g_t^2,\;\; \theta \leftarrow \theta - \dfrac{\eta}{\sqrt{s_t+\epsilon}}g_t\)</td><td>Khắc phục LR tắt dần của AdaGrad bằng EMA (\(\rho=0.9\)).</td><td>Ổn định cho mục tiêu không dừng (<strong>RNN, RL</strong>).</td></tr>
+    <tr><td><strong>Adam</strong></td><td>\(m_t, v_t\) EMA + hiệu chỉnh lệch \(\hat{m}_t = \frac{m_t}{1-\beta_1^t}, \hat{v}_t = \frac{v_t}{1-\beta_2^t}\)<br>\(\theta \leftarrow \theta - \eta \dfrac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon}\)</td><td>Kết hợp Momentum + RMSProp; hội tụ nhanh mặc định (\(\eta=10^{-3}, \beta_1=0.9, \beta_2=0.999\)).</td><td>L2 gộp vào loss bị gắn với bước thích nghi → dễ tổng quát kém hơn AdamW.</td></tr>
+    <tr><td><strong>AdamW</strong></td><td>\(\theta \leftarrow (1 - \eta\lambda)\theta - \eta \dfrac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon}\)</td><td><strong>Decoupled weight decay</strong> tách khỏi gradient thích nghi → tổng quát tốt hơn hẳn Adam.</td><td><strong>Mặc định hiện đại</strong> cho Transformer (BERT/GPT) &amp; Vision (\(\lambda \approx 0.01\)).</td></tr>
+    <tr><td><strong>Nadam / Adafactor / LAMB / SAM / Lion</strong></td><td>Nadam (Adam+NAG); Adafactor (phân rã \(v_t\)); LAMB (trust ratio theo tầng); SAM (tìm cực tiểu phẳng); Lion (\(\operatorname{sign}(m_t)\))</td><td>Tối ưu chuyên biệt: bộ nhớ thấp (Adafactor, Lion), batch cực lớn 1K–64K (LAMB), flat minima (SAM).</td><td>SAM tốn \(\approx 2\times\) chi phí tính toán mỗi step.</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Kỹ thuật Huấn luyện &amp; Regularization (Slide 59–65)</h2>
+<ul>
+  <li><strong>Learning Rate Scheduling (Slide 60):</strong>
+    <ul>
+      <li><em>Step decay:</em> giảm \(\eta\) theo hệ số sau mỗi \(k\) epoch (phổ biến với CNN).</li>
+      <li><em>Cosine annealing:</em> \(\eta_t = \frac{1}{2}\eta_0\big(1 + \cos(\frac{t}{T}\pi)\big)\) — giảm mượt, thường ghép với <strong>warmup</strong> đầu huấn luyện.</li>
+      <li><em>Warm restarts:</em> định kỳ nâng lại \(\eta\) để thoát cực tiểu sắc (sharp minima).</li>
+    </ul>
+  </li>
+  <li><strong>Regularization L2 vs L1 (Slide 61–62):</strong>
+    <ul>
+      <li><strong>L2 (Ridge / Weight Decay):</strong> \(L_{\text{total}} = L + \frac{\lambda}{2}\|\theta\|_2^2\) → kéo trọng số nhỏ đều về gần 0 (tương đương nhân \(1-\eta\lambda\) trong SGD).</li>
+      <li><strong>L1 (Lasso):</strong> \(L_{\text{total}} = L + \lambda\|\theta\|_1\) → tạo tính <strong>thưa (sparsity)</strong>, đẩy nhiều trọng số về đúng 0 (chọn đặc trưng).</li>
+    </ul>
+  </li>
+  <li><strong>Dropout (Slide 63):</strong> Tắt ngẫu nhiên mỗi nơ-ron với xác suất \(p \in [0.1, 0.5]\) lúc train (chống <em>co-adaptation</em>, hiệu ứng như ensemble mạng con); lúc test bật lại toàn bộ (nhân \(1-p\) hoặc dùng <em>inverted dropout</em> lúc train).</li>
+  <li><strong>Normalization (Slide 64):</strong> Làm mượt bề mặt mất mát, cho phép dùng \(\eta\) lớn hơn — <strong>BatchNorm</strong> (theo batch, hợp CNN) vs <strong>LayerNorm</strong> (theo đặc trưng từng mẫu, hợp Transformer/RNN).</li>
+  <li><strong>Early Stopping (Slide 65):</strong> Theo dõi validation loss với ngưỡng kiên nhẫn (<em>patience</em> \(p\) epoch); dừng và lưu checkpoint tốt nhất khi val loss không còn giảm (regularization ngầm).</li>
+</ul>
+
+<h2>5. Cân nhắc thực hành quan trọng (Slide 67–69)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Vấn đề thực tế</th><th scope="col">Nguyên tắc / Giải pháp chuẩn</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Weight Initialization</strong></td><td><strong>Xavier (Glorot)</strong> cho Sigmoid/Tanh; <strong>He (Kaiming)</strong> cho ReLU và các biến thể để giữ ổn định phương sai qua các tầng.</td></tr>
+    <tr><td><strong>Vanishing Gradients</strong></td><td>Dùng <strong>ReLU / SiLU</strong>, kết nối tắt <strong>Residual (Skip Connections)</strong>, và <strong>Normalization</strong> (BatchNorm/LayerNorm).</td></tr>
+    <tr><td><strong>Exploding Gradients</strong></td><td>Dùng <strong>Gradient Clipping</strong> (cắt chuẩn gradient) và khởi tạo trọng số chuẩn.</td></tr>
+    <tr><td><strong>Batch Size Trade-off</strong></td><td><em>Batch nhỏ:</em> gradient nhiễu hơn, chậm throughput nhưng thường <strong>tổng quát tốt hơn</strong>.<br><em>Batch lớn:</em> nhanh trên GPU nhưng dễ tổng quát kém → cần tăng \(\eta\) theo <strong>linear scaling rule</strong> + warmup (hoặc LAMB).</td></tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <strong>Công thức chọn nhanh khi thực chiến &amp; thi (Slide 57):</strong> Mặc định chọn <strong>AdamW + Cosine LR + Warmup</strong>; nếu train CNN từ đầu chọn <strong>SGD + Momentum (0.9) + Cosine/Step decay</strong>; luôn tune \(\eta\) trước rồi mới chỉnh weight decay / momentum.
+</div>

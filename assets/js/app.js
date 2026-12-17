@@ -26,13 +26,13 @@ let completedSet = store.getCompletedLessons();
 let pomodoroCtrl = null;
 let musicCtrl = null;
 let searchCtrl = null;
+const expandedChapters = new Set();
 
 const subjectTabsEl = document.getElementById('subject-tabs');
 const sidebarTitleEl = document.getElementById('sidebar-subject-title');
 const sidebarDescEl = document.getElementById('sidebar-subject-desc');
 const chapterListEl = document.getElementById('chapter-list');
 const sidebarProgressEl = document.getElementById('sidebar-progress-summary');
-const lessonSubtabsEl = document.getElementById('lesson-subtabs');
 const breadcrumbEl = document.getElementById('lesson-breadcrumb');
 const articleEl = document.getElementById('lesson-article');
 const tocListEl = document.getElementById('toc-list');
@@ -42,6 +42,28 @@ const focusModeBtn = document.getElementById('focus-mode-btn');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
 const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn');
 const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+const exportDialog = document.getElementById('export-dialog');
+const exportForm = document.getElementById('export-form');
+let exportTarget = null;
+
+function openExport(scope, target) {
+  exportTarget = { scope, id: target.id };
+  document.getElementById('export-scope-label').textContent = `${scope === 'subject' ? 'Môn' : scope === 'chapter' ? 'Chương' : 'Part'}: ${target.title}`;
+  document.getElementById('export-include-slides').checked = false;
+  exportDialog.showModal();
+}
+
+exportForm.addEventListener('submit', (event) => {
+  if (event.submitter?.value !== 'export' || !exportTarget) return;
+  const params = new URLSearchParams({ ...exportTarget, slides: String(document.getElementById('export-include-slides').checked) });
+  const printWindow = window.open(`print.html?${params}`, '_blank');
+  if (!printWindow) {
+    event.preventDefault();
+    document.getElementById('export-scope-label').textContent = 'Trình duyệt đã chặn cửa sổ in. Hãy cho phép cửa sổ bật lên rồi thử lại.';
+  }
+});
+document.getElementById('export-lesson-btn').addEventListener('click', () => activeLesson && openExport('lesson', activeLesson));
+document.getElementById('export-subject-btn').addEventListener('click', () => activeSubject && openExport('subject', activeSubject));
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -126,7 +148,28 @@ function renderSubjectTabs() {
   }
 }
 
+function createNavigationIcon(kind) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.6');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add('navigation-icon');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', kind === 'folder'
+    ? 'M3 7V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7Z'
+    : 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Zm0 0v5h5M8 12h8M8 16h6');
+  svg.appendChild(path);
+  return svg;
+}
+
 function renderChapterSidebar() {
+  const scrollTop = chapterListEl.closest('.sidebar').scrollTop;
+  const focusedLessonId = document.activeElement?.dataset.lessonId;
   chapterListEl.innerHTML = '';
   if (!activeSubject) {
     sidebarTitleEl.textContent = 'Chưa có môn học';
@@ -141,17 +184,28 @@ function renderChapterSidebar() {
   let totalSubjectLessons = 0;
   let doneSubjectLessons = 0;
 
-  for (const chapter of activeSubject.chapters || []) {
+  for (const [index, chapter] of (activeSubject.chapters || []).entries()) {
     const lessons = chapter.lessons || [];
     const doneInChapter = lessons.filter((l) => completedSet.has(l.id)).length;
     totalSubjectLessons += lessons.length;
     doneSubjectLessons += doneInChapter;
 
     const li = document.createElement('li');
+    li.className = 'chapter-tree-node';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'chapter-btn';
-    btn.setAttribute('aria-current', String(activeChapter?.id === chapter.id));
+    btn.classList.toggle('is-active', activeChapter?.id === chapter.id);
+    btn.title = chapter.title;
+    const isExpanded = expandedChapters.has(chapter.id);
+    btn.setAttribute('aria-expanded', String(isExpanded));
+    const childrenId = `chapter-lessons-${index}`;
+    btn.setAttribute('aria-controls', childrenId);
+
+    const chevron = document.createElement('span');
+    chevron.className = 'chapter-chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+    chevron.textContent = '›';
 
     const titleSpan = document.createElement('span');
     titleSpan.className = 'chapter-title';
@@ -161,48 +215,88 @@ function renderChapterSidebar() {
     countSpan.className = 'chapter-count';
     countSpan.textContent = `${doneInChapter}/${lessons.length}`;
 
-    btn.append(titleSpan, countSpan);
+    btn.append(chevron, createNavigationIcon('folder'), titleSpan, countSpan);
+    const lessonList = document.createElement('ul');
+    lessonList.id = childrenId;
+    lessonList.className = 'chapter-lessons';
+    lessonList.hidden = !isExpanded;
+
     btn.addEventListener('click', () => {
-      const firstLesson = chapter.lessons?.[0] || null;
-      selectRoute({ subject: activeSubject, chapter, lesson: firstLesson });
-      closeMobileSidebar();
+      const willExpand = lessonList.hidden;
+      lessonList.hidden = !willExpand;
+      btn.setAttribute('aria-expanded', String(willExpand));
+      if (willExpand) expandedChapters.add(chapter.id);
+      else expandedChapters.delete(chapter.id);
     });
 
-    li.appendChild(btn);
+    for (const lesson of lessons) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.className = 'sidebar-lesson';
+      link.href = `#${lesson.id}`;
+      link.dataset.lessonId = lesson.id;
+      link.title = lesson.title;
+      if (activeLesson?.id === lesson.id) link.setAttribute('aria-current', 'page');
+
+      const label = document.createElement('span');
+      label.className = 'sidebar-lesson-title';
+      label.textContent = lesson.title;
+      link.append(createNavigationIcon('file'), label);
+
+      if (completedSet.has(lesson.id)) {
+        const done = document.createElement('span');
+        done.className = 'lesson-done-marker';
+        done.textContent = '✓';
+        done.setAttribute('aria-label', 'Đã học');
+        link.appendChild(done);
+      }
+
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        selectRoute({ subject: activeSubject, chapter, lesson });
+        closeMobileSidebar();
+      });
+      const lessonRow = document.createElement('div');
+      lessonRow.className = 'lesson-export-row';
+      const exportPart = document.createElement('button');
+      exportPart.type = 'button';
+      exportPart.className = 'export-icon-btn';
+      exportPart.textContent = '⎙';
+      exportPart.title = `Xuất PDF ${lesson.title}`;
+      exportPart.setAttribute('aria-label', exportPart.title);
+      exportPart.addEventListener('click', () => openExport('lesson', lesson));
+      lessonRow.append(link, exportPart);
+      item.appendChild(lessonRow);
+      lessonList.appendChild(item);
+    }
+
+    if (!lessons.length) {
+      const empty = document.createElement('li');
+      empty.className = 'chapter-empty';
+      empty.textContent = 'Chưa có bài học';
+      lessonList.appendChild(empty);
+    }
+
+    const chapterRow = document.createElement('div');
+    chapterRow.className = 'chapter-export-row';
+    const exportBtn = document.createElement('button');
+    exportBtn.type = 'button';
+    exportBtn.className = 'export-icon-btn';
+    exportBtn.textContent = '⎙';
+    exportBtn.title = `Xuất PDF ${chapter.title}`;
+    exportBtn.setAttribute('aria-label', exportBtn.title);
+    exportBtn.addEventListener('click', () => openExport('chapter', chapter));
+    chapterRow.append(btn, exportBtn);
+    li.append(chapterRow, lessonList);
     chapterListEl.appendChild(li);
   }
 
   sidebarProgressEl.textContent = `${doneSubjectLessons}/${totalSubjectLessons} bài đã học`;
-}
-
-function renderLessonSubtabs() {
-  lessonSubtabsEl.innerHTML = '';
-  const lessons = activeChapter?.lessons || [];
-
-  for (const lesson of lessons) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.role = 'tab';
-    btn.className = 'lesson-subtab';
-    btn.setAttribute('aria-selected', String(activeLesson?.id === lesson.id));
-
-    const label = document.createElement('span');
-    label.textContent = lesson.title;
-    btn.appendChild(label);
-
-    if (completedSet.has(lesson.id)) {
-      const dot = document.createElement('span');
-      dot.className = 'lesson-done-dot';
-      dot.textContent = '✓';
-      dot.title = 'Đã học';
-      btn.appendChild(dot);
-    }
-
-    btn.addEventListener('click', () => {
-      selectRoute({ subject: activeSubject, chapter: activeChapter, lesson });
-    });
-
-    lessonSubtabsEl.appendChild(btn);
+  chapterListEl.closest('.sidebar').scrollTop = scrollTop;
+  if (focusedLessonId) {
+    [...chapterListEl.querySelectorAll('.sidebar-lesson')]
+      .find((link) => link.dataset.lessonId === focusedLessonId)?.focus({ preventScroll: true });
   }
 }
 
@@ -266,6 +360,7 @@ function renderFooterNav() {
 }
 
 async function selectRoute({ subject, chapter, lesson }, { updateHash = true } = {}) {
+  if (chapter) expandedChapters.add(chapter.id);
   activeSubject = subject;
   activeChapter = chapter;
   activeLesson = lesson;
@@ -273,7 +368,6 @@ async function selectRoute({ subject, chapter, lesson }, { updateHash = true } =
   pomodoroCtrl?.setSubject(subject);
   renderSubjectTabs();
   renderChapterSidebar();
-  renderLessonSubtabs();
   updateMarkDoneButton();
   renderBreadcrumb();
   renderFooterNav();
@@ -429,7 +523,6 @@ async function bootstrap() {
     completedSet = store.getCompletedLessons();
     updateMarkDoneButton();
     renderChapterSidebar();
-    renderLessonSubtabs();
   });
 
   document.getElementById('brand-home')?.addEventListener('click', (event) => {

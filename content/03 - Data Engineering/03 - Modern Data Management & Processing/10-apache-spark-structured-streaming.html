@@ -1,0 +1,276 @@
+<h1>Part 9 – Apache Spark &amp; Structured Streaming</h1>
+<p class="lead">Spark Cluster, RDD, lazy evaluation, processing semantics và Structured Streaming.</p>
+<div class="callout note">Tin nhắn bị cắt sau ví dụ Streaming Word Count. Các batch và biểu đồ đã khôi phục đầy đủ từ phần đọc được.</div>
+<div class="chapter-three">
+<p><strong>Phạm vi:</strong> Slide 112–125, Chapter 3 – Data Engineering (CO5173).</p>
+<p>Phần này giới thiệu Apache Spark – một nền tảng xử lý dữ liệu phân tán có khả năng hỗ trợ Batch Processing, Stream Processing, Machine Learning và Graph Processing.</p>
+<p>Sau khi học MapReduce ở Part 8, mục tiêu của phần này là hiểu cách Spark khắc phục một số hạn chế của MapReduce, đặc biệt trong việc xử lý dữ liệu lặp lại, xử lý trong bộ nhớ và xử lý dòng dữ liệu liên tục.</p>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>112–114</td><td>Apache Spark Fundamentals</td></tr><tr><td>115</td><td>Spark Ecosystem</td></tr><tr><td>116</td><td>Spark Cluster Architecture</td></tr><tr><td>117</td><td>Resilient Distributed Dataset (RDD)</td></tr><tr><td>118</td><td>Structured Streaming</td></tr><tr><td>119</td><td>Processing Semantics</td></tr><tr><td>120</td><td>Micro-batch &amp; Continuous Processing</td></tr><tr><td>121</td><td>Structured Streaming Programming Model</td></tr><tr><td>122</td><td>Streaming Word Count Implementation</td></tr><tr><td>123–124</td><td>Unbounded Table &amp; Incremental Query</td></tr><tr><td>125</td><td>Complete, Append &amp; Update Mode</td></tr></tbody></table>
+<hr>
+<h2>1. Apache Spark Fundamentals (Slide 112–114)</h2>
+<h3>1.1. Apache Spark là gì?</h3>
+<p>Apache Spark là một distributed data processing engine mã nguồn mở được thiết kế để xử lý và phân tích dữ liệu quy mô lớn.</p>
+<p>Spark được phát triển tại AMPLab, University of California, Berkeley từ năm 2009.</p>
+<p>Tư tưởng chính được nêu ở slide 112:</p>
+<p><strong>Unified engine for large-scale data analytics</strong> – Một nền tảng xử lý thống nhất phục vụ nhiều loại workload dữ liệu lớn.</p>
+<h3>1.2. Các đặc điểm chính</h3>
+<table><thead><tr><th scope="col">Characteristic</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Distributed Computing</td><td>Thực hiện tính toán trên nhiều máy</td></tr><tr><td>Parallel Processing</td><td>Xử lý dữ liệu song song</td></tr><tr><td>Fault Tolerance</td><td>Có khả năng phục hồi khi xảy ra lỗi</td></tr><tr><td>In-memory Computing</td><td>Có thể giữ dữ liệu trong bộ nhớ để tái sử dụng</td></tr><tr><td>General Execution Graph</td><td>Hỗ trợ luồng thực thi linh hoạt hơn Map–Reduce cố định</td></tr><tr><td>High-level API</td><td>Hỗ trợ Java, Scala, Python và R</td></tr><tr><td>Unified Processing</td><td>Hỗ trợ nhiều loại workload trên cùng một engine</td></tr></tbody></table>
+<h3>1.3. Các module chính của Spark</h3>
+<h2>Spark Core</h2>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Spark SQL</strong></div><p>Structured Data</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Spark Streaming / Structured Streaming</strong></div><p>Stream Processing</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>MLlib</strong></div><p>Machine Learning</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>GraphX</strong></div><p>Graph Processing</p></section></div>
+<div class="lesson-architecture" role="group" aria-label="Spark Core"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Spark Core</strong></div><p>Task Scheduling · Distributed Execution · Memory Management · Fault Recovery</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Distributed Storage &amp; Resources</strong></div><p>HDFS · Object Storage · Databases · Cluster Resources</p></section></div><p class="lesson-visual-note">Sơ đồ diễn giải các thành phần chính của Apache Spark.</p>
+<table><thead><tr><th scope="col">Module</th><th scope="col">Chức năng</th></tr></thead><tbody><tr><td>Spark Core</td><td>Nền tảng thực thi tính toán phân tán</td></tr><tr><td>Spark SQL</td><td>Truy vấn SQL và xử lý dữ liệu có cấu trúc</td></tr><tr><td>Spark Streaming</td><td>Xử lý dòng dữ liệu theo mô hình DStream</td></tr><tr><td>Structured Streaming</td><td>Xử lý dòng dữ liệu và tính toán gia tăng trên Spark SQL</td></tr><tr><td>MLlib</td><td>Các thuật toán Machine Learning phân tán</td></tr><tr><td>GraphX</td><td>Xử lý và phân tích đồ thị</td></tr></tbody></table>
+<p>Cần lưu ý Spark Streaming truyền thống và Structured Streaming là hai API xử lý streaming khác nhau. Phần ví dụ từ slide 118–125 tập trung vào Structured Streaming.</p>
+<hr>
+<h2>2. Spark Ecosystem (Slide 115)</h2>
+<p>Slide 115 trình bày hệ sinh thái Spark theo sáu tầng, từ phần cứng lưu trữ đến các ứng dụng phân tích dữ liệu.</p>
+<p>Sơ đồ vẽ lại hệ sinh thái Spark trong nghiên cứu của Tang và cộng sự (2022), được trích dẫn tại slide 115.</p>
+<h3>Vai trò của từng tầng</h3>
+<table><thead><tr><th scope="col">Layer</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td>Application Algorithm</td><td>Các thuật toán và lĩnh vực ứng dụng</td></tr><tr><td>High-level Language</td><td>Ngôn ngữ và giao diện lập trình</td></tr><tr><td>Data Processing</td><td>Các phương pháp xử lý dữ liệu</td></tr><tr><td>Data Management</td><td>Quản lý và truy cập dữ liệu</td></tr><tr><td>Processor Supporting</td><td>Tài nguyên tính toán</td></tr><tr><td>Storage Supporting</td><td>Công nghệ lưu trữ và bộ nhớ</td></tr></tbody></table>
+<p>Điểm cần nhớ là Spark không bắt buộc phải sử dụng HDFS. Nó có thể truy cập nhiều hệ thống lưu trữ khác nhau.</p>
+<p>Sơ đồ slide 115 là một tổng quan hệ sinh thái từ nghiên cứu năm 2022, không phải danh sách các công nghệ được tích hợp mặc định trong mọi phiên bản Spark.</p>
+<hr>
+<h2>3. Spark Cluster Architecture (Slide 116)</h2>
+<p>Đây là phần quan trọng để hiểu cách Spark phân phối công việc trên nhiều máy tính.</p>
+<figure class="lesson-source-diagram"><img src="./_figures/spark-cluster-slide116.png" loading="lazy" alt="SparkContext, Cluster Manager và hai Worker Node với các đường trao đổi hai chiều"/><figcaption>Slide 116: SparkContext trao đổi với Cluster Manager và trực tiếp với các Worker; Cluster Manager và Worker cũng liên lạc hai chiều.</figcaption></figure>
+<h3>3.1. Driver Program</h3>
+<p>Driver là chương trình chính của ứng dụng Spark, chịu trách nhiệm điều phối quá trình thực thi.</p>
+<p>Các nhiệm vụ chính gồm phân tích logic xử lý, lập kế hoạch thực thi, phân chia công việc thành các task, gửi task đến Executor và theo dõi kết quả.</p>
+<h3>3.2. SparkContext</h3>
+<p>SparkContext là đối tượng giúp Driver giao tiếp với cluster và điều phối các hoạt động xử lý phân tán.</p>
+<p>Trong các chương trình sử dụng Spark SQL và DataFrame, lập trình viên thường làm việc thông qua <code>SparkSession</code>.</p>
+<h3>3.3. Cluster Manager</h3>
+<p>Cluster Manager chịu trách nhiệm cấp phát tài nguyên cho ứng dụng Spark.</p>
+<p>Slide 116 liệt kê bốn ví dụ:</p>
+<table><thead><tr><th scope="col">Cluster Manager</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td>Spark Standalone</td><td>Quản lý cluster tích hợp của Spark</td></tr><tr><td>Hadoop YARN</td><td>Quản lý tài nguyên trên Hadoop Cluster</td></tr><tr><td>Apache Mesos</td><td>Quản lý tài nguyên cluster</td></tr><tr><td>Kubernetes</td><td>Điều phối workload dạng container</td></tr></tbody></table>
+<p>Đây là danh sách được trình bày trong giáo trình, không phải bảng xác nhận khả năng tương thích của các phiên bản Spark hiện hành.</p>
+<h3>3.4. Worker Node</h3>
+<p>Worker Node là máy tính cung cấp tài nguyên CPU, RAM và các tài nguyên khác để thực thi công việc.</p>
+<h3>3.5. Executor</h3>
+<p>Executor là một process được cấp cho ứng dụng Spark, có nhiệm vụ thực hiện task và lưu trữ dữ liệu của ứng dụng, bao gồm dữ liệu được cache.</p>
+<h3>3.6. Task</h3>
+<p>Task là đơn vị công việc thực thi được gửi đến Executor. Trong một stage, mỗi task thường xử lý một partition dữ liệu.</p>
+<h3>3.7. Phân biệt các thành phần</h3>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Phạm vi</th><th scope="col">Trách nhiệm</th></tr></thead><tbody><tr><td>Driver</td><td>Application</td><td>Điều phối tính toán</td></tr><tr><td>SparkContext</td><td>Application</td><td>Kết nối và điều phối cluster</td></tr><tr><td>Cluster Manager</td><td>Cluster</td><td>Cấp phát tài nguyên</td></tr><tr><td>Worker Node</td><td>Machine</td><td>Cung cấp tài nguyên</td></tr><tr><td>Executor</td><td>Application process</td><td>Thực hiện task và cache dữ liệu</td></tr><tr><td>Task</td><td>Work unit</td><td>Xử lý một phần công việc</td></tr></tbody></table>
+<p><strong>Cách nhớ:</strong> Driver điều phối, Cluster Manager cấp tài nguyên, Executor thực thi.</p>
+<hr>
+<h2>4. Resilient Distributed Dataset – RDD (Slide 117)</h2>
+<p>RDD là một trong những khái niệm nền tảng quan trọng nhất của Apache Spark.</p>
+<h3>4.1. RDD là gì?</h3>
+<p>RDD là một tập hợp các bản ghi không thể thay đổi trực tiếp (Immutable Collection), được phân chia thành nhiều partition trên các máy tính khác nhau.</p>
+<table><thead><tr><th scope="col">Characteristic</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Resilient</td><td>Có khả năng phục hồi dữ liệu khi xảy ra lỗi</td></tr><tr><td>Distributed</td><td>Dữ liệu được phân tán trên nhiều máy</td></tr><tr><td>Dataset</td><td>Tập hợp các bản ghi cần xử lý</td></tr><tr><td>Immutable</td><td>Không cập nhật trực tiếp RDD hiện có</td></tr><tr><td>Partitioned</td><td>Dữ liệu được chia thành nhiều partition</td></tr></tbody></table>
+<div class="lesson-architecture" role="group" aria-label="RDD phân vùng"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>RDD</strong></div><p>[1, 2, 3, 4, 5, 6, 7, 8, 9]</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Partitions</strong></div><p>Các phần dữ liệu độc lập</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Executors</strong></div><p>Xử lý các partition song song</p></section></div><p class="lesson-visual-note">Nguồn không có giá trị cụ thể của từng partition; không tự phân các phần tử vào những partition giả định.</p><p>RDD cho phép xử lý các partition song song trên nhiều Executor.</p>
+<h3>4.2. RDD được tạo ra như thế nào?</h3>
+<p>Theo slide 117, RDD có thể được tạo từ dữ liệu bên ngoài, chẳng hạn HDFS, hoặc từ một RDD khác thông qua các phép Transformation.</p>
+<pre class="mermaid">flowchart LR
+    A[External Storage] --&gt; B[RDD 1]
+    B --&gt;|map| C[RDD 2]
+    C --&gt;|filter| D[RDD 3]
+    D --&gt;|groupByKey| E[RDD 4]</pre>
+<p>Mỗi Transformation định nghĩa một RDD mới thay vì sửa trực tiếp RDD cũ.</p>
+<hr>
+<h2>5. Transformations vs Actions (Slide 117)</h2>
+<p>Spark phân loại các phép toán trên RDD thành hai nhóm.</p>
+<h3>5.1. Transformations</h3>
+<p>Transformation định nghĩa cách tạo ra một RDD mới từ RDD hiện tại.</p>
+<table><thead><tr><th scope="col">Transformation</th><th scope="col">Chức năng</th></tr></thead><tbody><tr><td><code>map()</code></td><td>Biến đổi từng phần tử</td></tr><tr><td><code>filter()</code></td><td>Lọc phần tử theo điều kiện</td></tr><tr><td><code>flatMap()</code></td><td>Chuyển một phần tử thành nhiều phần tử</td></tr><tr><td><code>groupByKey()</code></td><td>Nhóm các giá trị theo Key</td></tr><tr><td><code>reduceByKey()</code></td><td>Tổng hợp các giá trị theo Key</td></tr></tbody></table>
+<h3>5.2. Actions</h3>
+<p>Action kích hoạt quá trình tính toán cần thiết để trả kết quả về ứng dụng hoặc lưu kết quả ra hệ thống lưu trữ bên ngoài.</p>
+<table><thead><tr><th scope="col">Action</th><th scope="col">Chức năng</th></tr></thead><tbody><tr><td><code>count()</code></td><td>Đếm số phần tử</td></tr><tr><td><code>collect()</code></td><td>Thu thập dữ liệu về Driver</td></tr><tr><td><code>reduce()</code></td><td>Tổng hợp các phần tử</td></tr><tr><td><code>saveAsTextFile()</code></td><td>Lưu kết quả ra File System</td></tr></tbody></table>
+<h3>5.3. Ví dụ minh họa bằng PySpark</h3>
+<pre><code class="language-python">rdd = sc.parallelize([1, 2, 3, 4, 5, 6])
+
+rdd2 = rdd.map(lambda x: x * 2)
+
+rdd3 = rdd2.filter(lambda x: x &gt; 6)
+
+result = rdd3.collect()</code></pre>
+<hr>
+<h2>6. Lazy Evaluation, DAG &amp; Fault Tolerance</h2>
+<h3>6.1. Lazy Evaluation</h3>
+
+<p>Slide 117 nhấn mạnh rằng Transformation là một <strong>Lazy Operation</strong>.</p>
+<p>Khi gọi <code>map()</code> hoặc <code>filter()</code>, Spark chưa nhất thiết thực hiện tính toán ngay lập tức. Thay vào đó, Spark ghi nhận các phép toán cần thực hiện.</p>
+<p>Khi gặp Action, Spark mới kích hoạt việc tính toán dữ liệu cần thiết.</p>
+<h3>Lazy Evaluation</h3>
+<div class="lesson-architecture" role="group" aria-label="Lazy Evaluation"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Transformations</strong></div><p>map() / filter(): ghi nhận kế hoạch</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Action: collect()</strong></div><p>Trigger Computation</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Execute Required Operations</strong></div></section></div>
+<p>Lợi ích của Lazy Evaluation là cho phép Spark xây dựng kế hoạch thực thi trước, kết hợp các phép toán phù hợp và tránh tính toán không cần thiết.</p>
+<h3>6.2. DAG – Directed Acyclic Graph</h3><div class="lesson-architecture" role="group" aria-label="Luồng phụ thuộc từ đoạn PySpark mục 5.3"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>RDD ban đầu</strong></div><p>[1, 2, 3, 4, 5, 6]</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>map(x → x × 2)</strong></div><p>[2, 4, 6, 8, 10, 12]</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>filter(x &gt; 6)</strong></div><p>[8, 10, 12]</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>collect()</strong></div><p>[8, 10, 12]</p></section></div><p class="lesson-visual-note">Sơ đồ thực hiện trực tiếp đoạn PySpark ở mục 5.3; không suy đoán topology của hình DAG gốc bị thiếu trong bản đọc.</p>
+<p>Spark mô hình hóa luồng xử lý thông qua DAG, tức đồ thị có hướng không chứa chu trình.</p>
+<p>Ví dụ DAG bổ trợ: node biểu diễn RDD, cạnh biểu diễn sự phụ thuộc thông qua phép biến đổi.</p>
+<p>Khác với một MapReduce Job có mô hình Map → Reduce tương đối cố định, Spark hỗ trợ các execution graph tổng quát hơn.</p>
+<h3>6.3. RDD Lineage</h3>
+<p>Lineage là thông tin mô tả RDD được tạo ra từ những dữ liệu và phép biến đổi nào.</p>
+<p>Ví dụ:</p>
+<div class="chapter-math">\[
+RDD_3=filter(map(RDD_1))
+\]</div>
+<p>Spark biết cách tái tạo dữ liệu của <code>RDD_3</code> dựa trên <code>RDD_1</code> và chuỗi Transformation đã định nghĩa.</p>
+<h3>6.4. Fault Tolerance thông qua Lineage</h3>
+<h3>RDD Partition Recovery</h3>
+<div class="lesson-architecture" role="group" aria-label="RDD Partition Recovery"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Transformation</strong></div><p>Lineage / dependency đã ghi nhận</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Partition bị mất</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Recompute using lineage</strong></div><p>Chỉ tính lại dữ liệu cần thiết</p></section></div>
+<p>Nếu một partition bị mất do node gặp lỗi, Spark có thể sử dụng thông tin Lineage để tính toán lại partition cần thiết từ dữ liệu và các RDD phụ thuộc.</p>
+<p>Không nhất thiết phải thực hiện lại toàn bộ ứng dụng.</p>
+<h3>6.5. In-memory Persistence</h3>
+<p>RDD có thể được lưu trong bộ nhớ hoặc trên ổ đĩa tùy lựa chọn của người dùng.</p>
+<p>Ví dụ:</p>
+<pre><code class="language-python">rdd = sc.textFile(&quot;hdfs:///data/news.txt&quot;)
+
+rdd.cache()
+
+rdd.count()
+rdd.take(10)</code></pre>
+<p>Caching giúp những phép tính sau có thể tái sử dụng dữ liệu đã được lưu, thay vì thực hiện lại toàn bộ chuỗi Transformation.</p>
+<p>Điều này đặc biệt hữu ích với Machine Learning, Graph Processing và các thuật toán lặp.</p>
+<p><strong>Lưu ý:</strong> Spark không bắt buộc mọi dữ liệu phải nằm trong RAM. Việc cache là tùy chọn, và Spark vẫn có thể sử dụng ổ đĩa khi cần.</p>
+<hr>
+<h2>7. Structured Streaming (Slide 118)</h2>
+<h3>7.1. Structured Streaming là gì?</h3>
+<div class="lesson-architecture"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Continuous Input</strong></div><p>Unbounded Table</p></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Incremental Query</strong></div><p>Cập nhật trạng thái / Result Table</p></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Output Sink</strong></div><p>Output theo trigger và output mode</p></section></div>
+<p>Structured Streaming là một scalable và fault-tolerant stream processing engine được xây dựng trên Spark SQL.</p>
+<p>Tư tưởng quan trọng nhất:</p>
+<p><strong>Biểu diễn phép tính trên dữ liệu streaming tương tự cách biểu diễn phép tính batch trên dữ liệu tĩnh.</strong></p>
+<div class="lesson-architecture" role="group" aria-label="Unified Spark SQL model"><div class="lesson-panel-grid" role="group" aria-label="Hai loại input"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Static Dataset</strong></div><p>Batch Input</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Live Data Stream</strong></div><p>Streaming Input</p></section></div><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Dataset / DataFrame API</strong></div><p>Scala · Java · Python · R</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Spark SQL Engine</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><div class="lesson-panel-grid" role="group" aria-label="Hai loại output"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Batch Result</strong></div></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Incremental Result</strong></div></section></div></div>
+<h3>7.2. Các phép toán được hỗ trợ</h3>
+<table><thead><tr><th scope="col">Operation</th><th scope="col">Ví dụ</th></tr></thead><tbody><tr><td>Streaming Aggregation</td><td>Tính tổng số giao dịch liên tục</td></tr><tr><td>Event-time Window</td><td>Tính số giao dịch trong mỗi cửa sổ một phút</td></tr><tr><td>Stream-to-batch Join</td><td>Kết hợp dòng sự kiện với bảng dữ liệu tĩnh</td></tr><tr><td>Incremental Computation</td><td>Cập nhật kết quả dựa trên dữ liệu mới</td></tr></tbody></table>
+<p>Spark SQL Engine thực thi truy vấn một cách gia tăng và liên tục cập nhật kết quả khi dữ liệu mới đến.</p>
+<h3>7.3. Fault Tolerance</h3>
+<p>Slide 118 nêu khả năng hỗ trợ End-to-end Exactly-once Fault Tolerance thông qua hai cơ chế:</p>
+<table><thead><tr><th scope="col">Mechanism</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td>Checkpointing</td><td>Lưu thông tin tiến độ và trạng thái cần thiết để phục hồi</td></tr><tr><td>Write-Ahead Logs</td><td>Ghi nhận thông tin xử lý để hỗ trợ khôi phục</td></tr></tbody></table>
+<p>Cần hiểu đúng rằng bảo đảm Exactly-once đầu cuối còn phụ thuộc vào khả năng replay của nguồn dữ liệu, cơ chế xử lý và đặc tính của output sink. Không phải mọi pipeline Structured Streaming đều tự động đạt Exactly-once.</p>
+<hr>
+<h2>8. Processing Semantics (Slide 119)</h2>
+<p>Đây là phần lý thuyết rất quan trọng đối với các hệ thống xử lý dữ liệu phân tán.</p>
+<p>Processing Semantics mô tả những bảo đảm của hệ thống đối với việc xử lý dữ liệu, đặc biệt khi xảy ra lỗi và phục hồi.</p>
+<h3>8.1. At-least-once – Rollback Recovery</h3>
+<p>Mỗi data item được đảm bảo xử lý ít nhất một lần, nhưng có thể bị xử lý lại.</p>
+<h3>8.2. At-most-once – Gap Recovery</h3>
+<p>Mỗi data item được xử lý tối đa một lần, nhưng một số data item có thể bị bỏ qua hoặc mất khi xảy ra lỗi.</p>
+<h3>8.3. Exactly-once – Precise Recovery</h3>
+<p>Mỗi data item có hiệu ứng xử lý logic đúng một lần, không mất dữ liệu và không tạo kết quả trùng lặp.</p>
+<p>Giả sử dữ liệu đầu vào gồm ba event: A, B, C và hệ thống gặp lỗi trong quá trình xử lý B.</p>
+<h3>8.4. Bảng so sánh</h3>
+<table><thead><tr><th scope="col">Semantics</th><th scope="col">Có thể mất dữ liệu?</th><th scope="col">Có thể xử lý trùng?</th></tr></thead><tbody><tr><td>At-most-once</td><td>Có</td><td>Không</td></tr><tr><td>At-least-once</td><td>Không, trong phạm vi bảo đảm</td><td>Có</td></tr><tr><td>Exactly-once</td><td>Không, trong phạm vi bảo đảm</td><td>Không có hiệu ứng logic trùng</td></tr></tbody></table>
+<p>Ví dụ bổ trợ: Giả sử ba giao dịch có giá trị lần lượt là 100, 200 và 300. Tổng chính xác bằng 600.</p>
+<section class="lesson-widget" data-lesson-widget="processing-semantics"><h3>Processing Semantics Simulator</h3><p>Ba event có giá trị 100, 200, 300; lỗi tại event thứ hai. Chọn một kết quả minh họa cho mỗi cơ chế phục hồi.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Bảng, ví dụ và công thức gốc vẫn có trong bài.</p></div></section>
+<p>Exactly-once không nhất thiết có nghĩa hệ thống không bao giờ thực thi lại một phép toán nội bộ. Điều quan trọng là kết quả logic cuối cùng không bị mất hoặc ghi trùng.</p>
+<hr>
+<h2>9. Micro-batch vs Continuous Processing (Slide 120)</h2>
+<h3>9.1. Micro-batch Processing</h3>
+<p>Structured Streaming sử dụng Micro-batch Processing Engine để xử lý dòng dữ liệu như một chuỗi các batch nhỏ.</p>
+<h3>Micro-batch Processing</h3><div class="lesson-architecture" role="group" aria-label="Micro-batch"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Continuous Events</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Micro-batches</strong></div><p>Các batch nhỏ theo trigger</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>State + Incremental Query</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Result</strong></div></section></div>
+<p>Dòng dữ liệu được chia thành nhiều đợt tính toán nhỏ.</p>
+<p>Thay vì chờ toàn bộ dataset, Spark xử lý phần dữ liệu mới trong từng micro-batch, kết hợp với trạng thái đã duy trì để cập nhật kết quả.</p>
+<h3>9.2. Continuous Processing</h3>
+<p>Slide 120 mô tả Continuous Processing là chế độ thực thi streaming thử nghiệm được giới thiệu từ Spark 2.3, nhằm giảm End-to-end Latency và cung cấp At-least-once Fault Tolerance.</p>
+<h3>Continuous Processing</h3><div class="lesson-architecture" role="group" aria-label="Continuous Processing"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Continuous Events</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Continuous Processing</strong></div><p>Xử lý liên tục</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Result</strong></div></section></div>
+<p>Xử lý liên tục, hướng đến độ trễ thấp hơn.</p>
+<h3>9.3. So sánh</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Micro-batch</th><th scope="col">Continuous Processing</th></tr></thead><tbody><tr><td>Đơn vị xử lý</td><td>Batch nhỏ</td><td>Dòng dữ liệu liên tục</td></tr><tr><td>Latency</td><td>Phụ thuộc trigger và thời gian thực thi</td><td>Hướng đến độ trễ thấp hơn</td></tr><tr><td>Processing Semantics</td><td>Có thể hỗ trợ Exactly-once</td><td>At-least-once theo slide</td></tr><tr><td>Mô hình</td><td>Mặc định của Structured Streaming</td><td>Chế độ thử nghiệm được giới thiệu từ Spark 2.3</td></tr></tbody></table>
+<p>Đây là mô tả theo slide 120, không phải thông số benchmark hoặc bảng hỗ trợ tính năng của phiên bản Spark mới nhất.</p>
+<hr>
+<h2>10. Structured Streaming Programming Model (Slide 121, 123–124)</h2>
+<h3>10.1. Unbounded Table</h3>
+<p>Ý tưởng cốt lõi của Structured Streaming là xem một live data stream như một bảng dữ liệu không giới hạn, liên tục được bổ sung row.</p>
+<div class="chapter-math">\[
+T_t=T_{t-1}\cup_{\text{all}}\Delta T_t
+\]</div>
+<p>Trong đó, \(T_t\) là bảng dữ liệu logic tại thời điểm \(t\), còn \(\Delta T_t\) là các row mới đến.</p>
+<p>Ký hiệu trên là cách diễn giải bổ trợ; các bản ghi trùng vẫn được giữ lại theo mô hình dữ liệu dạng multiset.</p>
+<h3>Data Stream as an Unbounded Table</h3><div class="lesson-architecture" role="group" aria-label="Unbounded Table"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Rows mới ΔTₜ</strong></div><p>Bản ghi trùng vẫn được giữ</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Logical Input Table Tₜ</strong></div><p>Tₜ₋₁ ∪all ΔTₜ</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Incremental Query</strong></div><p>Cập nhật Result Table</p></section></div>
+<p>Sơ đồ diễn giải Unbounded Table tại slide 123.</p>
+<p>Unbounded Table là một mô hình logic. Nó không có nghĩa Spark phải lưu toàn bộ dòng dữ liệu từ trước đến nay vào RAM.</p>
+<h3>10.2. Incremental Query</h3>
+<p>Giả sử truy vấn trên bảng dữ liệu là:</p>
+<pre><code class="language-sql">SELECT word, COUNT(*)
+FROM input_table
+GROUP BY word;</code></pre>
+<p>Khi có dữ liệu mới, Spark cập nhật Result Table dựa trên phần dữ liệu mới và trạng thái cần thiết, thay vì bắt buộc tính toán lại toàn bộ lịch sử.</p>
+<h3>10.3. Trigger</h3>
+<p>Trigger xác định thời điểm thực thi truy vấn streaming và cập nhật kết quả.</p>
+<p>Slide 124 minh họa Trigger mỗi một giây.</p>
+<h3>Programming Model – Trigger Every 1 Second</h3><div class="lesson-architecture" role="group" aria-label="Trigger / Query / Result / Output"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Input Table</strong></div><p>Tiếp nhận các row mới</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Trigger — mỗi 1 giây</strong></div><p>Thực thi Incremental Query</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Result Table</strong></div><p>Cập nhật theo dữ liệu mới và state</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Output — Complete Mode</strong></div><p>Toàn bộ Result Table của ví dụ</p></section></div>
+<p>Input Table liên tục tăng, Result Table được cập nhật sau mỗi trigger. Ví dụ sử dụng Complete Mode.</p>
+<p>Cần phân biệt bốn khái niệm:</p>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Input Table</td><td>Toàn bộ dữ liệu đầu vào về mặt logic</td></tr><tr><td>Query</td><td>Phép biến đổi hoặc tổng hợp cần thực hiện</td></tr><tr><td>Result Table</td><td>Trạng thái kết quả của Query</td></tr><tr><td>Output</td><td>Phần kết quả được ghi ra Sink</td></tr></tbody></table>
+<p>Result Table và Output không nhất thiết giống nhau. Output phụ thuộc vào Output Mode.</p>
+<hr>
+<h2>11. Streaming Word Count Implementation (Slide 122)</h2>
+<p>Giáo trình sử dụng Apache Spark 3.2.1 và Scala để minh họa bài toán đếm từ trên dòng dữ liệu.</p>
+<h3>11.1. Khởi tạo SparkSession</h3>
+<pre><code class="language-scala">import org.apache.spark.sql.functions._
+import org.apache.spark.sql.SparkSession
+
+val spark = SparkSession
+  .builder
+  .appName(&quot;StructuredNetworkWordCount&quot;)
+  .getOrCreate()
+
+import spark.implicits._</code></pre>
+<p>SparkSession là điểm truy cập chính để sử dụng các chức năng Spark SQL.</p>
+<h3>11.2. Đọc dữ liệu Streaming</h3>
+<pre><code class="language-scala">val lines = spark.readStream
+  .format(&quot;socket&quot;)
+  .option(&quot;host&quot;, &quot;localhost&quot;)
+  .option(&quot;port&quot;, 9999)
+  .load()</code></pre>
+<table><thead><tr><th scope="col">Parameter</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td><code>readStream</code></td><td>Đọc dữ liệu dạng streaming</td></tr><tr><td><code>format(&quot;socket&quot;)</code></td><td>Nguồn dữ liệu TCP socket</td></tr><tr><td><code>host</code></td><td>Địa chỉ nguồn dữ liệu</td></tr><tr><td><code>port</code></td><td>Cổng giao tiếp</td></tr><tr><td><code>load()</code></td><td>Tạo Streaming DataFrame</td></tr></tbody></table>
+<h3>11.3. Tách từ</h3>
+<pre><code class="language-scala">val words = lines.as[String]
+  .flatMap(_.split(&quot; &quot;))</code></pre>
+<p>Input:</p>
+<pre><code class="language-text">cat dog
+dog dog</code></pre>
+<p>Output:</p>
+<pre><code class="language-text">cat
+dog
+dog
+dog</code></pre>
+<h3>11.4. Đếm từ</h3>
+<pre><code class="language-scala">val wordCounts = words
+  .groupBy(&quot;value&quot;)
+  .count()</code></pre>
+<p>Phép toán này định nghĩa một Streaming Aggregation theo từng từ.</p>
+<h3>11.5. Xuất kết quả</h3>
+<pre><code class="language-scala">val query = wordCounts.writeStream
+  .outputMode(&quot;complete&quot;)
+  .format(&quot;console&quot;)
+  .start()
+
+query.awaitTermination()</code></pre>
+<table><thead><tr><th scope="col">Method</th><th scope="col">Chức năng</th></tr></thead><tbody><tr><td><code>writeStream</code></td><td>Định nghĩa cách xuất kết quả</td></tr><tr><td><code>outputMode(&quot;complete&quot;)</code></td><td>Xuất toàn bộ Result Table</td></tr><tr><td><code>format(&quot;console&quot;)</code></td><td>In kết quả ra console</td></tr><tr><td><code>start()</code></td><td>Khởi chạy Streaming Query</td></tr><tr><td><code>awaitTermination()</code></td><td>Chờ Streaming Query kết thúc</td></tr></tbody></table>
+<h3>11.6. Pipeline của chương trình</h3>
+<pre class="mermaid">flowchart TD
+    A[Socket localhost:9999] --&gt; B[readStream]
+    B --&gt; C[Streaming DataFrame]
+    C --&gt; D[flatMap - Split Words]
+    D --&gt; E[groupBy and count]
+    E --&gt; F[Word Count Result Table]
+    F --&gt; G[writeStream]
+    G --&gt; H[Console - Complete Mode]</pre>
+<p>Đây là chương trình trong slide 122 được trình bày lại theo từng thành phần. Socket Source thích hợp để minh họa, không phải nguồn dữ liệu có khả năng phục hồi đáng tin cậy cho mọi ứng dụng production.</p>
+<hr>
+<h2>12. Streaming Word Count – Ví dụ từng bước (Slide 125)</h2>
+<p>Đây là ví dụ quan trọng nhất của phần Structured Streaming.</p>
+<p>Giáo trình đưa ra dữ liệu mới tại ba thời điểm:</p>
+<table><thead><tr><th scope="col">Time</th><th scope="col">New Input</th></tr></thead><tbody><tr><td>t = 1</td><td><code>cat dog</code>, <code>dog dog</code></td></tr><tr><td>t = 2</td><td><code>owl cat</code></td></tr><tr><td>t = 3</td><td><code>dog</code>, <code>owl</code></td></tr></tbody></table>
+<h3>Bước 1. Tại t = 1</h3>
+<p>Dữ liệu nhận được:</p>
+<pre><code class="language-text">cat dog
+dog dog</code></pre>
+<p>Result Table:</p>
+<table><thead><tr><th scope="col">Word</th><th scope="col">Count</th></tr></thead><tbody><tr><td>cat</td><td>1</td></tr><tr><td>dog</td><td>3</td></tr></tbody></table>
+<h3>Bước 2. Tại t = 2</h3>
+<p>Dữ liệu mới:</p>
+<pre><code class="language-text">owl cat</code></pre>
+<p>Spark cập nhật kết quả trước đó.</p>
+<table><thead><tr><th scope="col">Word</th><th scope="col">Previous Count</th><th scope="col">New Count</th></tr></thead><tbody><tr><td>cat</td><td>1</td><td>2</td></tr><tr><td>dog</td><td>3</td><td>3</td></tr><tr><td>owl</td><td>0</td><td>1</td></tr></tbody></table>
+<h3>Bước 3. Tại t = 3</h3>
+<p>Dữ liệu mới:</p>
+<pre><code class="language-text">dog
+owl</code></pre>
+<table><thead><tr><th scope="col">Word</th><th scope="col">Previous Count</th><th scope="col">New Count</th></tr></thead><tbody><tr><td>cat</td><td>2</td><td>2</td></tr><tr><td>dog</td><td>3</td><td>4</td></tr><tr><td>owl</td><td>1</td><td>2</td></tr></tbody></table>
+<figure class="lesson-data-chart"><svg data-diagram-theme="auto" viewBox="0 0 640 320" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Streaming Word Count — count tích lũy" style="color:var(--ink);font:14px var(--font-sans)"><title>Streaming Word Count — count tích lũy</title><text x="58" y="22" fill="currentColor">Streaming Word Count — count tích lũy</text><path d="M58 43h34" stroke="var(--accent)" stroke-width="2.5"/><text x="102" y="48" fill="currentColor">cat</text><path d="M218 43h34" stroke="var(--tip-border)" stroke-width="2.5" stroke-dasharray="8 4"/><text x="262" y="48" fill="currentColor">dog</text><path d="M378 43h34" stroke="var(--warn-border)" stroke-width="2.5" stroke-dasharray="2 4"/><text x="422" y="48" fill="currentColor">owl</text><path d="M58 270.0H620" stroke="var(--border)"/><text x="48" y="275.0" text-anchor="end" fill="currentColor">0</text><path d="M58 218.75H620" stroke="var(--border)"/><text x="48" y="223.75" text-anchor="end" fill="currentColor">1</text><path d="M58 167.5H620" stroke="var(--border)"/><text x="48" y="172.5" text-anchor="end" fill="currentColor">2</text><path d="M58 116.25H620" stroke="var(--border)"/><text x="48" y="121.25" text-anchor="end" fill="currentColor">3</text><path d="M58 65.0H620" stroke="var(--border)"/><text x="48" y="70.0" text-anchor="end" fill="currentColor">4</text><g><title>t=0 · cat: 0</title><circle cx="128.25" cy="270.0" r="4" fill="var(--accent)"/></g><g><title>t=1 · cat: 1</title><circle cx="268.75" cy="218.75" r="4" fill="var(--accent)"/></g><g><title>t=2 · cat: 2</title><circle cx="409.25" cy="167.5" r="4" fill="var(--accent)"/></g><g><title>t=3 · cat: 2</title><circle cx="549.75" cy="167.5" r="4" fill="var(--accent)"/></g><polyline points="128.25,270.0 268.75,218.75 409.25,167.5 549.75,167.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><g><title>t=0 · dog: 0</title><rect x="124.25" y="266.0" width="8" height="8" fill="var(--tip-border)"/></g><g><title>t=1 · dog: 3</title><rect x="264.75" y="112.25" width="8" height="8" fill="var(--tip-border)"/></g><g><title>t=2 · dog: 3</title><rect x="405.25" y="112.25" width="8" height="8" fill="var(--tip-border)"/></g><g><title>t=3 · dog: 4</title><rect x="545.75" y="61.0" width="8" height="8" fill="var(--tip-border)"/></g><polyline points="128.25,270.0 268.75,116.25 409.25,116.25 549.75,65.0" fill="none" stroke="var(--tip-border)" stroke-width="2.5" stroke-dasharray="8 4"/><g><title>t=0 · owl: 0</title><path d="M128.25 265.0l5 9h-10Z" fill="var(--warn-border)"/></g><g><title>t=1 · owl: 0</title><path d="M268.75 265.0l5 9h-10Z" fill="var(--warn-border)"/></g><g><title>t=2 · owl: 1</title><path d="M409.25 213.75l5 9h-10Z" fill="var(--warn-border)"/></g><g><title>t=3 · owl: 2</title><path d="M549.75 162.5l5 9h-10Z" fill="var(--warn-border)"/></g><polyline points="128.25,270.0 268.75,270.0 409.25,218.75 549.75,167.5" fill="none" stroke="var(--warn-border)" stroke-width="2.5" stroke-dasharray="2 4"/><text x="128.25" y="300" text-anchor="middle" fill="currentColor">t=0</text><text x="268.75" y="300" text-anchor="middle" fill="currentColor">t=1</text><text x="409.25" y="300" text-anchor="middle" fill="currentColor">t=2</text><text x="549.75" y="300" text-anchor="middle" fill="currentColor">t=3</text></svg><ul class="lesson-chart-legend" aria-label="Chú giải chuỗi dữ liệu"><li><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 40 16" fill="none" style="color:var(--accent)"><path d="M2 8h36" stroke="currentColor" stroke-width="2.5"/></svg><span>cat</span></li><li><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 40 16" fill="none" style="color:var(--tip-border)"><path d="M2 8h36" stroke="currentColor" stroke-width="2.5" stroke-dasharray="8 4"/></svg><span>dog</span></li><li><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 40 16" fill="none" style="color:var(--warn-border)"><path d="M2 8h36" stroke="currentColor" stroke-width="2.5" stroke-dasharray="2 4"/></svg><span>owl</span></li></ul><figcaption>Số liệu khôi phục từ biểu đồ trong chat. Rê chuột lên cột / điểm để xem giá trị; bảng số liệu nằm ngay bên dưới.</figcaption></figure><details class="lesson-details"><summary>Xem bảng số liệu biểu đồ</summary><table><thead><tr><th scope="col">time</th><th scope="col">cat</th><th scope="col">dog</th><th scope="col">owl</th></tr></thead><tbody><tr><td>t=0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>t=1</td><td>1</td><td>3</td><td>0</td></tr><tr><td>t=2</td><td>2</td><td>3</td><td>1</td></tr><tr><td>t=3</td><td>2</td><td>4</td><td>2</td></tr></tbody></table></details>
+<section class="lesson-widget" data-lesson-widget="streaming-count"><h3>Streaming Word Count — từng trigger</h3><p>Mỗi bước nạp đúng batch t=1, t=2, t=3 trong bảng ví dụ. Kết quả là count tích lũy ở Complete mode.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Bảng, ví dụ và công thức gốc vẫn có trong bài.</p></div></section>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ae42-44e8-83ec-aa23-bb3203a7a14d" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Một số nội dung widget, flashcard hoặc bảng không có trong bản đọc; các giới hạn được ghi ngay tại mục liên quan.</p>
+</div>

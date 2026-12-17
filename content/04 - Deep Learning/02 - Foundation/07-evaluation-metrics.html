@@ -1,0 +1,90 @@
+<h1>Part 6 – Evaluation Metrics</h1>
+<p class="lead">Các độ đo đánh giá cho Regression (MAE, MSE, RMSE, R²) và Classification (Confusion Matrix, Accuracy, Precision, Recall, Specificity, Balanced Accuracy, F1, ngưỡng τ, Macro vs Micro F1) kèm mô phỏng trực tiếp.</p>
+<p><em>Nguồn: <code>02-foundation/06-Metrics.pdf</code> (Slide 1–21)</em></p>
+
+<h2>1. Regression Metrics (Slide 3–9)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Độ đo</th><th scope="col">Công thức (\(e_i = y_i - \hat{y}_i\))</th><th scope="col">Cách đọc &amp; Lưu ý</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>MAE</strong></td><td>\(\dfrac{1}{n}\sum_{i=1}^n |e_i|\)</td><td>Cùng đơn vị với \(y\), bền với outlier, dễ diễn giải.</td></tr>
+    <tr><td><strong>MSE / RMSE</strong></td><td>\(\text{MSE} = \dfrac{1}{n}\sum e_i^2,\;\; \text{RMSE} = \sqrt{\text{MSE}}\)</td><td>Nhấn mạnh lỗi lớn; RMSE giữ cùng đơn vị với \(y\).</td></tr>
+    <tr><td><strong>\(R^2\)</strong></td><td>\(R^2 = 1 - \dfrac{\text{SSE}}{\text{SST}} = 1 - \dfrac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}\)</td><td>\(R^2=1\): hoàn hảo; \(R^2=0\): ngang dự đoán hằng \(\bar{y}\); <strong>\(R^2 &lt; 0\): tệ hơn đoán trung bình</strong>.</td></tr>
+  </tbody>
+</table>
+
+<h3>Ví dụ tính tay từ slide (Slide 5–8)</h3>
+<ul>
+  <li>Với \(\mathbf{y} = [3, -0.5, 2, 7]\), \(\hat{\mathbf{y}} = [2.5, 0, 2, 8]\): \(\text{MAE} = 0.5\), \(\text{MSE} = 0.375\), \(\text{RMSE} = \sqrt{0.375} \approx 0.612\).</li>
+  <li>Trung bình \(\bar{y} = \frac{11.5}{4} = 2.875\); \(\text{SSE} = 1.50\); \(\text{SST} = (0.125)^2 + (-3.375)^2 + (-0.875)^2 + (4.125)^2 = 29.1875 \Rightarrow R^2 = 1 - \frac{1.50}{29.1875} \approx \mathbf{0.9486}\).</li>
+</ul>
+
+<h2>2. Binary Classification &amp; Confusion Matrix (Slide 11–17)</h2>
+<p>Với ngưỡng \(\tau\): \(\hat{y} = \mathbb{1}\{\hat{p} \ge \tau\}\), ma trận nhầm lẫn gom mọi dự đoán vào 4 ô:</p>
+<table>
+  <thead>
+    <tr><th scope="col">Nhãn thật \ Dự đoán</th><th scope="col">\(\hat{y} = 1\) (Predicted Pos)</th><th scope="col">\(\hat{y} = 0\) (Predicted Neg)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>\(y = 1\) (Actual Pos)</strong></td><td><strong>TP</strong> (True Positive)</td><td><strong>FN</strong> (False Negative — bỏ sót)</td></tr>
+    <tr><td><strong>\(y = 0\) (Actual Neg)</strong></td><td><strong>FP</strong> (False Positive — báo nhầm)</td><td><strong>TN</strong> (True Negative)</td></tr>
+  </tbody>
+</table>
+
+<div class="chapter-math">\[
+\text{Accuracy} = \frac{TP + TN}{TP + FP + TN + FN}, \quad
+\text{Precision} = \frac{TP}{TP + FP}, \quad
+\text{Recall} = \frac{TP}{TP + FN}
+\]</div>
+<div class="chapter-math">\[
+F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}, \quad
+\text{Specificity} = \frac{TN}{TN + FP}, \quad
+\text{BalancedAcc} = \frac{\text{Recall} + \text{Specificity}}{2}
+\]</div>
+
+<ul>
+  <li><strong>Đánh đổi theo ngưỡng \(\tau\) (Slide 16–17):</strong> Tăng \(\tau\) (vd. \(0.5 \to 0.8\)) → dự đoán dương chặt hơn → <strong>Precision tăng, Recall giảm</strong>. Chọn \(\tau\) phụ thuộc chi phí thực tế của FP vs FN.</li>
+  <li>Ví dụ slide 16–17: \(\mathbf{y}=[1,1,1,0,0,0]\), \(\hat{\mathbf{p}}=[0.9, 0.6, 0.4, 0.7, 0.3, 0.2]\):
+    <ul>
+      <li>\(\tau = 0.5\): \((TP, FP, TN, FN) = (2, 1, 2, 1) \Rightarrow P = 0.667,\; R = 0.667\).</li>
+      <li>\(\tau = 0.8\): \((TP, FP, TN, FN) = (1, 0, 3, 2) \Rightarrow P = 1.000,\; R = 0.333\).</li>
+    </ul>
+  </li>
+</ul>
+
+<section class="lesson-widget" data-lesson-widget="dl-metrics-matrix">
+  <h3>Mô phỏng tương tác: Confusion Matrix &amp; Dữ liệu mất cân bằng</h3>
+  <p>Nhập <code>TP, FP, FN, TN</code> hoặc bấm 2 mẫu dựng sẵn để thấy ngay sự khác biệt giữa Accuracy, Balanced Accuracy và F1-score.</p>
+  <div data-widget-body>
+    <p>Bật JavaScript để dùng mô phỏng. Mẫu slide: <code>(TP=4, FP=1, FN=1, TN=4)</code> cho Accuracy = Precision = Recall = F1 = 0.80.</p>
+  </div>
+</section>
+
+<h2>3. Multi-class Metrics: Macro vs Micro Average (Slide 18–20)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Cách tổng hợp</th><th scope="col">Công thức</th><th scope="col">Ý nghĩa &amp; Khi nào dùng</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Macro-average</strong></td><td>\(\text{MacroF1} = \dfrac{1}{K}\sum_{k=1}^K F_{1,k}\)</td><td>Tính riêng từng lớp rồi lấy trung bình cộng → <strong>mọi lớp có trọng số ngang nhau</strong> (nhạy với lớp thiểu số).</td></tr>
+    <tr><td><strong>Micro-average</strong></td><td>\(\text{MicroF1} = \dfrac{2\sum TP_k}{2\sum TP_k + \sum FP_k + \sum FN_k}\)</td><td>Cộng dồn TP/FP/FN toàn cục rồi mới tính → bị chi phối bởi lớp đông; với <strong>single-label multi-class</strong>, \(\text{MicroP} = \text{MicroR} = \text{MicroF1} = \text{Accuracy}\).</td></tr>
+  </tbody>
+</table>
+
+<h3>Ví dụ tính tay Multi-class K = 3 (Slide 19–20)</h3>
+<p>Ma trận nhầm lẫn (\(n=8\)): Hàng A \([1,1,0]\), Hàng B \([0,2,1]\), Hàng C \([1,0,2]\):</p>
+<ul>
+  <li>Lớp A: \(TP_A=1, FP_A=1, FN_A=1 \Rightarrow P_A = R_A = F_{1,A} = 0.500\).</li>
+  <li>Lớp B &amp; C: mỗi lớp có \(TP=2, FP=1, FN=1 \Rightarrow P = R = F_1 = \frac{2}{3} \approx 0.667\).</li>
+  <li>\(\text{MacroF1} = \frac{0.5 + 0.667 + 0.667}{3} \approx \mathbf{0.611}\) (trong khi \(\text{Accuracy} = \text{MicroF1} = \frac{1+2+2}{8} = 0.625\)).</li>
+</ul>
+
+<div class="callout warning">
+  <strong>Quy tắc báo cáo thực nghiệm (Slide 21):</strong>
+  <ul>
+    <li><strong>Regression:</strong> luôn báo cáo bộ 3 <code>MAE + RMSE + R²</code> kèm baseline dự đoán trung bình.</li>
+    <li><strong>Classification cân bằng:</strong> <code>Accuracy + F1</code>.</li>
+    <li><strong>Classification mất cân bằng:</strong> <code>Precision / Recall / F1 + PR-AUC + Confusion Matrix</code> (hoặc <code>Balanced Accuracy</code>) và <strong>luôn nêu rõ ngưỡng \(\tau\)</strong>.</li>
+  </ul>
+</div>

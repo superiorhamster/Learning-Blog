@@ -1,0 +1,12 @@
+{
+  "sourceDir": "/home/anhpd/HCMUT Learning on Linux/HK261/CO5085_DeepLearning/updated-slide-oct26/updated-slide-oct26/06-selfsupervised",
+  "mode": "pdf-slides-concise-notes",
+  "excludedMerged": [],
+  "figures": [],
+  "lessons": [
+    { "file": "01-tong-quan.html", "title": "Tổng quan Chương 6 – Self-Supervised Learning", "sourcePdf": "Lecture-SelfSupervised-slides.pdf & SelfSupervised-notes.pdf", "pages": "1–22 / 1–4" },
+    { "file": "02-reconstruction-predictive-contrastive.html", "title": "Part 1 – Reconstruction, Predictive & Contrastive (SimCLR)", "sourcePdf": "Lecture-SelfSupervised-slides.pdf & SelfSupervised-notes.pdf", "pages": "23–44 / 4–6" },
+    { "file": "03-dino-masked-autoregressive.html", "title": "Part 2 – Self-Distillation (DINO) & Masked / Autoregressive SSL", "sourcePdf": "Lecture-SelfSupervised-slides.pdf & SelfSupervised-notes.pdf", "pages": "45–58 / 6–9" },
+    { "file": "04-downstream-practice-cheat-sheet.html", "title": "Part 3 – Downstream Probe/Fine-tune, Code & Cheat Sheet Chương 6", "sourcePdf": "Lecture-SelfSupervised-slides.pdf & SelfSupervised-notes.pdf", "pages": "59–72 / 9–10" }
+  ]
+}

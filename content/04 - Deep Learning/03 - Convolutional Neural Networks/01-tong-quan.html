@@ -1,0 +1,83 @@
+<h1>Tổng quan Chương 3 – Convolutional Neural Networks</h1>
+<p class="lead">Bản đồ ôn thi 9 bộ slide về Mạng nơ-ron tích chập (349 trang): từ phép toán Conv2D nền tảng, các biến thể tiết kiệm/phóng đại/đa tỷ lệ, chuẩn hóa và pooling, đến building blocks hiện đại, kiến trúc kinh điển và pipeline dữ liệu không rò rỉ.</p>
+<p><em>Nguồn: 9 bộ slide trong <code>03-cnn/</code> (bỏ qua file ghép <code>03-cnn_merged.pdf</code> gồm 349 trang để tránh trùng lặp).</em></p>
+
+<h2>1. Mạch kiến thức CNN từ phép toán lõi đến hệ thống</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Bản đồ kiến trúc kiến thức Chương 3 CNN" viewBox="0 0 920 260" style="color:var(--ink);font:14px var(--font-sans)">
+    <defs>
+      <marker id="dl-ch3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.8">
+      <rect x="20" y="30" width="190" height="82" rx="8"/>
+      <rect x="250" y="30" width="190" height="82" rx="8"/>
+      <rect x="480" y="30" width="190" height="82" rx="8"/>
+      <rect x="710" y="30" width="190" height="82" rx="8"/>
+      <rect x="250" y="152" width="420" height="78" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="115" y="58" font-weight="600">Data Pipeline (Part 9)</text>
+      <text x="115" y="80" font-size="12">Split không leakage</text>
+      <text x="115" y="98" font-size="12">Augment &amp; DataLoader</text>
+
+      <text x="345" y="58" font-weight="600">Conv Operators (Part 1–4)</text>
+      <text x="345" y="80" font-size="12">Standard · DW/PW · Group</text>
+      <text x="345" y="98" font-size="12">Transposed · Dilated/ASPP</text>
+
+      <text x="575" y="58" font-weight="600">Norm &amp; Reg (Part 5–6)</text>
+      <text x="575" y="80" font-size="12">BN · IN · LN · GN</text>
+      <text x="575" y="98" font-size="12">MaxPool · GAP · Dropout2d</text>
+
+      <text x="805" y="58" font-weight="600">Blocks &amp; Macro (Part 7–8)</text>
+      <text x="805" y="80" font-size="12">Residual · Bottleneck · MBConv</text>
+      <text x="805" y="98" font-size="12">Stem → Stage 1..4 → Head</text>
+
+      <text x="460" y="182" font-weight="600">Trục tính toán bắt buộc khi thi</text>
+      <text x="460" y="204" font-size="12">(H_out, W_out) · Tham số Conv vs DW+PW · Receptive Field · BN(2C) &amp; Dropout Eval · Anti-leakage Split</text>
+    </g>
+    <g stroke="var(--accent)" stroke-width="2" fill="none">
+      <path d="M210 71H246" marker-end="url(#dl-ch3-arrow)"/>
+      <path d="M440 71H476" marker-end="url(#dl-ch3-arrow)"/>
+      <path d="M670 71H706" marker-end="url(#dl-ch3-arrow)"/>
+      <path d="M460 152V122" stroke-dasharray="5 4" marker-end="url(#dl-ch3-arrow)"/>
+    </g>
+  </svg>
+  <figcaption>Bốn trụ cột của Chương 3: (1) Pipeline dữ liệu sạch, (2) Họ phép toán Conv2D, (3) Tầng chuẩn hóa và điều chuẩn, (4) Ghép nối thành Building Blocks và Backbones.</figcaption>
+</figure>
+
+<details class="lesson-details">
+  <summary>Bảng mô tả luồng và quan hệ giữa 4 nhóm kiến thức</summary>
+  <table>
+    <thead><tr><th scope="col">Khối</th><th scope="col">Nội dung chính</th><th scope="col">Vai trò trong hệ thống CNN</th></tr></thead>
+    <tbody>
+      <tr><td>Data Pipeline (Part 9)</td><td>Group split tránh leakage, synchronized transforms, custom <code>collate_fn</code>, <code>WeightedRandomSampler</code></td><td>Bảo đảm tensor đầu vào đúng shape <code>(B, C, H, W)</code> và đánh giá trung thực.</td></tr>
+      <tr><td>Conv Operators (Part 1–4)</td><td>Standard Conv2D, Depthwise/Pointwise, Transposed Conv vs Resize+Conv, Dilated/ASPP</td><td>Trích chọn đặc trưng không gian, nén tham số/FLOPs hoặc mở rộng/upsample bản đồ đặc trưng.</td></tr>
+      <tr><td>Norm &amp; Reg (Part 5–6)</td><td>BatchNorm, InstanceNorm, LayerNorm, GroupNorm; Pooling &amp; Dropout/Dropout2d</td><td>Ổn định phân phối kích hoạt, giảm độ phân giải/overfitting, ép tham số nhỏ gọn với GAP.</td></tr>
+      <tr><td>Blocks &amp; Macro (Part 7–8)</td><td>Residual, Bottleneck, Inverted Residual + SE; ResNet, DenseNet, MobileNet, EfficientNet, ConvNeXt</td><td>Tạo mạng rất sâu không nghẽn gradient và chuyển giao tri thức qua Transfer Learning.</td></tr>
+    </tbody>
+  </table>
+</details>
+
+<h2>2. Bản đồ 9 phần &amp; Trọng tâm ôn thi</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Part</th><th scope="col">Chủ đề</th><th scope="col">File nguồn</th><th scope="col">Số trang</th><th scope="col">Trọng tâm thi</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Part 1</td><td>Conv2D cơ bản (có widget tính shape &amp; params)</td><td><code>01-Conv2d-Overview.pdf</code></td><td>39</td><td>Rất cao</td></tr>
+    <tr><td>Part 2</td><td>Efficient Conv2D (Depthwise, Pointwise, Group)</td><td><code>02-Conv2d-Efficient.pdf</code></td><td>29</td><td>Rất cao</td></tr>
+    <tr><td>Part 3</td><td>Transposed Conv2D &amp; Upsampling</td><td><code>03-Conv2d-Transposed.pdf</code></td><td>25</td><td>Cao</td></tr>
+    <tr><td>Part 4</td><td>Dilated Conv2D &amp; ASPP</td><td><code>04-Conv2d-Dilated.pdf</code></td><td>26</td><td>Cao</td></tr>
+    <tr><td>Part 5</td><td>Normalization Layers (BN, IN, LN, GN)</td><td><code>05-Normalization.pdf</code></td><td>39</td><td>Rất cao</td></tr>
+    <tr><td>Part 6</td><td>Pooling &amp; Dropout</td><td><code>06-Pool-Dropout.pdf</code></td><td>40</td><td>Cao</td></tr>
+    <tr><td>Part 7</td><td>CNN Building Blocks (ResNet, MBConv, SE)</td><td><code>07-CNN-Building-Blocks.pdf</code></td><td>40</td><td>Rất cao</td></tr>
+    <tr><td>Part 8</td><td>Tiến hóa kiến trúc CNN &amp; Fine-tuning</td><td><code>08-CNN-Architectures.pdf</code></td><td>61</td><td>Cao</td></tr>
+    <tr><td>Part 9</td><td>Data Pipeline, Splits &amp; Augmentation</td><td><code>09-Augmentation.pdf</code></td><td>50</td><td>Rất cao</td></tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <strong>Chiến lược ôn nhanh Chương 3:</strong> Thành thạo (1) công thức tính \((H_{\text{out}}, W_{\text{out}})\), số tham số và Receptive Field cho mọi biến thể Conv; (2) tỷ lệ tiết kiệm tham số/MACs của Depthwise Separable Conv so với Standard Conv; (3) trục chuẩn hóa và hành vi train/eval của BN, IN, LN, GN, Dropout; (4) cấu trúc Residual / Bottleneck / Inverted Residual (ReLU6, linear projection cuối); và (5) các bẫy rò rỉ dữ liệu trong pipeline tăng cường ảnh.
+</div>

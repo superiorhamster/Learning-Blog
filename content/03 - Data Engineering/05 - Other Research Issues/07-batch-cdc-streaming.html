@@ -1,0 +1,31 @@
+<h1>Part 6 – Batch, CDC and Streaming</h1>
+<p class="lead">Phân biệt Batch, Change Data Capture và Event Streaming; giữ đúng phạm vi bảo đảm Exactly-once.</p>
+
+<div class="chapter-four">
+<p><em>Slide 13</em></p>
+<p>Đây là ba phương pháp thu nhận và xử lý dữ liệu cần phân biệt rõ.</p>
+<h2>6.1. Batch Ingestion</h2>
+<p>Dữ liệu được tích lũy và xử lý theo từng đợt định kỳ.</p>
+<p>Batch phù hợp với Periodic Snapshots, Historical Transformations, Backfill và báo cáo định kỳ.</p>
+<p>Công nghệ: Airflow, dbt, Spark, Cloud ETL.</p>
+<h2>6.2. Change Data Capture (CDC)</h2>
+<p>CDC là kỹ thuật ghi nhận những thay đổi xảy ra trong database, bao gồm INSERT, UPDATE và DELETE.</p>
+<ol class="lesson-flow" aria-label="Change Data Capture"><li><div class="lesson-flow-step"><strong>Source Database</strong></div><svg class="lesson-icon lesson-flow-arrow" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></li><li><div class="lesson-flow-step"><strong>Transaction Log</strong><p>PostgreSQL WAL / MySQL Binlog</p></div><svg class="lesson-icon lesson-flow-arrow" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></li><li><div class="lesson-flow-step"><strong>Debezium + Kafka Connect</strong></div><svg class="lesson-icon lesson-flow-arrow" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></li><li><div class="lesson-flow-step"><strong>Kafka Events</strong></div><svg class="lesson-icon lesson-flow-arrow" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></li><li><div class="lesson-flow-step"><strong>Target Data Platform</strong></div></li></ol>
+<p>Thay vì liên tục đọc toàn bộ database, CDC có thể đọc các thay đổi từ transaction log để đồng bộ sang hệ thống đích.</p>
+<p>Ví dụ, một khách hàng thay đổi địa chỉ, CDC ghi nhận thay đổi này và chuyển tiếp đến Data Platform.</p>
+<h2>6.3. Event Streaming</h2>
+<p>Event được thu nhận và xử lý liên tục thay vì chờ một đợt xử lý lớn.</p>
+<p>Event Streaming phù hợp với Fraud Detection, Real-time Analytics, IoT Monitoring và các ứng dụng cần xử lý sự kiện liên tục.</p>
+<p>Công nghệ: Kafka, Flink, Spark Structured Streaming.</p>
+<p>Các concept trong Streaming:</p>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Event Time</td><td>Thời điểm sự kiện thực sự xảy ra</td></tr><tr><td>Window</td><td>Gom nhóm sự kiện theo khoảng thời gian hoặc điều kiện</td></tr><tr><td>State</td><td>Trạng thái được lưu trong quá trình xử lý</td></tr><tr><td>Watermark</td><td>Ước lượng tiến độ event time để xử lý dữ liệu đến trễ</td></tr><tr><td>Late Event</td><td>Event đến sau thời điểm xử lý dự kiến</td></tr><tr><td>Out-of-order Event</td><td>Event đến không đúng thứ tự xảy ra</td></tr><tr><td>Backpressure</td><td>Kiểm soát luồng dữ liệu khi consumer xử lý không kịp</td></tr><tr><td>Dead-letter Queue (DLQ)</td><td>Nơi lưu các event không thể xử lý thành công</td></tr></tbody></table>
+<h2>6.4. So sánh Batch, CDC và Streaming</h2>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Batch</th><th scope="col">CDC</th><th scope="col">Streaming</th></tr></thead><tbody><tr><td>Dữ liệu</td><td>Tập bản ghi, file</td><td>Database changes</td><td>Event stream</td></tr><tr><td>Cách hoạt động</td><td>Theo đợt</td><td>Theo thay đổi</td><td>Liên tục</td></tr><tr><td>Độ trễ thường gặp</td><td>Cao hơn</td><td>Thấp</td><td>Thấp</td></tr><tr><td>Use case</td><td>Báo cáo, lịch sử</td><td>Database replication</td><td>Real-time analytics</td></tr><tr><td>Công nghệ</td><td>Airflow, Spark</td><td>Debezium</td><td>Kafka, Flink</td></tr></tbody></table>
+<p>CDC và Streaming không loại trừ nhau. CDC có thể tạo ra các event để một hệ thống streaming tiếp tục xử lý.</p>
+<h2>6.5. Delivery Semantics</h2>
+<p>Các khái niệm bổ sung để hiểu vấn đề Exactly-once trong slide:</p>
+<table><thead><tr><th scope="col">Semantics</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>At-most-once</td><td>Event có thể bị mất nhưng không được giao lặp</td></tr><tr><td>At-least-once</td><td>Event được giao ít nhất một lần, có thể bị trùng</td></tr><tr><td>Exactly-once</td><td>Hiệu ứng xử lý của event được thực hiện đúng một lần trong phạm vi bảo đảm của hệ thống</td></tr></tbody></table>
+<div class="callout warning"><p><strong>Lưu ý đặc biệt của giảng viên:</strong> Exactly-once là tính chất của thiết kế end-to-end. Việc message broker hỗ trợ Exactly-once không đảm bảo tất cả thao tác trên database hay các hệ thống bên ngoài cũng Exactly-once.</p></div>
+<p>Do đó cần kết hợp Idempotent Writes, Deduplication, Checkpointing, Replay, Schema Registry, Bounded Retries và Reconciliation.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b1273a6-736c-83ec-8e8f-2639a946ca13" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn Chương 4</a>. Chỉ sử dụng nội dung chat đọc được, bỏ qua PDF.</p>
+</div>

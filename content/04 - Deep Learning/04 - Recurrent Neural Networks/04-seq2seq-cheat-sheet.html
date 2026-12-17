@@ -1,0 +1,66 @@
+<h1>Part 3 – PyTorch/Keras Sequence API &amp; Cheat Sheet Chương 4</h1>
+<p class="lead">Quy ước Shape tensor chuỗi trong PyTorch &amp; Keras, xử lý padding độ dài khác nhau bằng <code>pack_padded_sequence</code>, hạn chế cố hữu của RNN dẫn đến sự ra đời của Transformers và bộ câu hỏi tự kiểm tra Chương 4.</p>
+<p><em>Nguồn: <code>04-rnn/RNN-Summary.pdf</code> (Slide 38–42 &amp; tổng hợp toàn chương).</em></p>
+
+<h2>1. Bẫy Shape Tensor PyTorch vs Keras</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Framework / Lệnh</th><th scope="col">Đầu vào X</th><th scope="col">Đầu ra chuỗi <code>output</code></th><th scope="col">Trạng thái cuối <code>h_n</code></th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>PyTorch mặc định</strong> (<code>batch_first=False</code>)</td><td>\((T, B, D)\)</td><td>\((T, B, \text{dir}\cdot H)\)</td><td>\((\text{layers}\cdot\text{dir}, B, H)\)</td></tr>
+    <tr><td><strong>PyTorch khuyến nghị</strong> (<code>batch_first=True</code>)</td><td>\((B, T, D)\)</td><td>\((B, T, \text{dir}\cdot H)\)</td><td>\((\text{layers}\cdot\text{dir}, B, H)\) (vẫn dẫn đầu bằng tầng!)</td></tr>
+    <tr><td><strong>Keras</strong> (<code>return_sequences=False</code>)</td><td>\((B, T, D)\)</td><td>\((B, H)\) (Many-to-One)</td><td>Đặt <code>return_sequences=True</code> nếu chồng RNN hoặc Many-to-Many</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warning">
+  <strong>Bẫy Shape rất hay sai trong PyTorch:</strong> Khi đặt <code>batch_first=True</code>, tham số này áp dụng cho tensor đầu vào <code>x</code> và đầu ra <code>output</code> là <code>(B, T, ...)</code>, nhưng <strong><code>h_n</code> và <code>c_n</code> LUÔN có dạng <code>(num_layers * num_directions, B, H)</code></strong> — không bao giờ đảo Batch ra trước ở <code>h_n</code>! Với Bidirectional 1 tầng (Many-to-One), phải nối <code>torch.cat([h_n[-2], h_n[-1]], dim=-1)</code> để lấy vector \((B, 2H)\).
+</div>
+
+<h2>2. Xử lý chuỗi độ dài khác nhau: Masking &amp; Packed Sequences</h2>
+<ul>
+  <li>Trong 1 mini-batch, các câu ngắn được đệm thêm token <code>&lt;PAD&gt;</code> tới độ dài \(T_{\max}\). Nếu đưa thẳng qua RNN, bước lặp vẫn chạy qua các vị trí <code>&lt;PAD&gt;</code> làm hỏng <code>h_T</code> cuối và tốn tính toán.</li>
+  <li><strong>Giải pháp PyTorch:</strong> Dùng <code>nn.utils.rnn.pack_padded_sequence(emb, lengths, batch_first=True, enforce_sorted=False)</code> trước khi truyền vào LSTM/GRU để bỏ qua hoàn toàn các bước PAD, và phục hồi bằng <code>pad_packed_sequence</code> nếu cần đầu ra theo từng token.</li>
+</ul>
+
+<pre><code class="language-python">import torch, torch.nn as nn
+from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
+
+class BiLSTMClassifier(nn.Module):
+    def __init__(self, vocab_size, embed_dim, hidden_dim, num_classes):
+        super().__init__()
+        self.emb = nn.Embedding(vocab_size, embed_dim, padding_idx=0)
+        self.lstm = nn.LSTM(embed_dim, hidden_dim, batch_first=True, bidirectional=True)
+        self.fc = nn.Linear(hidden_dim * 2, num_classes)
+
+    def forward(self, ids, lengths):
+        x = self.emb(ids)                                               # (B, T, D)
+        packed = pack_padded_sequence(x, lengths.cpu(), batch_first=True, enforce_sorted=False)
+        _, (h_n, _) = self.lstm(packed)                                 # h_n: (2, B, H)
+        feat = torch.cat([h_n[-2], h_n[-1]], dim=-1)                    # (B, 2H)
+        return self.fc(feat)</code></pre>
+
+<h2>3. Nhược điểm cố hữu của RNN → Động lực sang Transformers (Chương 5)</h2>
+<ol>
+  <li><strong>Không thể song song hóa theo chiều thời gian \(T\):</strong> Muốn tính \(h_t\) bắt buộc phải chờ xong \(h_{t-1}\), khiến GPU không tận dụng hết sức mạnh tính toán ma trận song song trên chuỗi dài.</li>
+  <li><strong>Giới hạn khoảng cách truyền tin (Path Length \(O(T)\)):</strong> Từ đầu câu đến cuối câu phải đi qua \(O(T)\) bước biến đổi tuần tự, thông tin dễ suy giảm và kiến trúc Seq2Seq nén cả câu nguồn vào 1 vector cố định bị nghẽn cổ chai.</li>
+</ol>
+
+<h2>4. Tự kiểm tra nhanh Chương 4 (4 câu cốt lõi)</h2>
+<details class="lesson-details">
+  <summary>Câu 1: Cho chuỗi input chiều \(D=64\), 1 tầng LSTM 1 chiều có \(H=128\). Tính số tham số theo công thức slide và đối chiếu PyTorch.</summary>
+  <p><strong>Đáp án:</strong> Theo công thức 1 bias/cổng trên slide: \(4 \times 128 \times (64 + 128 + 1) = 512 \times 193 = \mathbf{98{,}816}\) tham số. Trong PyTorch <code>nn.LSTM(64, 128)</code> có thêm một vector bias cho từng cổng nên tăng thêm \(4 \times 128 = 512\) thành \(\mathbf{99{,}328}\) tham số.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 2: Tại sao LSTM không bị Vanishing Gradient nặng như Vanilla RNN?</summary>
+  <p><strong>Đáp án:</strong> Vì trạng thái Cell State được cập nhật theo <strong>phép cộng</strong> \(c_t = f_t \odot c_{t-1} + i_t \odot g_t\). Khi truyền ngược \(\frac{\partial c_t}{\partial c_{t-1}} = f_t\), nếu cổng quên \(f_t \approx 1\) thì gradient đi thẳng ngược thời gian mà không bị nhân liên tiếp với ma trận \(W_{hh}\) và đạo hàm \(\tanh' \le 1\).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 3: Có nên dùng Bidirectional LSTM cho bài toán dự đoán từ tiếp theo (Language Modeling) không?</summary>
+  <p><strong>Đáp án:</strong> <strong>Không.</strong> Tầng backward đọc các token từ tương lai \(t+1 \dots T\) để tính biểu diễn tại bước \(t\), tạo ra Data Leakage khiến mô hình "gian lận" nhìn trước đáp án và vô dụng khi sinh từng token lúc suy luận.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 4: Khi xây dựng Stacked LSTM 2 tầng trong Keras cho bài toán phân loại chuỗi (Many-to-One), tham số <code>return_sequences</code> ở tầng 1 và tầng 2 đặt như thế nào?</summary>
+  <p><strong>Đáp án:</strong> Tầng 1 bắt buộc đặt <code>return_sequences=True</code> để truyền đủ toàn bộ chuỗi \((B, T, H)\) làm đầu vào cho tầng 2; tầng 2 đặt <code>return_sequences=False</code> để chỉ lấy trạng thái cuối \((B, H)\) đưa vào tầng Dense phân loại.</p>
+</details>

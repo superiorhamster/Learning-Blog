@@ -1,0 +1,491 @@
+<h1>Part 4 – Dimensional Modeling &amp; Star Schema</h1>
+<p class="lead">Fact, Dimension, Grain, Measures, Hierarchies, Star Schema, Snowflake và Factless Fact Tables.</p>
+<style>
+.chapter-two figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-two .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-two .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-two">
+<p><em>Chapter 2 – Slide 51–68 | Data Engineering – CO5173</em></p>
+<p>Đây là một trong những phần quan trọng nhất của Chapter 2. Nếu Chapter 1 tập trung vào thiết kế cơ sở dữ liệu quan hệ nhằm đảm bảo tính toàn vẹn và hạn chế dư thừa, thì phần này tập trung vào <strong>thiết kế mô hình dữ liệu phục vụ truy vấn, tổng hợp và phân tích đa chiều</strong>.</p>
+<h2>1. Tổng quan nội dung cần học</h2>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody>
+<tr><td>Database Design Process</td><td>51</td><td>Trung bình</td></tr>
+<tr><td>Data Warehouse Development</td><td>52</td><td>Cao</td></tr>
+<tr><td>Star Schema</td><td>53–55</td><td>Rất cao</td></tr>
+<tr><td>Measures in Fact Tables</td><td>56</td><td>Rất cao</td></tr>
+<tr><td>Multiple Fact Tables</td><td>57–59</td><td>Cao</td></tr>
+<tr><td>Factless Fact Tables</td><td>60–62</td><td>Rất cao</td></tr>
+<tr><td>Snowflake Schema</td><td>63–64</td><td>Rất cao</td></tr>
+<tr><td>Conceptual Modeling – Dimensions</td><td>65</td><td>Cao</td></tr>
+<tr><td>Conceptual Modeling – Facts</td><td>66</td><td>Cao</td></tr>
+<tr><td>ER Scheme to Fact Scheme</td><td>67–68</td><td>Rất cao</td></tr>
+</tbody></table>
+<hr>
+<h2>2. Database Design &amp; Data Warehouse Development</h2>
+<h3>2.1. Database Design Process (Slide 51)</h3>
+<p>Slide 51 nhắc lại quy trình thiết kế cơ sở dữ liệu đã được học trong Chapter 1.</p>
+<ol class="lesson-numbered-steps" start="1">
+<li><strong>Requirements Collection &amp; Analysis</strong><p>Thu thập và phân tích yêu cầu.</p></li>
+<li><strong>Conceptual Database Design</strong><p>Thiết kế mô hình dữ liệu khái niệm, độc lập với DBMS.</p></li><li><strong>Choice of DBMS</strong><p>Lựa chọn hệ quản trị cơ sở dữ liệu.</p></li><li><strong>Logical Design – Data Model Mapping</strong><p>Chuyển đổi mô hình khái niệm sang mô hình logic.</p></li><li><strong>Physical Design</strong><p>Thiết kế cấu trúc lưu trữ và tối ưu hiệu năng.</p></li><li><strong>System Implementation &amp; Tuning</strong><p>Triển khai và tinh chỉnh hệ thống.</p></li></ol><h3>2.2. Data Warehouse Development (Slide 52)</h3>
+<p>Đối với Data Warehouse, quy trình phát triển được mở rộng để đáp ứng yêu cầu phân tích nghiệp vụ.</p>
+<p>Giáo trình giới thiệu <strong>Business Dimensional Lifecycle</strong> của Ralph Kimball.</p>
+<figure class="lesson-source-diagram"><img src="./_figures/business-dimensional-lifecycle-slide52.png" alt="Ba nhánh Technical Architecture, Dimensional Modeling và Analytic Application hội tụ tại Deployment; Project Management xuyên suốt; Maintenance/Growth phản hồi về Planning" loading="lazy"/><figcaption>Business dimensional lifecycle — hình gốc slide 52. Ba nhánh song song cùng hội tụ tại Deployment; Project Management không phải bước cuối.</figcaption></figure><details class="lesson-details"><summary>Chú giải các thành phần</summary><ul><li><strong>Project Planning</strong></li><li><strong>Business Requirements Definition</strong><p>Xác định yêu cầu phân tích nghiệp vụ</p></li><li><strong>Deployment</strong></li><li><strong>Maintenance &amp; Growth</strong></li><li><strong>Project Management</strong><p>Diễn ra xuyên suốt vòng đời dự án</p></li></ul></details>
+<p>Sơ đồ đơn giản hóa Business Dimensional Lifecycle – Slide 52.</p>
+<p>Ba hướng phát triển chính:</p>
+<table><thead><tr><th scope="col">Track</th><th scope="col">Mục đích</th></tr></thead><tbody>
+<tr><td>Technology Track</td><td>Thiết kế kiến trúc và lựa chọn công nghệ</td></tr>
+<tr><td>Data Track</td><td>Thiết kế mô hình đa chiều, lưu trữ và xử lý dữ liệu</td></tr>
+<tr><td>Application Track</td><td>Phát triển ứng dụng phân tích cho người dùng</td></tr>
+</tbody></table>
+<p><strong>Dimensional Modeling</strong> nằm trong Data Track và là trọng tâm của phần này.</p>
+<hr>
+<h2>3. Dimensional Modeling – Mô hình hóa đa chiều</h2>
+<h3>3.1. Định nghĩa</h3>
+<p>Dimensional Modeling là cách tổ chức dữ liệu thành các sự kiện cần đo lường và các chiều dùng để phân tích những sự kiện đó.</p>
+<p>Ví dụ, một doanh nghiệp muốn phân tích doanh thu:</p>
+<table><thead><tr><th scope="col">Câu hỏi nghiệp vụ</th><th scope="col">Thành phần</th></tr></thead><tbody>
+<tr><td>Doanh thu là bao nhiêu?</td><td>Measure</td></tr>
+<tr><td>Bán sản phẩm nào?</td><td>Product Dimension</td></tr>
+<tr><td>Bán vào thời điểm nào?</td><td>Time Dimension</td></tr>
+<tr><td>Bán tại cửa hàng nào?</td><td>Store Dimension</td></tr>
+</tbody></table>
+<p>Có thể hiểu đơn giản:</p>
+<ul>
+<li><strong>Fact:</strong> Sự kiện hoặc hoạt động nghiệp vụ cần phân tích.</li>
+<li><strong>Measure:</strong> Giá trị đo lường của sự kiện.</li>
+<li><strong>Dimension:</strong> Góc nhìn dùng để phân tích.</li>
+<li><strong>Hierarchy:</strong> Hệ thống phân cấp trong một Dimension.</li>
+<li><strong>Grain:</strong> Một bản ghi trong Fact Table đại diện cho điều gì.</li>
+</ul>
+<h3>3.2. Relational Modeling vs. Dimensional Modeling</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Relational Modeling</th><th scope="col">Dimensional Modeling</th></tr></thead><tbody>
+<tr><td>Mục đích</td><td>Vận hành nghiệp vụ</td><td>Phân tích nghiệp vụ</td></tr>
+<tr><td>Mô hình phổ biến</td><td>ER Model</td><td>Star Schema</td></tr>
+<tr><td>Cấu trúc</td><td>Entities &amp; Relationships</td><td>Facts &amp; Dimensions</td></tr>
+<tr><td>Normalization</td><td>Thường cao</td><td>Thường denormalized</td></tr>
+<tr><td>Data Redundancy</td><td>Hạn chế</td><td>Có thể chấp nhận</td></tr>
+<tr><td>Truy vấn</td><td>Giao dịch</td><td>Tổng hợp, phân tích</td></tr>
+<tr><td>Định hướng</td><td>Operational Processing</td><td>Analytical Processing</td></tr>
+</tbody></table>
+<p>Dimensional Modeling chấp nhận một mức dư thừa dữ liệu phù hợp để đơn giản hóa truy vấn và nâng cao hiệu năng phân tích.</p>
+<hr>
+<h2>4. Star Schema</h2>
+<p><em>Slide 53–55</em></p>
+<h3>4.1. Định nghĩa</h3>
+<p><strong>Star Schema</strong> là cấu trúc cơ sở dữ liệu trong đó dữ liệu mô tả các chiều phân tích (Dimension Data) được tách khỏi dữ liệu sự kiện (Fact Data).</p>
+<p>Star Schema gồm hai loại bảng:</p>
+<ul>
+<li>Fact Table.</li>
+<li>Dimension Tables.</li>
+</ul>
+<p>Tên gọi Star Schema xuất phát từ cấu trúc giống hình ngôi sao, với Fact Table nằm ở trung tâm và các Dimension Tables bao quanh.</p>
+<h3>4.2. Cấu trúc Star Schema</h3>
+<p>Dưới đây là ví dụ Sales Star Schema tại slide 55.</p>
+<div class="lesson-legend" aria-label="Chú giải schema"><span>Fact Table</span><span>Dimension Tables</span></div>
+<p>Tái hiện Sales Star Schema từ slide 55.</p>
+<div class="lesson-star" role="group" aria-label="Sales Star Schema">
+<section class="lesson-panel lesson-star-fact"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>SALES</strong></div><p>Product_Code (FK)</p><p>Period_Code (FK)</p><p>Store_Code (FK)</p><p>Units_Sold</p><p>Dollars_Sold</p><p>Dollars_Cost</p></section>
+<section class="lesson-panel lesson-star-north"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>PRODUCT</strong></div><p>Product_Code (PK)</p><p>Description · Color · Size</p></section>
+<section class="lesson-panel lesson-star-west"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>STORE</strong></div><p>Store_Code (PK)</p></section>
+<section class="lesson-panel lesson-star-east"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>PERIOD</strong></div><p>Period_Code (PK)</p></section>
+</div><p class="lesson-visual-note">Dimension → Fact: quan hệ 1:N, liên kết khóa PK → FK.</p>
+
+<p>Trong sơ đồ trên:</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Tên bảng</th></tr></thead><tbody>
+<tr><td>Fact Table</td><td>SALES</td></tr>
+<tr><td>Product Dimension</td><td>PRODUCT</td></tr>
+<tr><td>Time Dimension</td><td>PERIOD</td></tr>
+<tr><td>Store Dimension</td><td>STORE</td></tr>
+<tr><td>Measures</td><td>Units_Sold, Dollars_Sold, Dollars_Cost</td></tr>
+</tbody></table>
+<hr>
+<h3>4.3. Fact Table</h3>
+<p>Fact Table chứa dữ liệu thực tế hoặc dữ liệu định lượng của các hoạt động nghiệp vụ.</p>
+<p>Cấu trúc thường gồm:</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Foreign Keys (FK)</td><td>Tham chiếu đến Dimension Tables</td></tr>
+<tr><td>Measures</td><td>Giá trị đo lường cần phân tích</td></tr>
+<tr><td>Primary Key (PK)</td><td>Định danh bản ghi, có thể là khóa kết hợp</td></tr>
+</tbody></table>
+<p>Ví dụ minh họa dữ liệu trong bảng SALES:</p>
+<table><thead><tr><th scope="col">Product_Code</th><th scope="col">Period_Code</th><th scope="col">Store_Code</th><th scope="col">Units_Sold</th><th scope="col">Dollars_Sold</th></tr></thead><tbody>
+<tr><td>P01</td><td>T01</td><td>S01</td><td>10</td><td>15.000</td></tr>
+<tr><td>P02</td><td>T01</td><td>S01</td><td>5</td><td>2.500</td></tr>
+<tr><td>P01</td><td>T01</td><td>S02</td><td>8</td><td>12.000</td></tr>
+<tr><td>P01</td><td>T02</td><td>S01</td><td>6</td><td>9.000</td></tr>
+</tbody></table>
+<p>Một bản ghi có thể biểu diễn số lượng và doanh thu của một sản phẩm tại một cửa hàng trong một khoảng thời gian, theo grain được xác định.</p>
+<h3>4.4. Dimension Table</h3>
+<p>Dimension Table chứa các thuộc tính mô tả đối tượng nghiệp vụ.</p>
+<p>Ví dụ bảng PRODUCT:</p>
+<table><thead><tr><th scope="col">Product_Code (PK)</th><th scope="col">Description</th><th scope="col">Color</th><th scope="col">Size</th></tr></thead><tbody>
+<tr><td>P01</td><td>Laptop</td><td>Black</td><td>15 inch</td></tr>
+<tr><td>P02</td><td>Monitor</td><td>White</td><td>27 inch</td></tr>
+</tbody></table>
+<p>Dimension Table giúp trả lời những câu hỏi như:</p>
+<ul>
+<li>What? – Sản phẩm nào?</li>
+<li>When? – Thời gian nào?</li>
+<li>Where? – Cửa hàng nào?</li>
+<li>Who? – Khách hàng nào?</li>
+<li>How? – Thông qua phương thức nào?</li>
+</ul>
+<p>Theo slide 54, Dimension Tables thường được <strong>denormalized để tối ưu hiệu năng truy vấn</strong>.</p>
+<h3>4.5. Quan hệ giữa Fact và Dimension</h3>
+<p>Quan hệ giữa một Dimension Table và Fact Table thường là <strong>1:N</strong>.</p>
+<p>Một sản phẩm có thể xuất hiện trong nhiều bản ghi bán hàng.</p>
+<p>Dimension chứa thông tin mô tả; Fact chứa nhiều bản ghi sự kiện tham chiếu đến thông tin đó.</p>
+<hr>
+<h2>5. Measures in Fact Tables</h2>
+<p><em>Slide 56</em></p>
+<p>Measure là giá trị đo lường định lượng của một hoạt động nghiệp vụ.</p>
+<p>Giáo trình phân loại Measure thành ba nhóm.</p>
+<h3>5.1. Additive Measures</h3>
+<p>Measure có thể được cộng theo tất cả các Dimension liên quan.</p>
+<p>Ví dụ:</p>
+<table><thead><tr><th scope="col">Store</th><th scope="col">January</th><th scope="col">February</th><th scope="col">Total</th></tr></thead><tbody>
+<tr><td>Store A</td><td>100</td><td>150</td><td>250</td></tr>
+<tr><td>Store B</td><td>200</td><td>250</td><td>450</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>300</strong></td><td><strong>400</strong></td><td><strong>700</strong></td></tr>
+</tbody></table>
+<p>Có thể cộng doanh thu theo cả Store Dimension và Time Dimension.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="5.1. Additive Measures" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 290" width="100%"><text x="65" y="20" fill="currentColor" font-size="14">Biểu đồ Store A, Store B</text><path d="M65 235.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="239.0" fill="currentColor" text-anchor="end" font-size="11">0</text><path d="M65 185.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="189.0" fill="currentColor" text-anchor="end" font-size="11">62.5</text><path d="M65 135.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="139.0" fill="currentColor" text-anchor="end" font-size="11">125</text><path d="M65 85.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="89.0" fill="currentColor" text-anchor="end" font-size="11">187.5</text><path d="M65 35.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="39.0" fill="currentColor" text-anchor="end" font-size="11">250</text><text x="203.75" y="258" fill="currentColor" text-anchor="middle" font-size="11">January</text><text x="481.25" y="258" fill="currentColor" text-anchor="middle" font-size="11">February</text><rect x="113.5625" y="155.0" width="90.1875" height="80.0" fill="var(--accent)"/><rect x="391.0625" y="115.0" width="90.1875" height="120.0" fill="var(--accent)"/><text x="65" y="282" fill="var(--accent)" font-size="11">Store A</text><rect x="203.75" y="75.0" width="90.1875" height="160.0" fill="var(--warn-border)"/><rect x="481.25" y="35.0" width="90.1875" height="200.0" fill="var(--warn-border)"/><text x="245" y="282" fill="var(--warn-border)" font-size="11">Store B</text></svg><figcaption>5.1. Additive Measures</figcaption></figure>
+<table><thead><tr><th scope="col">month</th><th scope="col">Store A</th><th scope="col">Store B</th></tr></thead><tbody>
+<tr><td>January</td><td>100</td><td>200</td></tr>
+<tr><td>February</td><td>150</td><td>250</td></tr>
+</tbody></table>
+<p>Các ví dụ thường gặp: Sales Amount, Quantity Sold, Total Cost.</p>
+<h3>5.2. Semi-additive Measures</h3>
+<p>Measure có thể được cộng theo một số Dimension nhưng không thể cộng theo tất cả Dimension.</p>
+<p>Ví dụ: số dư tài khoản ngân hàng (Account Balance).</p>
+<table><thead><tr><th scope="col">Account</th><th scope="col">January</th><th scope="col">February</th></tr></thead><tbody>
+<tr><td>Account A</td><td>100</td><td>150</td></tr>
+<tr><td>Account B</td><td>200</td><td>250</td></tr>
+<tr><td><strong>Total Balance</strong></td><td><strong>300</strong></td><td><strong>400</strong></td></tr>
+</tbody></table>
+<p>Có thể cộng theo Account Dimension</p>
+<p>\(100+200=300\)</p>
+<p>Tổng số dư của hai tài khoản tại tháng 1.</p>
+<hr>
+<p>Không nên cộng theo Time Dimension</p>
+<p>\(300+400=700\)</p>
+<p>700 không phải tổng số dư tại một thời điểm. Hai giá trị là hai snapshot khác nhau.</p>
+<p>Có thể sử dụng các phép tổng hợp phù hợp khác theo thời gian, chẳng hạn lấy số dư cuối kỳ hoặc trung bình số dư.</p>
+<h3>5.3. Non-additive Measures</h3>
+<p>Measure không thể cộng trực tiếp một cách có ý nghĩa.</p>
+<p>Ví dụ: Ratio, Percentage, Profit Margin.</p>
+<p>Giả sử:</p>
+<table><thead><tr><th scope="col">Store</th><th scope="col">Revenue</th><th scope="col">Profit</th><th scope="col">Profit Margin</th></tr></thead><tbody>
+<tr><td>A</td><td>100</td><td>20</td><td>20%</td></tr>
+<tr><td>B</td><td>300</td><td>30</td><td>10%</td></tr>
+</tbody></table>
+<p>Không thể tính tổng Profit Margin bằng:</p>
+<div class="chapter-math">\[
+20\%+10\%=30\%
+\]</div>
+<p>Cũng không thể mặc định lấy trung bình đơn giản của hai tỷ lệ.</p>
+<p>Cách tính đúng cho toàn bộ hai cửa hàng:</p>
+<div class="chapter-math">\[
+\text{Profit Margin}
+=\frac{\sum Profit}{\sum Revenue}
+\]</div>
+<div class="chapter-math">\[
+=\frac{20+30}{100+300}
+=\boxed{12.5\%}
+\]</div>
+<h3>5.4. So sánh ba loại Measure</h3>
+<table><thead><tr><th scope="col">Measure</th><th scope="col">Store</th><th scope="col">Product</th><th scope="col">Time</th><th scope="col">Loại</th></tr></thead><tbody>
+<tr><td>Sales Revenue</td><td>✓</td><td>✓</td><td>✓</td><td>Additive</td></tr>
+<tr><td>Units Sold</td><td>✓</td><td>✓</td><td>✓</td><td>Additive</td></tr>
+<tr><td>Inventory Balance</td><td>✓</td><td>✓</td><td>✗</td><td>Semi-additive</td></tr>
+<tr><td>Profit Margin</td><td>✗</td><td>✗</td><td>✗</td><td>Non-additive</td></tr>
+</tbody></table>
+<p>Dấu ✓ biểu thị khả năng cộng theo chiều tương ứng trong ví dụ minh họa.</p>
+<p><strong>Điểm cần nhớ:</strong> Numeric Measure không đồng nghĩa với Additive Measure. Không phải mọi giá trị số đều có thể sử dụng <code>SUM()</code>.</p>
+<hr>
+<h2>6. Grain, Dimensions &amp; Hierarchies</h2>
+<p>Các concept này được đề cập tại slide 53 và 65–66.</p>
+<h3>6.1. Grain</h3>
+<p>Grain xác định mức độ chi tiết của một bản ghi trong Fact Table.</p>
+<p>Ví dụ các mức grain cho dữ liệu bán hàng:</p>
+<table><thead><tr><th scope="col">Grain</th><th scope="col">Một bản ghi đại diện cho</th></tr></thead><tbody>
+<tr><td>Transaction-level</td><td>Một giao dịch bán hàng</td></tr>
+<tr><td>Daily-level</td><td>Doanh thu của một sản phẩm tại một cửa hàng trong một ngày</td></tr>
+<tr><td>Monthly-level</td><td>Doanh thu của một sản phẩm tại một cửa hàng trong một tháng</td></tr>
+<tr><td>Yearly-level</td><td>Doanh thu của một sản phẩm tại một cửa hàng trong một năm</td></tr>
+</tbody></table>
+<ol class="lesson-flow" aria-label="6.1.">
+<li><div class="lesson-flow-step"><strong>Transaction-level</strong><p>Mức chi tiết cao nhất trong ví dụ</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Daily-level</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Monthly-level</strong><p>Mức tổng hợp cao hơn</p></div>
+</li>
+</ol>
+<p>Grain ảnh hưởng trực tiếp đến khả năng trả lời truy vấn, số lượng bản ghi và dung lượng lưu trữ của Fact Table.</p>
+<h3>6.2. Dimension Hierarchy</h3>
+<p>Hierarchy là cấu trúc phân cấp giữa các Level bên trong một Dimension.</p>
+<p>Ví dụ Time Dimension:</p>
+<div class="lesson-architecture" role="group" aria-label="Time Dimension: từ chi tiết đến tổng hợp">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Day</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Month</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Quarter</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Year</strong></div></section>
+</div>
+
+<p>Hierarchy giúp tổng hợp dữ liệu từ cấp thấp lên cấp cao hoặc phân tích từ cấp cao xuống cấp chi tiết.</p>
+<hr>
+<h2>7. Multiple Fact Tables</h2>
+<p><em>Slide 57–59</em></p>
+<h3>7.1. Định nghĩa</h3>
+<p>Một Data Warehouse có thể chứa nhiều Fact Tables, mỗi bảng biểu diễn một hoạt động nghiệp vụ khác nhau.</p>
+<p>Slide 58–59 đưa ra ví dụ gồm hai Fact Tables:</p>
+<table><thead><tr><th scope="col">Fact Table</th><th scope="col">Hoạt động nghiệp vụ</th></tr></thead><tbody>
+<tr><td>Sales</td><td>Bán sản phẩm cho khách hàng tại cửa hàng vào một ngày</td></tr>
+<tr><td>Receipts</td><td>Nhận sản phẩm từ nhà cung cấp tại kho vào một ngày</td></tr>
+</tbody></table>
+<h3>7.2. Kiến trúc Multiple Fact Tables</h3>
+<p>Multiple Fact Tables – Slide 59. Hai Fact Tables sử dụng chung Date Dimension.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Sales Fact</strong></div><p>Store · Sales-Product · Customer · Date</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Receipts Fact</strong></div><p>Warehouse · Purchases-Product · Vendor · Date</p></section></div><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Conformed Date Dimension</strong></div><p>Được cả hai Fact Tables sử dụng</p></section>
+
+<p>Cần chú ý trong ví dụ của giáo trình:</p>
+<ul>
+<li>Sales có Store, Sales-Product, Customer và Date Dimensions.</li>
+<li>Receipts có Warehouse, Purchases-Product, Vendor và Date Dimensions.</li>
+<li>Date Dimension được sử dụng chung.</li>
+<li>Sales-Product và Purchases-Product được thiết kế thành hai Dimension riêng.</li>
+</ul>
+<p>Kiến trúc có nhiều Fact Tables dùng chung một số Dimension cũng thường được gọi là <strong>Fact Constellation Schema</strong> hoặc Galaxy Schema.</p>
+<h3>7.3. Tại sao cần nhiều Fact Tables?</h3>
+<p>Các hoạt động nghiệp vụ khác nhau có thể có Grain, Dimension và Measure khác nhau.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Sales</th><th scope="col">Receipts</th></tr></thead><tbody>
+<tr><td>Business Process</td><td>Bán hàng</td><td>Nhập hàng</td></tr>
+<tr><td>Địa điểm</td><td>Store</td><td>Warehouse</td></tr>
+<tr><td>Đối tượng</td><td>Customer</td><td>Vendor</td></tr>
+<tr><td>Measures minh họa</td><td>Quantity Sold, Revenue</td><td>Quantity Received, Cost</td></tr>
+</tbody></table>
+<p>Việc tách chúng thành các Fact Tables riêng giúp tránh trộn lẫn những sự kiện có bản chất khác nhau.</p>
+<hr>
+<h2>8. Factless Fact Tables</h2>
+<p><em>Slide 60–62</em></p>
+<h3>8.1. Định nghĩa</h3>
+<p><strong>Factless Fact Table</strong> là Fact Table không chứa các giá trị đo lường định lượng (numeric measures), nhưng vẫn chứa các Foreign Keys tham chiếu đến Dimension Tables.</p>
+<p>Mục đích chính là biểu diễn sự tồn tại của một sự kiện hoặc một tổ hợp sự kiện có thể xảy ra.</p>
+<p>Giáo trình phân chia Factless Fact Tables thành hai trường hợp:</p>
+<table><thead><tr><th scope="col">Loại</th><th scope="col">Mục đích</th></tr></thead><tbody>
+<tr><td>Event Tracking</td><td>Ghi nhận sự kiện đã xảy ra</td></tr>
+<tr><td>Coverage</td><td>Ghi nhận tập hợp sự kiện có thể xảy ra hoặc nằm trong phạm vi áp dụng</td></tr>
+</tbody></table>
+<h3>8.2. Event Tracking – Attendance Fact Table</h3>
+<p><em>Slide 61</em></p>
+<p>Ví dụ: Hệ thống theo dõi việc tham dự lớp học của sinh viên.</p>
+<p>Attendance Factless Fact Table – Slide 61.</p>
+<p>Dữ liệu minh họa:</p>
+<table><thead><tr><th scope="col">Time_Key</th><th scope="col">Student_Key</th><th scope="col">Course_Key</th><th scope="col">Teacher_Key</th><th scope="col">Facility_Key</th></tr></thead><tbody>
+<tr><td>T01</td><td>S01</td><td>C01</td><td>TC01</td><td>F01</td></tr>
+<tr><td>T01</td><td>S02</td><td>C01</td><td>TC01</td><td>F01</td></tr>
+<tr><td>T01</td><td>S03</td><td>C01</td><td>TC01</td><td>F01</td></tr>
+<tr><td>T02</td><td>S01</td><td>C02</td><td>TC02</td><td>F02</td></tr>
+</tbody></table>
+<p>Không có Measure như <code>Attendance_Count</code>, bởi sự tồn tại của một dòng đã thể hiện một sự kiện tham dự.</p>
+<p>Ta vẫn có thể trả lời câu hỏi: Có bao nhiêu lượt tham dự từng môn học?</p>
+<pre><code class="language-sql">SELECT Course_Key, COUNT(*) AS Attendance_Count
+FROM Attendance_Fact
+GROUP BY Course_Key;</code></pre>
+<table><thead><tr><th scope="col">Course_Key</th><th scope="col">Attendance_Count</th></tr></thead><tbody>
+<tr><td>C01</td><td>3</td></tr>
+<tr><td>C02</td><td>1</td></tr>
+</tbody></table>
+<p><strong>Factless không có nghĩa là không thể phân tích định lượng.</strong> Ta có thể đếm các sự kiện thông qua <code>COUNT()</code>.</p>
+<h3>8.3. Coverage – Promotion Fact Table</h3>
+<p><em>Slide 62</em></p>
+<p>Ví dụ: Theo dõi những sản phẩm được áp dụng chương trình khuyến mãi tại từng cửa hàng vào từng thời điểm.</p>
+<p>Promotion Coverage Factless Fact Table – Slide 62.</p>
+<p>Ứng dụng quan trọng của Coverage Fact Table là giúp phân tích những sự kiện không xảy ra.</p>
+<p>Ví dụ minh họa:</p>
+<table><thead><tr><th scope="col">Product</th><th scope="col">Có khuyến mãi</th><th scope="col">Số lượng bán</th></tr></thead><tbody>
+<tr><td>Laptop</td><td>Có</td><td>10</td></tr>
+<tr><td>Mouse</td><td>Có</td><td>0</td></tr>
+<tr><td>Monitor</td><td>Có</td><td>5</td></tr>
+<tr><td>Keyboard</td><td>Không</td><td>8</td></tr>
+</tbody></table>
+<p>Nếu chỉ sử dụng Sales Fact Table, Mouse có thể không xuất hiện vì không phát sinh giao dịch.</p>
+<p>Khi kết hợp với Promotion Coverage Fact Table, ta có thể xác định Mouse đã được khuyến mãi nhưng không bán được sản phẩm nào.</p>
+<h3>8.4. So sánh hai loại Factless Fact Table</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Event Tracking</th><th scope="col">Coverage</th></tr></thead><tbody>
+<tr><td>Biểu diễn</td><td>Sự kiện thực tế</td><td>Sự kiện có thể xảy ra hoặc được áp dụng</td></tr>
+<tr><td>Ví dụ</td><td>Sinh viên tham dự lớp</td><td>Sản phẩm được khuyến mãi</td></tr>
+<tr><td>Câu hỏi</td><td>Điều gì đã xảy ra?</td><td>Điều gì có thể xảy ra nhưng không xảy ra?</td></tr>
+<tr><td>Numeric Measure</td><td>Không</td><td>Không</td></tr>
+</tbody></table>
+<hr>
+<h2>9. Snowflake Schema</h2>
+<p><em>Slide 63–64</em></p>
+<h3>9.1. Định nghĩa</h3>
+<p><strong>Snowflake Schema</strong> là phiên bản mở rộng của Star Schema, trong đó các Dimension Tables được chuẩn hóa (normalized) thành nhiều bảng có liên quan với nhau.</p>
+<p>Star Schema</p>
+<p>Dimension không tách thành nhiều bảng.</p>
+<p>Snowflake Schema</p>
+<p>Dimension được chuẩn hóa thành các bảng con.</p>
+<h3>9.2. Ví dụ Snowflake Schema (Slide 64)</h3>
+<p>Tái hiện rút gọn Snowflake Schema tại slide 64.</p>
+<div class="lesson-panel-grid"><div class="lesson-architecture" role="group" aria-label="Snowflake: Item">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Sales</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Item</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Supplier</strong></div></section>
+</div><div class="lesson-architecture" role="group" aria-label="Snowflake: Location">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Sales</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Location</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>City</strong></div></section>
+</div></div>
+
+<p>Hai nhánh chuẩn hóa cần chú ý:</p>
+<div class="chapter-math">\[
+Sales \rightarrow Item \rightarrow Supplier
+\]</div>
+<div class="chapter-math">\[
+Sales \rightarrow Location \rightarrow City
+\]</div>
+<p>Thay vì lưu toàn bộ thông tin Supplier trong Item, hệ thống tách Supplier thành một bảng riêng. Tương tự, City được tách khỏi Location.</p>
+<h3>9.3. Ưu điểm và hạn chế</h3>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Hạn chế</th></tr></thead><tbody>
+<tr><td>Tiết kiệm một phần dung lượng</td><td>Cấu trúc ít trực quan hơn</td></tr>
+<tr><td>Giảm dư thừa thuộc tính</td><td>Khó khám phá nội dung dữ liệu hơn</td></tr>
+<tr><td>Dễ cập nhật và bảo trì cấu trúc chuẩn hóa</td><td>Cần nhiều JOIN</td></tr>
+<tr><td>Duy trì thông tin dùng chung dễ hơn</td><td>Có thể giảm hiệu năng truy vấn</td></tr>
+</tbody></table>
+<h3>9.4. So sánh Star Schema và Snowflake Schema</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Star Schema</th><th scope="col">Snowflake Schema</th></tr></thead><tbody>
+<tr><td>Fact Table</td><td>Trung tâm</td><td>Trung tâm</td></tr>
+<tr><td>Dimensions</td><td>Denormalized</td><td>Normalized</td></tr>
+<tr><td>Số lượng bảng</td><td>Ít hơn</td><td>Nhiều hơn</td></tr>
+<tr><td>Số phép JOIN</td><td>Ít hơn</td><td>Nhiều hơn</td></tr>
+<tr><td>Data Redundancy</td><td>Cao hơn</td><td>Thấp hơn</td></tr>
+<tr><td>Storage</td><td>Có thể lớn hơn</td><td>Tiết kiệm hơn</td></tr>
+<tr><td>Query Complexity</td><td>Thấp hơn</td><td>Cao hơn</td></tr>
+<tr><td>Maintenance</td><td>Có thể khó duy trì thuộc tính lặp</td><td>Dễ bảo trì cấu trúc chuẩn hóa hơn</td></tr>
+<tr><td>Query Performance</td><td>Thường tốt hơn</td><td>Có thể giảm do JOIN bổ sung</td></tr>
+</tbody></table>
+<p>Ví dụ minh họa truy vấn doanh thu theo nhà cung cấp:</p>
+<p><strong>Star Schema:</strong></p>
+<pre><code class="language-sql">SELECT i.supplier_name, SUM(s.dollars_sold)
+FROM Sales s
+JOIN Item i ON s.item_key = i.item_key
+GROUP BY i.supplier_name;</code></pre>
+<p><strong>Snowflake Schema:</strong></p>
+<pre><code class="language-sql">SELECT sp.supplier_name, SUM(s.dollars_sold)
+FROM Sales s
+JOIN Item i ON s.item_key = i.item_key
+JOIN Supplier sp ON i.supplier_key = sp.supplier_key
+GROUP BY sp.supplier_name;</code></pre>
+<p>Snowflake Schema cần thêm một phép JOIN do Supplier được tách thành bảng riêng.</p>
+<hr>
+<h2>10. Conceptual Modeling – Dimensions</h2>
+<p><em>Slide 65</em></p>
+<p>Conceptual Multidimensional Modeling mô tả cấu trúc các Dimension, Level, Hierarchy và thuộc tính trước khi chuyển sang thiết kế bảng vật lý.</p>
+<h3>10.1. Dimension Hierarchies trong giáo trình</h3>
+<p><strong>Time Dimension</strong></p>
+<hr>
+<p><strong>Product Dimension</strong></p>
+<hr>
+<p><strong>Store &amp; Warehouse Dimensions</strong></p>
+<hr>
+<p><strong>Promotion Dimension</strong></p>
+<p>Các hierarchy được đơn giản hóa từ hình minh họa tại slide 65.</p>
+<p>Một Dimension có thể chứa nhiều Hierarchies.</p>
+<p>Ví dụ Product Dimension cho phép phân tích theo:</p>
+<div class="chapter-math">\[
+Product\rightarrow Category\rightarrow Department
+\]</div>
+<p>Hoặc:</p>
+<div class="chapter-math">\[
+Product\rightarrow ProductLine\rightarrow Brand
+\]</div>
+<p>Điều này giúp người dùng phân tích cùng một dữ liệu theo nhiều góc nhìn khác nhau.</p>
+<h3>10.2. Phân biệt Dimension, Hierarchy, Level và Attribute</h3>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Dimension</td><td>Time</td></tr>
+<tr><td>Hierarchy</td><td>Day → Month → Quarter → Year</td></tr>
+<tr><td>Level</td><td>Month</td></tr>
+<tr><td>Attribute</td><td>Month Name, Month Number</td></tr>
+<tr><td>Member</td><td>January 2026</td></tr>
+</tbody></table>
+<p>Đây là kiến thức nền tảng để hiểu các phép toán OLAP ở Part 7.</p>
+<hr>
+<h2>11. Conceptual Modeling – Facts</h2>
+<p><em>Slide 66</em></p>
+<p>Ở mức Conceptual Modeling, một Fact được biểu diễn cùng với các Dimension tham gia và các Measure cần phân tích.</p>
+<p>Slide 66 minh họa hai Fact: Sales và Inventory.</p>
+<p><strong>Sales Fact</strong></p>
+<hr>
+<p><strong>Inventory Fact</strong></p>
+<p>Hai Fact được tái hiện từ slide 66.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Sales</strong></div><p>Product · Day · Store · Promotion</p><p>Unit Sales · Euro Sales · Euro Cost</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Inventory</strong></div><p>Product · Month · Warehouse</p><p>Quantity on Hand · Quantity Shipped · Value at Cost</p></section></div>
+
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Sales</th><th scope="col">Inventory</th></tr></thead><tbody>
+<tr><td>Product</td><td>Có</td><td>Có</td></tr>
+<tr><td>Time Level</td><td>Day</td><td>Month</td></tr>
+<tr><td>Location</td><td>Store</td><td>Warehouse</td></tr>
+<tr><td>Promotion</td><td>Có</td><td>Không</td></tr>
+<tr><td>Measures</td><td>Unit Sales, Euro Sales, Euro Cost</td><td>Quantity on Hand, Quantity Shipped, Value at Cost</td></tr>
+</tbody></table>
+<p>Điểm quan trọng: Hai Fact có thể có mức độ chi tiết thời gian khác nhau. Sales được phân tích theo ngày, còn Inventory theo tháng trong mô hình này.</p>
+<hr>
+<h2>12. Conceptual Modeling – ER Scheme to Fact Scheme</h2>
+<p><em>Slide 67–68</em></p>
+<p>Đây là phần quan trọng đối với bài tập chuyển đổi từ Operational Database sang Data Warehouse.</p>
+<h3>12.1. ER Scheme ban đầu</h3>
+<p>Slide 67 đưa ra ER Scheme của hệ thống bệnh viện gồm các Entity:</p>
+<table><thead><tr><th scope="col">Entity</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>PATIENT</td><td>Bệnh nhân</td></tr>
+<tr><td>TOWN</td><td>Nơi cư trú</td></tr>
+<tr><td>ADMISSION</td><td>Lượt nhập viện</td></tr>
+<tr><td>DIAGNOSIS</td><td>Chẩn đoán</td></tr>
+<tr><td>PHYSICIAN</td><td>Bác sĩ</td></tr>
+<tr><td>SURGERY</td><td>Phẫu thuật</td></tr>
+<tr><td>HOSPITAL</td><td>Bệnh viện</td></tr>
+<tr><td>DIVISION</td><td>Khoa hoặc đơn vị</td></tr>
+<tr><td>WARD</td><td>Khu điều trị</td></tr>
+<tr><td>OPERATING-THEATRE</td><td>Phòng phẫu thuật</td></tr>
+<tr><td>D.R.G.</td><td>Nhóm liên quan đến chẩn đoán</td></tr>
+</tbody></table>
+<p>Trong ER Scheme này, các Entity và Relationship mô tả cấu trúc phục vụ việc quản lý hoạt động bệnh viện.</p>
+<h3>12.2. Fact Scheme</h3>
+<p>Slide 68 chuyển trọng tâm sang việc phân tích ADMISSION.</p>
+<p>Sơ đồ giản lược Admission Fact Scheme từ slide 68. Một số thuộc tính phụ được lược bỏ để dễ đọc.</p>
+<div class="lesson-star" role="group" aria-label="Admission Fact Scheme">
+<section class="lesson-panel lesson-star-fact"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>ADMISSION</strong></div><p>Number of Admissions</p><p>Value</p><p>Number of Days</p><p>Score</p></section>
+<section class="lesson-panel lesson-star-north"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Time</strong></div><p>Month → Quarter → Semester → Year</p></section>
+<section class="lesson-panel lesson-star-west"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Ward</strong></div><p>Ward → Division → Hospital</p></section>
+<section class="lesson-panel lesson-star-east"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Clinical Dimensions</strong></div><p>Diagnosis · Doctor · Surgery Type</p></section>
+<section class="lesson-panel lesson-star-south"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Patient Dimensions</strong></div><p>Gender · Age · Residence</p></section>
+</div><p class="lesson-visual-note">Dimension → Fact: quan hệ 1:N, liên kết khóa PK → FK.</p>
+
+<p>Fact trung tâm là ADMISSION, chứa các Measure:</p>
+<table><thead><tr><th scope="col">Measure</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Number of Admissions</td><td>Số lượt nhập viện</td></tr>
+<tr><td>Value</td><td>Giá trị liên quan đến lượt nhập viện</td></tr>
+<tr><td>Number of Days</td><td>Số ngày</td></tr>
+<tr><td>Score</td><td>Điểm số theo định nghĩa nghiệp vụ</td></tr>
+</tbody></table>
+<p>Các chiều phân tích bao gồm thời gian, khu điều trị, bệnh viện, chẩn đoán, bác sĩ, loại phẫu thuật, giới tính, độ tuổi và nơi cư trú.</p>
+<p>Giáo trình cũng thể hiện một số phân cấp chi tiết như:</p>
+<div class="chapter-math">\[
+Ward\rightarrow Division\rightarrow Hospital
+\]</div>
+<div class="chapter-math">\[
+Month\rightarrow Quarter\rightarrow Semester\rightarrow Year
+\]</div>
+<p>Và các nhóm tuổi <code>age5</code>, <code>age10</code>.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Phần cuối tin nhắn nguồn bị cắt; bảng so sánh ER Scheme và Fact Scheme cùng nội dung sau đó chưa khôi phục được.</p>
+</div>

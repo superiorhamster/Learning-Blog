@@ -1,0 +1,36 @@
+<h1>Tổng quan Chương 11 – Multimodal, Multitask &amp; Taxonomy Fusion</h1>
+<p class="lead">Phân biệt chuẩn xác các khái niệm dễ nhầm (Multimodal, Multitask, Multi-head, Multi-objective), quy ước Shape tensor theo từng phương thức dữ liệu và bản đồ 7 cấp độ hợp nhất thông tin (Fusion Taxonomy) kèm tiêu chí lựa chọn kiến trúc theo bài toán.</p>
+<p><em>Nguồn: <code>11-mm/mm.VNE.pdf</code> (Slide 1–26 / 94, đối chiếu thuật ngữ <code>mm.ENE.pdf</code>).</em></p>
+
+<h2>1. Phân biệt 5 khái niệm hay bị nhầm lẫn (Slide 10–14)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Khái niệm</th><th scope="col">Trọng tâm kỹ thuật</th><th scope="col">Ví dụ minh họa</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Multimodal</strong></td><td>Nhiều <em>loại đầu vào (modalities)</em> khác nhau</td><td>Image + Text (VQA), RGB + Depth, CT + Bệnh án, Audio + Video.</td></tr>
+    <tr><td><strong>Multitask</strong></td><td>Một mô hình học giải nhiều <em>bài toán ngữ nghĩa</em> khác nhau</td><td>Phân loại + Hồi quy độ sâu + Phân đoạn trên cùng shared trunk.</td></tr>
+    <tr><td><strong>Multi-head</strong></td><td>Mô tả <em>cấu trúc mạng</em> có nhiều nhánh đầu ra kỹ thuật</td><td>YOLO tách cls head + reg head vẫn là một bài toán Detection chính.</td></tr>
+    <tr><td><strong>Multi-objective</strong></td><td>Tối ưu đồng thời nhiều hàm mất mát</td><td>\(\mathcal{L} = \mathcal{L}_{\text{CE}} + \lambda\mathcal{L}_{\text{Dice}} + \gamma\mathcal{L}_{\text{contrastive}}\).</td></tr>
+    <tr><td><strong>Foundation Model</strong></td><td>Mô hình nền đa dụng pretrained quy mô lớn</td><td>CLIP, BLIP-2, SAM, LLaVA.</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li><strong>Góc nhìn Tensor tổng quát theo Modality:</strong> Ảnh \(X_{\text{img}} \in \mathbb{R}^{B\times N\times D}\), Văn bản \(X_{\text{txt}} \in \mathbb{R}^{B\times T\times D}\), Âm thanh \(X_{\text{aud}} \in \mathbb{R}^{B\times T_a\times D}\), Video \(X_{\text{vid}} \in \mathbb{R}^{B\times F\times N\times D}\). Sai shape phổ biến nhất là nhầm trục batch \(B\) với trục token/frame!</li>
+</ul>
+
+<h2>2. Taxonomy 7 cấp độ Fusion &amp; Chọn mô hình theo tác vụ (Slide 16–26)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Kiểu Fusion</th><th scope="col">Mức ghép / Cơ chế</th><th scope="col">Đại diện</th><th scope="col">Độ trễ &amp; Ứng dụng tốt nhất</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>1. Early Fusion</strong></td><td>Concat kênh đầu vào (RGB+D → 4 ch) hoặc feature map nông</td><td>RGB-D CNN</td><td>Đơn giản, tương tác sớm nhưng nhạy nhiễu/chênh lệch scale.</td></tr>
+    <tr><td><strong>2. Late Fusion</strong></td><td>Mỗi nhánh xuất score riêng rồi trộn \(\alpha s_{\text{img}} + (1-\alpha)s_{\text{txt}}\)</td><td>Ensemble đa nguồn</td><td>Bền bỉ khi thiếu 1 modality, dễ vận hành production.</td></tr>
+    <tr><td><strong>3. Embedding Matching</strong></td><td>Hai encoder độc lập chiếu về vector chung \(D\), đo cosine/dot</td><td>CLIP, SigLIP, CLAP, ImageBind</td><td><strong>Độ trễ thấp</strong> — chuẩn cho <strong>Retrieval quy mô lớn &amp; Zero-shot</strong>.</td></tr>
+    <tr><td><strong>4. Token Cross-Attention</strong></td><td>Tokens modality A truy vấn tokens modality B</td><td>Grounding DINO</td><td><strong>Grounding vùng ảnh / VQA chi tiết</strong> (chi phí cao hơn CLIP).</td></tr>
+    <tr><td><strong>5. Query Fusion</strong></td><td>Learned query tokens nén ảnh qua Cross-Attn + Self-Attn</td><td>Q-Former (BLIP-2)</td><td>Nén visual tokens hiệu quả làm cầu nối cho Caption / VQA.</td></tr>
+    <tr><td><strong>6. Visual Tokens + LLM</strong></td><td>Projector chuyển patch ảnh thành token nối trước Text trong LLM</td><td>LLaVA, Flamingo, Qwen-VL</td><td><strong>Multimodal Chat &amp; Instruction Following</strong>.</td></tr>
+    <tr><td><strong>7. Promptable Pipeline</strong></td><td>Text Prompt → Open-vocab Detector → Box → Segmenter</td><td>Grounded-SAM</td><td><strong>Text-to-Mask (Open-vocabulary Segmentation)</strong> dạng module.</td></tr>
+  </tbody>
+</table>

@@ -1,0 +1,345 @@
+<h1>Part 6 – Slowly Changing Dimensions (SCD)</h1>
+<p class="lead">Quản lý thay đổi của Dimension theo thời gian: nguyên lý, dữ liệu lịch sử và các SCD Types.</p>
+<style>
+.chapter-two figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-two .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-two .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-two">
+<p><em>Chapter 2 – Slide 100–113 | Data Engineering – CO5173</em></p>
+<p>Phần này giải quyết một vấn đề rất quan trọng trong thiết kế Data Warehouse: <strong>Khi thuộc tính của Dimension thay đổi theo thời gian, làm thế nào để cập nhật dữ liệu mà vẫn đảm bảo khả năng phân tích lịch sử?</strong></p>
+<p>Đây là kiến thức liên quan trực tiếp đến đặc tính Time-variant của Data Warehouse, Dimensional Modeling và quá trình ETL.</p>
+<h2>1. Tổng quan nội dung cần học</h2>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody>
+<tr><td>SCD Definition &amp; Business Rules</td><td>100–101</td><td>Cao</td></tr>
+<tr><td>SCD Manager &amp; Change Detection</td><td>102</td><td>Cao</td></tr>
+<tr><td>Overview of SCD Types</td><td>103</td><td>Rất cao</td></tr>
+<tr><td>Type 0 – Retain Original</td><td>103</td><td>Cao</td></tr>
+<tr><td>Type 1 – Overwrite</td><td>104</td><td>Rất cao</td></tr>
+<tr><td>Type 2 – Add New Row</td><td>105–106</td><td>Rất cao</td></tr>
+<tr><td>Type 3 – Add New Attribute</td><td>107</td><td>Rất cao</td></tr>
+<tr><td>Type 4 – Add Mini-dimension</td><td>108</td><td>Cao</td></tr>
+<tr><td>Type 5 – Mini-dimension &amp; Type 1 Outrigger</td><td>109</td><td>Cao</td></tr>
+<tr><td>Type 6 – Type 1 Attributes in Type 2 Dimension</td><td>110</td><td>Rất cao</td></tr>
+<tr><td>Type 7 – Dual Type 1 &amp; Type 2 Dimension</td><td>111–112</td><td>Rất cao</td></tr>
+<tr><td>Summary of SCD Techniques</td><td>113</td><td>Rất cao</td></tr>
+</tbody></table>
+<hr>
+<h2>2. Slowly Changing Dimensions là gì?</h2>
+<p><em>Slide 100–101</em></p>
+<h3>2.1. Định nghĩa</h3>
+<p><strong>Slowly Changing Dimensions (SCD)</strong> là tập hợp các kỹ thuật xử lý sự thay đổi của các thuộc tính trong Dimension Tables theo thời gian.</p>
+<p>Ví dụ những thuộc tính có thể thay đổi:</p>
+<table><thead><tr><th scope="col">Dimension</th><th scope="col">Thuộc tính thay đổi</th></tr></thead><tbody>
+<tr><td>Customer</td><td>Address, City, Customer Segment</td></tr>
+<tr><td>Product</td><td>Category, Department, Brand</td></tr>
+<tr><td>Employee</td><td>Department, Position</td></tr>
+<tr><td>Store</td><td>Manager, Region</td></tr>
+<tr><td>Supplier</td><td>Address, Credit Rating</td></tr>
+</tbody></table>
+<p>Các thuộc tính này không nhất thiết thay đổi thường xuyên như dữ liệu giao dịch, nhưng sự thay đổi của chúng có thể ảnh hưởng đến kết quả phân tích.</p>
+<h3>2.2. Vấn đề đặt ra</h3>
+<p>Giả sử một sản phẩm được chuyển từ danh mục Education sang Strategy.</p>
+<section class="lesson-widget" data-lesson-widget="scd" ><h3>Thử SCD Type 0–3 với IntelliKidz</h3><p>Sản phẩm chuyển từ Education sang Strategy, theo ví dụ trong bài.</p><div data-widget-body><p>Cần bật JavaScript để dùng mô phỏng này. Phần lý thuyết và dữ liệu gốc vẫn có trong bài.</p></div></section>
+
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Trước khi thay đổi</strong></div><p>IntelliKidz</p><p>Education</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Sau khi thay đổi</strong></div><p>IntelliKidz</p><p>Strategy</p></section></div>
+<hr>
+<p>Vấn đề cần giải quyết</p>
+<p>Khi phân tích doanh thu của IntelliKidz trước thời điểm thay đổi, doanh thu đó nên được tính vào Education hay Strategy?</p>
+<p>Có hai góc nhìn phân tích khác nhau:</p>
+<table><thead><tr><th scope="col">Perspective</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Historical Perspective – As-was</td><td>Phân tích theo thuộc tính tại thời điểm giao dịch xảy ra</td></tr>
+<tr><td>Current Perspective – As-is</td><td>Phân tích theo thuộc tính hiện tại</td></tr>
+</tbody></table>
+<p>SCD cho phép lựa chọn cách lưu trữ và xử lý dữ liệu để đáp ứng những yêu cầu này.</p>
+<h3>2.3. Business Rules</h3>
+<p>Slide 100 nhấn mạnh rằng phải xác định quy tắc SCD cho <strong>từng thuộc tính trong Dimension Table</strong>, thay vì áp dụng một cách máy móc một loại SCD cho toàn bộ bảng.</p>
+<p>Cần có sự phối hợp giữa Business Data Stewards, Source System Experts và Data Engineers.</p>
+<p>Đặc biệt, phải phân biệt hai trường hợp:</p>
+<table><thead><tr><th scope="col">Trường hợp</th><th scope="col">Ví dụ</th><th scope="col">Cách xử lý có thể phù hợp</th></tr></thead><tbody>
+<tr><td>Data Correction</td><td>Ngày giới thiệu sản phẩm bị nhập sai</td><td>Ghi đè giá trị sai</td></tr>
+<tr><td>Actual Business Change</td><td>Sản phẩm thực sự chuyển sang danh mục khác</td><td>Lưu lịch sử thay đổi</td></tr>
+</tbody></table>
+<p>Việc lựa chọn kỹ thuật SCD phụ thuộc vào ý nghĩa nghiệp vụ của sự thay đổi.</p>
+<hr>
+<h2>3. SCD Manager trong ETL</h2>
+<p><em>Slide 101–102</em></p>
+<p>SCD Manager là thành phần trong ETL Architecture chịu trách nhiệm phát hiện và xử lý sự thay đổi của Dimension Data.</p>
+<h3>3.1. Quy trình xử lý</h3>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="3.1. Quy trình xử lý" viewBox="0 0 360 400" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="110" y="4" width="140" height="33" rx="5" fill="var(--accent)" fill-opacity=".16" stroke="var(--accent)" /><text x="180" y="25" text-anchor="middle" font-size="12" fill="currentColor">Source Extract</text><path d="M180 37 V53" stroke="var(--accent)" fill="none" /><rect x="110" y="53" width="140" height="33" rx="5" fill="var(--accent)" fill-opacity=".12" stroke="var(--accent)" /><text x="180" y="74" font-size="12" fill="currentColor" text-anchor="middle">CRC Compare</text><path d="M180 86 V103" stroke="var(--accent)" /><polygon points="180,103 239,141 180,179 121,141" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".12" /><text x="180" y="138" font-size="10" text-anchor="middle" fill="currentColor">Record</text><text x="180" y="151" font-size="10" text-anchor="middle" fill="currentColor">changed?</text><path d="M121 141 H52 V190 M239 141 H304 V190 M180 179 V190" stroke="var(--accent)" fill="none" /><text x="49" y="132" text-anchor="middle" font-size="10" fill="currentColor">New record</text><text x="305" y="132" text-anchor="middle" font-size="10" fill="currentColor">CRC matches</text><text x="187" y="187" font-size="9" fill="currentColor">Yes</text><rect x="3" y="190" width="98" height="60" rx="5" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".13" /><text x="52" y="208" text-anchor="middle" font-size="10" fill="currentColor">Assign new</text><text x="52" y="222" text-anchor="middle" font-size="10" fill="currentColor">surrogate key</text><text x="52" y="236" text-anchor="middle" font-size="10" fill="currentColor">&amp; insert row</text><rect x="113" y="190" width="134" height="39" rx="5" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".13" /><text x="180" y="206" text-anchor="middle" font-size="10" fill="currentColor">Find specific</text><text x="180" y="219" text-anchor="middle" font-size="10" fill="currentColor">changed fields</text><rect x="259" y="190" width="98" height="39" rx="5" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".13" /><text x="308" y="214" text-anchor="middle" font-size="12" fill="currentColor">Ignore</text><path d="M180 229 V249 H112 V273 M180 249 H252 V273" stroke="var(--accent)" fill="none" /><text x="112" y="263" font-size="10" text-anchor="middle" fill="currentColor">Type 1 or 3</text><text x="252" y="263" font-size="10" text-anchor="middle" fill="currentColor">Type 2</text><rect x="49" y="273" width="126" height="53" rx="5" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".12" /><text x="112" y="295" font-size="11" text-anchor="middle" fill="currentColor">Update dimension</text><text x="112" y="309" font-size="11" text-anchor="middle" fill="currentColor">attributes</text><rect x="188" y="273" width="128" height="53" rx="5" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".12" /><text x="252" y="289" font-size="10.5" text-anchor="middle" fill="currentColor">Insert new row</text><text x="252" y="303" font-size="10.5" text-anchor="middle" fill="currentColor">with new key</text><text x="252" y="317" font-size="10.5" text-anchor="middle" fill="currentColor">&amp; expire old row</text><path d="M52 250 H22 V351 H69 M112 326 V351 H180 V359 M252 326 V351 H180" stroke="var(--accent)" fill="none" /><rect x="69" y="359" width="222" height="36" rx="5" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".2" /><text x="180" y="374" font-size="11" text-anchor="middle" fill="currentColor">Master Dimension Cross Reference</text><text x="180" y="387" font-size="10" text-anchor="middle" fill="currentColor">&amp; Most Recent Surrogate Key Map</text></svg><figcaption>3.1. Quy trình xử lý</figcaption></figure>
+<p>Sơ đồ giản lược quy trình quản lý SCD Surrogate Keys – Figure 19-4, slide 102.</p>
+<table><thead><tr><th scope="col">Trường hợp</th><th scope="col">Hành động</th></tr></thead><tbody>
+<tr><td>Bản ghi mới</td><td>Tạo Surrogate Key và thêm dòng</td></tr>
+<tr><td>Bản ghi không thay đổi</td><td>Bỏ qua</td></tr>
+<tr><td>Thuộc tính Type 1 hoặc 3 thay đổi</td><td>Cập nhật thuộc tính tương ứng</td></tr>
+<tr><td>Thuộc tính Type 2 thay đổi</td><td>Tạo dòng mới và cập nhật trạng thái dòng cũ</td></tr>
+</tbody></table>
+<h3>3.2. CRC – Change Detection</h3>
+<p>Slide 102 sử dụng CRC (<em>cyclic redundancy checksum</em>) để nhanh chóng phát hiện một bản ghi phức tạp có thay đổi hay không mà không phải so sánh từng trường dữ liệu ngay từ đầu.</p>
+<div role="group" aria-label="3.2. CRC – Change Detection"><div class="lesson-panel-grid"><section class="lesson-panel"><strong>Stored Record</strong><p>IntelliKidz</p><p>Education</p><p>CRC: A81F</p></section><section class="lesson-panel"><strong>Source Record</strong><p>IntelliKidz</p><p>Strategy</p><p>CRC: B92D</p></section></div><div class="lesson-connector" aria-hidden="true">↘ &nbsp; ↙</div><div class="lesson-flow-step"><strong>CRC Comparison</strong><p>A81F ≠ B92D</p>
+<p>Phát hiện bản ghi có thay đổi</p>
+<p><strong>Find Changed Attributes</strong> Department Name: Education → Strategy</p></div><figure class="lesson-source-diagram"><img src="./_figures/scd-surrogate-key-slide102.png" alt="SCD surrogate-key management với các nhánh new record, CRC match, CRC khác, type 1/3 và type 2" loading="lazy"/><figcaption>Đối chiếu hình gốc slide 102: CRC match → Ignore; CRC khác → xác định field thay đổi và rẽ nhánh theo SCD Type. Các CRC A81F/B92D ở ví dụ phía trên là số minh họa trong chat.</figcaption></figure></div>
+<p>Các giá trị CRC trên chỉ mang tính minh họa.</p>
+<p>CRC giúp phát hiện thay đổi nhanh hơn. Tuy nhiên, CRC không phải cơ chế đảm bảo tuyệt đối hai bản ghi giống nhau vì vẫn có khả năng xảy ra collision.</p>
+<h3>3.3. Các loại khóa cần phân biệt</h3>
+<table><thead><tr><th scope="col">Key</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Natural Key (NK)</td><td>Khóa nghiệp vụ từ hệ thống nguồn, ví dụ SKU</td></tr>
+<tr><td>Surrogate Key (SK)</td><td>Khóa do Data Warehouse tạo ra để định danh một dòng Dimension</td></tr>
+<tr><td>Durable Key (DK)</td><td>Khóa ổn định dùng để nhận diện cùng một đối tượng qua nhiều phiên bản lịch sử</td></tr>
+</tbody></table>
+<p>Các loại khóa này đặc biệt quan trọng đối với SCD Type 2 và Type 7.</p>
+<hr>
+<h2>4. SCD Type 0 – Retain Original</h2>
+<p><em>Slide 103</em></p>
+<h3>4.1. Nguyên lý</h3>
+<p>Giữ nguyên giá trị ban đầu của thuộc tính, kể cả khi giá trị trong hệ thống nguồn thay đổi.</p>
+<p><strong>Original Dimension:</strong></p>
+<table><thead><tr><th scope="col">Product Key</th><th scope="col">SKU</th><th scope="col">Department</th></tr></thead><tbody>
+<tr><td>12345</td><td>ABC922-Z</td><td>Education</td></tr>
+</tbody></table>
+<p><strong>Sau khi hệ thống nguồn thay đổi Department thành Strategy:</strong></p>
+<table><thead><tr><th scope="col">Product Key</th><th scope="col">SKU</th><th scope="col">Department</th></tr></thead><tbody>
+<tr><td>12345</td><td>ABC922-Z</td><td>Education</td></tr>
+</tbody></table>
+<p>Source: Strategy</p>
+<p>Retain Original Value</p>
+<p><strong>Warehouse: Education</strong></p>
+<h3>4.2. Khi nào sử dụng?</h3>
+<p>Phù hợp với các thuộc tính cần giữ nguyên giá trị ban đầu, ví dụ như Original Customer Segment, First Registration Date hoặc thông tin phân loại ban đầu.</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Type 0</th></tr></thead><tbody>
+<tr><td>Update</td><td>Không</td></tr>
+<tr><td>Insert New Row</td><td>Không</td></tr>
+<tr><td>Add New Column</td><td>Không</td></tr>
+<tr><td>Historical Analysis</td><td>Chỉ theo giá trị gốc</td></tr>
+<tr><td>Current Analysis</td><td>Không phản ánh thay đổi mới</td></tr>
+</tbody></table>
+<p><strong>Keyword: Retain Original.</strong></p>
+<hr>
+<h2>5. SCD Type 1 – Overwrite</h2>
+<p><em>Slide 104 – Figure 5-5</em></p>
+<h3>5.1. Nguyên lý</h3>
+<p>Ghi đè giá trị cũ bằng giá trị mới mà không lưu lịch sử thay đổi.</p>
+<p><strong>Trước khi cập nhật:</strong></p>
+<table><thead><tr><th scope="col">Product Key</th><th scope="col">SKU</th><th scope="col">Description</th><th scope="col">Department</th></tr></thead><tbody>
+<tr><td>12345</td><td>ABC922-Z</td><td>IntelliKidz</td><td>Education</td></tr>
+</tbody></table>
+<p><strong>Sau khi cập nhật:</strong></p>
+<table><thead><tr><th scope="col">Product Key</th><th scope="col">SKU</th><th scope="col">Description</th><th scope="col">Department</th></tr></thead><tbody>
+<tr><td>12345</td><td>ABC922-Z</td><td>IntelliKidz</td><td>Strategy</td></tr>
+</tbody></table>
+<h3>5.2. Ảnh hưởng đến Fact Table</h3>
+<p>Cả giao dịch cũ và giao dịch mới đều được phân tích theo Department hiện tại là Strategy.</p>
+<p>Các Fact Records không cần thay đổi Foreign Key, nhưng kết quả phân tích theo Department của những giao dịch lịch sử có thể thay đổi.</p>
+<h3>5.3. Ví dụ SQL</h3>
+<pre><code class="language-sql">UPDATE Dim_Product
+SET Department_Name = &#x27;Strategy&#x27;
+WHERE SKU = &#x27;ABC922-Z&#x27;;</code></pre>
+<h3>5.4. Ưu điểm và hạn chế</h3>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Hạn chế</th></tr></thead><tbody>
+<tr><td>Đơn giản, dễ triển khai</td><td>Mất giá trị lịch sử</td></tr>
+<tr><td>Không tăng số lượng dòng</td><td>Có thể thay đổi kết quả báo cáo lịch sử</td></tr>
+<tr><td>Phù hợp với sửa lỗi dữ liệu</td><td>Không phù hợp khi cần As-was Analysis</td></tr>
+</tbody></table>
+<p><strong>Keyword: Overwrite.</strong></p>
+<hr>
+<h2>6. SCD Type 2 – Add New Row</h2>
+<p><em>Slide 105–106 – Figure 5-6 và Figure 5-7</em></p>
+<p>Đây là một trong những kỹ thuật SCD quan trọng nhất trong Dimensional Modeling.</p>
+<h3>6.1. Nguyên lý</h3>
+<p>Khi một thuộc tính thay đổi:</p>
+<ol start="1">
+<li>Giữ lại dòng Dimension cũ.</li>
+<li>Cập nhật thời điểm hết hiệu lực của dòng cũ.</li>
+<li>Tạo dòng Dimension mới với Surrogate Key mới.</li>
+<li>Thiết lập thời điểm bắt đầu hiệu lực và trạng thái hiện tại.</li>
+</ol>
+<h3>6.2. Ví dụ trong giáo trình</h3>
+<p>Ban đầu, sản phẩm IntelliKidz thuộc Department Education.</p>
+<table><thead><tr><th scope="col">Product Key</th><th scope="col">SKU (NK)</th><th scope="col">Department</th><th scope="col">Effective Date</th><th scope="col">Expiration Date</th><th scope="col">Status</th></tr></thead><tbody>
+<tr><td>12345</td><td>ABC922-Z</td><td>Education</td><td>2012-01-01</td><td>9999-12-31</td><td>Current</td></tr>
+</tbody></table>
+<p>Ngày 01/02/2013, sản phẩm được chuyển sang Strategy.</p>
+<table><thead><tr><th scope="col">Product Key</th><th scope="col">SKU (NK)</th><th scope="col">Department</th><th scope="col">Effective Date</th><th scope="col">Expiration Date</th><th scope="col">Status</th></tr></thead><tbody>
+<tr><td>12345</td><td>ABC922-Z</td><td>Education</td><td>2012-01-01</td><td>2013-01-31</td><td>Expired</td></tr>
+<tr><td>25984</td><td>ABC922-Z</td><td>Strategy</td><td>2013-02-01</td><td>9999-12-31</td><td>Current</td></tr>
+</tbody></table>
+<p>Điểm cần chú ý là SKU vẫn giữ nguyên, nhưng Product Key thay đổi.</p>
+<h2>Dimension History</h2>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Dimension History" viewBox="0 0 340 152" width="100%" xmlns="http://www.w3.org/2000/svg"><text x="8" y="18" font-size="11" fill="currentColor">SKU: ABC922-Z</text><rect x="8" y="47" width="146" height="46" rx="4" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" /><rect x="154" y="47" width="178" height="46" rx="4" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" /><text x="81" y="64" font-size="12" text-anchor="middle" font-weight="bold" fill="currentColor">Education</text><text x="81" y="81" font-size="10" text-anchor="middle" fill="currentColor">SK: 12345</text><text x="243" y="64" font-size="12" text-anchor="middle" font-weight="bold" fill="currentColor">Strategy</text><text x="243" y="81" font-size="10" text-anchor="middle" fill="currentColor">SK: 25984</text><line x1="154" y1="31" x2="154" y2="110" stroke="var(--accent)" stroke-dasharray="4 3" /><text x="154" y="27" font-size="10" text-anchor="middle" fill="var(--accent)">Department changed</text><text x="8" y="110" font-size="9.5" fill="currentColor">2012-01-01</text><text x="154" y="110" font-size="9.5" fill="currentColor" text-anchor="middle">2013-02-01</text><text x="332" y="110" font-size="9.5" fill="currentColor" text-anchor="end">9999-12-31</text><text x="81" y="137" font-size="11" fill="currentColor" text-anchor="middle">Expired</text><text x="243" y="137" font-size="11" fill="var(--accent)" text-anchor="middle">Current</text></svg><figcaption>Dimension History</figcaption></figure>
+<p>Hai phiên bản của cùng một sản phẩm tồn tại đồng thời trong Dimension Table.</p>
+<h3>6.3. Mối quan hệ với Fact Table</h3>
+<p>Giao dịch cũ tiếp tục tham chiếu phiên bản Dimension cũ. Giao dịch mới tham chiếu phiên bản mới.</p>
+<p>Khi tính doanh thu theo Department:</p>
+<table><thead><tr><th scope="col">Department</th><th scope="col">Revenue</th></tr></thead><tbody>
+<tr><td>Education</td><td>100</td></tr>
+<tr><td>Strategy</td><td>200</td></tr>
+</tbody></table>
+<p>Nhờ vậy, Type 2 cho phép phân tích đúng theo trạng thái tại thời điểm giao dịch xảy ra.</p>
+<h3>6.4. SQL minh họa</h3>
+<p>Bước 1 – Đóng phiên bản cũ:</p>
+<pre><code class="language-sql">UPDATE Dim_Product
+SET Expiration_Date = &#x27;2013-01-31&#x27;,
+    Current_Row_Indicator = &#x27;Expired&#x27;
+WHERE SKU = &#x27;ABC922-Z&#x27;
+  AND Current_Row_Indicator = &#x27;Current&#x27;;</code></pre>
+<p>Bước 2 – Thêm phiên bản mới:</p>
+<pre><code class="language-sql">INSERT INTO Dim_Product (
+    Product_Key,
+    SKU,
+    Department_Name,
+    Effective_Date,
+    Expiration_Date,
+    Current_Row_Indicator
+)
+VALUES (
+    25984,
+    &#x27;ABC922-Z&#x27;,
+    &#x27;Strategy&#x27;,
+    &#x27;2013-02-01&#x27;,
+    &#x27;9999-12-31&#x27;,
+    &#x27;Current&#x27;
+);</code></pre>
+<p>Trong triển khai thực tế, hai thao tác nên được thực hiện nhất quán trong cùng một transaction nếu hệ thống hỗ trợ.</p>
+<h3>6.5. Kết hợp Type 1 và Type 2 trong cùng Dimension</h3>
+<p><em>Slide 106</em></p>
+<p>Một bảng Dimension có thể chứa cả thuộc tính Type 1 và Type 2.</p>
+<p>Trong ví dụ giáo trình:</p>
+<table><thead><tr><th scope="col">Attribute</th><th scope="col">SCD Type</th><th scope="col">Thay đổi</th></tr></thead><tbody>
+<tr><td>Department Name</td><td>Type 2</td><td>Education → Strategy</td></tr>
+<tr><td>Introduction Date</td><td>Type 1</td><td>2012-12-15 → 2012-01-01</td></tr>
+</tbody></table>
+<p>Kết quả:</p>
+<table><thead><tr><th scope="col">Product Key</th><th scope="col">Department</th><th scope="col">Introduction Date</th><th scope="col">Status</th></tr></thead><tbody>
+<tr><td>12345</td><td>Education</td><td>2012-01-01</td><td>Expired</td></tr>
+<tr><td>25984</td><td>Strategy</td><td>2012-01-01</td><td>Current</td></tr>
+</tbody></table>
+<p>Introduction Date được sửa trong <strong>cả hai phiên bản</strong>, vì đây là thuộc tính Type 1. Department được lưu lại theo từng phiên bản vì đây là thuộc tính Type 2.</p>
+<p>Đây là ví dụ quan trọng chứng minh rằng SCD được áp dụng theo từng thuộc tính.</p>
+<h3>6.6. Ưu điểm và hạn chế</h3>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Hạn chế</th></tr></thead><tbody>
+<tr><td>Lưu lịch sử thay đổi đầy đủ đối với thuộc tính được theo dõi</td><td>Dimension tăng số lượng dòng</td></tr>
+<tr><td>Hỗ trợ Historical Analysis</td><td>ETL phức tạp hơn</td></tr>
+<tr><td>Giữ đúng ngữ cảnh lịch sử của Fact</td><td>Phải quản lý Surrogate Keys</td></tr>
+<tr><td>Không cần sửa FK của Fact lịch sử thông thường</td><td>Phải quản lý thời gian hiệu lực</td></tr>
+</tbody></table>
+<p><strong>Keyword: Add New Row.</strong></p>
+<hr>
+<h2>7. SCD Type 3 – Add New Attribute</h2>
+<p><em>Slide 107 – Figure 5-8 và Figure 5-9</em></p>
+<h3>7.1. Nguyên lý</h3>
+<p>Thêm thuộc tính mới vào Dimension Table để lưu giá trị trước đó, thay vì tạo dòng mới.</p>
+<p><strong>Trước khi thay đổi:</strong></p>
+<table><thead><tr><th scope="col">Product Key</th><th scope="col">SKU</th><th scope="col">Department</th></tr></thead><tbody>
+<tr><td>12345</td><td>ABC922-Z</td><td>Education</td></tr>
+</tbody></table>
+<p><strong>Sau khi thay đổi:</strong></p>
+<table><thead><tr><th scope="col">Product Key</th><th scope="col">SKU</th><th scope="col">Current Department</th><th scope="col">Prior Department</th></tr></thead><tbody>
+<tr><td>12345</td><td>ABC922-Z</td><td>Strategy</td><td>Education</td></tr>
+</tbody></table>
+<div class="lesson-schema-grid" role="group" aria-label="7.1.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>Prior Department</strong></div></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>Education</strong></div><p>Current Department</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>Strategy</strong></div><p>Cùng một dòng Dimension, cùng Product Key 12345.</p></section>
+</div>
+<h3>7.2. Multiple Type 3 Attributes</h3>
+<p>Giáo trình cũng minh họa trường hợp lưu các cách phân loại theo những năm cụ thể.</p>
+<table><thead><tr><th scope="col">Product Key</th><th scope="col">Current Department</th><th scope="col">2012 Department</th><th scope="col">2011 Department</th></tr></thead><tbody>
+<tr><td>12345</td><td>Strategy</td><td>Education</td><td>Not Applicable</td></tr>
+</tbody></table>
+<p>Nếu chỉ có một cột Prior Department, hệ thống chỉ lưu được giá trị trước lần thay đổi gần nhất. Nếu bổ sung nhiều cột, có thể giữ thêm các cách phân loại được xác định trước.</p>
+<h3>7.3. Ưu điểm và hạn chế</h3>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Hạn chế</th></tr></thead><tbody>
+<tr><td>Không tăng số lượng dòng</td><td>Lịch sử bị giới hạn bởi số cột</td></tr>
+<tr><td>Có thể phân tích theo Current và Prior Value</td><td>Có thể phải thay đổi schema</td></tr>
+<tr><td>Truy vấn đơn giản</td><td>Không lưu đầy đủ mọi lần thay đổi</td></tr>
+</tbody></table>
+<p><strong>Keyword: Add New Attribute.</strong></p>
+<hr>
+<h2>8. SCD Type 4 – Add Mini-dimension</h2>
+<p><em>Slide 108 – Figure 5-11</em></p>
+<h3>8.1. Vấn đề cần giải quyết</h3>
+<p>Giả sử Customer Dimension chứa những thuộc tính thay đổi nhanh:</p>
+<ul>
+<li>Age Band.</li>
+<li>Purchase Frequency Score.</li>
+<li>Income Level.</li>
+</ul>
+<p>Nếu sử dụng Type 2 cho toàn bộ Customer Dimension, mỗi thay đổi nhỏ có thể tạo ra một bản ghi Customer mới, khiến kích thước Dimension tăng nhanh.</p>
+<h3>8.2. Nguyên lý</h3>
+<p>Type 4 tách nhóm thuộc tính thay đổi nhanh thành một <strong>Mini-dimension</strong> riêng.</p>
+<p>Type 4 Mini-dimension với Customer Dimension – Slide 108.</p>
+<h3>8.3. Ví dụ dữ liệu</h3>
+<p><strong>Customer Dimension:</strong></p>
+<table><thead><tr><th scope="col">Customer Key</th><th scope="col">Customer ID</th><th scope="col">Name</th></tr></thead><tbody>
+<tr><td>101</td><td>C001</td><td>Customer A</td></tr>
+</tbody></table>
+<p><strong>Demographics Mini-dimension:</strong></p>
+<table><thead><tr><th scope="col">Demographics Key</th><th scope="col">Age Band</th><th scope="col">Frequency Score</th><th scope="col">Income Level</th></tr></thead><tbody>
+<tr><td>501</td><td>18–25</td><td>Low</td><td>Medium</td></tr>
+<tr><td>502</td><td>18–25</td><td>High</td><td>High</td></tr>
+</tbody></table>
+<p><strong>Fact Table:</strong></p>
+<table><thead><tr><th scope="col">Date</th><th scope="col">Customer Key</th><th scope="col">Demographics Key</th><th scope="col">Revenue</th></tr></thead><tbody>
+<tr><td>January</td><td>101</td><td>501</td><td>100</td></tr>
+<tr><td>February</td><td>101</td><td>502</td><td>200</td></tr>
+</tbody></table>
+<p>Khi hành vi mua hàng và thu nhập thay đổi, Fact mới tham chiếu Demographics Key khác, không cần tạo phiên bản Customer mới chỉ vì các thuộc tính đã được tách ra.</p>
+<h3>8.4. Đặc điểm</h3>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Hạn chế</th></tr></thead><tbody>
+<tr><td>Giảm sự tăng trưởng của Base Dimension</td><td>Tăng số lượng Dimension Tables</td></tr>
+<tr><td>Phù hợp với nhóm thuộc tính thay đổi nhanh</td><td>Fact Table cần thêm Foreign Key</td></tr>
+<tr><td>Lưu được ngữ cảnh tại thời điểm giao dịch</td><td>Không trực tiếp cung cấp hồ sơ hiện tại của khách hàng từ Base Dimension</td></tr>
+</tbody></table>
+<p><strong>Keyword: Add Mini-dimension.</strong></p>
+<hr>
+<h2>9. SCD Type 5 – Add Mini-dimension and Type 1 Outrigger</h2>
+<p><em>Slide 109 – Figure 5-12</em></p>
+<h3>9.1. Nguyên lý</h3>
+<p>Type 5 mở rộng Type 4 bằng cách thêm một tham chiếu đến Mini-dimension hiện tại trong Base Dimension.</p>
+<div class="chapter-math">\[
+\text{Type 5}=\text{Type 4}+\text{Type 1 Outrigger}
+\]</div>
+<p>Fact Table truy cập hồ sơ lịch sử; Customer Dimension cung cấp hồ sơ hiện tại.</p>
+<h3>9.2. Ví dụ dữ liệu</h3>
+<p>Customer Dimension sau khi Demographics thay đổi:</p>
+<table><thead><tr><th scope="col">Customer Key</th><th scope="col">Customer ID</th><th scope="col">Current Demographics Key</th></tr></thead><tbody>
+<tr><td>101</td><td>C001</td><td>502</td></tr>
+</tbody></table>
+<p>Fact Table:</p>
+<table><thead><tr><th scope="col">Date</th><th scope="col">Customer Key</th><th scope="col">Demographics Key</th><th scope="col">Revenue</th></tr></thead><tbody>
+<tr><td>January</td><td>101</td><td>501</td><td>100</td></tr>
+<tr><td>February</td><td>101</td><td>502</td><td>200</td></tr>
+</tbody></table>
+<p>Khi cần phân tích lịch sử, sử dụng Demographics Key trong Fact Table. Khi cần phân tích theo hồ sơ hiện tại, sử dụng Current Demographics Key trong Customer Dimension.</p>
+<h3>9.3. So sánh Type 4 và Type 5</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Type 4</th><th scope="col">Type 5</th></tr></thead><tbody>
+<tr><td>Mini-dimension</td><td>Có</td><td>Có</td></tr>
+<tr><td>Historical Profile</td><td>Có</td><td>Có</td></tr>
+<tr><td>Current Profile Reference trong Base Dimension</td><td>Không</td><td>Có</td></tr>
+<tr><td>Type 1 Outrigger</td><td>Không</td><td>Có</td></tr>
+</tbody></table>
+<p><strong>Keyword: Mini-dimension + Current Reference.</strong></p>
+<hr>
+<h2>10. SCD Type 6 – Add Type 1 Attributes to Type 2 Dimension</h2>
+<p><em>Slide 110 – Figure 5-13</em></p>
+<h3>10.1. Nguyên lý</h3>
+<p>Type 6 mở rộng Type 2 bằng cách bổ sung các thuộc tính lưu giá trị hiện tại theo cơ chế Type 1.</p>
+<p>Một dòng Dimension có đồng thời:</p>
+<ul>
+<li>Historic Attribute: Giá trị lịch sử tại thời điểm phiên bản có hiệu lực.</li>
+<li>Current Attribute: Giá trị mới nhất của thuộc tính.</li>
+</ul>
+<p>Khi thuộc tính thay đổi, tạo dòng mới theo Type 2 và ghi đè Current Attribute trong tất cả các phiên bản của đối tượng.</p>
+<h2>Tổng hợp SCD Types từ bản tổng quan</h2>
+<table><thead><tr><th scope="col">SCD Type</th><th scope="col">Phương pháp</th></tr></thead><tbody>
+<tr><td>Type 0</td><td>Giữ nguyên giá trị ban đầu</td></tr>
+<tr><td>Type 1</td><td>Ghi đè giá trị cũ</td></tr>
+<tr><td>Type 2</td><td>Thêm dòng mới</td></tr>
+<tr><td>Type 3</td><td>Thêm thuộc tính/cột mới</td></tr>
+<tr><td>Type 4</td><td>Thêm Mini-dimension</td></tr>
+<tr><td>Type 5</td><td>Mini-dimension + Type 1 Outrigger</td></tr>
+<tr><td>Type 6</td><td>Thêm thuộc tính Type 1 vào Type 2 Dimension</td></tr>
+<tr><td>Type 7</td><td>Cung cấp cả góc nhìn Type 1 và Type 2</td></tr>
+</tbody></table>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Nguồn từng phần bị cắt trước ví dụ chi tiết Type 6 và phần Type 7. Bảng tổng hợp Type 0–7 ở cuối bài lấy từ bản tổng quan trong cùng chat.</p>
+</div>

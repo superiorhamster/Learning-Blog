@@ -1,0 +1,55 @@
+<h1>Part 3 – Transposed Conv2D &amp; Upsampling</h1>
+<p class="lead">Tăng độ phân giải không gian feature map trong Decoder (U-Net, FCN, GAN, Super-Resolution): cơ chế nội suy bước nhảy của Transposed Conv2D, công thức kích thước đầu ra với <code>output_padding</code>, hiện tượng Checkerboard Artifacts và phương án thay thế Resize + Conv2D.</p>
+<p><em>Nguồn: <code>03-cnn/03-Conv2d-Transposed.pdf</code> (25 trang slide).</em></p>
+
+<h2>1. Bản chất của Transposed Convolution (Đừng gọi nhầm là Deconvolution)</h2>
+<ul>
+  <li>Không phải phép nghịch đảo toán học của Conv2D (vì thông tin đã mất không thể phục hồi chính xác). Tên đúng là <strong>Transposed Convolution</strong> (hay fractionally-strided convolution), vì nhân ma trận thưa \(C^\top\) có chiều ngược lại với ma trận tích chập xuôi \(C\).</li>
+  <li><strong>Cơ chế trực quan (từ góc nhìn phân phối đầu vào):</strong> Chèn \(s-1\) số 0 giữa các phần tử của đầu vào, đệm thêm \(p'\) viền 0 ngoài cùng, rồi áp một phép Conv2D chuẩn bước \(1\). Mỗi pixel đầu vào được nhân với toàn bộ kernel \(k\times k\) và <strong>cộng chồng lấn</strong> lên lưới đầu ra.</li>
+</ul>
+
+<h2>2. Công thức Output Shape của Transposed Conv2D</h2>
+<div class="chapter-math">\[ H_{\text{out}} = (H_{\text{in}} - 1)\cdot s - 2p + d(k - 1) + o + 1 \]</div>
+<p>Với \(d=1\) (mặc định): \(H_{\text{out}} = (H_{\text{in}} - 1)\cdot s - 2p + (k - 1) + o + 1\), trong đó \(o = \texttt{output\_padding} \in [0, \min(s, d) \text{ hoặc } s - 1]\).</p>
+
+<h3>Ví dụ tính tay chuẩn theo slide</h3>
+<p>Cho \(H_{\text{in}} = 7,\; k = 3,\; s = 2,\; p = 1,\; d = 1\):</p>
+<ul>
+  <li>Nếu \(o = 0\): \(H_{\text{out}} = (7 - 1)\cdot 2 - 2(1) + 2 + 0 + 1 = \mathbf{13}\).</li>
+  <li>Nếu muốn đúng gấp đôi \(7 \to 14\): chọn \(o = 1 \Rightarrow H_{\text{out}} = 13 + 1 = \mathbf{14}\).</li>
+</ul>
+
+<div class="callout warning">
+  <strong>Vì sao có <code>output_padding</code>?</strong> Phép Conv2D xuôi với \(s=2\) có thể ánh xạ cả chiều 13 lẫn 14 về 7 (do phép chia nguyên \(\lfloor \cdot \rfloor\)). Vì vậy ở chiều ngược lại, cần <code>output_padding</code> (\(o &lt; s\)) để giải nhập nhằng chọn đúng kích thước 14 thay vì 13. Lưu ý: <code>output_padding</code> chỉ mở rộng đầu ra, không thêm zero-padding cho vùng tính trước đó.
+</div>
+
+<h2>3. Checkerboard Artifacts &amp; Resize + Conv2D</h2>
+<figure class="lesson-comparison">
+  <div class="lesson-panel-grid">
+    <section class="lesson-card">
+      <h3>Transposed Conv2D (Có nguy cơ Checkerboard)</h3>
+      <ul>
+        <li>Khi kích thước kernel \(k\) <strong>không chia hết cho stride \(s\)</strong> (ví dụ \(k=3, s=2\)), số lượng phần tử đầu vào cộng chồng lên mỗi ô đầu ra <strong>không đều nhau</strong>.</li>
+        <li>Gây ra sọc caro (checkerboard artifacts) dễ thấy trong ảnh sinh bởi GAN/Decoder.</li>
+        <li>Nếu vẫn dùng Transposed Conv, nên chọn \(k\) chia hết cho \(s\) (ví dụ \(k=4, s=2\) hoặc \(k=2, s=2\)).</li>
+      </ul>
+    </section>
+    <section class="lesson-card">
+      <h3>Resize (Upsample) + Standard Conv2D</h3>
+      <ul>
+        <li>Tách thành 2 bước: (1) nội suy tăng kích thước (<code>Nearest</code> hoặc <code>Bilinear</code> — 0 tham số, đều khắp ảnh) → (2) áp <code>Conv2d(k=3, s=1, p=1)</code> để làm mượt và học chi tiết.</li>
+        <li><strong>Loại bỏ hoàn toàn</strong> nhiễu caro do chồng lấn stride.</li>
+        <li>Là lựa chọn ưu tiên trong các kiến trúc Segmentation/Diffusion/UNet hiện đại.</li>
+      </ul>
+    </section>
+  </div>
+</figure>
+
+<pre><code class="language-python"># Cách 1: Transposed Conv2D (7x7 -> 14x14)
+up_t = nn.ConvTranspose2d(128, 64, kernel_size=3, stride=2, padding=1, output_padding=1)
+
+# Cách 2: Resize + Conv2D (tránh checkerboard, phổ biến hơn)
+up_rc = nn.Sequential(
+    nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
+    nn.Conv2d(128, 64, kernel_size=3, padding=1, bias=False),
+)</code></pre>

@@ -1,0 +1,473 @@
+<h1>Part 7 – OLAP &amp; Multidimensional Analysis</h1>
+<p class="lead">OLTP và OLAP, Data Cube, ROLAP/MOLAP/HOLAP, bảy phép toán OLAP và liên hệ SQL.</p>
+<style>
+.chapter-two figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-two .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-two .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-two">
+<p><em>Chapter 2 – Slide 114–121 | Data Engineering – CO5173</em></p>
+<p>Phần này tập trung vào cách khai thác dữ liệu sau khi Data Warehouse đã được xây dựng, thông qua các kỹ thuật phân tích đa chiều (Multidimensional Analysis).</p>
+<p>Nếu Star Schema ở Part 4 trả lời câu hỏi <strong>tổ chức dữ liệu như thế nào</strong>, thì OLAP trả lời câu hỏi <strong>khai thác và phân tích dữ liệu như thế nào</strong>.</p>
+<h2>1. Tổng quan nội dung cần học</h2>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody>
+<tr><td>Data Warehouse &amp; OLAP</td><td>114</td><td>Cao</td></tr>
+<tr><td>OLTP vs. OLAP</td><td>115</td><td>Rất cao</td></tr>
+<tr><td>Multidimensional Model &amp; Data Cube</td><td>116</td><td>Rất cao</td></tr>
+<tr><td>ROLAP, MOLAP, HOLAP</td><td>117</td><td>Cao</td></tr>
+<tr><td>Measures &amp; Hierarchies</td><td>117</td><td>Cao</td></tr>
+<tr><td>Seven OLAP Operations</td><td>118</td><td>Rất cao</td></tr>
+<tr><td>OLAP Operations Visualization</td><td>119</td><td>Rất cao</td></tr>
+<tr><td>Outokumpu Copper Products Case Study</td><td>120</td><td>Trung bình</td></tr>
+<tr><td>TCF Bank Case Study</td><td>121</td><td>Trung bình</td></tr>
+</tbody></table>
+<hr>
+<h2>2. OLAP – Online Analytical Processing</h2>
+<p><em>Slide 114</em></p>
+<h3>2.1. Định nghĩa</h3>
+<p><strong>OLAP (Online Analytical Processing)</strong> là hệ thống xử lý và phân tích dữ liệu trực tuyến nhằm hỗ trợ quá trình ra quyết định.</p>
+<p>OLAP tập trung vào các truy vấn:</p>
+<ul>
+<li><strong>Ad-hoc Queries:</strong> Truy vấn phát sinh linh hoạt theo nhu cầu người dùng.</li>
+<li><strong>Complex Queries:</strong> Truy vấn phức tạp trên nhiều chiều dữ liệu.</li>
+<li><strong>Aggregation:</strong> Tổng hợp dữ liệu.</li>
+<li><strong>Historical Analysis:</strong> Phân tích dữ liệu lịch sử.</li>
+</ul>
+<h3>2.2. Mối quan hệ giữa OLTP, Data Warehouse và OLAP</h3>
+<ol class="lesson-flow" aria-label="2.2.">
+<li><div class="lesson-flow-step"><strong>ETL Process</strong><p>Extract · Transform · Load</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Warehouse</strong><p>Integrated Historical Data</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>OLAP Engine</strong><p>Multidimensional Analysis</p></div>
+</li>
+</ol>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>OLTP</td><td>Tạo và quản lý dữ liệu nghiệp vụ</td></tr>
+<tr><td>ETL</td><td>Tích hợp và chuyển đổi dữ liệu</td></tr>
+<tr><td>Data Warehouse</td><td>Lưu trữ dữ liệu phục vụ phân tích</td></tr>
+<tr><td>OLAP</td><td>Khai thác và phân tích dữ liệu đa chiều</td></tr>
+<tr><td>BI</td><td>Trình bày thông tin hỗ trợ ra quyết định</td></tr>
+</tbody></table>
+<p><strong>Data Warehouse là nơi lưu trữ dữ liệu, còn OLAP là phương thức khai thác dữ liệu phục vụ phân tích.</strong></p>
+<hr>
+<h2>3. OLTP vs. OLAP</h2>
+<p><em>Slide 115</em></p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">OLTP</th><th scope="col">OLAP</th></tr></thead><tbody>
+<tr><td>Full Name</td><td>Online Transaction Processing</td><td>Online Analytical Processing</td></tr>
+<tr><td>Processing</td><td>Day-to-day Processing</td><td>Historical Processing</td></tr>
+<tr><td>Users</td><td>Clerks, DBAs, Employees</td><td>Executives, Managers, Analysts</td></tr>
+<tr><td>Purpose</td><td>Running the Business</td><td>Analyzing the Business</td></tr>
+<tr><td>Focus</td><td>Data In</td><td>Information Out</td></tr>
+<tr><td>Data Model</td><td>Entity Relationship Model</td><td>Star, Snowflake, Fact Constellation</td></tr>
+<tr><td>Data Content</td><td>Current Data</td><td>Historical Data</td></tr>
+<tr><td>Detail</td><td>Primitive, Highly Detailed</td><td>Summarized, Consolidated</td></tr>
+<tr><td>Data View</td><td>Flat Relational View</td><td>Multidimensional View</td></tr>
+<tr><td>Users theo ví dụ slide</td><td>Hàng nghìn</td><td>Hàng trăm</td></tr>
+<tr><td>Records Accessed</td><td>Hàng chục</td><td>Hàng triệu</td></tr>
+<tr><td>Database Size theo slide</td><td>100 MB – 1 GB</td><td>100 GB – 1 TB</td></tr>
+<tr><td>Optimization</td><td>Hiệu năng giao dịch</td><td>Linh hoạt trong phân tích</td></tr>
+</tbody></table>
+<p>Các con số về dung lượng, số người dùng và số bản ghi là ví dụ so sánh trong giáo trình, không phải giới hạn kỹ thuật của OLTP và OLAP hiện đại.</p>
+<h3>Ví dụ minh họa</h3>
+<p><strong>OLTP</strong></p>
+<p>Khách hàng mua hàng</p>
+<hr>
+<p>Tạo đơn hàng, cập nhật tồn kho, xác nhận thanh toán.</p>
+<p>INSERT</p>
+<p>UPDATE</p>
+<p>DELETE</p>
+<p>Tối ưu các giao dịch nhỏ, thường xuyên.</p>
+<p><strong>OLAP</strong></p>
+<p>Nhà quản lý phân tích doanh thu</p>
+<hr>
+<p>Tổng hợp doanh thu theo sản phẩm, khu vực và thời gian.</p>
+<p>SELECT</p>
+<p>GROUP BY</p>
+<p>SUM / AVG</p>
+<p>Tối ưu các truy vấn phân tích phức tạp.</p>
+<hr>
+<h2>4. Multidimensional Model &amp; Data Cube</h2>
+<p><em>Slide 116–117</em></p>
+<h3>4.1. Multidimensional Model</h3>
+<p>Multidimensional Model biểu diễn dữ liệu trong một không gian n chiều (n-dimensional space), thường được gọi là <strong>Data Cube hoặc Hypercube</strong>.</p>
+<p>Ví dụ trong slide 116 là một Data Cube có ba Dimension:</p>
+<table><thead><tr><th scope="col">Dimension</th><th scope="col">Level</th><th scope="col">Members</th></tr></thead><tbody>
+<tr><td>Store</td><td>City</td><td>Paris, Nice, Rome, Milan</td></tr>
+<tr><td>Time</td><td>Quarter</td><td>Q1, Q2, Q3, Q4</td></tr>
+<tr><td>Product</td><td>Category</td><td>Books, Games, CDs, DVDs</td></tr>
+</tbody></table>
+<p>Measure được sử dụng là Amount (giá trị bán hàng).</p>
+<h3>4.2. Cấu trúc Data Cube</h3>
+<p>Data Cube ba chiều từ slide 116 và 119. Mặt trước biểu diễn dữ liệu của Paris.</p>
+<p>Mỗi ô trong Data Cube biểu diễn một Measure ứng với một tổ hợp giá trị của các Dimensions.</p>
+<p>Ví dụ ô được đánh dấu:</p>
+<div class="chapter-math">\[
+Sales(Paris,Q1,Books)=21
+\]</div>
+<p>Nghĩa là Amount bán sách tại Paris trong quý 1 có giá trị 21 theo dữ liệu minh họa của slide.</p>
+<h3>4.3. Data Cube và Star Schema</h3>
+<p>Star Schema tổ chức dữ liệu thành bảng; Data Cube cung cấp góc nhìn phân tích đa chiều.</p>
+<table><thead><tr><th scope="col">Star Schema</th><th scope="col">Data Cube</th></tr></thead><tbody>
+<tr><td>Fact Table</td><td>Measure Values</td></tr>
+<tr><td>Dimension Table</td><td>Dimension Axis</td></tr>
+<tr><td>Dimension Attribute</td><td>Level hoặc thuộc tính mô tả</td></tr>
+<tr><td>Dimension Record</td><td>Dimension Member</td></tr>
+<tr><td>Fact Grain</td><td>Mức độ chi tiết của dữ liệu phân tích</td></tr>
+</tbody></table>
+<p>Data Cube không bị giới hạn ở ba chiều. Ba chiều chỉ là cách biểu diễn trực quan dễ hiểu.</p>
+<hr>
+<h2>5. Các loại OLAP</h2>
+<p><em>Slide 117</em></p>
+<p>Giáo trình giới thiệu ba loại OLAP:</p>
+<div class="lesson-panel-grid" role="group" aria-label="5. Các loại">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>ROLAP – Relational OLAP</strong></div><p>Lưu trữ dữ liệu trong các bảng quan hệ và thực hiện phân tích thông qua truy vấn SQL.</p>
+<p>Star Schema · SQL · JOIN · GROUP BY</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>MOLAP – Multidimensional OLAP</strong></div><p>Sử dụng cấu trúc lưu trữ đa chiều chuyên biệt. Các giá trị tổng hợp thường được tính toán trước nhằm tăng tốc truy vấn.</p>
+<p>Multidimensional Storage · Precomputed Aggregations</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>HOLAP – Hybrid OLAP</strong></div><p>Kết hợp ROLAP và MOLAP. Thông thường, dữ liệu chi tiết được lưu trong hệ thống quan hệ, còn dữ liệu tổng hợp được lưu trong cấu trúc đa chiều.</p>
+<p>Relational Detail + Multidimensional Aggregates</p></section>
+</div>
+<h3>So sánh ROLAP, MOLAP và HOLAP</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">ROLAP</th><th scope="col">MOLAP</th><th scope="col">HOLAP</th></tr></thead><tbody>
+<tr><td>Storage</td><td>Relational Tables</td><td>Multidimensional Storage</td><td>Kết hợp</td></tr>
+<tr><td>Query Performance</td><td>Phụ thuộc SQL Engine</td><td>Nhanh với dữ liệu tính trước</td><td>Cân bằng</td></tr>
+<tr><td>Scalability</td><td>Thường tốt</td><td>Có thể bị giới hạn bởi kích thước Cube</td><td>Thường tốt</td></tr>
+<tr><td>Precomputation</td><td>Không bắt buộc</td><td>Thường sử dụng</td><td>Sử dụng cho dữ liệu tổng hợp</td></tr>
+<tr><td>Detailed Data</td><td>Relational Database</td><td>Multidimensional Storage</td><td>Relational Database</td></tr>
+<tr><td>Hạn chế</td><td>Truy vấn phức tạp có thể chậm</td><td>Chi phí xây dựng và làm mới Cube</td><td>Kiến trúc phức tạp</td></tr>
+</tbody></table>
+<p>Slide 117 liệt kê tên ba loại OLAP; bảng so sánh trên là phần giải thích bổ sung để hiểu sự khác biệt về kiến trúc.</p>
+<hr>
+<h2>6. Measures, Dimensions, Hierarchies &amp; Levels</h2>
+<p><em>Slide 117</em></p>
+<h3>6.1. Measures</h3>
+<p>Ba loại Measures đã được giới thiệu tại Part 4 tiếp tục được sử dụng trong OLAP.</p>
+<table><thead><tr><th scope="col">Measure Type</th><th scope="col">Đặc điểm</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Additive</td><td>Cộng được theo mọi Dimension</td><td>Revenue</td></tr>
+<tr><td>Semi-additive</td><td>Chỉ cộng được theo một số Dimension</td><td>Account Balance</td></tr>
+<tr><td>Non-additive</td><td>Không thể cộng trực tiếp</td><td>Profit Margin</td></tr>
+</tbody></table>
+<p>Việc phân loại Measure rất quan trọng vì các phép OLAP thường thực hiện tổng hợp dữ liệu qua nhiều cấp độ khác nhau.</p>
+<h3>6.2. Dimensions &gt; Hierarchies &gt; Levels</h3><p><strong>Time Dimension</strong></p>
+<ol class="lesson-flow" aria-label="Time Dimension">
+<li><div class="lesson-flow-step"><strong>Calendar Hierarchy</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Year</strong><p>2026</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Quarter</strong><p>Q1, Q2, Q3, Q4</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Month</strong><p>January, February, March, ...</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Day</strong><p>2026-01-01, 2026-01-02, ...</p>
+<p>Hierarchy xác định các cấp độ chi tiết có thể sử dụng để phân tích.</p></div>
+</li>
+</ol>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Dimension</td><td>Time</td></tr>
+<tr><td>Hierarchy</td><td>Calendar</td></tr>
+<tr><td>Level</td><td>Quarter</td></tr>
+<tr><td>Member</td><td>Q1/2026</td></tr>
+<tr><td>Measure</td><td>Revenue</td></tr>
+</tbody></table>
+<p>Hierarchy là nền tảng để thực hiện Roll-up và Drill-down.</p>
+<hr>
+<h2>7. Seven OLAP Operations</h2>
+<p><em>Slide 118–119</em></p>
+<p>Đây là <strong>nội dung quan trọng nhất của Part 7</strong>.</p>
+<p>Giáo trình trình bày bảy phép toán OLAP, cho phép người dùng thay đổi góc nhìn và mức độ chi tiết trong quá trình phân tích tương tác.</p>
+<table><thead><tr><th scope="col">Operation</th><th scope="col">Chức năng</th></tr></thead><tbody>
+<tr><td>Roll-up</td><td>Tổng hợp dữ liệu lên cấp cao hơn</td></tr>
+<tr><td>Drill-down</td><td>Phân tích xuống cấp chi tiết hơn</td></tr>
+<tr><td>Pivot (Rotate)</td><td>Xoay các trục phân tích</td></tr>
+<tr><td>Slice</td><td>Lựa chọn dữ liệu trên một Dimension</td></tr>
+<tr><td>Dice</td><td>Lựa chọn dữ liệu trên hai hoặc nhiều Dimensions</td></tr>
+<tr><td>Drill-across</td><td>Truy vấn trên nhiều Data Cubes</td></tr>
+<tr><td>Drill-through</td><td>Truy cập dữ liệu nghiệp vụ nguồn từ Cube</td></tr>
+</tbody></table>
+<h3>7.1. Roll-up</h3>
+<p><strong>Roll-up</strong> chuyển các Measure chi tiết thành các Measure tổng hợp.</p>
+<p>Ví dụ tại slide 119, Store Dimension được tổng hợp từ City Level lên Country Level.</p>
+<p>Roll-up to Country Level – Slide 119. Minh họa Books trong Q1.</p>
+<p>Giá trị bán Books tại France trong Q1:</p>
+<div class="chapter-math">\[
+Sales(France,Q1,Books)=21+12=33
+\]</div>
+<p>Ví dụ SQL tương đương:</p>
+<pre><code class="language-sql">SELECT
+    s.Country,
+    SUM(f.Amount) AS TotalSales
+FROM Fact_Sales f
+JOIN Dim_Store s
+    ON f.StoreKey = s.StoreKey
+GROUP BY s.Country;</code></pre>
+<p>Các ví dụ Roll-up khác:</p>
+<table><thead><tr><th scope="col">From</th><th scope="col">To</th></tr></thead><tbody>
+<tr><td>Day</td><td>Month</td></tr>
+<tr><td>Month</td><td>Quarter</td></tr>
+<tr><td>Quarter</td><td>Year</td></tr>
+<tr><td>City</td><td>Country</td></tr>
+<tr><td>Product</td><td>Category</td></tr>
+</tbody></table>
+<p><strong>Keyword: Aggregation – More General.</strong></p>
+<hr>
+<h3>7.2. Drill-down</h3>
+<p><strong>Drill-down</strong> chuyển từ cấp độ tổng quát xuống cấp độ chi tiết hơn trong cùng một Hierarchy.</p>
+<p>Ví dụ trong slide 119, Time Dimension được chuyển từ Quarter Level xuống Month Level.</p>
+<p>Quarter Level</p>
+<p><strong>Q1 – Books – Paris</strong></p>
+<p><strong>21</strong></p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="7.2. Drill-down" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 290" width="100%"><text x="65" y="20" fill="currentColor" font-size="14">Biểu đồ Sales Amount</text><path d="M65 235.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="239.0" fill="currentColor" text-anchor="end" font-size="11">0</text><path d="M65 185.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="189.0" fill="currentColor" text-anchor="end" font-size="11">2</text><path d="M65 135.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="139.0" fill="currentColor" text-anchor="end" font-size="11">4</text><path d="M65 85.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="89.0" fill="currentColor" text-anchor="end" font-size="11">6</text><path d="M65 35.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="39.0" fill="currentColor" text-anchor="end" font-size="11">8</text><text x="157.5" y="258" fill="currentColor" text-anchor="middle" font-size="11">Jan</text><text x="342.5" y="258" fill="currentColor" text-anchor="middle" font-size="11">Feb</text><text x="527.5" y="258" fill="currentColor" text-anchor="middle" font-size="11">Mar</text><rect x="97.375" y="60.0" width="120.25" height="175.0" fill="var(--accent)"/><rect x="282.375" y="35.0" width="120.25" height="200.0" fill="var(--accent)"/><rect x="467.375" y="85.0" width="120.25" height="150.0" fill="var(--accent)"/><text x="65" y="282" fill="var(--accent)" font-size="11">Sales Amount</text></svg><figcaption>7.2. Drill-down</figcaption></figure>
+<table><thead><tr><th scope="col">month</th><th scope="col">Sales Amount</th></tr></thead><tbody>
+<tr><td>Jan</td><td>7</td></tr>
+<tr><td>Feb</td><td>8</td></tr>
+<tr><td>Mar</td><td>6</td></tr>
+</tbody></table>
+<p>Drill-down to Month Level – Slide 119.</p>
+<p>Dữ liệu theo tháng:</p>
+<div class="chapter-math">\[
+7+8+6=21
+\]</div>
+<p>Lưu ý, Drill-down chỉ thực hiện được nếu hệ thống còn lưu dữ liệu ở mức chi tiết tương ứng. Không thể khôi phục chính xác dữ liệu từng tháng nếu chỉ lưu tổng quý.</p>
+<p><strong>Keyword: More Detail.</strong></p>
+<h3>Roll-up vs. Drill-down</h3>
+<hr>
+<h3>7.3. Pivot (Rotate)</h3>
+
+<section class="lesson-widget" data-lesson-widget="olap" ><h3>Mô phỏng OLAP trên mặt cắt Paris</h3><p>Pivot, Slice, Dice và Roll-up sử dụng đúng dữ liệu Time × Product của mặt cắt Store = Paris.</p><div data-widget-body><p>Cần bật JavaScript để dùng mô phỏng này. Phần lý thuyết và dữ liệu gốc vẫn có trong bài.</p></div></section>
+<p><strong>Pivot</strong> xoay các trục của Data Cube để cung cấp một cách trình bày khác của cùng dữ liệu.</p>
+<p>Ví dụ, trong Data Cube ban đầu, Time nằm trên trục dọc và Product nằm trên trục ngang. Sau Pivot, ta có thể đổi vị trí hai trục này.</p>
+<p>Pivot không thay đổi giá trị dữ liệu, mà thay đổi cách bố trí các Dimension.</p>
+<p>Trong slide 119(d), phép Pivot được minh họa bằng cách xoay các trục Store, Time và Product của toàn bộ Cube.</p>
+<p><strong>Keyword: Rotate – Alternative Presentation.</strong></p>
+<hr>
+<h3>7.4. Slice</h3>
+<p><strong>Slice</strong> thực hiện phép lựa chọn trên một Dimension của Data Cube, tạo ra một Subcube.</p>
+<p>Ví dụ trong slide 119(e):</p>
+<div class="chapter-math">\[
+Store.City=Paris
+\]</div>
+<p>Slice on Store.City = Paris – Slide 119(e).</p>
+<p>Cube ban đầu có kích thước:</p>
+<div class="chapter-math">\[
+4\times4\times4=64\text{ cells}
+\]</div>
+<p>Sau khi chọn một thành phố:</p>
+<div class="chapter-math">\[
+1\times4\times4=16\text{ cells}
+\]</div>
+<p>Kết quả có thể được biểu diễn bằng bảng hai chiều:</p>
+<table><thead><tr><th scope="col">Time</th><th scope="col">Books</th><th scope="col">Games</th><th scope="col">CDs</th><th scope="col">DVDs</th></tr></thead><tbody>
+<tr><td>Q1</td><td>21</td><td>10</td><td>18</td><td>35</td></tr>
+<tr><td>Q2</td><td>27</td><td>14</td><td>11</td><td>30</td></tr>
+<tr><td>Q3</td><td>26</td><td>12</td><td>35</td><td>32</td></tr>
+<tr><td>Q4</td><td>14</td><td>20</td><td>47</td><td>31</td></tr>
+</tbody></table>
+<p><strong>Keyword: Selection on One Dimension.</strong></p>
+<hr>
+<h3>7.5. Dice</h3>
+<p><strong>Dice</strong> thực hiện phép lựa chọn trên hai hoặc nhiều Dimensions để tạo ra một Subcube.</p>
+<p>Ví dụ trong slide 119(f):</p>
+<div class="chapter-math">\[
+Store.Country=France
+\]</div>
+<div class="chapter-math">\[
+Time.Quarter\in\{Q1,Q2\}
+\]</div>
+<p>Nghĩa là chỉ lựa chọn Paris, Nice và hai quý đầu năm, giữ nguyên tất cả Product Categories.</p>
+<p>Dice on France and Q1/Q2 – Slide 119(f).</p>
+<p>Số ô được chọn:</p>
+<div class="chapter-math">\[
+2\times2\times4=16\text{ cells}
+\]</div>
+<p>Ví dụ SQL tương đương:</p>
+<pre><code class="language-sql">SELECT *
+FROM Sales_Cube
+WHERE Country = &#x27;France&#x27;
+  AND Quarter IN (&#x27;Q1&#x27;, &#x27;Q2&#x27;);</code></pre>
+<p><strong>Keyword: Selection on Multiple Dimensions.</strong></p>
+<h3>Slice vs. Dice</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Slice</th><th scope="col">Dice</th></tr></thead><tbody>
+<tr><td>Số Dimension được lựa chọn</td><td>Một</td><td>Hai hoặc nhiều</td></tr>
+<tr><td>Ví dụ</td><td>Store = Paris</td><td>Country = France và Quarter ∈ Q1, Q2</td></tr>
+<tr><td>Kết quả</td><td>Subcube</td><td>Subcube</td></tr>
+<tr><td>Thay đổi Measure bằng tổng hợp</td><td>Không</td><td>Không</td></tr>
+<tr><td>Thay đổi Hierarchy Level</td><td>Không bắt buộc</td><td>Không bắt buộc</td></tr>
+</tbody></table>
+<hr>
+<h3>7.6. Drill-across</h3>
+<p><strong>Drill-across</strong> thực hiện truy vấn liên quan đến nhiều hơn một Data Cube.</p>
+<p>Ví dụ minh họa: Doanh nghiệp có Sales Cube và Inventory Cube, muốn phân tích doanh thu và tồn kho theo cùng Product và Time Dimensions.</p>
+<div class="lesson-panel-grid" role="group" aria-label="7.6.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Sales Cube</strong></div><p>Revenue, Units Sold</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Inventory Cube</strong></div><p>Quantity on Hand</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Conformed Dimensions</strong></div><p>Product · Time</p></section>
+</div>
+<table><thead><tr><th scope="col">Product</th><th scope="col">Units Sold</th><th scope="col">Ending Stock</th></tr></thead><tbody>
+<tr><td>Laptop</td><td>100</td><td>20</td></tr>
+<tr><td>Mouse</td><td>200</td><td>150</td></tr>
+</tbody></table>
+<p>Ví dụ bổ sung về phân tích kết hợp hai Data Cubes trong cùng kỳ.</p>
+<p>Drill-across có liên hệ trực tiếp với Conformed Dimensions và Data Warehouse Bus Matrix trong phương pháp Kimball.</p>
+<p>Khi triển khai, cần tổng hợp từng Fact Table về Grain tương thích trước khi kết hợp, tránh JOIN trực tiếp nhiều Fact Records gây nhân bản dữ liệu.</p>
+<p><strong>Keyword: Multiple Cubes.</strong></p>
+<hr>
+<h3>7.7. Drill-through</h3>
+<p><strong>Drill-through</strong> cho phép truy cập từ cấp độ thấp nhất trong Data Cube đến các bản ghi của Operational Systems mà Cube được xây dựng từ đó.</p>
+<ol class="lesson-flow" aria-label="7.7.">
+<li><div class="lesson-flow-step"><strong>OLAP Data Cube</strong><p>Lowest Available Level</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Revenue: 1.000</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Drill-through</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Operational Source Records</strong></div>
+</li>
+</ol>
+<table><thead><tr><th scope="col">Transaction ID</th><th scope="col">Amount</th></tr></thead><tbody>
+<tr><td>TX001</td><td>200</td></tr>
+<tr><td>TX002</td><td>350</td></tr>
+<tr><td>TX003</td><td>450</td></tr>
+<tr><td>Total</td><td>1.000</td></tr>
+</tbody></table>
+<p>Ví dụ minh họa truy vết từ kết quả phân tích đến các giao dịch gốc.</p>
+<p>Ứng dụng: tìm nguyên nhân doanh thu bất thường, kiểm tra giao dịch tạo nên một chỉ số hoặc truy vết dữ liệu báo cáo.</p>
+<p><strong>Keyword: From Cube to Operational Data.</strong></p>
+<h3>Drill-down vs. Drill-through vs. Drill-across</h3>
+<table><thead><tr><th scope="col">Operation</th><th scope="col">Phạm vi</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Drill-down</td><td>Trong Hierarchy của Cube</td><td>Year → Month</td></tr>
+<tr><td>Drill-through</td><td>Từ Cube đến dữ liệu nguồn</td><td>Daily Revenue → Original Transactions</td></tr>
+<tr><td>Drill-across</td><td>Giữa nhiều Cubes</td><td>Sales Cube + Inventory Cube</td></tr>
+</tbody></table>
+<hr>
+<h2>9. Hiện thực OLAP bằng SQL</h2>
+<p>Đây là phần bổ sung để liên hệ lý thuyết OLAP với kiến thức SQL đã học.</p>
+<table><thead><tr><th scope="col">OLAP Operation</th><th scope="col">SQL tương ứng</th></tr></thead><tbody>
+<tr><td>Roll-up</td><td>GROUP BY, SUM, ROLLUP</td></tr>
+<tr><td>Drill-down</td><td>GROUP BY ở cấp chi tiết hơn</td></tr>
+<tr><td>Slice</td><td>WHERE trên một Dimension</td></tr>
+<tr><td>Dice</td><td>WHERE với nhiều điều kiện Dimension</td></tr>
+<tr><td>Pivot</td><td>PIVOT hoặc Conditional Aggregation</td></tr>
+<tr><td>Drill-across</td><td>Tổng hợp nhiều Facts rồi JOIN</td></tr>
+<tr><td>Drill-through</td><td>Truy vấn đến các bản ghi chi tiết hoặc hệ thống nguồn</td></tr>
+</tbody></table>
+<h3>Ví dụ sử dụng SQL ROLLUP</h3>
+<pre><code class="language-sql">SELECT
+    Year,
+    Quarter,
+    SUM(Revenue) AS TotalRevenue
+FROM Sales
+GROUP BY ROLLUP (Year, Quarter);</code></pre>
+<p>Kết quả minh họa:</p>
+<table><thead><tr><th scope="col">Year</th><th scope="col">Quarter</th><th scope="col">TotalRevenue</th></tr></thead><tbody>
+<tr><td>2026</td><td>Q1</td><td>100</td></tr>
+<tr><td>2026</td><td>Q2</td><td>200</td></tr>
+<tr><td>2026</td><td>Q3</td><td>300</td></tr>
+<tr><td>2026</td><td>Q4</td><td>400</td></tr>
+<tr><td>2026</td><td>NULL</td><td>1.000</td></tr>
+<tr><td>NULL</td><td>NULL</td><td>1.000</td></tr>
+</tbody></table>
+<p>SQL ROLLUP giúp tạo dữ liệu tổng hợp theo nhiều cấp độ trong một truy vấn, với thứ tự phân cấp được xác định trong câu lệnh.</p>
+<h3>ROLLUP vs. CUBE</h3>
+<table><thead><tr><th scope="col">Operator</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>GROUP BY</td><td>Tổng hợp theo một tập hợp thuộc tính</td></tr>
+<tr><td>GROUP BY ROLLUP</td><td>Tổng hợp theo các cấp phân cấp</td></tr>
+<tr><td>GROUP BY CUBE</td><td>Tổng hợp theo tất cả tổ hợp nhóm của các thuộc tính</td></tr>
+<tr><td>GROUPING SETS</td><td>Chỉ định chính xác những nhóm cần tổng hợp</td></tr>
+</tbody></table>
+<p>Với n thuộc tính đơn:</p>
+<div class="chapter-math">\[
+\text{ROLLUP}: n+1\text{ grouping sets}
+\]</div>
+<div class="chapter-math">\[
+\text{CUBE}: 2^n\text{ grouping sets}
+\]</div>
+<p>Cần phân biệt SQL CUBE là toán tử tổng hợp quan hệ, còn OLAP Data Cube là mô hình biểu diễn dữ liệu đa chiều.</p>
+<hr>
+<h2>10. Case Studies</h2>
+<h3>10.1. Outokumpu Copper Products (Slide 120)</h3>
+<p>Doanh nghiệp sản xuất và chế biến kim loại tại Phần Lan có nhiều đơn vị kinh doanh hoạt động độc lập tại châu Âu, châu Mỹ và châu Á.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Problem</td><td>Khó tích hợp và phân tích thông tin giữa nhiều đơn vị kinh doanh</td></tr>
+<tr><td>Business Requirements</td><td>Phân tích lợi nhuận sản phẩm, chi phí sản xuất, khách hàng và hiệu quả giao hàng</td></tr>
+<tr><td>Solution</td><td>Xây dựng Data Warehouse kết hợp Web-based OLAP Server</td></tr>
+<tr><td>Database Technology</td><td>Hyperion Essbase</td></tr>
+<tr><td>OLAP Front-end</td><td>Executive Viewer</td></tr>
+<tr><td>Capability</td><td>Phân tích theo thị trường, sản phẩm, khách hàng và Drill-through</td></tr>
+<tr><td>Result</td><td>Công cụ phân tích linh hoạt, được chấp nhận rộng rãi trong tổ chức</td></tr>
+</tbody></table>
+<h3>10.2. TCF Bank (Slide 121)</h3>
+<p>TCF Bank gặp vấn đề trong việc khai thác thông tin khách hàng. Báo cáo từ hệ thống IT chưa đáp ứng nhu cầu, khiến người dùng phải tải dữ liệu về spreadsheet để tự phân tích.</p>
+<h2>Trước khi áp dụng OLAP</h2>
+<p>Standard Graph Report</p>
+<p><strong>~1 tháng</strong></p>
+<p>Customer Marketing List</p>
+<p><strong>6 tuần</strong></p>
+<hr>
+<h2>Việc triển khai OLAP</h2>
+<p>Loan Officers &amp; Executives sử dụng báo cáo hằng ngày</p>
+<p><strong>550</strong></p>
+<p>Thời gian đạt mức sử dụng trên</p>
+<p><strong>1 tuần</strong></p>
+<p>Số liệu từ Case Study lịch sử trong slide 121.</p>
+<p>TCF Bank sử dụng Informatica PowerCenter và PowerAnalyzer để xây dựng khả năng báo cáo, Drill-down và Customer Analytics.</p>
+<p>Hệ thống mới hỗ trợ Cross-selling, xác định nhóm khách hàng phù hợp với từng dịch vụ và tạo báo cáo ngay lập tức để tiếp tục phân tích.</p>
+<h3>Bài học từ hai Case Studies</h3>
+<table><thead><tr><th scope="col">Outokumpu</th><th scope="col">TCF Bank</th></tr></thead><tbody>
+<tr><td>Manufacturing Analytics</td><td>Banking Analytics</td></tr>
+<tr><td>Tích hợp nhiều đơn vị kinh doanh</td><td>Khai thác thông tin khách hàng</td></tr>
+<tr><td>Product Profitability</td><td>Customer Segmentation</td></tr>
+<tr><td>Delivery Performance</td><td>Cross-selling</td></tr>
+<tr><td>Drill-through</td><td>Drill-down</td></tr>
+</tbody></table>
+<p>Cả hai trường hợp đều cho thấy Data Warehouse và OLAP giúp chuyển dữ liệu nghiệp vụ thành thông tin hữu ích cho quá trình ra quyết định.</p>
+<hr>
+<h2>11. Tổng hợp các Concept cần nhớ</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cốt lõi</th></tr></thead><tbody>
+<tr><td>OLTP</td><td>Xử lý giao dịch trực tuyến</td></tr>
+<tr><td>OLAP</td><td>Phân tích dữ liệu trực tuyến</td></tr>
+<tr><td>Multidimensional Model</td><td>Mô hình dữ liệu đa chiều</td></tr>
+<tr><td>Data Cube</td><td>Không gian dữ liệu nhiều chiều</td></tr>
+<tr><td>Hypercube</td><td>Cube tổng quát trong không gian n chiều</td></tr>
+<tr><td>ROLAP</td><td>OLAP trên hệ thống quan hệ</td></tr>
+<tr><td>MOLAP</td><td>OLAP trên cấu trúc đa chiều</td></tr>
+<tr><td>HOLAP</td><td>Kết hợp ROLAP và MOLAP</td></tr>
+<tr><td>Measure</td><td>Giá trị đo lường</td></tr>
+<tr><td>Dimension</td><td>Chiều phân tích</td></tr>
+<tr><td>Hierarchy</td><td>Cấu trúc phân cấp</td></tr>
+<tr><td>Level</td><td>Cấp độ phân tích</td></tr>
+<tr><td>Member</td><td>Phần tử thuộc Dimension Level</td></tr>
+<tr><td>Roll-up</td><td>Tổng hợp lên cấp cao</td></tr>
+<tr><td>Drill-down</td><td>Phân tích xuống cấp thấp</td></tr>
+<tr><td>Pivot</td><td>Xoay trục phân tích</td></tr>
+<tr><td>Slice</td><td>Lọc trên một Dimension</td></tr>
+<tr><td>Dice</td><td>Lọc trên nhiều Dimensions</td></tr>
+<tr><td>Drill-across</td><td>Phân tích giữa nhiều Cubes</td></tr>
+<tr><td>Drill-through</td><td>Truy cập dữ liệu nguồn</td></tr>
+<tr><td>Subcube</td><td>Tập con của Data Cube</td></tr>
+</tbody></table>
+<hr>
+<h2>13. Kết luận Part 7</h2>
+<p>Khi ôn thi, cần ưu tiên những nội dung sau:</p>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Yêu cầu</th></tr></thead><tbody>
+<tr><td>OLTP vs. OLAP</td><td>Phân biệt được mục đích và đặc điểm</td></tr>
+<tr><td>ROLAP, MOLAP, HOLAP</td><td>Hiểu sự khác biệt về lưu trữ</td></tr>
+<tr><td>Data Cube</td><td>Đọc và tự vẽ được</td></tr>
+<tr><td>Dimensions &amp; Hierarchies</td><td>Xác định được các cấp phân tích</td></tr>
+<tr><td>Seven OLAP Operations</td><td>Thuộc định nghĩa và vận dụng được</td></tr>
+<tr><td>Slide 119</td><td>Tự giải thích được sáu hình minh họa</td></tr>
+</tbody></table>
+<h3>Bảng ghi nhớ nhanh bảy phép toán OLAP</h3>
+<p><strong>Điểm quan trọng nhất:</strong> Nắm chắc Slide 118 và 119, đặc biệt là phân biệt Slice với Dice, Roll-up với Drill-down, và Drill-down với Drill-through.</p>
+<p><em>Phạm vi tóm tắt: đã đối chiếu văn bản và hình ảnh của toàn bộ slide 114–121. Phần giải thích chi tiết ROLAP/MOLAP/HOLAP, SQL, các sơ đồ tái hiện được bổ sung để hỗ trợ học tập.</em></p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. </p>
+</div>

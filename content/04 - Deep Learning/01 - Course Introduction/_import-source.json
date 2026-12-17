@@ -1,0 +1,13 @@
+{
+  "sourceDir": "/home/anhpd/HCMUT Learning on Linux/HK261/CO5085_DeepLearning/updated-slide-oct26/updated-slide-oct26/01-introduction",
+  "mode": "pdf-slides-concise-notes",
+  "lessons": [
+    {
+      "file": "01-tong-quan-mon-hoc.html",
+      "title": "Tổng quan CO5085 – Deep Learning & Computer Vision",
+      "sourcePdf": "Course_intro.pdf",
+      "pages": "1–25",
+      "note": "Biên soạn súc tích từ toàn bộ 25 trang slide giới thiệu môn học."
+    }
+  ]
+}

@@ -8,7 +8,7 @@
   top: calc(var(--topbar-height) + 8px);
   right: 16px;
   z-index: 60;
-  width: min(370px, calc(100vw - 24px));
+  width: min(370px, calc(100% - 32px));
   max-height: calc(100vh - var(--topbar-height) - 24px);
   overflow-y: auto;
   background: var(--surface-elevated);
@@ -330,10 +330,9 @@
 
 .ambient-box {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 9px 10px;
   border-radius: var(--radius-sm);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -341,8 +340,26 @@
   font-size: 0.8rem;
 }
 
-.ambient-btns {
+.sound-group {
   display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sound-group + .sound-group {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.sound-group-label {
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.ambient-btns,
+.synth-btns {
+  display: flex;
+  flex-wrap: wrap;
   gap: 5px;
 }
 
@@ -565,4 +582,9 @@
   max-height: 78vh;
   width: auto;
   height: auto;
+}
+
+.lightbox-content[data-diagram-theme="auto"] {
+  background: var(--surface-elevated);
+  color: var(--ink);
 }

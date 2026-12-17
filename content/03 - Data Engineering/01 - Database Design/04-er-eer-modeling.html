@@ -1,0 +1,278 @@
+<h1>Part 3 – ER &amp; EER Modeling</h1>
+<p class="lead">Mô hình hóa entity, attribute, relationship, ràng buộc và kế thừa trong ER/EER.</p>
+<style>
+.chapter-one figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-one .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-one .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-one">
+<p>Đây là phần trọng tâm đầu tiên của Chapter 1, tập trung vào <strong>Conceptual Database Design (Phase 2a)</strong> trong quy trình đã học ở Part 2.</p>
+<p>Mục tiêu là chuyển đổi yêu cầu nghiệp vụ từ thế giới thực thành mô hình dữ liệu, chưa cần quan tâm đến DBMS, SQL hay cách lưu trữ vật lý.</p>
+<p>Sau khi học xong phần này, bạn phải có khả năng đọc, phân tích và tự thiết kế ER/EER Diagram từ một đề bài bằng văn bản.</p>
+<h2>1. Hướng dẫn đọc slide</h2>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th><th scope="col">Ưu tiên</th></tr></thead><tbody>
+<tr><td>60–65</td><td>ER Model và các ký hiệu</td><td>Rất cao</td></tr>
+<tr><td>66–71</td><td>Entity, Entity Type, Entity Set, Key</td><td>Cao</td></tr>
+<tr><td>72–78</td><td>Các loại Attribute</td><td>Rất cao</td></tr>
+<tr><td>79–86</td><td>Relationship và Structural Constraints</td><td>Rất cao</td></tr>
+<tr><td>87–89</td><td>Weak Entity Type</td><td>Rất cao</td></tr>
+<tr><td>90–92</td><td>Bài tập đọc ER Diagram</td><td>Cao</td></tr>
+<tr><td>93–95</td><td>Thiết kế ER – CONFERENCE_REVIEW</td><td>Rất cao</td></tr>
+<tr><td>96–99</td><td>EER, Specialization, Generalization</td><td>Rất cao</td></tr>
+<tr><td>100</td><td>Multiple Inheritance</td><td>Cao</td></tr>
+<tr><td>101–102</td><td>Category (Union Type)</td><td>Rất cao</td></tr>
+<tr><td>103–106</td><td>Thiết kế EER – ONLINE_AUCTION</td><td>Rất cao</td></tr>
+<tr><td>107–109</td><td>Tổng kết kiến thức</td><td>Cao</td></tr>
+</tbody></table>
+<h2>2. Tổng quan ER và EER</h2>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">ER Model</th><th scope="col">EER Model</th></tr></thead><tbody>
+<tr><td>Tên đầy đủ</td><td>Entity-Relationship Model</td><td>Enhanced Entity-Relationship Model</td></tr>
+<tr><td>Thành phần cơ bản</td><td>Entity, Attribute, Relationship</td><td>Kế thừa toàn bộ ER</td></tr>
+<tr><td>Ràng buộc</td><td>Cardinality, Participation</td><td>Bổ sung Disjointness, Completeness</td></tr>
+<tr><td>Inheritance</td><td>Không có ký hiệu chuyên biệt</td><td>Có</td></tr>
+<tr><td>Specialization / Generalization</td><td>Không có ký hiệu chuyên biệt</td><td>Có</td></tr>
+<tr><td>Category / Union Type</td><td>Không</td><td>Có</td></tr>
+</tbody></table>
+<p>EER là phiên bản mở rộng của ER, giúp mô hình hóa các nghiệp vụ phức tạp hơn.</p>
+<hr>
+<h2>A. Entity-Relationship Model (ER)</h2>
+<h2>3. Entity, Entity Type và Entity Set (Slide 68–71)</h2>
+<p>Ba khái niệm này rất dễ nhầm lẫn.</p>
+<div class="lesson-schema-grid" role="group" aria-label="3. Entity">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>EMPLOYEE</strong></div><p>Entity Type – Định nghĩa cấu trúc chung</p>
+<p>SSN, Name, Age, Salary</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>Entity Set – Tập hợp các entity</strong></div><p>e₁ = (001, John, 25, 30000)</p>
+<p>Entity 1</p>
+<p>e₂ = (002, Alex, 30, 40000)</p>
+<p>Entity 2</p>
+<p>e₃ = (003, David, 35, 50000)</p>
+<p>Entity 3</p></section>
+</div>
+<table><thead><tr><th scope="col">Khái niệm</th><th scope="col">Định nghĩa</th></tr></thead><tbody>
+<tr><td>Entity</td><td>Một đối tượng cụ thể, có thể phân biệt với các đối tượng khác</td></tr>
+<tr><td>Entity Type</td><td>Định nghĩa cấu trúc chung của các entity có cùng thuộc tính</td></tr>
+<tr><td>Entity Set</td><td>Tập hợp các entity thuộc một Entity Type</td></tr>
+<tr><td>Attribute</td><td>Thuộc tính mô tả một entity</td></tr>
+<tr><td>Key Attribute</td><td>Một thuộc tính hoặc tổ hợp thuộc tính dùng để xác định duy nhất entity</td></tr>
+</tbody></table>
+<p>Có thể liên tưởng sang lập trình OOP để dễ nhớ: Entity Type gần giống Class, Entity gần giống Object, còn Entity Set là tập hợp các Object thuộc Class đó.</p>
+<h2>4. Các loại Attribute (Slide 72–78)</h2>
+<p>Ngoài ra, slide 76–77 còn đề cập đến <strong>Complex Attribute</strong>: thuộc tính kết hợp Composite và Multivalued, có thể lồng nhau nhiều cấp.</p>
+<p>Ví dụ một nhân viên có nhiều địa chỉ, tại mỗi địa chỉ lại có nhiều số điện thoại.</p>
+<p>Một thuộc tính có thể thuộc nhiều nhóm phân loại cùng lúc.</p>
+<table><thead><tr><th scope="col">Attribute</th><th scope="col">Đặc điểm</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Simple</td><td>Không chia nhỏ trong mô hình</td><td>SSN</td></tr>
+<tr><td>Composite</td><td>Có nhiều thành phần</td><td>Address</td></tr>
+<tr><td>Single-valued</td><td>Một giá trị</td><td>Birthdate</td></tr>
+<tr><td>Multivalued</td><td>Nhiều giá trị</td><td>Phone numbers</td></tr>
+<tr><td>Stored</td><td>Được lưu trực tiếp</td><td>Birthdate</td></tr>
+<tr><td>Derived</td><td>Được suy ra</td><td>Age</td></tr>
+<tr><td>Complex</td><td>Kết hợp Composite và Multivalued</td><td>Nhiều địa chỉ, mỗi địa chỉ có nhiều số điện thoại</td></tr>
+<tr><td>Key</td><td>Xác định duy nhất entity</td><td>StudentID</td></tr>
+<tr><td>Partial Key</td><td>Xác định weak entity trong phạm vi owner</td><td>DependentName</td></tr>
+</tbody></table>
+
+<table><thead><tr><th scope="col">Attribute</th><th scope="col">Phân loại</th></tr></thead><tbody>
+<tr><td>SSN</td><td>Simple, Single-valued, Stored, Key</td></tr>
+<tr><td>Date of birth</td><td>Simple, Single-valued, Stored</td></tr>
+<tr><td>Age</td><td>Simple, Single-valued, Derived</td></tr>
+<tr><td>Address</td><td>Composite</td></tr>
+<tr><td>Phone numbers</td><td>Multivalued</td></tr>
+</tbody></table>
+<p><strong>Lưu ý:</strong> Simple và Composite là cách phân loại theo cấu trúc; Single-valued và Multivalued là theo số lượng giá trị; Stored và Derived là theo nguồn gốc giá trị.</p>
+<h2>5. Relationship Type (Slide 79–85)</h2>
+<p>Relationship Type mô tả sự liên kết giữa các Entity Type.</p>
+<p>Ví dụ, <code>WORKS_FOR</code> biểu diễn mối quan hệ giữa EMPLOYEE và DEPARTMENT.</p>
+<h3>5.1. Degree of Relationship</h3>
+<p>Degree là số Entity Type tham gia vào một Relationship Type.</p>
+<p><strong>Unary Relationship – Degree 1</strong></p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="5.1. Degree of Relationship" viewBox="0 0 340 110" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="115" y="4" width="110" height="30" /><path d="M115 19 H48 V77 H108 M225 19 H292 V77 H232" /><path d="M108 77 L170 48 L232 77 L170 106 Z" fill="var(--accent-soft)" /></g><g font-size="11" text-anchor="middle" fill="currentColor"><text x="170" y="23">EMPLOYEE</text><text x="170" y="81">SUPERVISES</text><text x="83" y="63">1</text><text x="256" y="63">N</text><text x="78" y="43" font-size="10">Supervisor</text><text x="263" y="43" font-size="10">Supervisee</text></g></svg><figcaption>5.1. Degree of Relationship</figcaption></figure>
+<p>Quan hệ đệ quy: một nhân viên quản lý các nhân viên khác. Cần xác định Role của từng phía.</p>
+<hr>
+<p><strong>Binary Relationship – Degree 2</strong></p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="5.1. Degree of Relationship" viewBox="0 0 340 70" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="3" y="19" width="91" height="32" /><rect x="246" y="19" width="91" height="32" /><path d="M109 35 L170 5 L231 35 L170 65 Z" fill="var(--accent-soft)" /><path d="M94 35 H109 M231 35 H246" /></g><g font-size="10" text-anchor="middle" fill="currentColor"><text x="48" y="39">EMPLOYEE</text><text x="170" y="39">WORKS_FOR</text><text x="291" y="39">DEPARTMENT</text><text x="102" y="27">N</text><text x="238" y="27">1</text></g></svg><figcaption>5.1. Degree of Relationship</figcaption></figure>
+<p>Hai Entity Type tham gia quan hệ.</p>
+<hr>
+<p><strong>Ternary Relationship – Degree 3</strong></p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="5.1. Degree of Relationship" viewBox="0 0 340 140" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="4" y="84" width="90" height="32" /><rect x="246" y="84" width="90" height="32" /><rect x="125" y="4" width="90" height="30" /><path d="M110 100 L170 65 L230 100 L170 135 Z" fill="var(--accent-soft)" /><path d="M170 34 V65 M94 100 H110 M230 100 H246" /></g><g font-size="11" text-anchor="middle" fill="currentColor"><text x="49" y="104">SUPPLIER</text><text x="170" y="104">SUPPLIES</text><text x="291" y="104">PROJECT</text><text x="170" y="23">PART</text></g></svg><figcaption>5.1. Degree of Relationship</figcaption></figure>
+<p>Ví dụ bổ sung: nhà cung cấp cung cấp một loại linh kiện cho một dự án.</p>
+<h3>5.2. Attribute of Relationship</h3>
+<p>Một Relationship cũng có thể có các thuộc tính riêng.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="5.2. Attribute of Relationship" viewBox="0 0 340 125" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="4" y="68" width="89" height="30" /><rect x="247" y="68" width="89" height="30" /><path d="M108 83 L170 50 L232 83 L170 116 Z" fill="var(--accent-soft)" /><ellipse cx="170" cy="19" rx="38" ry="16" /><path d="M170 35 V50 M93 81 H112 M93 85 H112 M228 81 H247 M228 85 H247" /></g><g font-size="11" text-anchor="middle" fill="currentColor"><text x="48" y="87">EMPLOYEE</text><text x="291" y="87">PROJECT</text><text x="170" y="87">WORKS_ON</text><text x="170" y="23">Hours</text><text x="100" y="73">M</text><text x="239" y="73">N</text></g></svg><figcaption>5.2. Attribute of Relationship</figcaption></figure>
+<p><code>Hours</code> biểu diễn số giờ một nhân viên làm việc trên một dự án cụ thể.</p>
+<p>Không nên đặt <code>Hours</code> vào EMPLOYEE hoặc PROJECT vì giá trị này phụ thuộc vào sự kết hợp của cả hai entity.</p>
+<h2>6. Structural Constraints (Slide 81–86)</h2>
+<p>Structural Constraints bao gồm hai loại: <strong>Cardinality Ratio và Participation Constraint</strong>.</p>
+<h3>6.1. Cardinality Ratio</h3>
+<p>Cardinality xác định số lượng tối đa các relationship instance mà một entity có thể tham gia.</p>
+<h3>6.2. Participation Constraint</h3>
+<p>Participation xác định số lượng tối thiểu các relationship instance mà một entity phải tham gia.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="6.2. Participation Constraint" viewBox="0 0 340 100" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none" stroke-width="1.2"><rect x="3" y="30" width="91" height="34" /><rect x="245" y="30" width="92" height="34" /><path d="M109 47 L170 15 L231 47 L170 79 Z" fill="var(--accent-soft)" /><path d="M94 47 H109 M227 45 H245 M227 49 H245" /></g><g font-size="10" text-anchor="middle" fill="currentColor"><text x="48" y="51">EMPLOYEE</text><text x="170" y="51">MANAGES</text><text x="291" y="51">DEPARTMENT</text><text x="101" y="36">1</text><text x="238" y="36">1</text><text x="52" y="94">Partial</text><text x="289" y="94">Total</text></g></svg><figcaption>6.2. Participation Constraint</figcaption></figure>
+<div class="lesson-panel-grid" role="group" aria-label="6.2.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Partial Participation</strong></div><p>Đường đơn: không bắt buộc tham gia. Không phải nhân viên nào cũng quản lý phòng ban.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Total Participation</strong></div><p>Đường đôi: bắt buộc tham gia. Mọi phòng ban phải có người quản lý.</p></section>
+</div>
+<h3>6.3. Ký hiệu (min, max)</h3>
+<p>Ký hiệu này kết hợp cả Participation và Cardinality.</p>
+<table><thead><tr><th scope="col">Constraint</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>(0,1)</td><td>Không hoặc tối đa một</td></tr>
+<tr><td>(1,1)</td><td>Bắt buộc đúng một</td></tr>
+<tr><td>(0,N)</td><td>Không hoặc nhiều</td></tr>
+<tr><td>(1,N)</td><td>Ít nhất một, có thể nhiều</td></tr>
+<tr><td>(2,4)</td><td>Tối thiểu hai, tối đa bốn</td></tr>
+</tbody></table>
+<p>Ví dụ từ COMPANY Database:</p>
+<table><thead><tr><th scope="col">Relationship</th><th scope="col">Entity</th><th scope="col">(min, max)</th></tr></thead><tbody>
+<tr><td>MANAGES</td><td>EMPLOYEE</td><td>(0,1)</td></tr>
+<tr><td>MANAGES</td><td>DEPARTMENT</td><td>(1,1)</td></tr>
+<tr><td>WORKS_FOR</td><td>EMPLOYEE</td><td>(1,1)</td></tr>
+<tr><td>WORKS_FOR</td><td>DEPARTMENT</td><td>(1,N)</td></tr>
+<tr><td>WORKS_ON</td><td>EMPLOYEE</td><td>(1,N)</td></tr>
+<tr><td>WORKS_ON</td><td>PROJECT</td><td>(1,M)</td></tr>
+</tbody></table>
+<p><strong>Mẹo làm bài:</strong> Cardinality hỏi <em>tối đa bao nhiêu?</em>, Participation hỏi <em>có bắt buộc hay không?</em></p>
+<p>Lưu ý rằng vị trí nhãn 1:N trong Chen notation và vị trí cặp (min, max) có quy ước đọc khác nhau. Cặp (min, max) đặt cạnh một Entity Type mô tả số lần tham gia của chính entity đó.</p>
+<h2>7. Weak Entity Type (Slide 87–89)</h2>
+<p>Weak Entity là entity không có key riêng đủ để xác định duy nhất chính nó trong phạm vi bài toán.</p>
+<p>Một Weak Entity thường cần bốn yếu tố: Owner Entity, Partial Key, Identifying Relationship và Total Participation trong Identifying Relationship.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="7. Weak Entity Type (Slide 87–89)" viewBox="0 0 340 155" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none" stroke-width="1.2"><rect x="4" y="76" width="91" height="34" /><rect x="245" y="76" width="91" height="34" /><rect x="249" y="80" width="83" height="26" /><path d="M107 93 L170 55 L233 93 L170 131 Z" /><path d="M115 93 L170 61 L225 93 L170 125 Z" /><path d="M95 93 H107 M230 91 H245 M230 95 H245" /><ellipse cx="49" cy="26" rx="31" ry="17" /><ellipse cx="290" cy="26" rx="35" ry="17" /><path d="M49 43 V76 M290 43 V76" /><path d="M277 33 H303" stroke-dasharray="3 2" /></g><g font-size="10" fill="currentColor" text-anchor="middle"><text x="49" y="30" text-decoration="underline">SSN</text><text x="290" y="30">Name</text><text x="49" y="97">EMPLOYEE</text><text x="290" y="97">DEPENDENT</text><text x="170" y="90" font-size="9">DEPENDENTS</text><text x="170" y="102" font-size="9">_OF</text><text x="101" y="83">1</text><text x="239" y="83">N</text></g></svg><figcaption>7. Weak Entity Type (Slide 87–89)</figcaption></figure>
+<p>Ví dụ Weak Entity DEPENDENT trong slide 89.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Giá trị</th></tr></thead><tbody>
+<tr><td>Owner Entity Type</td><td>EMPLOYEE</td></tr>
+<tr><td>Owner Key</td><td>SSN</td></tr>
+<tr><td>Weak Entity Type</td><td>DEPENDENT</td></tr>
+<tr><td>Partial Key</td><td>Name</td></tr>
+<tr><td>Identifying Relationship</td><td>DEPENDENTS_OF</td></tr>
+<tr><td>Participation của DEPENDENT</td><td>Total</td></tr>
+</tbody></table>
+<p>Giả sử có các dữ liệu sau:</p>
+<table><thead><tr><th scope="col">Employee SSN</th><th scope="col">Dependent Name</th></tr></thead><tbody>
+<tr><td>001</td><td>Anna</td></tr>
+<tr><td>001</td><td>Peter</td></tr>
+<tr><td>002</td><td>Anna</td></tr>
+</tbody></table>
+<p>Tên Anna không thể dùng để xác định duy nhất một DEPENDENT. Tuy nhiên, tổ hợp <code>(EmployeeSSN, Name)</code> có thể phân biệt chúng nếu tên người phụ thuộc là duy nhất trong phạm vi mỗi nhân viên.</p>
+<p><strong>Nhận diện ký hiệu:</strong> Hình chữ nhật đôi là Weak Entity; hình thoi đôi là Identifying Relationship; gạch chân nét đứt là Partial Key.</p>
+<hr>
+<h2>B. Enhanced Entity-Relationship Model (EER)</h2>
+<h2>8. Superclass, Subclass và Inheritance (Slide 96–98)</h2>
+<p>EER mở rộng ER bằng cách bổ sung khả năng phân cấp và kế thừa giữa các Entity Type, tương tự khái niệm Inheritance trong OOP.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="8. Superclass, Subclass và Inheritance (Slide 96–98)" viewBox="0 0 340 210" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="112" y="48" width="116" height="34" fill="var(--accent-soft)" /><ellipse cx="90" cy="19" rx="38" ry="14" /><ellipse cx="170" cy="19" rx="33" ry="14" /><ellipse cx="250" cy="19" rx="35" ry="14" /><path d="M90 33 L135 48 M170 33 V48 M250 33 L205 48 M168 82 V104 M172 82 V104" /><circle cx="170" cy="116" r="12" /><path d="M160 123 L80 151 M180 123 L260 151" /><rect x="25" y="151" width="110" height="30" /><rect x="205" y="151" width="110" height="30" /><path d="M80 181 V187 M260 181 V187" /><ellipse cx="80" cy="198" rx="65" ry="11" /><ellipse cx="260" cy="198" rx="42" ry="11" /></g><g fill="currentColor" font-size="11" text-anchor="middle"><text x="90" y="23" text-decoration="underline">VehicleID</text><text x="170" y="23">Price</text><text x="250" y="23">PlateNo</text><text x="170" y="69" font-weight="600">VEHICLE</text><text x="170" y="120">d</text><text x="80" y="170">CAR</text><text x="260" y="170">TRUCK</text><text x="80" y="202" font-size="10">NoOfPassengers</text><text x="260" y="202" font-size="10">Tonnage</text></g></svg><figcaption>8. Superclass, Subclass và Inheritance (Slide 96–98)</figcaption></figure>
+<p>Ví dụ rút gọn từ mô hình VEHICLE tại slide 98.</p>
+<table><thead><tr><th scope="col">Khái niệm</th><th scope="col">Ý nghĩa</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Superclass</td><td>Entity Type tổng quát</td><td>VEHICLE</td></tr>
+<tr><td>Subclass</td><td>Entity Type chuyên biệt</td><td>CAR, TRUCK</td></tr>
+<tr><td>Attribute Inheritance</td><td>Kế thừa thuộc tính</td><td>CAR kế thừa VehicleID, Price</td></tr>
+<tr><td>Relationship Inheritance</td><td>Kế thừa quan hệ của superclass</td><td>CAR kế thừa các quan hệ của VEHICLE</td></tr>
+</tbody></table>
+<p>Mọi entity thuộc CAR đều là entity thuộc VEHICLE, nhưng không nhất thiết mọi VEHICLE đều là CAR.</p>
+<h2>9. Specialization và Generalization</h2>
+<div class="lesson-panel-grid" role="group" aria-label="9. Specialization">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Specialization</strong></div><p>VEHICLE</p>
+<p>CAR</p>
+<p>TRUCK</p>
+<p>Top-down</p>
+<p>Từ tổng quát đến chuyên biệt.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Generalization</strong></div><p>VEHICLE</p>
+<p>CAR</p>
+<p>TRUCK</p>
+<p>Bottom-up</p>
+<p>Từ chuyên biệt đến tổng quát.</p></section>
+</div>
+<table><thead><tr><th scope="col">Specialization</th><th scope="col">Generalization</th></tr></thead><tbody>
+<tr><td>Bắt đầu từ Superclass</td><td>Bắt đầu từ nhiều Entity Type</td></tr>
+<tr><td>Xác định đặc điểm riêng</td><td>Xác định đặc điểm chung</td></tr>
+<tr><td>Tạo các Subclass</td><td>Tạo một Superclass chung</td></tr>
+<tr><td>Top-down</td><td>Bottom-up</td></tr>
+</tbody></table>
+<p>Hai phương pháp có hướng tiếp cận ngược nhau nhưng có thể tạo ra cùng một cấu trúc EER.</p>
+<h2>10. Specialization Constraints (Slide 97–99)</h2>
+<p>Đây là kiến thức quan trọng nhất của EER Modeling. Có hai nhóm ràng buộc độc lập.</p>
+<h3>10.1. Disjointness Constraint</h3>
+<div class="lesson-panel-grid" role="group" aria-label="10.1.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Disjoint (d)</strong></div><figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="10.1. Disjointness Constraint" viewBox="0 0 160 125" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="152" height="116" rx="5" stroke="currentColor" fill="none" /><text x="80" y="20" font-size="11" text-anchor="middle" fill="currentColor">EMPLOYEE</text><circle cx="43" cy="71" r="30" fill="var(--accent-soft)" stroke="var(--accent)" /><circle cx="117" cy="71" r="30" fill="var(--accent-soft)" stroke="var(--accent)" /><g font-size="10" fill="currentColor" text-anchor="middle"><text x="43" y="75">Salaried</text><text x="117" y="75">Hourly</text></g></svg><figcaption>10.1. Disjointness Constraint</figcaption></figure>
+<p>Một entity thuộc tối đa một subclass trong cùng specialization.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Overlapping (o)</strong></div><figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="10.1. Disjointness Constraint" viewBox="0 0 160 125" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="152" height="116" rx="5" stroke="currentColor" fill="none" /><text x="80" y="20" font-size="11" text-anchor="middle" fill="currentColor">MEMBER</text><circle cx="58" cy="71" r="41" fill="var(--accent-soft)" stroke="var(--accent)" /><circle cx="102" cy="71" r="41" fill="var(--accent-soft)" stroke="var(--accent)" /><g font-size="10" fill="currentColor" text-anchor="middle"><text x="40" y="75">Buyer</text><text x="120" y="75">Seller</text><text x="80" y="75" font-size="9">Both</text></g></svg><figcaption>10.1. Disjointness Constraint</figcaption></figure>
+<p>Một entity có thể thuộc nhiều subclass cùng lúc.</p></section>
+</div>
+<h3>10.2. Completeness Constraint (Totalness)</h3>
+<div class="lesson-panel-grid" role="group" aria-label="10.2.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Total Specialization</strong></div><figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="10.2. Completeness Constraint (Totalness)" viewBox="0 0 160 125" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="33" y="4" width="94" height="26" /><path d="M78 30 V49 M82 30 V49" /><circle cx="80" cy="60" r="11" /><path d="M72 68 L38 93 M88 68 L122 93" /><rect x="2" y="93" width="70" height="26" /><rect x="88" y="93" width="70" height="26" /></g><g fill="currentColor" text-anchor="middle" font-size="10"><text x="80" y="20">EMPLOYEE</text><text x="80" y="64">d</text><text x="37" y="109">Salaried</text><text x="123" y="109">Hourly</text></g></svg><figcaption>10.2. Completeness Constraint (Totalness)</figcaption></figure>
+<p>Đường đôi: mọi entity thuộc superclass phải thuộc ít nhất một subclass.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Partial Specialization</strong></div><figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="10.2. Completeness Constraint (Totalness)" viewBox="0 0 160 125" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="33" y="4" width="94" height="26" /><path d="M80 30 V49" /><circle cx="80" cy="60" r="11" /><path d="M72 68 L38 93 M88 68 L122 93" /><rect x="2" y="93" width="70" height="26" /><rect x="88" y="93" width="70" height="26" /></g><g fill="currentColor" text-anchor="middle" font-size="10"><text x="80" y="20">EMPLOYEE</text><text x="80" y="64">d</text><text x="37" y="109">Engineer</text><text x="123" y="109">Secretary</text></g></svg><figcaption>10.2. Completeness Constraint (Totalness)</figcaption></figure>
+<p>Đường đơn: có thể tồn tại entity không thuộc bất kỳ subclass nào.</p></section>
+</div>
+<h3>10.3. Bốn trường hợp kết hợp</h3>
+
+<section class="lesson-widget" data-lesson-widget="specialization" ><h3>Thử bốn tổ hợp Specialization Constraints</h3><div data-widget-body><p>Cần bật JavaScript để dùng mô phỏng này. Phần lý thuyết và dữ liệu gốc vẫn có trong bài.</p></div></section>
+<p>Bảng dưới tổng hợp ý nghĩa của bốn tổ hợp ràng buộc.</p>
+<p>Disjointness Constraint</p>
+<ul>
+<li>Disjoint \(d\)</li>
+<li>Overlapping \(o\)</li>
+</ul>
+<p>Completeness Constraint</p>
+<ul>
+<li>Total</li>
+<li>Partial</li>
+</ul>
+<hr>
+<p>Số subclass mà một entity được phép thuộc về:</p>
+<table><thead><tr><th scope="col"></th><th scope="col">Total</th><th scope="col">Partial</th></tr></thead><tbody>
+<tr><td>Disjoint</td><td>Đúng một subclass</td><td>Không hoặc một subclass</td></tr>
+<tr><td>Overlapping</td><td>Ít nhất một subclass</td><td>Không, một hoặc nhiều subclass</td></tr>
+</tbody></table>
+<h2>11. Multiple Inheritance (Slide 100, 102)</h2>
+<p>Một Subclass có thể kế thừa từ nhiều Superclass khác nhau.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="11. Multiple Inheritance (Slide 100, 102)" viewBox="0 0 340 160" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none" stroke-width="1.2"><rect x="12" y="10" width="134" height="35" fill="var(--accent-soft)" /><rect x="194" y="10" width="134" height="35" fill="var(--accent-soft)" /><path d="M79 45 L170 112 M261 45 L170 112" /><rect x="82" y="112" width="176" height="35" /></g><g font-size="12" fill="currentColor" text-anchor="middle"><text x="79" y="32">EMPLOYEE</text><text x="261" y="32">STUDENT</text><text x="170" y="134">STUDENT_ASSISTANT</text><text x="81" y="79" font-size="10">Inherits</text><text x="259" y="79" font-size="10">Inherits</text></g></svg><figcaption>11. Multiple Inheritance (Slide 100, 102)</figcaption></figure>
+<p>Ví dụ rút gọn từ UNIVERSITY Database ở slide 100.</p>
+<p>STUDENT_ASSISTANT vừa là STUDENT, vừa là EMPLOYEE, do đó kế thừa đặc điểm của cả hai.</p>
+<p>Về mặt tập hợp:</p>
+<div class="chapter-math">\[
+STUDENT\_ASSISTANT \subseteq STUDENT \cap EMPLOYEE
+\]</div>
+<p>Cấu trúc phân cấp có multiple inheritance được gọi là <strong>Specialization Lattice</strong>.</p>
+<p>Slide 102 có ví dụ tương tự: ENGINEERING_MANAGER là shared subclass của ENGINEER, MANAGER và SALARIED_EMPLOYEE.</p>
+<h2>12. Category – Union Type (Slide 101)</h2>
+<p>Category cho phép định nghĩa một lớp từ hợp của nhiều Entity Type khác nhau.</p>
+<p>Ví dụ OWNER trong slide 101: chủ sở hữu có thể là cá nhân, ngân hàng hoặc công ty.</p>
+<div class="chapter-math">\[
+OWNER\subseteq PERSON\cup BANK\cup COMPANY
+\]</div>
+<p>Category cũng có hai dạng:</p>
+<table><thead><tr><th scope="col">Category</th><th scope="col">Ký hiệu</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Total Category</td><td>Đường đôi</td><td>Chứa toàn bộ hợp các entity của superclass</td></tr>
+<tr><td>Partial Category</td><td>Đường đơn</td><td>Chỉ chứa một tập con của hợp đó</td></tr>
+</tbody></table>
+<h3>Phân biệt Multiple Inheritance và Category</h3>
+<div class="lesson-panel-grid" role="group" aria-label="Phân biệt Multiple">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Multiple Inheritance</strong></div><figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Phân biệt Multiple Inheritance và Category" viewBox="0 0 150 120" width="100%" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="p3int"><circle cx="56" cy="53" r="42" /></clipPath></defs><circle cx="56" cy="53" r="42" stroke="var(--accent)" fill="none" /><circle cx="94" cy="53" r="42" stroke="var(--accent)" fill="none" /><circle cx="94" cy="53" r="42" fill="var(--accent-soft)" clip-path="url(#p3int)" /><g font-size="12" fill="currentColor" text-anchor="middle"><text x="34" y="57">A</text><text x="116" y="57">B</text><text x="75" y="112">Intersection</text></g></svg><figcaption>Phân biệt Multiple Inheritance và Category</figcaption></figure>
+<p>\(C\subseteq A\cap B\)</p>
+<p>Thuộc cả A và B (AND).</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Category</strong></div><figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Phân biệt Multiple Inheritance và Category" viewBox="0 0 150 120" width="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="56" cy="53" r="42" stroke="var(--accent)" fill="var(--accent-soft)" /><circle cx="94" cy="53" r="42" stroke="var(--accent)" fill="var(--accent-soft)" /><g font-size="12" fill="currentColor" text-anchor="middle"><text x="34" y="57">A</text><text x="116" y="57">B</text><text x="75" y="112">Union</text></g></svg><figcaption>Phân biệt Multiple Inheritance và Category</figcaption></figure>
+<p>\(C\subseteq A\cup B\)</p>
+<p>Thuộc ít nhất một trong A, B (OR).</p></section>
+</div>
+<p>Đây là câu hỏi so sánh được giảng viên đặt trực tiếp ở slide 101.</p>
+<hr>
+<h2>3.8. Connection Traps – Fan Trap và Chasm Trap</h2>
+<p>Đây là nội dung rất đáng chú ý vì xuất hiện trực tiếp trong <strong>Review Question 14, slide 328–334</strong>, mặc dù nằm ở cuối chương.</p>
+<h3>Fan Trap</h3>
+<p>Xảy ra khi sơ đồ biểu diễn sự liên kết giữa các Entity Type nhưng đường liên kết giữa những entity cụ thể lại không rõ ràng.</p>
+<p>Thường xuất hiện khi hai hoặc nhiều quan hệ 1:N cùng xuất phát từ một entity.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Fan Trap" viewBox="0 0 340 165" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="105" y="5" width="130" height="34" rx="4" fill="var(--accent-soft)" /><rect x="8" y="110" width="126" height="34" rx="4" /><rect x="206" y="110" width="126" height="34" rx="4" /><path d="M145 39 V70 H71 V110 M195 39 V70 H269 V110" /><path d="M134 127 H206" stroke="var(--accent)" stroke-dasharray="5 4" stroke-width="2" /></g><g text-anchor="middle" font-size="12" fill="currentColor"><text x="170" y="26">DEPARTMENT</text><text x="71" y="131">EMPLOYEE</text><text x="269" y="131">PROJECT</text><text x="158" y="53">1</text><text x="208" y="53">1</text><text x="82" y="103">N</text><text x="280" y="103">N</text><text x="170" y="121" fill="var(--accent)" font-size="18">?</text></g></svg><figcaption>Fan Trap</figcaption></figure>
+<p>Biết nhân viên và dự án thuộc cùng phòng ban không có nghĩa biết nhân viên làm dự án nào.</p>
+<p>Giải pháp: bổ sung relationship WORKS_ON giữa EMPLOYEE và PROJECT nếu nghiệp vụ yêu cầu lưu thông tin đó.</p>
+<h3>Chasm Trap</h3>
+<p>Xảy ra khi sơ đồ gợi ý rằng có đường liên kết giữa các entity nhưng đường liên kết đó không tồn tại đối với một số entity cụ thể.</p>
+<p>Thường liên quan đến Optional Participation.</p>
+<p>PROPERTY chưa được phân công STAFF có thể không truy ra được BRANCH qua đường liên kết hiện tại.</p>
+<table><thead><tr><th scope="col">Fan Trap</th><th scope="col">Chasm Trap</th></tr></thead><tbody>
+<tr><td>Có đường đi nhưng mơ hồ</td><td>Đường đi không tồn tại trong một số trường hợp</td></tr>
+<tr><td>Ambiguous pathway</td><td>Missing pathway</td></tr>
+<tr><td>Thường liên quan nhiều quan hệ 1:N</td><td>Thường liên quan Optional Participation</td></tr>
+</tbody></table>
+<p><strong>Notable:</strong> Đây không phải lỗi cố hữu của ER Model mà là vấn đề mô hình hóa chưa đầy đủ hoặc chưa đúng với nghiệp vụ.</p>
+<hr>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b200927-e0c8-83ec-94e9-5e53e14a9789" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Tin nhắn nguồn dài bị cắt; bài giữ các mục khôi phục trọn vẹn. Phần cuối chưa khôi phục đầy đủ.</p>
+</div>

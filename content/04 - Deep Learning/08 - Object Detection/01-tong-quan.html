@@ -1,0 +1,43 @@
+<h1>Tổng quan Chương 8 – Object Detection &amp; Định dạng dữ liệu</h1>
+<p class="lead">Định nghĩa bài toán phát hiện đối tượng với số lượng box đầu ra biến thiên, so sánh tọa độ <code>xyxy</code> vs <code>cxcywh</code>, phân loại toàn cảnh các hướng Detection (Two-stage, One-stage, End-to-end DETR, Open-vocabulary) và chuẩn tổ chức dataset YOLO / Batch Padding Mask.</p>
+<p><em>Nguồn: <code>08-detection/Detection-overview.pdf</code> (29 slides) &amp; <code>Detection.VNE.pdf</code> (Slide 1–14 / 85, đối chiếu <code>Detection.ENE.pdf</code>).</em></p>
+
+<h2>1. Định nghĩa &amp; Hai hệ tọa độ Bounding Box</h2>
+<ul>
+  <li><strong>Object Detection trả lời 2 câu hỏi cùng lúc:</strong> <em>Vật thể gì (Class)</em> và <em>nằm ở đâu (Bounding Box)</em>:
+    <div class="chapter-math">\[ \hat{Y} = \big\{ (\hat{b}_i,\, \hat{c}_i,\, \hat{s}_i) \big\}_{i=1}^{N} \]</div>
+    với \(\hat{b}_i\) là tọa độ hộp, \(\hat{c}_i\) là nhãn lớp, \(\hat{s}_i \in [0, 1]\) là độ tin cậy, và <strong>\(N\) là số lượng biến thiên</strong> không biết trước khi chạy suy luận.
+  </li>
+  <li><strong>Hai biểu diễn hộp chuẩn (Slide 9):</strong>
+    <ul>
+      <li><strong><code>xyxy = (x1, y1, x2, y2)</code>:</strong> Tiện tính giao/hợp IoU và cắt biên ảnh (clipping).</li>
+      <li><strong><code>cxcywh = (cx, cy, w, h)</code>:</strong> Tiện chuẩn hóa về \([0, 1]\) theo chiều rộng/cao ảnh khi lưu nhãn YOLO và thực hiện phép biến đổi hình học.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>2. Taxonomy các hướng Object Detection (Slide 10)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Trường phái</th><th scope="col">Cơ chế lõi</th><th scope="col">Đại diện tiêu biểu</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Two-stage (Supervised)</strong></td><td>Sinh đề xuất vùng (RPN / RoI) rồi mới tinh chỉnh box + phân loại</td><td>Faster R-CNN, Detectron2</td></tr>
+    <tr><td><strong>One-stage (Supervised)</strong></td><td>Dự đoán dày đặc trực tiếp trên các mức Feature Pyramid rồi lọc bằng NMS</td><td>YOLOv8 / YOLO11, RetinaNet, SSD</td></tr>
+    <tr><td><strong>End-to-end NMS-free</strong></td><td>Transformer Decoder + Object Queries + Hungarian Matching 1-1</td><td>DETR, DINO, YOLOv26 (One-to-One head)</td></tr>
+    <tr><td><strong>Semi / Weakly Supervised</strong></td><td>Teacher–Student pseudo-labeling hoặc học từ nhãn điểm / box thưa</td><td>Unbiased Teacher, Soft Teacher</td></tr>
+    <tr><td><strong>Open-vocabulary / Zero-shot</strong></td><td>Căn chỉnh vùng ảnh với text embedding (CLIP-aligned / Grounded)</td><td>GLIP, Grounding DINO</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Tổ chức Dataset YOLO &amp; Biểu diễn Batch Tensor (Slide 12–14)</h2>
+<figure>
+  <img src="./_figures/yolo-dataset-format-slide13.png" alt="Cấu trúc thư mục roadsigns12, file data.yaml và định dạng file nhãn .txt của YOLO" />
+  <figcaption>Trích slide 13 (<code>Detection.VNE.pdf</code>): Mỗi split chứa <code>images/</code> và <code>labels/</code> khớp tên file 1-1; mỗi dòng trong <code>.txt</code> có dạng <code>class_idx cx cy w h</code> với tọa độ chuẩn hóa về \([0, 1]\).</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Đóng gói Batch huấn luyện có độ dài GT khác nhau (Slide 14):</strong> Đặt \(N_{\max}\) là số vật thể tối đa trong một ảnh của batch → pad thành tensor cố định:
+    <code>loc_gt ∈ R^(B × Nmax × 4)</code>, <code>cls_gt ∈ Z^(B × Nmax)</code>, và <code>mask ∈ {0, 1}^(B × Nmax)</code> (<code>1</code> = GT thật, <code>0</code> = slot pad để bỏ qua khi tính assign và loss).
+  </li>
+</ul>

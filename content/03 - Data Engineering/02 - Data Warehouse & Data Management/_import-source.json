@@ -1,0 +1,144 @@
+{
+  "conversation": "https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e",
+  "lessons": [
+    {
+      "file": "01-tong-quan.html",
+      "title": "Tổng quan Chương 2 – Data Warehouse & Data Management",
+      "sourceMessage": "d7a8ac8e-0992-4f06-ad66-88ce0a47ed66",
+      "note": ""
+    },
+    {
+      "file": "02-data-management-data-warehouse-fundamentals.html",
+      "title": "Part 1 – Data Management & Data Warehouse Fundamentals",
+      "sourceMessage": "9176277d-2706-4974-b21d-99a402b4a143",
+      "note": ""
+    },
+    {
+      "file": "03-modern-data-management-architectures.html",
+      "title": "Part 2 – Modern Data Management Architectures",
+      "sourceMessage": "3fa5a8ae-730b-47a4-9b78-782c46557c8f",
+      "note": ""
+    },
+    {
+      "file": "04-data-warehouse-architecture.html",
+      "title": "Part 3 – Data Warehouse Architecture",
+      "sourceMessage": "2589d692-f49c-4c52-a9c5-f342491807d5",
+      "note": ""
+    },
+    {
+      "file": "05-dimensional-modeling-star-schema.html",
+      "title": "Part 4 – Dimensional Modeling & Star Schema",
+      "sourceMessage": "59b5436e-d19b-4e81-94b8-6fb6cd4f5906",
+      "note": "Phần cuối tin nhắn nguồn bị cắt; bảng so sánh ER Scheme và Fact Scheme cùng nội dung sau đó chưa khôi phục được."
+    },
+    {
+      "file": "06-inmon-kimball-approaches.html",
+      "title": "Part 5 – Inmon & Kimball Approaches",
+      "sourceMessage": "c3aec772-e4fa-42af-82f0-6ec22491a3ca",
+      "note": "Phần cuối tin nhắn nguồn bị cắt. Bảng Common Data Warehousing Mistakes chỉ khôi phục được các mục 10–7."
+    },
+    {
+      "file": "07-slowly-changing-dimensions.html",
+      "title": "Part 6 – Slowly Changing Dimensions (SCD)",
+      "sourceMessage": "e04264b7-85f2-4abf-ba0d-c70a04b49723",
+      "note": "Nguồn từng phần bị cắt trước ví dụ chi tiết Type 6 và phần Type 7. Bảng tổng hợp Type 0–7 ở cuối bài lấy từ bản tổng quan trong cùng chat."
+    },
+    {
+      "file": "08-olap-multidimensional-analysis.html",
+      "title": "Part 7 – OLAP & Multidimensional Analysis",
+      "sourceMessage": "9f5125b3-6c2f-4742-bc39-a830de57934b",
+      "note": ""
+    },
+    {
+      "file": "09-data-mining-knowledge-discovery.html",
+      "title": "Part 8 – Data Mining & Knowledge Discovery",
+      "sourceMessage": "002663a8-92fe-4bd7-a610-0c43000eac50",
+      "note": ""
+    },
+    {
+      "file": "10-data-pipeline-data-integration.html",
+      "title": "Part 9 – Data Pipeline & Data Integration",
+      "sourceMessage": "6747afab-6629-4919-8eb6-086381295e98",
+      "note": "Phần cuối nguồn bị cắt trong Data Integration Development Lifecycle: khôi phục được Phase 1; ví dụ Data Lineage và các phase tiếp theo chưa có đầy đủ."
+    },
+    {
+      "file": "11-related-technologies.html",
+      "title": "Part 10 – Related Technologies",
+      "sourceMessage": "f1c3b04c-e6ba-495d-a238-da51bf872172",
+      "note": "Phần cuối nguồn bị cắt tại dòng Gartner Magic Quadrant trong bảng Kết luận. Các công nghệ được giữ theo nội dung bài học trong chat."
+    },
+    {
+      "file": "12-summary-case-study-review.html",
+      "title": "Summary, Case Study & Review",
+      "sourceMessage": "8ee8b322-3c8e-48fb-adf2-262a18f6b77a",
+      "note": "Phần cuối nguồn bị cắt: khôi phục được lời giải Review câu 1–7; câu 8–13 chưa có đầy đủ."
+    }
+  ],
+  "limitations": [
+    "Các tin nhắn quá dài bị cắt ở nguồn đọc. Bài học giữ các đoạn và hàng bảng hoàn chỉnh; phần thiếu được ghi trong từng bài.",
+    "Nội dung câu hỏi quiz và trạng thái widget gốc không có trong nguồn đọc. Đã dựng lại các mô phỏng có đủ dữ liệu; chưa nhập quiz.",
+    "SVG có dữ liệu đầy đủ được giữ và hỗ trợ Lightbox; icon/mũi tên trang trí không mở Lightbox. Các luồng, thẻ so sánh và sơ đồ bị làm phẳng đã dựng lại bằng HTML/CSS/SVG theo theme."
+  ],
+  "renderingAudit": {
+    "report": "../../../docs/chapter-rendering-audit.md",
+    "reviewedLessons": 12,
+    "repairedLessons": 12,
+    "widgets": "Các mô phỏng được xây dựng lại cục bộ từ dữ liệu ví dụ có trong chat; không phải runtime widget gốc.",
+    "latestSemanticReview": {
+      "date": "2026-12-15",
+      "report": "../../../docs/diagram-semantics-audit.md",
+      "repairedFiles": [
+        "02-data-management-data-warehouse-fundamentals.html",
+        "05-dimensional-modeling-star-schema.html",
+        "06-inmon-kimball-approaches.html",
+        "07-slowly-changing-dimensions.html",
+        "10-data-pipeline-data-integration.html"
+      ],
+      "slideVerification": {
+        "authorizedBy": "User requested inspecting slides to verify diagram meaning",
+        "slidesVisuallyChecked": [
+          52,
+          71,
+          102,
+          138
+        ],
+        "source": "Slides attached to the chapter conversation",
+        "imageAssets": [
+          "./_figures/business-dimensional-lifecycle-slide52.png",
+          "./_figures/scd-surrogate-key-slide102.png",
+          "./_figures/etl-slide138.png",
+          "./_figures/elt-slide138.png"
+        ],
+        "pdfFilesAdded": false
+      },
+      "scope": "Verified the repaired relationships and representative source diagrams; not a full audit of every slide or missing chat content."
+    }
+  },
+  "notableConcepts": {
+    "type": "Authored exam cheatsheet based on chapter lessons and original slides, retaining the knowledge reference alongside general problem-solving methods; not an additional recovered chat message.",
+    "lesson": "13-notable-concepts.html",
+    "sources": [
+      "data-management-data-warehouse-fundamentals",
+      "modern-data-management-architectures",
+      "data-warehouse-architecture",
+      "dimensional-modeling-star-schema",
+      "inmon-kimball-approaches",
+      "slowly-changing-dimensions",
+      "olap-multidimensional-analysis",
+      "summary-case-study-review",
+      "data-mining-knowledge-discovery",
+      "data-pipeline-data-integration",
+      "related-technologies"
+    ],
+    "pdf": "../../../output/pdf/data-engineering-chapter-2-notable-concepts.pdf",
+    "pages": 15,
+    "layout": "Equal 50/50 columns: content on the left, monochrome white handwriting area on the right; body text 11px.",
+    "sourceLimitationsRemain": true,
+    "contentAudit": "../../../docs/notable-concepts-audit.md",
+    "report": "../../../docs/notable-concepts-cheatsheets.md",
+    "coverage": "../../../docs/notable-concepts-coverage.md",
+    "format": "Knowledge reference plus general problem-solving methods. Method sections contain no worked examples or per-question answers.",
+    "knowledgeCards": 15,
+    "methods": 14
+  }
+}

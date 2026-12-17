@@ -1,0 +1,93 @@
+<h1>Part 8 – Tiến hóa kiến trúc CNN &amp; Fine-tuning</h1>
+<p class="lead">Khung giải phẫu chung của mọi CNN backbone (Stem → Stage 1–4 → Head), bước ngoặt từ LeNet đến ConvNeXt, bảng đối chiếu nhanh các họ mạng kinh điển (ResNet, DenseNet, MobileNet, EfficientNet, ConvNeXt) và quy trình Transfer Learning / Fine-tuning 2 giai đoạn với <code>torchvision</code> &amp; <code>timm</code>.</p>
+<p><em>Nguồn: <code>03-cnn/08-CNN-Architectures.pdf</code> (61 trang slide).</em></p>
+
+<h2>1. Giải phẫu vĩ mô của một CNN Backbone chuẩn</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Kiến trúc vĩ mô Stem đến Stage 1-4 đến Head trong CNN" viewBox="0 0 920 185" style="color:var(--ink);font:13px var(--font-sans)">
+    <defs>
+      <marker id="dl-mac-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6">
+      <rect x="14" y="34" width="118" height="92" rx="8"/>
+      <rect x="162" y="34" width="118" height="92" rx="8"/>
+      <rect x="310" y="34" width="118" height="92" rx="8"/>
+      <rect x="458" y="34" width="118" height="92" rx="8"/>
+      <rect x="606" y="34" width="118" height="92" rx="8"/>
+      <rect x="754" y="34" width="150" height="92" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="73" y="64" font-weight="600">Stem</text>
+      <text x="73" y="86" font-size="12">7×7 s=2 + Pool</text>
+      <text x="73" y="106" font-size="12">H/2 → H/4</text>
+
+      <text x="221" y="64" font-weight="600">Stage 1</text>
+      <text x="221" y="86" font-size="12">Stride 4</text>
+      <text x="221" y="106" font-size="12">(56×56 trên 224)</text>
+
+      <text x="369" y="64" font-weight="600">Stage 2</text>
+      <text x="369" y="86" font-size="12">Stride 8</text>
+      <text x="369" y="106" font-size="12">(28×28)</text>
+
+      <text x="517" y="64" font-weight="600">Stage 3</text>
+      <text x="517" y="86" font-size="12">Stride 16</text>
+      <text x="517" y="106" font-size="12">(14×14)</text>
+
+      <text x="665" y="64" font-weight="600">Stage 4</text>
+      <text x="665" y="86" font-size="12">Stride 32</text>
+      <text x="665" y="106" font-size="12">(7×7 · C5)</text>
+
+      <text x="829" y="64" font-weight="600">Pool + Head</text>
+      <text x="829" y="86" font-size="12">GAP → (B, C5)</text>
+      <text x="829" y="106" font-size="12">Linear(C5, K)</text>
+    </g>
+    <g stroke="var(--accent)" stroke-width="2" fill="none">
+      <path d="M132 80H158" marker-end="url(#dl-mac-arr)"/>
+      <path d="M280 80H306" marker-end="url(#dl-mac-arr)"/>
+      <path d="M428 80H454" marker-end="url(#dl-mac-arr)"/>
+      <path d="M576 80H602" marker-end="url(#dl-mac-arr)"/>
+      <path d="M724 80H750" marker-end="url(#dl-mac-arr)"/>
+    </g>
+    <text x="460" y="160" text-anchor="middle" fill="currentColor" font-size="12">Quy luật thiết kế kim tự tháp: qua mỗi Stage, H &amp; W giảm 2× trong khi số kênh C thường tăng 2× để giữ cân bằng chi phí FLOPs.</text>
+  </svg>
+  <figcaption>Bố cục chuẩn 5 vùng của CNN hiện đại: Stem hạ nhanh độ phân giải ban đầu, Stage 1–4 tạo các kim tự tháp đặc trưng ở tỷ lệ H/4, H/8, H/16, H/32 (C2..C5) dùng được cho cả Detection/Segmentation (FPN).</figcaption>
+</figure>
+
+<details class="lesson-details">
+  <summary>Đọc nhanh các mức Feature Map Stage 1–4</summary>
+  <ul>
+    <li><strong>Stage 1–2 (C2, C3 — stride 4, 8):</strong> Độ phân giải cao, giữ nhiều biên cạnh/chi tiết vật nhỏ.</li>
+    <li><strong>Stage 3–4 (C4, C5 — stride 16, 32):</strong> Ngữ nghĩa cao, vùng cảm nhận rộng, số kênh lớn (vd. ResNet-18/34 kết thúc Stage 4 ở 512 kênh; ResNet-50/101 kết thúc ở 2048 kênh).</li>
+  </ul>
+</details>
+
+<h2>2. Dòng tiến hóa các kiến trúc tiêu biểu</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Kiến trúc (Năm)</th><th scope="col">Đột phá cốt lõi</th><th scope="col">Công thức / Thông số cần nhớ</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>LeNet-5</strong> (1998)</td><td>Khung Conv + Subsampling + FC cho chữ số viết tay</td><td>Tiền đề chia sẻ trọng số trên ảnh nhỏ.</td></tr>
+    <tr><td><strong>AlexNet</strong> (2012)</td><td>ReLU thay Sigmoid/Tanh, Dropout, Data Augmentation, GPU</td><td>Thắng ImageNet; chứng minh sức mạnh Deep CNN.</td></tr>
+    <tr><td><strong>VGG-16/19</strong> (2014)</td><td>Đồng nhất toàn <code>3×3 Conv (s=1, p=1)</code> + <code>2×2 MaxPool</code></td><td>Hai <code>3×3</code> bằng một <code>5×5</code> với ít tham số hơn; nhược điểm: 3 tầng FC cuối nặng ~100M+ tham số.</td></tr>
+    <tr><td><strong>GoogLeNet / Inception</strong> (2014)</td><td>Nhánh đa tỷ lệ song song (1×1, 3×3, 5×5, Pool) + 1×1 giảm kênh + GAP cuối</td><td>Nhờ 1×1 bottleneck giảm mạnh tham số dù mạng 22 tầng.</td></tr>
+    <tr><td><strong>ResNet</strong> (2015)</td><td>Residual Skip Connection + Bottleneck (50+)</td><td>Stage 4 channels: <strong>512</strong> (ResNet-18/34) vs <strong>2048</strong> (ResNet-50/101/152).</td></tr>
+    <tr><td><strong>DenseNet</strong> (2017)</td><td><strong>Concat</strong> (nối kênh) đầu ra mọi tầng trước trong Dense Block</td><td>\(x_\ell = H_\ell([x_0, \dots, x_{\ell-1}])\); sau \(L\) tầng với growth rate \(g\): \(C_{\text{out}} = C_{\text{in}} + L\cdot g\).</td></tr>
+    <tr><td><strong>MobileNet v1 / v2</strong> (2017–18)</td><td>Depthwise Separable (v1), Inverted Residual + Linear Bottleneck (v2)</td><td>Tối ưu độ trễ &amp; bộ nhớ cho mobile/edge.</td></tr>
+    <tr><td><strong>EfficientNet</strong> (2019)</td><td>Compound Scaling cân bằng đồng thời Depth, Width, Resolution + MBConv + SE</td><td>\(d = \alpha^\phi,\; w = \beta^\phi,\; r = \gamma^\phi\) sao cho \(\alpha\cdot \beta^2 \cdot \gamma^2 \approx 2\).</td></tr>
+    <tr><td><strong>ConvNeXt</strong> (2022)</td><td>Hiện đại hóa ResNet theo tư duy ViT: Patchify Stem (4×4 s=4), Stage ratio 3:3:9:3 → 1:1:3:1, <strong>7×7 DW Conv</strong>, Inverted Bottleneck, <strong>LayerNorm</strong>, <strong>GELU</strong></td><td>Giảm số Norm &amp; Activation trong khối, cạnh tranh sòng phẳng với Swin Transformer.</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Thực hành Transfer Learning &amp; Fine-tuning 2 giai đoạn</h2>
+<ul>
+  <li><strong>Luôn khớp tiền xử lý theo weights:</strong> Trong <code>torchvision</code> dùng <code>weights.transforms()</code>; trong <code>timm</code> tạo mô hình với <code>timm.create_model("convnext_tiny", pretrained=True, num_classes=K)</code> và lấy chuẩn hóa qua <code>timm.data.resolve_model_data_config</code>.</li>
+  <li><strong>Lộ trình Fine-tune an toàn (2 stages):</strong>
+    <ol>
+      <li><strong>Stage 1 (Warm-up Head):</strong> Đóng băng backbone (<code>requires_grad=False</code>), giữ BN ở <code>eval()</code> hoặc chỉ train Classifier Head mới với LR lớn (vd. \(10^{-3}\)) trong vài epoch để tránh phá vỡ trọng số pretrained.</li>
+      <li><strong>Stage 2 (Fine-tune toàn mạng / top stages):</strong> Mở khóa backbone, giảm Learning Rate (vd. backbone \(10^{-4}\) / head \(10^{-3}\) — differential LR) kèm Cosine Annealing và Weight Decay (AdamW).</li>
+    </ol>
+  </li>
+</ul>

@@ -147,6 +147,7 @@ async function renderMermaidBlocks(articleEl, appTheme) {
       const renderId = `mermaid-svg-${Date.now()}-${i}`;
       const { svg } = await mermaid.render(renderId, source);
       body.innerHTML = svg;
+      body.querySelector('svg')?.setAttribute('data-diagram-theme', 'auto');
     }
   } catch (err) {
     for (const node of candidates) {
@@ -172,6 +173,7 @@ export async function rerenderMermaidForTheme(articleEl, appTheme) {
       const renderId = `mermaid-re-${Date.now()}-${i}`;
       const { svg } = await mermaid.render(renderId, body.dataset.mermaidSrc);
       body.innerHTML = svg;
+      body.querySelector('svg')?.setAttribute('data-diagram-theme', 'auto');
     }
   } catch {
     // Keep previously rendered SVG on offline theme toggle
@@ -266,7 +268,7 @@ async function renderDrawioBlocks(articleEl) {
  */
 function enhanceInlineSvg(articleEl) {
   const svgs = [...articleEl.querySelectorAll('svg')].filter(
-    (svg) => !svg.closest('.diagram-frame') && !svg.closest('.katex'),
+    (svg) => !svg.matches('.lesson-icon, .lesson-connector-svg') && !svg.closest('.diagram-frame') && !svg.closest('.katex'),
   );
   for (const svg of svgs) {
     const title = svg.getAttribute('aria-label') || svg.dataset.title || 'Biểu đồ SVG';
@@ -373,7 +375,11 @@ async function renderMathBlocks(articleEl) {
  */
 export async function enhanceArticleContent(articleEl, appTheme) {
   enhanceInlineSvg(articleEl);
+  const widgets = articleEl.querySelector('[data-lesson-widget]')
+    ? import('./lesson-widgets.js').then(({ initLessonWidgets }) => initLessonWidgets(articleEl))
+    : Promise.resolve();
   await Promise.all([
+    widgets,
     renderMermaidBlocks(articleEl, appTheme),
     renderDrawioBlocks(articleEl),
     renderCodeBlocks(articleEl, appTheme),

@@ -1,0 +1,346 @@
+<h1>Part 2 – Modern Data Management Architectures</h1>
+<p class="lead">Data Lake, Lakehouse, Mesh và Fabric: vấn đề cần giải quyết, kiến trúc và điểm khác biệt.</p>
+<style>
+.chapter-two figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-two .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-two .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-two">
+<p><em>Chapter 2 – Slide 27–41 | Data Engineering – CO5173</em></p>
+<p>Phần này giới thiệu các kiến trúc quản lý dữ liệu hiện đại, sự phát triển từ Data Warehouse truyền thống đến Data Lakehouse, cũng như các cách tiếp cận giải quyết vấn đề quản lý dữ liệu phân tán thông qua Data Mesh và Data Fabric.</p>
+<h2>1. Tổng quan nội dung cần học</h2>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody>
+<tr><td>Data Lake</td><td>27–28</td><td>Cao</td></tr>
+<tr><td>Data Lakehouse</td><td>29–31</td><td>Rất cao</td></tr>
+<tr><td>Warehouse vs. Lake vs. Lakehouse</td><td>32–33</td><td>Rất cao</td></tr>
+<tr><td>Data Management Architectures</td><td>34–35</td><td>Cao</td></tr>
+<tr><td>Data Mesh</td><td>36–37</td><td>Rất cao</td></tr>
+<tr><td>Data Fabric</td><td>38–39</td><td>Rất cao</td></tr>
+<tr><td>Architecture Comparison</td><td>40–41</td><td>Rất cao</td></tr>
+</tbody></table>
+<hr>
+<h2>2. Data Lake</h2>
+<p><em>Slide 27–28</em></p>
+<h3>2.1. Định nghĩa</h3>
+<p><strong>Data Lake</strong> là kho lưu trữ tập hợp nhiều loại dữ liệu khác nhau của một tổ chức, thường cho phép lưu trữ dữ liệu dưới dạng thô (raw data).</p>
+<p>Không giống Data Warehouse truyền thống, Data Lake không chỉ tập trung vào dữ liệu có cấu trúc.</p>
+<p><strong>Structured</strong></p>
+<p>SQL, Tables</p>
+<p><strong>Textual</strong></p>
+<p>Text, JSON, Logs</p>
+<p><strong>Unstructured</strong></p>
+<p>Images, Video, Audio</p>
+<p><strong>Machine Learning</strong></p>
+<p>Sơ đồ tái hiện kiến trúc Open Data Lake tại slide 27.</p>
+<p>Các loại dữ liệu được lưu trữ:</p>
+<table><thead><tr><th scope="col">Data Type</th><th scope="col">Ví dụ minh họa</th></tr></thead><tbody>
+<tr><td>Structured Data</td><td>Relational Database, CSV</td></tr>
+<tr><td>Semi-structured Data</td><td>JSON, XML</td></tr>
+<tr><td>Textual Data</td><td>Tin tức, tài liệu, bài viết</td></tr>
+<tr><td>Unstructured Data</td><td>Hình ảnh, âm thanh, video</td></tr>
+</tbody></table>
+<h3>2.2. Ưu điểm của Data Lake</h3>
+<p>Data Lake cung cấp khả năng lưu trữ nhiều loại dữ liệu, mở rộng với chi phí thấp, sử dụng định dạng mở và hỗ trợ truy cập dữ liệu thông qua nhiều ngôn ngữ lập trình.</p>
+<p>Đặc biệt phù hợp với các nhu cầu Data Science, Machine Learning và khai thác dữ liệu thô.</p>
+<h3>2.3. Hạn chế của Data Lake</h3>
+<p>Slide 28 đưa ra bốn câu hỏi mà người dùng Data Lake thường gặp phải.</p>
+<table><thead><tr><th scope="col">Vấn đề</th><th scope="col">Câu hỏi</th></tr></thead><tbody>
+<tr><td>Data Discovery</td><td>Dữ liệu tôi cần đang nằm ở đâu?</td></tr>
+<tr><td>Data Relationship</td><td>Các đơn vị dữ liệu liên quan với nhau như thế nào?</td></tr>
+<tr><td>Data Freshness</td><td>Dữ liệu có được cập nhật không?</td></tr>
+<tr><td>Data Quality</td><td>Dữ liệu có chính xác không?</td></tr>
+</tbody></table>
+<p>Bên cạnh đó, Data Lake truyền thống thiếu một số tính năng quan trọng:</p>
+<ul>
+<li>Không hỗ trợ transaction đầy đủ.</li>
+<li>Không có cơ chế thực thi Data Quality và Data Governance đầy đủ.</li>
+<li>Khả năng tối ưu hiệu năng truy vấn kém.</li>
+</ul>
+<h3>2.4. Data Swamp</h3>
+<p>Nếu một Data Lake liên tục được nạp dữ liệu nhưng không được quản lý tốt, nó có thể trở thành <strong>Data Swamp – đầm lầy dữ liệu</strong>.</p>
+<div class="lesson-panel-grid" role="group" aria-label="2.4.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Data Lake</strong></div><p>Metadata rõ ràng</p>
+<p>Dữ liệu dễ tìm kiếm</p>
+<p>Có quản lý chất lượng</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Data Swamp</strong></div><p>Thiếu metadata</p>
+<p>Khó tìm dữ liệu</p>
+<p>Chất lượng không đảm bảo</p></section>
+</div>
+<p>Đây là một trong những động lực dẫn đến sự phát triển của Data Lakehouse.</p>
+<hr>
+<h2>3. Data Lakehouse</h2>
+<p><em>Slide 29–31</em></p>
+<h3>3.1. Định nghĩa</h3>
+<p><strong>Data Lakehouse</strong> là hệ thống quản lý dữ liệu kết hợp khả năng lưu trữ chi phí thấp, dễ truy cập của Data Lake với khả năng quản lý và tối ưu hiệu năng của các hệ thống Analytical DBMS truyền thống.</p>
+<p>Có thể ghi nhớ:</p>
+<div class="chapter-math">\[
+\boxed{\text{Lakehouse}=\text{Lake}+\text{Warehouse Capabilities}}
+\]</div>
+<div class="lesson-panel-grid" role="group" aria-label="3.1.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Data Warehouse</strong></div><p>ACID Transactions</p>
+<p>Data Governance</p>
+<p>Query Optimization</p>
+<p>High-quality Data</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Data Lake</strong></div><p>Low-cost Storage</p>
+<p>Open File Formats</p>
+<p>Multiple Data Types</p>
+<p>Scalability</p></section>
+</div>
+<div class="lesson-connector"><svg class="lesson-connector-svg" aria-hidden="true" role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="3.1. Định nghĩa" viewBox="0 0 340 45" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M80 1 V20 H170 V42 M260 1 V20 H170 M165 36 L170 42 L175 36" stroke="var(--accent)" stroke-width="1.5" fill="none" /></svg></div>
+<h2>Data Lakehouse</h2>
+<p>Unified Storage &amp; Analytics</p>
+<hr>
+<p>BI · SQL · Data Science · Machine Learning</p>
+<p>Lakehouse không đơn giản là đặt một Data Warehouse bên cạnh một Data Lake, mà hướng đến việc cung cấp các khả năng quản lý và phân tích trên một kiến trúc dữ liệu thống nhất.</p>
+<h3>3.2. Kiến trúc Data Lakehouse (Slide 29)</h3>
+<ol class="lesson-flow" aria-label="3.2.">
+<li><div class="lesson-flow-step"><strong>Data Ingestion &amp; Integration</strong><p>ETL · Textual ETL · Streaming · API Integration</p>
+<p>Data Lakehouse</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Raw Data</strong><p>Open File Formats</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Curated Data with Governance</strong><p>Metadata · Records · Lineage · Summarization · Transactions</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Open APIs</strong><p>SQL · R · Python · Other Languages</p></div>
+</li>
+</ol>
+<p>Sơ đồ đơn giản hóa từ kiến trúc Lakehouse ở slide 29.</p>
+<h3>3.3. Các tính năng quan trọng (Slide 30)</h3>
+<table><thead><tr><th scope="col">Feature</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>ACID Transactions</td><td>Đảm bảo tính nhất quán và độ tin cậy của giao dịch</td></tr>
+<tr><td>Data Versioning</td><td>Quản lý các phiên bản dữ liệu</td></tr>
+<tr><td>Auditing</td><td>Theo dõi, kiểm tra hoạt động trên dữ liệu</td></tr>
+<tr><td>Indexing</td><td>Tăng tốc truy cập dữ liệu</td></tr>
+<tr><td>Caching</td><td>Lưu tạm dữ liệu để cải thiện hiệu năng</td></tr>
+<tr><td>Query Optimization</td><td>Tối ưu thực thi truy vấn</td></tr>
+<tr><td>Open File Formats</td><td>Dữ liệu có thể được truy cập bởi nhiều hệ thống</td></tr>
+<tr><td>Low-cost Storage</td><td>Giảm chi phí lưu trữ dữ liệu lớn</td></tr>
+</tbody></table>
+<p>Các tính năng này giúp Lakehouse khắc phục nhiều hạn chế của Data Lake truyền thống.</p>
+<h3>3.4. Open-source Lakehouse (Slide 31)</h3>
+<p>Theo giáo trình, Open-source Lakehouse có các đặc điểm:</p>
+<ul>
+<li><strong>Open APIs:</strong> Cung cấp API mở, không giới hạn trong SQL.</li>
+<li><strong>Open Data Sharing:</strong> Hỗ trợ chia sẻ dữ liệu.</li>
+<li><strong>Open Data Exploration:</strong> Hỗ trợ khám phá dữ liệu.</li>
+<li><strong>Open Data Catalogs:</strong> Đơn giản hóa quá trình tìm kiếm dữ liệu.</li>
+<li><strong>Cloud Architecture:</strong> Tận dụng kiến trúc điện toán đám mây.</li>
+</ul>
+<hr>
+<h2>4. So sánh Data Warehouse, Data Lake và Data Lakehouse</h2>
+<p><em>Slide 32</em></p>
+<p>Đây là bảng so sánh quan trọng nhất trong phần đầu của Part 2.</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Data Warehouse</th><th scope="col">Data Lake</th><th scope="col">Data Lakehouse</th></tr></thead><tbody>
+<tr><td>Data Format</td><td>Thường proprietary</td><td>Open format</td><td>Open format</td></tr>
+<tr><td>Data Types</td><td>Chủ yếu structured</td><td>Mọi loại dữ liệu</td><td>Mọi loại dữ liệu</td></tr>
+<tr><td>Data Access</td><td>Chủ yếu SQL</td><td>Open APIs, SQL, R, Python</td><td>Open APIs, SQL, R, Python</td></tr>
+<tr><td>Reliability</td><td>Cao</td><td>Thấp nếu thiếu quản lý</td><td>Cao</td></tr>
+<tr><td>ACID Transactions</td><td>Có</td><td>Thiếu trong mô hình truyền thống</td><td>Có</td></tr>
+<tr><td>Governance</td><td>Mạnh</td><td>Hạn chế</td><td>Mạnh</td></tr>
+<tr><td>Security</td><td>Row/Column-level</td><td>Chủ yếu file-level</td><td>Row/Column-level</td></tr>
+<tr><td>Query Performance</td><td>Cao</td><td>Thấp hơn</td><td>Cao</td></tr>
+<tr><td>Scalability</td><td>Chi phí có thể cao</td><td>Chi phí thấp</td><td>Chi phí thấp</td></tr>
+<tr><td>BI &amp; Reporting</td><td>Phù hợp</td><td>Hạn chế</td><td>Phù hợp</td></tr>
+<tr><td>Machine Learning</td><td>Hạn chế hơn</td><td>Phù hợp</td><td>Phù hợp</td></tr>
+</tbody></table>
+<h2>So sánh năng lực kiến trúc</h2>
+<p>Warehouse</p>
+<p>Lake</p>
+<p>Lakehouse</p>
+<p>Minh họa định tính dựa trên bảng so sánh slide 32, không phải kết quả benchmark thực nghiệm.</p>
+<p><strong>Lưu ý:</strong> Bảng trên phản ánh cách phân loại kiến trúc trong giáo trình. Các hệ thống hiện đại có thể có thêm tính năng khiến ranh giới giữa những loại kiến trúc này không còn tuyệt đối.</p>
+<hr>
+<h2>5. Data Management Architectures</h2>
+<p><em>Slide 34–35</em></p>
+<h3>5.1. Năm kiến trúc quản lý dữ liệu</h3>
+<p>Data Management Architectures là các architectural patterns được sử dụng để tổ chức, lưu trữ, tích hợp, quản trị và cung cấp dữ liệu của doanh nghiệp.</p>
+<p>Slide 34 phân biệt năm kiến trúc bằng những câu hỏi rất dễ nhớ:</p>
+<table><thead><tr><th scope="col">Architecture</th><th scope="col">Bản chất</th></tr></thead><tbody>
+<tr><td>Data Warehouse</td><td>Where data lives in a well-structured manner</td></tr>
+<tr><td>Data Lake</td><td>Where data lives in a raw-form manner</td></tr>
+<tr><td>Data Lakehouse</td><td>Combination of Data Warehouse and Data Lake</td></tr>
+<tr><td>Data Mesh</td><td>How ownership is organized</td></tr>
+<tr><td>Data Fabric</td><td>How distributed data is connected</td></tr>
+</tbody></table>
+<p>Ba kiến trúc đầu chủ yếu tập trung vào <strong>lưu trữ và quản lý dữ liệu</strong>. Data Mesh tập trung vào quyền sở hữu, còn Data Fabric tập trung vào kết nối dữ liệu phân tán.</p>
+<h3>5.2. Sự phát triển của Data Platform Architecture</h3>
+<p>Slide 35 trình bày ba giai đoạn phát triển.</p>
+<div class="lesson-panel-grid" role="group" aria-label="5.2.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Generation 1 – Data Warehouse</strong></div><p>Chủ yếu phục vụ BI và báo cáo từ dữ liệu có cấu trúc.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Generation 2 – Two-tier Architecture</strong></div><figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="5.2. Sự phát triển của Data Platform Architecture" viewBox="0 0 340 174" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="75" y="4" width="190" height="29" rx="4" fill="var(--accent)" fill-opacity=".1" stroke="var(--accent)" /><text x="170" y="22" font-size="10" text-anchor="middle" fill="currentColor">All Data Types</text><path d="M170 33 V50" stroke="var(--accent)" /><rect x="75" y="50" width="190" height="33" rx="4" fill="var(--accent)" fill-opacity=".15" stroke="var(--accent)" /><text x="170" y="70" font-size="12" text-anchor="middle" fill="currentColor">Data Lake</text><path d="M170 83 V101 H78 V117 M170 101 H261 V117" fill="none" stroke="var(--accent)" /><text x="111" y="97" font-size="9" fill="currentColor">ETL</text><rect x="4" y="117" width="150" height="29" rx="4" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".15" /><text x="79" y="135" font-size="11" text-anchor="middle" fill="currentColor">Data Warehouse</text><rect x="186" y="117" width="150" height="29" rx="4" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".12" /><text x="261" y="135" font-size="10" text-anchor="middle" fill="currentColor">Data Science / ML</text><path d="M79 146 V157" stroke="var(--accent)" /><text x="79" y="169" font-size="10" text-anchor="middle" fill="currentColor">BI / Reports</text></svg><figcaption>5.2. Sự phát triển của Data Platform Architecture</figcaption></figure>
+<p>Data Lake và Data Warehouse tồn tại riêng biệt; cần chuyển đổi và di chuyển dữ liệu giữa các hệ thống.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Generation 3 – Lakehouse Architecture</strong></div><p>Thống nhất BI, Reporting, Data Science và Machine Learning trên một nền tảng dữ liệu.</p></section>
+</div>
+<p>Ý nghĩa của sự phát triển này là hướng đến việc giảm các data silos, giảm sự phân tách giữa hệ thống BI và AI/ML.</p>
+<hr>
+<h2>6. Data Mesh</h2>
+<p><em>Slide 36–37</em></p>
+<h3>6.1. Định nghĩa</h3>
+<p><strong>Data Mesh</strong> là một architectural pattern dành cho các tổ chức lớn và phức tạp, giúp mở rộng khả năng phân tích dữ liệu vượt ra ngoài giới hạn của một nền tảng và một đội ngũ triển khai tập trung.</p>
+<p>Mục tiêu là cho phép các đội ngũ phân tán làm việc và chia sẻ dữ liệu theo cách phi tập trung (decentralized) và linh hoạt (agile).</p>
+<h3>6.2. Vấn đề Data Mesh giải quyết</h3>
+<p>Giả sử một doanh nghiệp có nhiều bộ phận: Sales, Marketing, Finance và Logistics. Tất cả đều phải gửi yêu cầu đến một đội Data Engineering trung tâm.</p>
+<p><strong>Centralized Data Architecture</strong></p>
+<p>Một đội ngũ phải xử lý nhiều yêu cầu từ các bộ phận khác nhau.</p>
+<hr>
+<p><strong>Data Mesh Architecture</strong></p>
+<p>Quyền sở hữu được phân chia theo domain trên nền tảng và các chính sách chung.</p>
+<h3>6.3. Bốn nguyên tắc cốt lõi</h3>
+<p>Có thể hệ thống hóa các thành phần trong hình minh họa slide 37 thành bốn nguyên tắc:</p>
+<table><thead><tr><th scope="col">Principle</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Domain-oriented Ownership</td><td>Mỗi business domain chịu trách nhiệm về dữ liệu của mình</td></tr>
+<tr><td>Data as a Product</td><td>Dữ liệu được phát triển và cung cấp như một sản phẩm</td></tr>
+<tr><td>Self-serve Data Platform</td><td>Cung cấp hạ tầng và công cụ chung để các domain tự phục vụ</td></tr>
+<tr><td>Federated Governance</td><td>Quản trị phân tán nhưng vẫn tuân thủ các tiêu chuẩn chung</td></tr>
+</tbody></table>
+<h3>6.4. Các thành phần trong Data Mesh (Slide 37)</h3>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Trách nhiệm</th></tr></thead><tbody>
+<tr><td>Domain Team</td><td>Phát triển, quản lý và cung cấp Data Products</td></tr>
+<tr><td>Data Product</td><td>Dữ liệu được đóng gói để các domain khác sử dụng</td></tr>
+<tr><td>Data Contract</td><td>Quy định cách trao đổi, cấu trúc và cam kết về dữ liệu</td></tr>
+<tr><td>Governance Group</td><td>Quản lý các chính sách interoperability, security, privacy, compliance</td></tr>
+<tr><td>Data Platform Team</td><td>Cung cấp storage, query engine, catalog, monitoring, policy automation</td></tr>
+<tr><td>Enabling Team</td><td>Hỗ trợ tư vấn, ví dụ và best practices</td></tr>
+</tbody></table>
+<h3>6.5. Ưu điểm và thách thức</h3>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Thách thức</th></tr></thead><tbody>
+<tr><td>Giảm bottleneck ở đội ngũ trung tâm</td><td>Cần thay đổi văn hóa tổ chức</td></tr>
+<tr><td>Quyền sở hữu dữ liệu rõ ràng</td><td>Cần năng lực kỹ thuật ở từng domain</td></tr>
+<tr><td>Tăng tính tự chủ</td><td>Cần phối hợp giữa các đội ngũ</td></tr>
+<tr><td>Mở rộng phân tích theo nghiệp vụ</td><td>Cần tiêu chuẩn quản trị chung</td></tr>
+</tbody></table>
+<p><strong>Keyword quan trọng nhất của Data Mesh: Decentralized Data Ownership.</strong></p>
+<hr>
+<h2>7. Data Fabric</h2>
+<p><em>Slide 38–39</em></p>
+<h3>7.1. Định nghĩa</h3>
+<p><strong>Data Fabric</strong> là kiến trúc tập trung vào việc tích hợp và truy cập thông minh trên các môi trường dữ liệu phân tán, sử dụng metadata, automation và data integration technologies để cung cấp trải nghiệm dữ liệu thống nhất.</p>
+<p>Data Fabric là một cách tiếp cận kiến trúc, không nhất thiết là một sản phẩm phần mềm cụ thể.</p>
+<h3>7.2. Vấn đề Data Fabric giải quyết</h3>
+<p>Dữ liệu trong doanh nghiệp có thể tồn tại ở nhiều môi trường:</p>
+<ul>
+<li>Legacy Databases.</li>
+<li>On-premises Servers.</li>
+<li>Cloud Storage.</li>
+<li>SaaS Applications.</li>
+<li>Data Warehouses và Data Lakes.</li>
+</ul>
+<p>Data Fabric giúp kết nối và quản lý các nguồn dữ liệu này mà không nhất thiết phải di chuyển toàn bộ dữ liệu về một nơi.</p>
+<p>Kiến trúc Data Fabric được đơn giản hóa từ slide 38–39.</p>
+<div class="lesson-architecture" role="group" aria-label="Data Fabric">
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Sources</strong></div><p>Dữ liệu phân tán</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Metadata</strong></div><p>Khám phá và mô tả dữ liệu</p></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Integration &amp; Governance</strong></div><p>Automation · Data Quality · Security</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Unified Access</strong></div><p>Truy cập dữ liệu thống nhất</p></section>
+</div>
+
+<h3>7.3. Các concept quan trọng</h3>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Metadata</td><td>Mô tả và quản lý thông tin về dữ liệu</td></tr>
+<tr><td>Data Catalog</td><td>Danh mục giúp người dùng tìm kiếm dữ liệu</td></tr>
+<tr><td>Data Lineage</td><td>Theo dõi nguồn gốc và quá trình biến đổi dữ liệu</td></tr>
+<tr><td>Data Virtualization</td><td>Cung cấp góc nhìn dữ liệu thống nhất mà không cần sao chép toàn bộ</td></tr>
+<tr><td>Data Integration</td><td>Tích hợp dữ liệu từ các hệ thống khác nhau</td></tr>
+<tr><td>Data Governance</td><td>Thực thi các chính sách quản trị</td></tr>
+<tr><td>Data Orchestration</td><td>Điều phối các luồng xử lý dữ liệu</td></tr>
+<tr><td>Automation</td><td>Tự động hóa các hoạt động quản lý dữ liệu</td></tr>
+</tbody></table>
+<h3>7.4. Khi nào nên sử dụng Data Fabric?</h3>
+<p>Theo slide 38, nên bổ sung các khả năng Data Fabric khi hệ thống gặp các vấn đề:</p>
+<ul>
+<li>Data Fragmentation: Dữ liệu bị phân mảnh.</li>
+<li>Data Governance: Khó quản trị dữ liệu đồng nhất.</li>
+<li>Data Lineage: Khó truy vết nguồn gốc dữ liệu.</li>
+<li>Data Discovery: Khó tìm kiếm dữ liệu.</li>
+<li>Hybrid/Multi-cloud Integration: Khó tích hợp các môi trường khác nhau.</li>
+</ul>
+<p><strong>Keyword quan trọng nhất của Data Fabric: Automated Data Integration &amp; Governance.</strong></p>
+<hr>
+<h2>8. So sánh Data Lakehouse, Data Mesh và Data Fabric</h2>
+<p><em>Slide 40</em></p>
+<p>Đây là phần đặc biệt cần lưu ý khi học lý thuyết và trả lời các câu hỏi lựa chọn kiến trúc.</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Data Lakehouse</th><th scope="col">Data Mesh</th><th scope="col">Data Fabric</th></tr></thead><tbody>
+<tr><td>Primary Focus</td><td>Unified Storage &amp; Analytics</td><td>Organizational &amp; Domain Scalability</td><td>Automated Integration &amp; Governance</td></tr>
+<tr><td>Vấn đề giải quyết</td><td>Data silos giữa BI và AI/ML</td><td>Bottleneck của đội ngũ tập trung</td><td>Dữ liệu phân mảnh</td></tr>
+<tr><td>Core Strength</td><td>Thống nhất nền tảng phân tích</td><td>Quyền sở hữu rõ ràng</td><td>Kết nối dữ liệu phân tán</td></tr>
+<tr><td>Cách tiếp cận</td><td>Nền tảng dữ liệu</td><td>Phân quyền theo domain</td><td>Metadata và automation</td></tr>
+<tr><td>Key Challenge</td><td>Triển khai kỹ thuật và quản lý table formats</td><td>Thay đổi văn hóa tổ chức</td><td>Metadata orchestration phức tạp</td></tr>
+</tbody></table>
+<p><strong>Lakehouse — Where and how to store?</strong></p>
+<p>Dữ liệu được lưu trữ và xử lý như thế nào để phục vụ cả BI và AI/ML?</p>
+<hr>
+<p><strong>Mesh — Who owns the data?</strong></p>
+<p>Đội ngũ nào sở hữu, chịu trách nhiệm và cung cấp dữ liệu?</p>
+<hr>
+<p><strong>Fabric — How is data connected?</strong></p>
+<p>Làm thế nào để tìm kiếm, truy cập, tích hợp và quản trị dữ liệu phân tán?</p>
+<p><strong>Ba kiến trúc này không loại trừ lẫn nhau.</strong> Một hệ thống có thể sử dụng Lakehouse làm nền tảng lưu trữ, Mesh để tổ chức trách nhiệm của các bộ phận và Fabric để kết nối dữ liệu.</p>
+<hr>
+<h2>9. Các kiến trúc hiện đại được minh họa tại slide 41</h2>
+<h3>9.1. Medallion Architecture trong Data Lakehouse</h3>
+<p>Hình minh họa Lakehouse tại slide 41 sử dụng ba tầng dữ liệu: Bronze, Silver và Gold.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="9.1. Medallion Architecture trong Data Lakehouse" viewBox="0 0 340 235" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M170 8 L215 76 H125 Z" fill="var(--accent)" fill-opacity=".8" stroke="var(--accent)" /><path d="M125 80 H215 L260 147 H80 Z" fill="var(--accent)" fill-opacity=".7" stroke="var(--accent)" /><path d="M80 151 H260 L305 219 H35 Z" fill="var(--accent)" fill-opacity=".8" stroke="var(--accent)" /><text x="170" y="50" font-size="12" font-weight="bold" fill="var(--surface)" text-anchor="middle">GOLD</text><text x="170" y="108" font-size="15" font-weight="bold" fill="var(--surface)" text-anchor="middle">SILVER</text><text x="170" y="125" font-size="10" fill="var(--surface)" text-anchor="middle">Cleaned &amp; Enriched</text><text x="170" y="181" font-size="16" font-weight="bold" fill="var(--surface)" text-anchor="middle">BRONZE</text><text x="170" y="199" font-size="11" fill="var(--surface)" text-anchor="middle">Raw Data</text></svg><figcaption>9.1. Medallion Architecture trong Data Lakehouse</figcaption></figure>
+<table><thead><tr><th scope="col">Bronze</th><th scope="col">Dữ liệu thô mới được thu thập.</th></tr></thead><tbody>
+<tr><td>Silver</td><td>Dữ liệu đã được làm sạch và làm giàu.</td></tr>
+<tr><td>Gold</td><td>Dữ liệu tối ưu để phục vụ phân tích và nghiệp vụ.</td></tr>
+</tbody></table>
+<p>Đây là cách tổ chức dữ liệu theo các mức độ xử lý. Càng lên tầng cao, dữ liệu càng sẵn sàng phục vụ các nhu cầu nghiệp vụ.</p>
+<h3>9.2. Real-time Streaming Architecture</h3>
+<p>Slide 41 cũng giới thiệu kiến trúc xử lý dữ liệu theo luồng, hướng đến các hoạt động có độ trễ thấp.</p>
+<div class="lesson-architecture" role="group" aria-label="Streaming: một luồng xử lý, nhiều nhóm tiêu thụ">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Event Log Broker</strong></div><p>Ví dụ: Kafka</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Stream Processor</strong></div><p>Ví dụ: Apache Flink</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Real-time Analytics</strong></div></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Operational Apps</strong></div></section></div>
+</div>
+<p>Các đặc tính được nhấn mạnh là Low-latency Operations, Event-driven Architecture và Continuous Data Flow.</p>
+<hr>
+<h2>10. Tổng hợp các Concept cần nhớ</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cốt lõi</th></tr></thead><tbody>
+<tr><td>Data Warehouse</td><td>Kho dữ liệu tích hợp phục vụ phân tích</td></tr>
+<tr><td>Data Lake</td><td>Kho dữ liệu đa dạng, thường ở dạng thô</td></tr>
+<tr><td>Data Swamp</td><td>Data Lake thiếu quản lý và chất lượng</td></tr>
+<tr><td>Data Lakehouse</td><td>Kết hợp lợi ích của Warehouse và Lake</td></tr>
+<tr><td>Open File Format</td><td>Định dạng dữ liệu mở</td></tr>
+<tr><td>ACID Transactions</td><td>Đảm bảo tính chất của giao dịch</td></tr>
+<tr><td>Data Versioning</td><td>Quản lý phiên bản dữ liệu</td></tr>
+<tr><td>Data Mesh</td><td>Phân quyền sở hữu dữ liệu theo domain</td></tr>
+<tr><td>Data Product</td><td>Dữ liệu được cung cấp như sản phẩm</td></tr>
+<tr><td>Data Contract</td><td>Cam kết và quy tắc trao đổi dữ liệu</td></tr>
+<tr><td>Domain Ownership</td><td>Trách nhiệm dữ liệu theo nghiệp vụ</td></tr>
+<tr><td>Self-serve Data Platform</td><td>Nền tảng dữ liệu tự phục vụ</td></tr>
+<tr><td>Federated Governance</td><td>Quản trị phân tán theo tiêu chuẩn chung</td></tr>
+<tr><td>Data Fabric</td><td>Kết nối và quản trị dữ liệu phân tán</td></tr>
+<tr><td>Data Catalog</td><td>Danh mục dữ liệu</td></tr>
+<tr><td>Data Lineage</td><td>Nguồn gốc và lịch sử biến đổi dữ liệu</td></tr>
+<tr><td>Data Virtualization</td><td>Truy cập dữ liệu qua lớp trừu tượng thống nhất</td></tr>
+<tr><td>Medallion Architecture</td><td>Bronze, Silver, Gold</td></tr>
+<tr><td>Real-time Streaming</td><td>Xử lý dữ liệu liên tục với độ trễ thấp</td></tr>
+</tbody></table>
+<hr>
+<h2>12. Kết luận Part 2</h2>
+<p>Nếu ôn thi trong thời gian ngắn, cần nắm chắc năm nội dung:</p>
+<ol start="1">
+<li>Hạn chế của Data Lake truyền thống và nguyên nhân hình thành Data Lakehouse.</li>
+<li>Bảng so sánh Data Warehouse, Data Lake và Data Lakehouse tại slide 32.</li>
+<li>Data Mesh và bốn nguyên tắc cốt lõi.</li>
+<li>Data Fabric và vai trò của metadata, automation, integration.</li>
+<li>Bảng so sánh Lakehouse, Mesh và Fabric tại slide 40.</li>
+</ol>
+<p>Có thể ghi nhớ toàn bộ phần này bằng bảng sau:</p>
+<table><thead><tr><th scope="col">Architecture</th><th scope="col">Keyword</th></tr></thead><tbody>
+<tr><td>Data Warehouse</td><td>Structured Analytics</td></tr>
+<tr><td>Data Lake</td><td>Raw Data Storage</td></tr>
+<tr><td>Data Lakehouse</td><td>Unified Storage &amp; Analytics</td></tr>
+<tr><td>Data Mesh</td><td>Decentralized Ownership</td></tr>
+<tr><td>Data Fabric</td><td>Automated Integration &amp; Governance</td></tr>
+</tbody></table>
+<p><strong>Điểm quan trọng nhất:</strong> Hiểu mỗi kiến trúc giải quyết vấn đề gì, thay vì chỉ học thuộc định nghĩa.</p>
+<p><em>Phạm vi tóm tắt: slide 27–41. Các sơ đồ được tái hiện hoặc đơn giản hóa từ giáo trình; ví dụ minh họa, mức độ ưu tiên được bổ sung nhằm hỗ trợ học tập.</em></p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. </p>
+</div>

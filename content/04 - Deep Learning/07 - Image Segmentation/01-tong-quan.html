@@ -1,0 +1,67 @@
+<h1>Tổng quan Chương 7 – Image Segmentation &amp; Taxonomy</h1>
+<p class="lead">Bài toán dự đoán dày đặc theo từng điểm ảnh (dense pixel-level prediction): phân biệt Semantic, Instance và Panoptic Segmentation, hợp đồng shape tensor \((B, K, H, W)\) và khung tổng quát Backbone → Neck → Head.</p>
+<p><em>Nguồn: <code>07-segmentation/Segmentation.VNE.pdf</code> (Slide 1–11 / 92) &amp; đối chiếu thuật ngữ <code>Segmentation.ENE.pdf</code>.</em></p>
+
+<h2>1. Định nghĩa &amp; Góc nhìn Tensor</h2>
+<ul>
+  <li><strong>Image Segmentation là gì?</strong> Gán nhãn lớp (hoặc định danh đối tượng) cho <em>từng pixel</em> trong ảnh — đầu ra là bản đồ nhãn căn chỉnh theo đúng lưới pixel \((H, W)\).</li>
+  <li><strong>Góc nhìn Tensor:</strong> Batch ảnh đầu vào \(X \in \mathbb{R}^{B \times C \times H \times W}\) → mạng xuất ra bản đồ logits \(Z \in \mathbb{R}^{B \times K \times H \times W}\) cho \(K\) lớp.</li>
+  <li><strong>Xác suất &amp; dự đoán nhãn cứng tại pixel \(i\):</strong>
+    <div class="chapter-math">\[ p_{i, k} = \frac{\exp(z_{i, k})}{\sum_{c=1}^{K} \exp(z_{i, c})}, \qquad \hat{y}_i = \arg\max_k p_{i, k} \in \{0, \dots, K-1\} \]</div>
+  </li>
+</ul>
+
+<h2>2. So sánh Semantic vs Instance vs Panoptic Segmentation</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Loại bài toán</th><th scope="col">Đối tượng xử lý</th><th scope="col">Đầu ra điển hình</th><th scope="col">Metric chuẩn</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Semantic Segmentation</strong></td><td>Chỉ phân loại từng pixel (không tách cá thể cùng lớp, vd. 2 chiếc xe gộp thành 1 nhãn "xe")</td><td>Class index map \(Y \in \{0,\dots,K-1\}^{H\times W}\)</td><td><strong>mIoU</strong>, Dice</td></tr>
+    <tr><td><strong>Instance Segmentation</strong></td><td>Tách riêng từng đối tượng đếm được ("things": người 1, người 2…), thường bỏ qua nền ("stuff")</td><td>Tập hợp từng cặp <code>(mask_i, class_id, score)</code></td><td>Mask <strong>mAP</strong></td></tr>
+    <tr><td><strong>Panoptic Segmentation</strong></td><td>Hợp nhất cả <strong>Things</strong> (đếm được, tách cá thể) và <strong>Stuff</strong> (nền/bầu trời/đường), không chồng lấn phủ kín 100% pixel</td><td>Cặp <code>(semantic_id, instance_id)</code> duy nhất cho mỗi pixel</td><td><strong>PQ (Panoptic Quality)</strong> \(= \text{SQ} \times \text{RQ}\)</td></tr>
+  </tbody>
+</table>
+
+<h3>Phân tách Panoptic Quality (Slide 9)</h3>
+<div class="chapter-math">\[ \operatorname{PQ} = \underbrace{\frac{\sum_{(p, g) \in TP} \operatorname{IoU}(p, g)}{|TP|}}_{\text{SQ: Segmentation Quality (độ khớp mask)}} \times \underbrace{\frac{|TP|}{|TP| + \frac{1}{2}|FP| + \frac{1}{2}|FN|}}_{\text{RQ: Recognition Quality (F1 phát hiện ghép cặp)}} \]</div>
+<p><strong>Lỗi thường gặp ngoài thực tế (Slide 10):</strong> Sai lệch ở <strong>biên (boundary)</strong> và các <strong>vật thể nhỏ/mảnh (small/thin objects)</strong> (như ranh giới khối u y khoa, mạch máu, làn đường), chứ không chỉ nhầm nhãn tổng thể.</p>
+
+<h2>3. Khung kiến trúc tổng quát: Input → Backbone → Neck → Head</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Pipeline dense prediction tổng quát trong Image Segmentation" viewBox="0 0 900 175" style="color:var(--ink);font:13px var(--font-sans)">
+    <defs>
+      <marker id="dl-seg-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6">
+      <rect x="16" y="34" width="145" height="80" rx="8"/>
+      <rect x="196" y="34" width="250" height="80" rx="8"/>
+      <rect x="481" y="34" width="175" height="80" rx="8"/>
+      <rect x="691" y="34" width="190" height="80" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="88" y="64" font-weight="600">Input Tensor X</text>
+      <text x="88" y="88" font-size="12">(B, 3, H, W)</text>
+
+      <text x="321" y="60" font-weight="600">Segmentation Backbone</text>
+      <text x="321" y="82" font-size="12">Encoder + Bottleneck + Decoder</text>
+      <text x="321" y="100" font-size="12">+ Skip Connections (UNet style)</text>
+
+      <text x="568" y="60" font-weight="600">Neck (Tùy chọn)</text>
+      <text x="568" y="82" font-size="12">Identity (UNet gốc) hoặc</text>
+      <text x="568" y="100" font-size="12">ASPP / FPN / Attention / Boundary</text>
+
+      <text x="786" y="60" font-weight="600">Task Head (1×1 Conv)</text>
+      <text x="786" y="82" font-size="12">Chiếu C → K logits</text>
+      <text x="786" y="100" font-size="12">Z ∈ ℝ^(B, K, H, W)</text>
+    </g>
+    <g stroke="var(--accent)" stroke-width="2" fill="none">
+      <path d="M161 74H192" marker-end="url(#dl-seg-arr)"/>
+      <path d="M446 74H477" marker-end="url(#dl-seg-arr)"/>
+      <path d="M656 74H687" marker-end="url(#dl-seg-arr)"/>
+    </g>
+  </svg>
+  <figcaption>Ba khái niệm cần phân biệt rạch ròi: <strong>Decoder</strong> tái dựng lại kích thước không gian; <strong>Neck</strong> (tùy chọn) tinh chế/trộn đa tỷ lệ; <strong>Head</strong> (<code>1×1 Conv</code>) chỉ chiếu sang \(K\) kênh lớp.</figcaption>
+</figure>

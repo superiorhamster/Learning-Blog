@@ -1,0 +1,37 @@
+[
+  {
+    "chapter": "1",
+    "file": "data-engineering-chapter-1-notable-concepts.pdf",
+    "pages": 23,
+    "sourceHash": "6cb71bc01d1ae7f7ff7e4db4bbb793ba093da61e2115a6cd4f9d118929ead64b",
+    "pdfHash": "15763bff0cd97d322077681fb6bbe13f9925fcc197864c1fa83b8fcbb926df8c"
+  },
+  {
+    "chapter": "2",
+    "file": "data-engineering-chapter-2-notable-concepts.pdf",
+    "pages": 15,
+    "sourceHash": "e45f7883f0c9988b4dcf9a6e63904afd7b54727102d28ed657acaf9c7c1ce412",
+    "pdfHash": "01b4e7b53b0f4d5682c966cca1c80e7d57b933dabbd1898c5fef5e3264472289"
+  },
+  {
+    "chapter": "3",
+    "file": "data-engineering-chapter-3-notable-concepts.pdf",
+    "pages": 19,
+    "sourceHash": "fa69cb35036c3bc3f0bfd82853d506e148310b6eb1de4c74a3e8eabc5908a114",
+    "pdfHash": "bf2eddae18fc99ca05ade437cd66154c26d74007b27fdff16ca24ebb37215934"
+  },
+  {
+    "chapter": "3.5",
+    "file": "data-engineering-chapter-3.5-notable-concepts.pdf",
+    "pages": 25,
+    "sourceHash": "a8659dafc35d986786f3956b82faa6632745c3972e62b5c068cc65c1acadf5d8",
+    "pdfHash": "a047ac55f5f8cb423fcef855bcaa6487cec43175f615291daa04b798dfc388ed"
+  },
+  {
+    "chapter": "4",
+    "file": "data-engineering-chapter-4-notable-concepts.pdf",
+    "pages": 14,
+    "sourceHash": "e892ad28a4342bf2937adf8c6c1529521dc319019698510437875a096a80d729",
+    "pdfHash": "20fd78adee8ca2c2e95b9803ce9c7b4be9c718cfbf4b119d4294845f6765cb93"
+  }
+]

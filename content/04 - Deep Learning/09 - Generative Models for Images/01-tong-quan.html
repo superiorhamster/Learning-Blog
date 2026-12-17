@@ -1,0 +1,28 @@
+<h1>Tổng quan Chương 9 – Mô hình sinh ảnh &amp; Giao thức</h1>
+<p class="lead">Sự khác biệt nền tảng giữa học phân biệt \(p(y\mid x)\) và học sinh \(p(x)\) / \(p(x\mid y)\), các yêu cầu của một bộ sinh ảnh tốt (chân thực, bao phủ đa dạng mode, điều khiển được), bản đồ 5 họ mô hình sinh và quy ước chuẩn hóa dữ liệu trên MNIST.</p>
+<p><em>Nguồn: <code>09-generative/Generative4IM.VNE.pdf</code> (Slide 1–12 / 58, đối chiếu <code>Generative4IM.ENE.pdf</code>).</em></p>
+
+<h2>1. Phân biệt (Discriminative) vs Sinh (Generative)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Khía cạnh</th><th scope="col">Discriminative Model</th><th scope="col">Generative Model</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Mục tiêu xác suất</strong></td><td>Học trực tiếp <strong>\(p_\theta(y \mid x)\)</strong> hoặc ranh giới quyết định giữa các lớp</td><td>Học phân phối dữ liệu <strong>\(p_\theta(x)\)</strong> (hoặc đồng phân phối \(p(x, y)\), có điều kiện \(p(x \mid y)\))</td></tr>
+    <tr><td><strong>Ví dụ &amp; Đầu ra</strong></td><td>ResNet / ViT phân loại chó–mèo</td><td>VAE, GAN, DDPM tạo ra ảnh mới \(\tilde{x} \sim p_\theta\) chưa từng xuất hiện</td></tr>
+    <tr><td><strong>Ứng dụng chính</strong></td><td>Phân loại, nhận dạng, hồi quy nhãn</td><td>Lấy mẫu tổng hợp dữ liệu (augment lớp hiếm), điền khuyết (inpainting), khử nhiễu, nén biểu diễn \(z\)</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Bản đồ các họ Mô hình sinh ảnh (Slide 9–12)</h2>
+<ul>
+  <li><strong>Autoencoder (AE):</strong> Ánh xạ tất định \(x \mapsto z \mapsto \hat{x}\); nén và tái tạo tốt nhưng <em>không có phân phối tiên nghiệm \(p(z)\) tường minh</em> để lấy mẫu ngẫu nhiên sinh ảnh mới.</li>
+  <li><strong>VAE (Variational Autoencoder):</strong> AE xác suất gắn tiên nghiệm \(p(z)=\mathcal{N}(0,I)\), tối ưu cận dưới likelihood <strong>ELBO</strong>; học ổn định nhưng ảnh hay bị mờ/mềm.</li>
+  <li><strong>GAN (Generative Adversarial Network):</strong> Trò chơi minimax giữa <strong>Generator \(G(z)\)</strong> và <strong>Discriminator \(D(x)\)</strong>; ảnh sắc nét sinh chỉ 1 lần forward nhưng khó train, dễ sụp mode (mode collapse).</li>
+  <li><strong>DDPM (Denoising Diffusion Probabilistic Model):</strong> Phá hỏng ảnh dần bằng nhiễu Gauss rồi học mạng U-Net khử nhiễu từng bước; train cực ổn định, chất lượng rất cao nhưng lấy mẫu chậm hơn (cần \(T\) bước lặp ngược).</li>
+  <li><strong>Autoregressive Image Models:</strong> Phân tích \(p(x) = \prod_i p(x_i \mid x_{&lt;i})\) theo từng pixel/token (PixelCNN, VQ-GAN/AR).</li>
+</ul>
+
+<div class="callout tip">
+  <strong>Lưu ý chuẩn hóa miền giá trị pixel khi thực hành:</strong> Trong các mẫu thực hành MNIST (<code>samples/vae</code>, <code>samples/gan</code>, <code>samples/diffusion</code>): <strong>VAE</strong> thường scale ảnh về <code>[0, 1]</code> để khớp hàm ra Sigmoid + BCE, trong khi <strong>GAN &amp; Diffusion</strong> scale ảnh về <strong><code>[-1, 1]</code></strong> để khớp lớp ra <code>Tanh</code> và phân phối nhiễu Gauss \(\mathcal{N}(0, I)\) đối xứng quanh 0.
+</div>

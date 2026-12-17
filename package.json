@@ -6,6 +6,8 @@
   "scripts": {
     "scan": "node scripts/scan.mjs",
     "build": "node scripts/scan.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "build:notable": "node scripts/build-notable.mjs",
     "dev": "node scripts/dev-server.mjs",
     "optimize-music": "node scripts/optimize-music.mjs",
     "test": "node --test tests/*.test.mjs"

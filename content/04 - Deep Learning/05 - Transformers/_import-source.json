@@ -1,0 +1,14 @@
+{
+  "sourceDir": "/home/anhpd/HCMUT Learning on Linux/HK261/CO5085_DeepLearning/updated-slide-oct26/updated-slide-oct26/05-transformers",
+  "mode": "pdf-slides-concise-notes",
+  "excludedMerged": [],
+  "figures": [],
+  "lessons": [
+    { "file": "01-tong-quan.html", "title": "Tổng quan Chương 5 – Transformers & Pipeline", "sourcePdf": "Lecture1-Transformer-Core-slides.pdf & Transformers-notes.pdf", "pages": "1–20 / 1–5" },
+    { "file": "02-attention-and-core.html", "title": "Part 1 – Scaled Dot-Product & Multi-Head Attention", "sourcePdf": "Lecture1-Transformer-Core-slides.pdf & Transformers-notes.pdf", "pages": "28–39 / 6–9" },
+    { "file": "03-encoder-ffn-positions.html", "title": "Part 2 – Encoder Block, FFN, Positions & Code View", "sourcePdf": "Lecture1-Transformer-Core-slides.pdf & Transformers-notes.pdf", "pages": "22–27, 40–52 / 5–13" },
+    { "file": "04-transformer-families.html", "title": "Part 3 – Các họ mô hình: BERT, GPT, T5 & ViT", "sourcePdf": "Lecture2-Families-and-Practice-slides.pdf & Transformers-notes.pdf", "pages": "6–37 / 13–15" },
+    { "file": "05-finetuning-peft-practice.html", "title": "Part 4 – Fine-tuning, LoRA & Thực hành ViT", "sourcePdf": "Lecture2-Families-and-Practice-slides.pdf & Transformers-notes.pdf", "pages": "38–54 / 15–17" },
+    { "file": "06-cheat-sheet.html", "title": "Cheat Sheet – Ôn thi Chương 5", "sourcePdf": "Tất cả tài liệu Ch.5", "pages": "129" }
+  ]
+}

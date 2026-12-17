@@ -1,0 +1,364 @@
+<h1>Part 5 – Data Model Mapping</h1>
+<p class="lead">Chín bước chuyển từ ER/EER sang relational schema và lựa chọn khóa, khóa ngoại.</p>
+<style>
+.chapter-one figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-one .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-one .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-one">
+<p>Đây là phần trọng tâm thứ hai của Chapter 1, tương ứng với <strong>Phase 4 – Logical Database Design</strong> trong quy trình thiết kế cơ sở dữ liệu.</p>
+<p>Nếu Part 3 giúp bạn thiết kế ER/EER Diagram từ yêu cầu nghiệp vụ, thì Part 5 giúp bạn chuyển đổi những sơ đồ đó thành các bảng trong Relational Database.</p>
+<ol class="lesson-flow" aria-label="^">
+<li><div class="lesson-flow-step"><strong>Conceptual Schema</strong><p>ER/EER Model – Output của Part 3</p>
+<p>Entity, Attribute, Relationship, Constraints</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Model Mapping</strong><p>9 bước chuyển đổi</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Relational Database Schema</strong><p>Table, Column, Primary Key, Foreign Key, Constraints</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>SQL DDL Statements</strong><p>CREATE TABLE, ALTER TABLE, ...</p></div>
+</li>
+</ol>
+<h2>1. Hướng dẫn đọc slide</h2>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th><th scope="col">Ưu tiên</th></tr></thead><tbody>
+<tr><td>131–135</td><td>Tổng quan Data Model Mapping</td><td>Cao</td></tr>
+<tr><td>136–138</td><td>Step 1: Regular Entity</td><td>Cao</td></tr>
+<tr><td>139–142</td><td>Step 2: Weak Entity</td><td>Rất cao</td></tr>
+<tr><td>143–147</td><td>Step 3: Binary 1:1 Relationship</td><td>Rất cao</td></tr>
+<tr><td>148–152</td><td>Step 4: Binary 1:N Relationship</td><td>Rất cao</td></tr>
+<tr><td>153–156</td><td>Step 5: Binary M:N Relationship</td><td>Rất cao</td></tr>
+<tr><td>157–160</td><td>Step 6: Multivalued Attribute</td><td>Rất cao</td></tr>
+<tr><td>161–165</td><td>Step 7: N-ary Relationship</td><td>Rất cao</td></tr>
+<tr><td>166–176</td><td>Step 8: Specialization / Generalization</td><td>Rất cao</td></tr>
+<tr><td>177–179</td><td>Step 9: Union Type (Category)</td><td>Rất cao</td></tr>
+<tr><td>180–186</td><td>Bài tập Mapping tổng hợp</td><td>Rất cao</td></tr>
+<tr><td>188–194</td><td>Ví dụ triển khai COMPANY Database</td><td>Cao</td></tr>
+</tbody></table>
+<p>Số slide trên được tính theo số in trong giáo trình, không phải số trang PDF.</p>
+<h2>2. Tổng quan 9 bước Mapping</h2>
+<table><thead><tr><th scope="col">Step</th><th scope="col">Thành phần ER/EER</th><th scope="col">Phương pháp chuyển đổi chính</th></tr></thead><tbody>
+<tr><td>1</td><td>Regular Entity</td><td>Tạo bảng</td></tr>
+<tr><td>2</td><td>Weak Entity</td><td>Tạo bảng, kết hợp Owner Key và Partial Key</td></tr>
+<tr><td>3</td><td>1:1 Relationship</td><td>Thêm FK có UNIQUE, hoặc gộp bảng, hoặc tạo bảng quan hệ</td></tr>
+<tr><td>4</td><td>1:N Relationship</td><td>Đưa PK phía 1 sang phía N làm FK</td></tr>
+<tr><td>5</td><td>M:N Relationship</td><td>Tạo bảng trung gian</td></tr>
+<tr><td>6</td><td>Multivalued Attribute</td><td>Tạo bảng riêng cho thuộc tính</td></tr>
+<tr><td>7</td><td>N-ary Relationship</td><td>Tạo bảng quan hệ chứa các FK</td></tr>
+<tr><td>8</td><td>Specialization / Generalization</td><td>Lựa chọn một trong bốn phương pháp</td></tr>
+<tr><td>9</td><td>Category / Union Type</td><td>Sử dụng khóa chung hoặc Surrogate Key</td></tr>
+</tbody></table>
+<p>Trong mỗi bước, bạn cần trả lời được bốn câu hỏi: <strong>Có cần tạo bảng mới không? Các cột là gì? Primary Key là gì? Foreign Key và các constraints là gì?</strong></p>
+<hr>
+<h2>3. Step 1 – Mapping of Regular Entity Types (Slide 136–138)</h2>
+<p><strong>Quy tắc:</strong> Mỗi Regular Entity Type được chuyển thành một Relation (bảng).</p>
+<ul>
+<li>Simple Attribute trở thành một cột.</li>
+<li>Composite Attribute được tách thành các thuộc tính thành phần đơn giản.</li>
+<li>Key Attribute được lựa chọn làm Primary Key.</li>
+<li>Các khóa ứng viên còn lại được lưu dưới dạng Secondary Unique Key.</li>
+<li>Multivalued Attribute được xử lý riêng tại Step 6.</li>
+</ul>
+<h3>Ví dụ: EMPLOYEE</h3>
+<p>EMPLOYEE</p>
+<p>Kết quả đầy đủ theo slide 138:</p>
+<pre><code class="language-sql">EMPLOYEE(Ssn, Fname, Minit, Lname, Bdate, Address, Salary, Sex)
+DEPARTMENT(Number, Name)
+PROJECT(Number, Name, Location)</code></pre>
+<p>Ở đây, <code>Name</code> của EMPLOYEE là Composite Attribute nên được tách thành <code>Fname</code>, <code>Minit</code>, <code>Lname</code>. Trong khi <code>Name</code> của DEPARTMENT và PROJECT là Secondary Unique Key.</p>
+<p><strong>Ghi nhớ:</strong> Một Regular Entity tương ứng với một bảng.</p>
+<hr>
+<h2>4. Step 2 – Mapping of Weak Entity Types (Slide 139–142)</h2>
+<p>Weak Entity không có khóa riêng đủ để xác định duy nhất chính nó. Vì vậy, khi chuyển thành bảng, phải lấy thêm Primary Key của Owner Entity.</p>
+<div class="chapter-math">\[
+PK_{Weak}=PK_{Owner}+\text{Partial Key}
+\]</div>
+<h3>Ví dụ: EMPLOYEE và DEPENDENT</h3>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Ví dụ: EMPLOYEE và DEPENDENT" viewBox="0 0 340 130" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="3" y="76" width="89" height="32" /><rect x="248" y="76" width="89" height="32" /><rect x="252" y="80" width="81" height="24" /><path d="M104 92 L170 56 L236 92 L170 128 Z M113 92 L170 63 L227 92 L170 121 Z" /><path d="M92 92 H104 M232 90 H248 M232 94 H248" /><ellipse cx="47" cy="20" rx="29" ry="16" /><ellipse cx="292" cy="20" rx="31" ry="16" /><path d="M47 36 V76 M292 36 V76 M278 27 H306" /></g><g fill="currentColor" font-size="10" text-anchor="middle"><text x="47" y="24" text-decoration="underline">Ssn</text><text x="292" y="24">Name</text><text x="47" y="96">EMPLOYEE</text><text x="292" y="96">DEPENDENT</text><text x="170" y="96">DEPENDENTS_OF</text><text x="98" y="80">1</text><text x="242" y="80">N</text></g></svg><figcaption>Ví dụ: EMPLOYEE và DEPENDENT</figcaption></figure>
+<div class="lesson-schema-grid" role="group" aria-label="Ví dụ: EMPLOYEE và DEPENDENT">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>EMPLOYEE</strong></div><p>Ssn (PK), ...</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>DEPENDENT</strong></div><p>Ssn (PK, FK)</p>
+<p>Name (PK)</p>
+<p>Birth_date, Sex, Relationship</p></section>
+</div>
+<p>SQL minh họa:</p>
+<pre><code class="language-sql">CREATE TABLE DEPENDENT (
+    Ssn CHAR(9),
+    Name VARCHAR(50),
+    Birth_date DATE,
+    Sex CHAR(1),
+    Relationship VARCHAR(20),
+
+    PRIMARY KEY (Ssn, Name),
+    FOREIGN KEY (Ssn) REFERENCES EMPLOYEE(Ssn)
+);</code></pre>
+<p>Nếu Weak Entity có nhiều Owner Entity thì phải kết hợp khóa của các owner tương ứng. Nếu owner cũng là Weak Entity thì phải mapping owner trước.</p>
+<p><strong>Ghi nhớ:</strong> Không cần tạo bảng riêng cho Identifying Relationship vì nó đã được biểu diễn bằng FK trong bảng Weak Entity.</p>
+<hr>
+<h2>5. Step 3 – Mapping of Binary 1:1 Relationship Types (Slide 143–147)</h2>
+<p>Giáo trình đưa ra ba phương pháp mapping quan hệ 1:1.</p>
+<p>Ví dụ xuyên suốt: EMPLOYEE – MANAGES – DEPARTMENT.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="5. Step 3 – Mapping of Binary 1:1 Relationship Types (Slide 143–147)" viewBox="0 0 340 115" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="3" y="65" width="90" height="30" /><rect x="247" y="65" width="90" height="30" /><path d="M109 80 L170 49 L231 80 L170 111 Z" /><path d="M93 80 H109 M227 78 H247 M227 82 H247" /><ellipse cx="170" cy="19" rx="44" ry="15" /><path d="M170 34 V49" /></g><g fill="currentColor" font-size="11" text-anchor="middle"><text x="48" y="84">EMPLOYEE</text><text x="292" y="84">DEPARTMENT</text><text x="170" y="84">MANAGES</text><text x="170" y="23">Start_date</text><text x="100" y="70">1</text><text x="239" y="70">1</text></g></svg><figcaption>5. Step 3 – Mapping of Binary 1:1 Relationship Types (Slide 143–147)</figcaption></figure>
+<p>EMPLOYEE tham gia Partial, DEPARTMENT tham gia Total.</p>
+<h3>Phương pháp 1: Foreign Key Approach</h3>
+<p>Đưa PK của bảng này sang bảng còn lại làm FK. Ưu tiên đặt FK ở phía có Total Participation để tránh giá trị NULL.</p>
+<div class="lesson-schema-grid" role="group" aria-label="Phương pháp 1: Foreign">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>EMPLOYEE</strong></div><p>Ssn (PK), ...</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>DEPARTMENT</strong></div><p>Number (PK), ...</p>
+<p>Ssn (FK, UNIQUE, NOT NULL)</p>
+<p>Start_date</p></section>
+</div>
+<p>Hai constraints đặc biệt quan trọng:</p>
+<table><thead><tr><th scope="col">Constraint</th><th scope="col">Mục đích</th></tr></thead><tbody>
+<tr><td>UNIQUE</td><td>Một nhân viên quản lý tối đa một phòng ban</td></tr>
+<tr><td>NOT NULL</td><td>Mọi phòng ban phải có người quản lý</td></tr>
+</tbody></table>
+<p>Nếu thiếu UNIQUE thì schema có thể cho phép một nhân viên quản lý nhiều phòng ban, làm sai cardinality 1:1.</p>
+<h3>Phương pháp 2: Merged Relation Approach</h3>
+<p>Gộp hai Entity Type và các thuộc tính của Relationship thành một bảng.</p>
+<p>Giáo trình sử dụng phương pháp này khi cả hai phía đều có Total Participation. Ví dụ MANAGES ở trên không đáp ứng điều kiện đó.</p>
+<h3>Phương pháp 3: Relationship Relation Approach</h3>
+<p>Tạo thêm một bảng để biểu diễn Relationship.</p>
+<div class="lesson-schema-grid" role="group" aria-label="Phương pháp 3:">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>EMPLOYEE</strong></div><p>Ssn (PK)</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>DEPARTMENT</strong></div><p>Number (PK)</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>MANAGES</strong></div><p>Number (PK, FK)</p>
+<p>Ssn (FK, UNIQUE, NOT NULL)</p>
+<p>Start_date</p></section>
+</div>
+<p>Cần kiểm tra thêm rằng mọi DEPARTMENT đều xuất hiện trong MANAGES để đảm bảo Total Participation.</p>
+<h3>So sánh ba phương pháp</h3>
+<table><thead><tr><th scope="col">Phương pháp</th><th scope="col">Số bảng</th><th scope="col">Khi sử dụng</th></tr></thead><tbody>
+<tr><td>Foreign Key</td><td>2</td><td>Ưu tiên phía Total Participation</td></tr>
+<tr><td>Merged Relation</td><td>1</td><td>Cả hai phía Total Participation</td></tr>
+<tr><td>Relationship Relation</td><td>3</td><td>Muốn lưu quan hệ độc lập, tránh nhiều NULL khi tham gia thưa</td></tr>
+</tbody></table>
+<hr>
+<h2>6. Step 4 – Mapping of Binary 1:N Relationship Types (Slide 148–152)</h2>
+<p><strong>Quy tắc quan trọng: Đưa Primary Key của phía 1 sang phía N làm Foreign Key.</strong></p>
+<h3>Ví dụ: DEPARTMENT – WORKS_FOR – EMPLOYEE</h3>
+<div class="lesson-schema-grid" role="group" aria-label="Ví dụ: DEPARTMENT – WORKS_FOR">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>DEPARTMENTEMPLOYEEWORKS_FOR1NVí dụ: DEPARTMENT – WORKS_FOR – EMPLOYEE</strong></div></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>DEPARTMENT</strong></div><p>Number (PK), Name</p>
+<p>Copy PK từ phía 1 sang phía N</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>EMPLOYEE</strong></div><p>Ssn (PK), Fname, Salary, ...</p>
+<p>Number (FK, NOT NULL)</p></section>
+</div>
+<p>Không đặt <code>Employee.Ssn</code> trong DEPARTMENT vì một phòng ban có thể có nhiều nhân viên.</p>
+<p>Nếu Relationship có attribute thì attribute đó cũng được đưa vào bảng phía N.</p>
+<h3>Phương pháp thay thế: Relationship Relation</h3>
+<pre><code class="language-sql">WORKS_FOR(Ssn, Number)
+
+PK: Ssn
+FK: Ssn    -&gt; EMPLOYEE.Ssn
+FK: Number -&gt; DEPARTMENT.Number</code></pre>
+<p>Phương pháp này có thể được sử dụng khi chỉ một số ít entity phía N tham gia relationship, nhằm tránh quá nhiều NULL.</p>
+<h3>Trường hợp đặc biệt: Recursive Relationship</h3>
+<p>Quan hệ SUPERVISES giữa các EMPLOYEE được mapping thành:</p>
+<pre><code class="language-sql">EMPLOYEE(Ssn, Fname, Salary, Supervisor_Ssn)
+
+PK: Ssn
+FK: Supervisor_Ssn -&gt; EMPLOYEE.Ssn</code></pre>
+<p>Đây là <strong>Self-referencing Foreign Key</strong>.</p>
+<hr>
+<h2>7. Step 5 – Mapping of Binary M:N Relationship Types (Slide 153–156)</h2>
+<p>Đối với quan hệ M:N, thuật toán trong giáo trình yêu cầu tạo một bảng mới, thường được gọi là Relationship Relation hoặc Junction Table.</p>
+<h3>Ví dụ: EMPLOYEE – WORKS_ON – PROJECT</h3>
+<div class="lesson-schema-grid" role="group" aria-label="Ví dụ: EMPLOYEE – WORKS_ON">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>EMPLOYEEPROJECTWORKS_ONHoursMNVí dụ: EMPLOYEE – WORKS_ON – PROJECT</strong></div></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>EMPLOYEE</strong></div><p>Ssn (PK)</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>PROJECT</strong></div><p>Number (PK)</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>WORKS_ON</strong></div><p>Ssn (PK, FK)</p>
+<p>Number (PK, FK)</p>
+<p>Hours</p></section>
+</div>
+<p>Dữ liệu sau khi mapping:</p>
+<table><thead><tr><th scope="col">Ssn (PK, FK)</th><th scope="col">Number (PK, FK)</th><th scope="col">Hours</th></tr></thead><tbody>
+<tr><td>E01</td><td>P01</td><td>20</td></tr>
+<tr><td>E01</td><td>P02</td><td>15</td></tr>
+<tr><td>E02</td><td>P01</td><td>30</td></tr>
+<tr><td>E03</td><td>P02</td><td>25</td></tr>
+</tbody></table>
+<p>Primary Key là tổ hợp <code>(Ssn, Number)</code>.</p>
+<p><strong>Ghi nhớ:</strong> PK của hai entity trở thành FK trong bảng mới, đồng thời kết hợp thành Composite Primary Key. Các Relationship Attribute cũng được đưa vào bảng mới.</p>
+<hr>
+<h2>8. Step 6 – Mapping of Multivalued Attributes (Slide 157–160)</h2>
+<p>Mỗi Multivalued Attribute được mapping thành một bảng riêng.</p>
+<div class="chapter-math">\[
+PK_{New}=PK_{Owner}+\text{Multivalued Attribute}
+\]</div>
+<h3>Ví dụ: DEPARTMENT có nhiều Location</h3>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Ví dụ: DEPARTMENT có nhiều Location" viewBox="0 0 340 115" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="104" y="75" width="132" height="32" /><ellipse cx="65" cy="25" rx="38" ry="18" /><ellipse cx="255" cy="25" rx="48" ry="20" /><ellipse cx="255" cy="25" rx="44" ry="16" /><path d="M82 41 L137 75 M235 44 L203 75" /></g><g font-size="12" text-anchor="middle" fill="currentColor"><text x="65" y="29" text-decoration="underline">Number</text><text x="255" y="29">Locations</text><text x="170" y="95">DEPARTMENT</text></g></svg><figcaption>Ví dụ: DEPARTMENT có nhiều Location</figcaption></figure>
+<div class="lesson-schema-grid" role="group" aria-label="Ví dụ: DEPARTMENT có nhiều">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>DEPARTMENT</strong></div><p>Number (PK), Name, ...</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>LOCATIONS</strong></div><p>Number (PK, FK)</p>
+<p>ALocation (PK)</p></section>
+</div>
+<table><thead><tr><th scope="col">Number</th><th scope="col">ALocation</th></tr></thead><tbody>
+<tr><td>D01</td><td>HCMC</td></tr>
+<tr><td>D01</td><td>Hanoi</td></tr>
+<tr><td>D02</td><td>Da Nang</td></tr>
+</tbody></table>
+<p>Không nên lưu tất cả địa điểm trong một chuỗi hoặc tạo các cột <code>Location1</code>, <code>Location2</code>, <code>Location3</code> khi mapping theo thuật toán này.</p>
+<h3>Trường hợp Complex Attribute</h3>
+<p>Slide 160 đưa ra ví dụ một EMPLOYEE có nhiều địa chỉ, mỗi địa chỉ lại có nhiều số điện thoại.</p>
+<pre><code class="language-sql">EMPLOYEE(Ssn, ...)
+
+ADDRESS_PHONE(Address_ID, Ssn, Number, Street,
+              Apartment_number, City, State, Zip)
+
+PHONE(Address_ID, Area_code, Phone_number)</code></pre>
+<table><thead><tr><th scope="col">Relation</th><th scope="col">PK</th><th scope="col">FK</th></tr></thead><tbody>
+<tr><td>EMPLOYEE</td><td>Ssn</td><td>—</td></tr>
+<tr><td>ADDRESS_PHONE</td><td>Address_ID</td><td>Ssn</td></tr>
+<tr><td>PHONE</td><td>Address_ID, Area_code, Phone_number</td><td>Address_ID</td></tr>
+</tbody></table>
+<p>Complex Attribute được tách thành nhiều relation theo cấu trúc lồng nhau.</p>
+<hr>
+<h2>9. Step 7 – Mapping of N-ary Relationship Types (Slide 161–165)</h2>
+<p>Đây là phần dễ sai khi xác định Primary Key.</p>
+<p>N-ary Relationship có nhiều hơn hai Entity Type tham gia. Cần tạo một bảng mới chứa khóa của tất cả entity tham gia dưới dạng FK, cùng với các attribute của relationship.</p>
+<h3>Trường hợp 1: M:N:K Relationship</h3>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Trường hợp 1: M:N:K Relationship" viewBox="0 0 340 175" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="3" y="70" width="90" height="30" /><rect x="247" y="70" width="90" height="30" /><rect x="125" y="139" width="90" height="30" /><path d="M110 85 L170 52 L230 85 L170 118 Z" /><ellipse cx="170" cy="16" rx="40" ry="14" /><path d="M170 30 V52 M93 85 H110 M230 85 H247 M170 118 V139" /></g><g fill="currentColor" font-size="11" text-anchor="middle"><text x="48" y="89">SUPPLIER</text><text x="292" y="89">PROJECT</text><text x="170" y="89">SUPPLY</text><text x="170" y="158">PART</text><text x="170" y="20">Quantity</text><text x="101" y="74">M</text><text x="239" y="74">N</text><text x="183" y="133">K</text></g></svg><figcaption>Trường hợp 1: M:N:K Relationship</figcaption></figure>
+<div class="lesson-schema-grid" role="group" aria-label="Trường hợp 1: M:N:K">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>SUPPLY</strong></div><p>Sname (PK, FK)</p>
+<p>Proj_name (PK, FK)</p>
+<p>Part_no (PK, FK)</p>
+<p>Quantity</p></section>
+</div>
+<p>Primary Key gồm cả ba Foreign Key.</p>
+<h3>Trường hợp 2: M:N:1 Relationship</h3>
+<p>Ví dụ CONTRACTS trong slide 164:</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Trường hợp 2: M:N:1 Relationship" viewBox="0 0 340 140" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="3" y="35" width="84" height="30" /><rect x="253" y="35" width="84" height="30" /><rect x="128" y="105" width="84" height="30" /><path d="M105 50 L170 17 L235 50 L170 83 Z" /><path d="M87 50 H105 M235 50 H253 M170 83 V105" /></g><g fill="currentColor" text-anchor="middle" font-size="11"><text x="45" y="54">STAR</text><text x="295" y="54">MOVIE</text><text x="170" y="54">CONTRACTS</text><text x="170" y="124">STUDIO</text><text x="96" y="40">M</text><text x="244" y="40">N</text><text x="182" y="98">1</text></g></svg><figcaption>Trường hợp 2: M:N:1 Relationship</figcaption></figure>
+<div class="lesson-schema-grid" role="group" aria-label="Trường hợp 2: M:N:1">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>CONTRACTS</strong></div><p>Ssn (PK, FK)</p>
+<p>Name (PK, FK)</p>
+<p>Sid (FK)</p>
+<p>Date</p></section>
+</div>
+<p>Vì cardinality của STUDIO là 1 nên một cặp STAR và MOVIE xác định tối đa một STUDIO.</p>
+<div class="chapter-math">\[
+(Ssn,Name)\rightarrow Sid
+\]</div>
+<p>Do đó <code>Sid</code> không cần nằm trong Primary Key.</p>
+<h3>Cách xác định khóa cho Ternary Relationship</h3>
+<table><thead><tr><th scope="col">Cardinality (A:B:C)</th><th scope="col">Candidate Keys theo cardinality</th></tr></thead><tbody>
+<tr><td>M:N:K</td><td>(A, B, C)</td></tr>
+<tr><td>M:N:1</td><td>(A, B)</td></tr>
+<tr><td>M:1:N</td><td>(A, C)</td></tr>
+<tr><td>1:M:N</td><td>(B, C)</td></tr>
+<tr><td>M:1:1</td><td>(A, B) hoặc (A, C)</td></tr>
+<tr><td>1:1:1</td><td>(A, B), (A, C) hoặc (B, C)</td></tr>
+</tbody></table>
+<p>Khi có nhiều phía mang cardinality 1, không được loại bỏ tất cả các khóa phía 1 cùng lúc. Cần xác định các Candidate Key riêng biệt, chọn một làm PK và giữ các khóa còn lại dưới dạng Unique Key.</p>
+<p>Đây chính là nội dung minh họa trong slide 162–163.</p>
+<hr>
+<h2>10. Step 8 – Mapping of Specialization or Generalization (Slide 166–176)</h2>
+<p>Đây là bước quan trọng nhất khi chuyển đổi EER Model. Giáo trình đưa ra <strong>bốn phương pháp mapping</strong>.</p>
+<p>Sử dụng ví dụ VEHICLE, CAR, TRUCK và SUV trong slide 172–176.</p>
+<p>Total – Disjoint Specialization</p>
+<h3>Option 1: Multiple Relations – Superclass and Subclasses</h3>
+<p>Tạo một bảng cho superclass và một bảng cho mỗi subclass.</p>
+<p><strong>VEHICLE</strong></p>
+<p>Vin (PK), Model, Price</p>
+<div class="lesson-connector"><svg class="lesson-connector-svg" aria-hidden="true" role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Option 1: Multiple Relations – Superclass and Subclasses" viewBox="0 0 300 40" width="100%" height="40px" xmlns="http://www.w3.org/2000/svg"><path d="M150 0 V17 H50 V40 M150 17 V40 M150 17 H250 V40" stroke="currentColor" fill="none" /></svg></div>
+<p>PK của mỗi subclass đồng thời là FK tham chiếu tới superclass.</p>
+<ul>
+<li>Áp dụng được cho mọi loại Specialization.</li>
+<li>Hạn chế dư thừa dữ liệu.</li>
+<li>Cần JOIN để truy xuất đầy đủ các thuộc tính kế thừa.</li>
+</ul>
+<h3>Option 2: Multiple Relations – Subclasses Only</h3>
+<p>Chỉ tạo bảng cho các subclass. Các thuộc tính của superclass được đưa vào từng bảng subclass.</p>
+<p>Không còn bảng VEHICLE.</p>
+<p>Điều kiện: <strong>Total Specialization</strong>, vì mọi VEHICLE phải thuộc ít nhất một subclass. Với Overlapping Specialization, phương pháp này có thể gây dư thừa dữ liệu.</p>
+<h3>Option 3: Single Relation with One Type Attribute</h3>
+<p>Tạo một bảng duy nhất, thêm một cột phân biệt loại subclass.</p>
+<pre><code class="language-sql">VEHICLE(
+    Vin,
+    Model,
+    Price,
+    VehicleType,
+    Engine_size,
+    Tonnage,
+    No_seats
+)</code></pre>
+<p>Ví dụ dữ liệu:</p>
+<table><thead><tr><th scope="col">Vin</th><th scope="col">VehicleType</th><th scope="col">Engine_size</th><th scope="col">Tonnage</th><th scope="col">No_seats</th></tr></thead><tbody>
+<tr><td>V01</td><td>CAR</td><td>2.0</td><td>NULL</td><td>NULL</td></tr>
+<tr><td>V02</td><td>TRUCK</td><td>NULL</td><td>5</td><td>NULL</td></tr>
+<tr><td>V03</td><td>SUV</td><td>NULL</td><td>NULL</td><td>7</td></tr>
+</tbody></table>
+<p>Điều kiện: <strong>Disjoint Specialization</strong>.</p>
+<p>Ưu điểm là không cần JOIN giữa superclass và subclass. Nhược điểm là có thể xuất hiện nhiều giá trị NULL.</p>
+<h3>Option 4: Single Relation with Multiple Type Attributes</h3>
+<p>Tạo một bảng duy nhất nhưng sử dụng nhiều Boolean Attribute để xác định entity thuộc những subclass nào.</p>
+<p>Ví dụ minh họa theo mô hình PART trong slide 171:</p>
+<pre><code class="language-sql">PART(
+    PartNo,
+    Description,
+    MFlag,
+    PFlag,
+    ManufactureDate,
+    SupplierName,
+    ListPrice
+)</code></pre>
+<table><thead><tr><th scope="col">PartNo</th><th scope="col">MFlag</th><th scope="col">PFlag</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>P01</td><td>TRUE</td><td>FALSE</td><td>Manufactured Part</td></tr>
+<tr><td>P02</td><td>FALSE</td><td>TRUE</td><td>Purchased Part</td></tr>
+<tr><td>P03</td><td>TRUE</td><td>TRUE</td><td>Cả hai loại</td></tr>
+<tr><td>P04</td><td>FALSE</td><td>FALSE</td><td>Không thuộc loại nào, nếu Partial</td></tr>
+</tbody></table>
+<p>Phù hợp với Overlapping Specialization và cũng có thể sử dụng cho Disjoint nếu bổ sung constraint phù hợp.</p>
+<h3>Bảng tổng hợp cần học thuộc</h3>
+
+<section class="lesson-widget" data-lesson-widget="mapping" ><h3>Chọn phương án mapping Specialization</h3><div data-widget-body><p>Cần bật JavaScript để dùng mô phỏng này. Phần lý thuyết và dữ liệu gốc vẫn có trong bài.</p></div></section>
+<table><thead><tr><th scope="col">Phương pháp</th><th scope="col">Total Disjoint</th><th scope="col">Partial Disjoint</th><th scope="col">Total Overlap</th><th scope="col">Partial Overlap</th></tr></thead><tbody>
+<tr><td>Option 1</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Option 2</td><td>✓</td><td>✗</td><td>✓*</td><td>✗</td></tr>
+<tr><td>Option 3</td><td>✓</td><td>✓</td><td>✗</td><td>✗</td></tr>
+<tr><td>Option 4</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+</tbody></table>
+<p>(*) Có khả năng dư thừa dữ liệu.</p>
+<p>Đây là bảng tôi tổng hợp từ các điều kiện áp dụng tại slide 166. Nếu đề bài không yêu cầu phương pháp cụ thể, Option 1 thường là phương án đơn giản về mặt cấu trúc và phù hợp với mọi specialization.</p>
+<hr>
+<h2>11. Step 9 – Mapping of Union Types (Categories) (Slide 177–179)</h2>
+<p>Nhắc lại kiến thức Part 3:</p>
+<div class="chapter-math">\[
+OWNER\subseteq PERSON\cup BANK\cup COMPANY
+\]</div>
+<p>Khó khăn là PERSON, BANK và COMPANY có thể có các Primary Key khác nhau.</p>
+<p>Giáo trình giải quyết bằng cách tạo <strong>Surrogate Key</strong> cho Category, sau đó đưa khóa đó vào các bảng superclass dưới dạng Foreign Key.</p>
+<div class="lesson-schema-grid" role="group" aria-label="11. Step 9">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>OWNER</strong></div><p>Owner_id (PK)</p>
+<p>Surrogate Key</p></section>
+</div>
+<div class="lesson-connector"><svg class="lesson-connector-svg" aria-hidden="true" role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="11. Step 9 – Mapping of Union Types (Categories) (Slide 177–179)" viewBox="0 0 300 35" width="100%" height="35px" xmlns="http://www.w3.org/2000/svg"><path d="M150 0 V15 H50 V35 M150 15 V35 M150 15 H250 V35" fill="none" stroke="currentColor" /></svg></div>
+<p>Kết quả schema rút gọn:</p>
+<pre><code class="language-sql">OWNER(Owner_id)
+PERSON(Ssn, Name, Address, Owner_id)
+BANK(Bname, Address, Owner_id)
+COMPANY(Cname, Address, Owner_id)</code></pre>
+<p>Nếu các superclass đã có cùng khóa thì không nhất thiết phải tạo Surrogate Key mới. Ngoài PK và FK, cần bảo toàn ràng buộc membership của Category.</p>
+<p><strong>Phân biệt Step 8 và Step 9:</strong></p>
+<table><thead><tr><th scope="col"></th><th scope="col">Specialization</th><th scope="col">Category</th></tr></thead><tbody>
+<tr><td>Cấu trúc</td><td>Một superclass, nhiều subclass</td><td>Nhiều superclass tạo thành Category</td></tr>
+<tr><td>Khóa</td><td>Kế thừa khóa từ superclass</td><td>Có thể cần Surrogate Key</td></tr>
+<tr><td>Quan hệ tập hợp</td><td>Subset của superclass</td><td>Subset của Union</td></tr>
+</tbody></table>
+<hr>
+<h2>12. Tổng hợp bài tập COMPANY Database</h2>
+<p>Áp dụng các bước mapping vào ER Diagram COMPANY đã học ở Part 3.</p>
+<p>Schema COMPANY rút gọn từ ví dụ cuối Part 5.</p>
+<table><thead><tr><th scope="col">Bảng</th><th scope="col">Primary Key</th><th scope="col">Foreign Key</th></tr></thead><tbody>
+<tr><td>EMPLOYEE</td><td>Ssn</td><td>Super_ssn, Dno</td></tr>
+<tr><td>DEPARTMENT</td><td>Dnumber</td><td>Mgr_ssn</td></tr>
+<tr><td>PROJECT</td><td>Pnumber</td><td>Dnum</td></tr>
+<tr><td>DEPENDENT</td><td>Essn, Dependent_name</td><td>Essn</td></tr>
+<tr><td>WORKS_ON</td><td>Essn, Pno</td><td>Essn, Pno</td></tr>
+<tr><td>DEPT_LOCATIONS</td><td>Dnumber, Dlocation</td><td>Dnumber</td></tr>
+</tbody></table>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b200927-e0c8-83ec-94e9-5e53e14a9789" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Tin nhắn nguồn dài bị cắt; bài giữ các mục khôi phục trọn vẹn. Phần cuối chưa khôi phục đầy đủ.</p>
+</div>

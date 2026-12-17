@@ -1,0 +1,39 @@
+<h1>Part 1 – Reconstruction, Predictive &amp; Contrastive (SimCLR)</h1>
+<p class="lead">Từ Autoencoder / Denoising Autoencoder, bài toán đoán góc xoay / mảnh ghép (cẩn thận bẫy học vẹt shortcut), đến học tương phản SimCLR với ma trận cặp dương/âm trên \(2N\) góc nhìn và hàm mất mát NT-Xent.</p>
+<p><em>Nguồn: <code>06-selfsupervised/Lecture-SelfSupervised-slides.pdf</code> (Slide 23–44) &amp; <code>SelfSupervised-notes.pdf</code> (§4–6).</em></p>
+
+<h2>1. Reconstruction (AE / DAE) &amp; Predictive Pretext</h2>
+<ul>
+  <li><strong>Autoencoder (AE):</strong> \(\hat{x} = g(f(x))\), tối thiểu hóa \(\mathcal{L}_{\text{AE}} = \mathbb{E}_x[\|x - \hat{x}\|_2^2]\). Để tránh học ánh xạ đồng nhất tầm thường, cần <strong>nút thắt cổ chai (bottleneck \(h\))</strong> hoặc dùng <strong>Denoising AE</strong> (làm nhiễu \(x \to x'\), buộc tái tạo \(x\) sạch).</li>
+  <li><strong>Hạn chế lớn nhất của Reconstruction pixel:</strong> Lỗi bình phương từng pixel <strong>không đồng nghĩa ngữ nghĩa cao</strong>; một decoder quá mạnh có thể khiến \(h\) trở nên lười biếng.</li>
+  <li><strong>Predictive Pretext:</strong> Tạo nhãn miễn phí bằng phép biến đổi biết trước — như đoán góc xoay 4 lớp <code>0°/90°/180°/270°</code> (Gidaris et al., 2018) hay xếp lại lưới 3×3 (Jigsaw). <em>Bẫy thường gặp:</em> Mô hình có thể gian lận qua <strong>đường tắt (shortcuts)</strong> như quang sai viền ống kính hoặc khớp đường biên cắt mảnh mà không hiểu vật thể!</li>
+</ul>
+
+<h2>2. Contrastive Learning &amp; SimCLR (Siamese Views + NT-Xent)</h2>
+<p>Từ một mini-batch gồm <strong>\(N\) ảnh gốc</strong>, áp dụng hai phép biến đổi ngẫu nhiên \(t, t'\) cho mỗi ảnh → tạo ra <strong>\(2N\) góc nhìn (views)</strong> đi chung qua bộ Encoder chia sẻ \(f\) (lấy \(h\)) rồi Projector \(g\) (lấy \(z\)):</p>
+<div class="chapter-math">\[ \operatorname{sim}(u, v) = \frac{u^\top v}{\|u\|\,\|v\|}, \qquad \ell_{i, j} = -\log \frac{\exp\!\big(\operatorname{sim}(z_i, z_j) / \tau\big)}{\sum_{k \ne i}^{2N} \exp\!\big(\operatorname{sim}(z_i, z_k) / \tau\big)} \]</div>
+<p>Trong đó \((i, j)\) là cặp góc nhìn xuất phát từ <strong>cùng 1 ảnh gốc</strong> (positive pair), và \(\tau\) là tham số nhiệt độ (temperature) điều chỉnh độ nhọn phân phối.</p>
+
+<h3>Ma trận tương đồng trong Batch (Minh họa \(N=2\) ảnh → \(2N=4\) views)</h3>
+<table>
+  <thead>
+    <tr><th scope="col">View</th><th scope="col">\(v_1\) (Ảnh 1)</th><th scope="col">\(v_2\) (Ảnh 1)</th><th scope="col">\(v_3\) (Ảnh 2)</th><th scope="col">\(v_4\) (Ảnh 2)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>\(v_1\) (Ảnh 1)</strong></td><td><em>(bỏ qua đường chéo)</em></td><td><strong>\(+\) (Positive)</strong></td><td>\(-\) (Negative)</td><td>\(-\) (Negative)</td></tr>
+    <tr><td><strong>\(v_2\) (Ảnh 1)</strong></td><td><strong>\(+\) (Positive)</strong></td><td><em>(bỏ qua đường chéo)</em></td><td>\(-\) (Negative)</td><td>\(-\) (Negative)</td></tr>
+    <tr><td><strong>\(v_3\) (Ảnh 2)</strong></td><td>\(-\) (Negative)</td><td>\(-\) (Negative)</td><td><em>(bỏ qua đường chéo)</em></td><td><strong>\(+\) (Positive)</strong></td></tr>
+    <tr><td><strong>\(v_4\) (Ảnh 2)</strong></td><td>\(-\) (Negative)</td><td>\(-\) (Negative)</td><td><strong>\(+\) (Positive)</strong></td><td><em>(bỏ qua đường chéo)</em></td></tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><strong>Augmentation quyết định chất lượng SimCLR:</strong> Nếu tăng cường quá yếu → 2 view giống hệt nhau → học vẹt tầm thường (ví dụ chỉ nhìn histogram màu); nếu quá mạnh → phá hủy hoàn toàn ngữ nghĩa vật thể. (Cặp kinh điển cho ảnh tự nhiên: RandomResizedCrop + ColorJitter + GaussianBlur).</li>
+  <li><strong>Các biến thể Contrastive &amp; Non-Contrastive lân cận:</strong>
+    <ul>
+      <li><strong>MoCo:</strong> Dùng thêm Momentum Encoder + Hàng đợi từ điển (queue) chứa hàng nghìn mẫu âm quá khứ, không đòi hỏi batch size khổng lồ.</li>
+      <li><strong>BYOL / SimSiam:</strong> Bỏ hẳn mẫu âm (no negatives!), tránh suy biến (collapse) bằng Predictor bất đối xứng + Stop-Gradient / Momentum.</li>
+      <li><strong>Barlow Twins / VICReg:</strong> Giảm dư thừa (redundancy reduction) giữa các chiều đặc trưng trên hai nhánh.</li>
+    </ul>
+  </li>
+</ul>

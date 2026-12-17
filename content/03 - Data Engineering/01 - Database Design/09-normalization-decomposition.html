@@ -1,0 +1,611 @@
+<h1>Part 8 – Normalization &amp; Decomposition</h1>
+<p class="lead">1NF, 2NF, 3NF, BCNF; lossless join, dependency preservation và thuật toán phân rã.</p>
+<style>
+.chapter-one figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-one .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-one .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-one">
+<p>Đây là phần trọng tâm cuối cùng về lý thuyết Relational Database Design. Part 8 sử dụng trực tiếp kiến thức Functional Dependencies ở Part 7 để giải quyết các vấn đề Data Redundancy, Data Anomalies và Spurious Tuples đã học ở Part 6.</p>
+<p>Sau khi học xong, bạn cần có khả năng xác định dạng chuẩn hiện tại của một relation, phân rã relation về 3NF hoặc BCNF và kiểm tra tính đúng đắn của phép phân rã.</p>
+<h2>1. Hướng dẫn đọc slide</h2>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th><th scope="col">Ưu tiên</th></tr></thead><tbody>
+<tr><td>255–258</td><td>Normalization và Normal Forms</td><td>Cao</td></tr>
+<tr><td>259–260</td><td>First Normal Form – 1NF</td><td>Cao</td></tr>
+<tr><td>261–265</td><td>Second Normal Form – 2NF</td><td>Rất cao</td></tr>
+<tr><td>266–272</td><td>Third Normal Form – 3NF</td><td>Rất cao</td></tr>
+<tr><td>273–278</td><td>Boyce-Codd Normal Form – BCNF</td><td>Rất cao</td></tr>
+<tr><td>279–282</td><td>So sánh các cách phân rã BCNF</td><td>Cao</td></tr>
+<tr><td>283–288</td><td>Dependency Preservation</td><td>Rất cao</td></tr>
+<tr><td>289–292</td><td>Lossless Join</td><td>Rất cao</td></tr>
+<tr><td>293–295</td><td>Thuật toán phân rã 3NF</td><td>Rất cao</td></tr>
+<tr><td>296–297</td><td>Thuật toán phân rã BCNF</td><td>Rất cao</td></tr>
+</tbody></table>
+<h2>2. Normalization là gì? (Slide 255–258)</h2>
+<p>Normalization (Chuẩn hóa) là quá trình phân tích Relation Schema dựa trên Functional Dependencies và các khóa để:</p>
+<ul>
+<li>Giảm thiểu Data Redundancy.</li>
+<li>Giảm thiểu Insertion, Deletion và Update Anomalies.</li>
+<li>Tạo ra các relation có cấu trúc và ý nghĩa rõ ràng.</li>
+<li>Hướng đến bảo toàn thông tin và các phụ thuộc hàm khi phân rã.</li>
+</ul>
+<ol class="lesson-flow" aria-label="2. Normalization">
+<li><div class="lesson-flow-step"><strong>Input</strong><p>\(R(A_1,A_2,\ldots,A_n),\quad F\)</p>
+<p>Relation Schema và Functional Dependencies</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Find Candidate Keys</strong><p>Xác định Prime và Non-prime Attributes</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Identify Normal Form</strong><p>1NF, 2NF, 3NF hoặc BCNF</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Decomposition</strong><p>Phân rã nếu chưa đạt dạng chuẩn mong muốn</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-panel-grid"><section class="lesson-panel"><strong>Lossless Join</strong><p>Bảo toàn thông tin</p></section><section class="lesson-panel"><strong>Dependency Preservation</strong><p>Bảo toàn phụ thuộc hàm</p></section></div></li>
+
+</ol>
+<h3>Mối quan hệ giữa các Normal Form</h3>
+<div class="chapter-math">\[
+BCNF\subseteq 3NF\subseteq 2NF\subseteq 1NF
+\]</div>
+<table><thead><tr><th scope="col">Normal Form</th><th scope="col">Vấn đề cần loại bỏ</th></tr></thead><tbody>
+<tr><td>1NF</td><td>Non-atomic Attributes, Repeating Groups</td></tr>
+<tr><td>2NF</td><td>Partial Dependencies của Non-prime Attributes</td></tr>
+<tr><td>3NF</td><td>Các phụ thuộc vi phạm điều kiện 3NF, thường là Transitive Dependencies của Non-prime Attributes</td></tr>
+<tr><td>BCNF</td><td>Non-trivial FD có vế trái không phải Superkey</td></tr>
+</tbody></table>
+<p>Normal Form của một relation là dạng chuẩn cao nhất mà relation đó thỏa mãn.</p>
+<hr>
+<h2>A. Normal Forms – Các dạng chuẩn</h2>
+<h2>3. First Normal Form – 1NF (Slide 259–260)</h2>
+<h3>3.1. Điều kiện</h3>
+<p>Một relation đạt 1NF khi mọi thuộc tính đều có giá trị nguyên tử (Atomic Value), không chứa Repeating Group hay Nested Relation.</p>
+<h3>3.2. Ví dụ</h3>
+<p>Một phòng ban có thể hoạt động tại nhiều địa điểm.</p>
+<p>Unnormalized Relation</p>
+<table><thead><tr><th scope="col">Dnumber</th><th scope="col">Dname</th><th scope="col">Dlocations</th></tr></thead><tbody>
+<tr><td>1</td><td>Headquarters</td><td>Houston</td></tr>
+<tr><td>4</td><td>Administration</td><td>Stafford</td></tr>
+<tr><td>5</td><td>Research</td><td>Bellaire, Sugarland, Houston</td></tr>
+</tbody></table>
+<p>Dlocations chứa nhiều giá trị trong một ô.</p>
+<p>Loại bỏ Repeating Group</p>
+<p>1NF Relation</p>
+<table><thead><tr><th scope="col">Dnumber</th><th scope="col">Dname</th><th scope="col">Dlocation</th></tr></thead><tbody>
+<tr><td>1</td><td>Headquarters</td><td>Houston</td></tr>
+<tr><td>4</td><td>Administration</td><td>Stafford</td></tr>
+<tr><td>5</td><td>Research</td><td>Bellaire</td></tr>
+<tr><td>5</td><td>Research</td><td>Sugarland</td></tr>
+<tr><td>5</td><td>Research</td><td>Houston</td></tr>
+</tbody></table>
+<p>Primary Key: (Dnumber, Dlocation)</p>
+<p>Sau khi chuyển sang 1NF, mỗi ô chỉ chứa một giá trị theo miền dữ liệu tương ứng.</p>
+<p>Tuy nhiên, thông tin <code>Research</code> vẫn bị lặp lại nhiều lần. Điều này sẽ được giải quyết ở 2NF.</p>
+<p><strong>Ghi nhớ:</strong> 1NF quan tâm đến cấu trúc của giá trị thuộc tính, chưa giải quyết các Functional Dependencies gây dư thừa.</p>
+<hr>
+<h2>4. Second Normal Form – 2NF (Slide 261–265, 271)</h2>
+<h3>4.1. Full và Partial Functional Dependency</h3>
+<p>Cho một FD:</p>
+<div class="chapter-math">\[
+X\rightarrow Y
+\]</div>
+<p><strong>Full Functional Dependency:</strong> Y phụ thuộc đầy đủ vào X nếu không thể loại bỏ bất kỳ thuộc tính nào khỏi X mà FD vẫn đúng.</p>
+<p><strong>Partial Functional Dependency:</strong> Y phụ thuộc riêng phần vào X nếu tồn tại một tập con thực sự của X vẫn xác định được Y.</p>
+<div class="lesson-panel-grid" role="group" aria-label="4.1.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Full Dependency</strong></div><figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="4.1. Full và Partial Functional Dependency" viewBox="0 0 160 115" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="5" width="130" height="34" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" /><path d="M80 5 V39 M80 39 V77 M75 71 L80 77 L85 71" stroke="currentColor" fill="none" /><rect x="47" y="77" width="66" height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" /><g fill="currentColor" font-size="13" text-anchor="middle"><text x="47" y="26">A</text><text x="112" y="26">B</text><text x="80" y="96">C</text></g></svg><figcaption>4.1. Full và Partial Functional Dependency</figcaption></figure>
+<p>\(AB\to C\)</p>
+<p>C cần cả A và B để được xác định.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Partial Dependency</strong></div><figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="4.1. Full và Partial Functional Dependency" viewBox="0 0 160 115" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="5" width="130" height="34" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" /><path d="M80 5 V39" stroke="currentColor" /><path d="M47 39 V57 H80 V77 M75 71 L80 77 L85 71" stroke="var(--accent)" stroke-width="2" fill="none" /><rect x="47" y="77" width="66" height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" /><g fill="currentColor" font-size="13" text-anchor="middle"><text x="47" y="26">A</text><text x="112" y="26">B</text><text x="80" y="96">C</text></g></svg><figcaption>4.1. Full và Partial Functional Dependency</figcaption></figure>
+<p>\(A\to C\)</p>
+<p>Chỉ cần A, không cần toàn bộ AB.</p></section>
+</div>
+<h3>4.2. Điều kiện đạt 2NF</h3>
+<p>Một relation đạt 2NF khi:</p>
+<ul>
+<li>Đã đạt 1NF.</li>
+<li>Mọi Non-prime Attribute đều phụ thuộc hàm đầy đủ vào mọi Candidate Key.</li>
+</ul>
+<p>Nói cách khác, không được tồn tại Partial Dependency của thuộc tính không khóa vào một Candidate Key.</p>
+<h3>4.3. Ví dụ EMP_PROJ – Slide 271</h3>
+<p>Cho relation:</p>
+<div class="chapter-math">\[
+R(SSN,PNUMBER,HOURS,ENAME,
+PNAME,PLOCATION)
+\]</div>
+<p>Candidate Key:</p>
+<div class="chapter-math">\[
+K=\{SSN,PNUMBER\}
+\]</div>
+<p>Tập Functional Dependencies:</p>
+<div class="chapter-math">\[
+\begin{aligned}
+SSN,PNUMBER&amp;\to HOURS\\
+SSN&amp;\to ENAME\\
+PNUMBER&amp;\to PNAME,PLOCATION
+\end{aligned}
+\]</div>
+<p>SSN và PNUMBER là Prime Attributes. Các thuộc tính còn lại là Non-prime Attributes.</p>
+<table><thead><tr><th scope="col">FD</th><th scope="col">Loại phụ thuộc</th><th scope="col">Vi phạm 2NF?</th></tr></thead><tbody>
+<tr><td>SSN, PNUMBER → HOURS</td><td>Full Dependency</td><td>Không</td></tr>
+<tr><td>SSN → ENAME</td><td>Partial Dependency</td><td>Có</td></tr>
+<tr><td>PNUMBER → PNAME, PLOCATION</td><td>Partial Dependency</td><td>Có</td></tr>
+</tbody></table>
+<p>Vậy dạng chuẩn cao nhất hiện tại là <strong>1NF</strong>.</p>
+<h3>4.4. Phân rã về 2NF</h3>
+<p><strong>EMP_PROJ</strong></p>
+<div class="lesson-schema-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>EMPLOYEE</strong></div><p>SSN (PK)</p><p>ENAME</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>WORKS_ON</strong></div><p>SSN (PK, FK)</p><p>PNUMBER (PK, FK)</p><p>HOURS</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>PROJECT</strong></div><p>PNUMBER (PK)</p><p>PNAME</p><p>PLOCATION</p></section></div>
+
+<p>SSN, PNUMBER, HOURS, ENAME, PNAME, PLOCATION</p>
+
+<p><strong>EMPLOYEE</strong></p>
+<hr>
+<p>SSN (PK)</p>
+<p>ENAME</p>
+<p><strong>WORKS_ON</strong></p>
+<hr>
+<p>SSN (PK, FK)</p>
+<p>PNUMBER (PK, FK)</p>
+<p>HOURS</p>
+<p><strong>PROJECT</strong></p>
+<hr>
+<p>PNUMBER (PK)</p>
+<p>PNAME</p>
+<p>PLOCATION</p>
+<p>Các relation sau khi phân rã không còn Partial Dependencies vi phạm 2NF. Trong ví dụ này, chúng còn đạt BCNF nếu chỉ xét các FD đã cho.</p>
+<p><strong>Mẹo làm bài:</strong> Nếu mọi Candidate Key đều chỉ gồm một thuộc tính và không có FD từ tập rỗng đến thuộc tính không khóa, relation đã đạt 1NF sẽ tự động đạt 2NF.</p>
+<hr>
+<h2>5. Third Normal Form – 3NF (Slide 266–272)</h2>
+<h3>5.1. Transitive Functional Dependency</h3>
+<p>Phụ thuộc hàm bắc cầu xuất hiện khi:</p>
+<div class="chapter-math">\[
+X\to Y,\quad Y\to Z
+\]</div>
+<p>Từ đó suy ra:</p>
+<div class="chapter-math">\[
+X\to Z
+\]</div>
+<p>Trong Normalization, vấn đề thường gặp là một thuộc tính không khóa phụ thuộc vào khóa thông qua một thuộc tính không khóa khác.</p>
+<h3>5.2. Điều kiện đạt 3NF</h3>
+<p>Theo cách giải thích trực quan trong giáo trình:</p>
+<ul>
+<li>Đạt 2NF.</li>
+<li>Không có phụ thuộc bắc cầu vi phạm dạng chuẩn giữa Candidate Key và Non-prime Attribute.</li>
+</ul>
+<p>Để kiểm tra bài tập chính xác hơn, sử dụng định nghĩa hình thức:</p>
+<p>Với mọi Non-trivial FD \(X\to A\) thuộc \(F^+\), ít nhất một trong hai điều kiện sau phải đúng:</p>
+<div class="chapter-math">\[
+\boxed{
+X\text{ là Superkey}
+\quad\lor\quad
+A\text{ là Prime Attribute}
+}
+\]</div>
+<p>Trong đó Non-trivial FD có nghĩa là \(A\notin X\).</p>
+<h3>5.3. Ví dụ EMP_DEPT – Slide 266–270</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+R(SSN,ENAME,BDATE,ADDRESS,
+DNUMBER,DNAME,DMGRSSN)
+\]</div>
+<p>Candidate Key: SSN.</p>
+<p>Functional Dependencies:</p>
+<div class="chapter-math">\[
+SSN\to ENAME,BDATE,ADDRESS,DNUMBER
+\]</div>
+<div class="chapter-math">\[
+DNUMBER\to DNAME,DMGRSSN
+\]</div>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="5.3. Ví dụ EMP_DEPT – Slide 266–270" viewBox="0 0 340 160" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="4" y="59" width="70" height="38" rx="4" fill="var(--accent-soft)" /><rect x="123" y="59" width="90" height="38" rx="4" /><rect x="258" y="21" width="77" height="32" rx="4" /><rect x="258" y="109" width="77" height="32" rx="4" /><path d="M74 78 H123 M116 73 L123 78 L116 83" /><path d="M213 78 L258 37 M213 78 L258 125" stroke="var(--accent)" stroke-width="1.5" /><path d="M250 37 L258 37 L257 45 M250 125 L258 125 L257 117" stroke="var(--accent)" /><path d="M39 59 V6 H296 V21 M39 97 V154 H296 V141" stroke="var(--accent)" stroke-dasharray="4 3" /></g><g font-size="11" fill="currentColor" text-anchor="middle"><text x="39" y="82" font-weight="600">SSN</text><text x="168" y="82">DNUMBER</text><text x="296" y="41">DNAME</text><text x="296" y="129">DMGRSSN</text><text x="39" y="112" font-size="10">Key</text></g></svg><figcaption>5.3. Ví dụ EMP_DEPT – Slide 266–270</figcaption></figure>
+<p>DNAME và DMGRSSN phụ thuộc bắc cầu vào SSN thông qua DNUMBER.</p>
+<p>Phân tích:</p>
+<table><thead><tr><th scope="col">Điều kiện</th><th scope="col">Kết quả</th></tr></thead><tbody>
+<tr><td>Atomic Attributes</td><td>Đạt</td></tr>
+<tr><td>Không có Partial Dependency</td><td>Đạt</td></tr>
+<tr><td>\(DNUMBER\) là Superkey?</td><td>Không</td></tr>
+<tr><td>\(DNAME,DMGRSSN\) là Prime Attributes?</td><td>Không</td></tr>
+<tr><td>Đạt 3NF?</td><td>Không</td></tr>
+</tbody></table>
+<p>Vậy relation hiện tại đạt <strong>2NF</strong>.</p>
+<h3>5.4. Phân rã về 3NF</h3>
+<p><strong>EMPLOYEE</strong></p>
+<p>SSN (PK)</p>
+<p>ENAME, BDATE, ADDRESS</p>
+<p>DNUMBER (FK)</p>
+<p>DNUMBER</p>
+<p><strong>DEPARTMENT</strong></p>
+<p>DNUMBER (PK)</p>
+<p>DNAME, DMGRSSN</p>
+<p>Kết quả là thông tin phòng ban được lưu độc lập và không còn bị lặp lại theo từng nhân viên.</p>
+<hr>
+<h2>6. Boyce-Codd Normal Form – BCNF (Slide 273–278)</h2>
+<p>BCNF là dạng chuẩn chặt chẽ hơn 3NF.</p>
+<h3>6.1. Điều kiện</h3>
+<p>Với mọi Non-trivial FD:</p>
+<div class="chapter-math">\[
+X\to Y
+\]</div>
+<p>X phải là Superkey.</p>
+<div class="chapter-math">\[
+\boxed{X^+=R}
+\]</div>
+<p>BCNF không có ngoại lệ dành cho Prime Attribute như 3NF.</p>
+<h3>6.2. So sánh 3NF và BCNF</h3>
+<table><thead><tr><th scope="col">Điều kiện của FD không tầm thường \(X\to A\)</th><th scope="col">3NF</th><th scope="col">BCNF</th></tr></thead><tbody>
+<tr><td>X là Superkey</td><td>✓</td><td>✓</td></tr>
+<tr><td>X không là Superkey, A là Prime</td><td>✓</td><td>✗</td></tr>
+<tr><td>X không là Superkey, A là Non-prime</td><td>✗</td><td>✗</td></tr>
+</tbody></table>
+<h3>6.3. Ví dụ TEACH – Slide 273–278</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+TEACH(STUDENT,COURSE,INSTRUCTOR)
+\]</div>
+<p>Viết tắt:</p>
+<div class="chapter-math">\[
+R(S,C,I)
+\]</div>
+<p>Tập FD:</p>
+<div class="chapter-math">\[
+F=\{SC\to I,\ I\to C\}
+\]</div>
+<p>Ý nghĩa nghiệp vụ: một sinh viên học một môn với tối đa một giảng viên; mỗi giảng viên chỉ dạy một môn.</p>
+<p><strong>Bước 1: Tìm tất cả Candidate Keys.</strong></p>
+<div class="chapter-math">\[
+(SC)^+=SCI
+\]</div>
+<div class="chapter-math">\[
+(SI)^+=SIC
+\]</div>
+<p>Vậy:</p>
+<div class="chapter-math">\[
+K_1=SC,\qquad K_2=SI
+\]</div>
+<p>Cả S, C và I đều là Prime Attribute.</p>
+<p><strong>Bước 2: Kiểm tra các FD.</strong></p>
+<p>FD \(I\to C\) thỏa mãn 3NF vì C là Prime Attribute. Tuy nhiên, nó vi phạm BCNF vì I không phải Superkey.</p>
+<p>Vậy dạng chuẩn cao nhất là <strong>3NF</strong>.</p>
+<p><strong>Lưu ý về giáo trình:</strong> Slide 274 gọi INSTRUCTOR là Non-prime Attribute. Tuy nhiên, nếu xét tất cả Candidate Keys theo định nghĩa ở Part 7 thì INSTRUCTOR cũng là Prime Attribute vì thuộc khóa SI. Kết luận relation đạt 3NF nhưng không đạt BCNF vẫn đúng.</p>
+<hr>
+<h2>B. Properties of Relational Decompositions</h2>
+
+<section class="lesson-widget" data-lesson-widget="normal-form" ><h3>Công cụ xác định Normal Form</h3><p>Xác định các tính chất từ toàn bộ candidate keys và các FD trước khi sử dụng công cụ.</p><div data-widget-body><p>Cần bật JavaScript để dùng mô phỏng này. Phần lý thuyết và dữ liệu gốc vẫn có trong bài.</p></div></section>
+<h2>8. Ba tính chất của phép phân rã (Slide 283–284)</h2>
+<p>Cho Relation Schema R, phân rã R thành:</p>
+<div class="chapter-math">\[
+D=\{R_1,R_2,\ldots,R_m\}
+\]</div>
+<p>Một phép phân rã tốt cần quan tâm đến ba tính chất:</p>
+<table><thead><tr><th scope="col">Tính chất</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Attribute Preservation</td><td>Không làm mất thuộc tính</td></tr>
+<tr><td>Dependency Preservation</td><td>Bảo toàn các phụ thuộc hàm</td></tr>
+<tr><td>Lossless Join</td><td>JOIN lại chính xác dữ liệu ban đầu</td></tr>
+</tbody></table>
+<h3>Attribute Preservation</h3>
+<p>Điều kiện:</p>
+<div class="chapter-math">\[
+\bigcup_{i=1}^{m}R_i=R
+\]</div>
+<p>Ví dụ:</p>
+<div class="chapter-math">\[
+R(A,B,C,D)
+\]</div>
+<table><thead><tr><th scope="col">Phân rã</th><th scope="col">Bảo toàn thuộc tính?</th></tr></thead><tbody>
+<tr><td>R1(A,B), R2(B,C,D)</td><td>Có</td></tr>
+<tr><td>R1(A,B), R2(B,C)</td><td>Không, mất D</td></tr>
+<tr><td>R1(A,B), R2(C,D)</td><td>Có, nhưng chưa chắc Lossless Join</td></tr>
+</tbody></table>
+<p>Bảo toàn thuộc tính là điều kiện cần, nhưng không đủ để đảm bảo một phép phân rã tốt.</p>
+<hr>
+<h2>9. Dependency Preservation (Slide 285–288)</h2>
+<h3>9.1. Định nghĩa</h3>
+<p>Dependency Preservation là tính chất bảo toàn các Functional Dependencies sau khi phân rã.</p>
+<p>Một FD được bảo toàn nếu nó tồn tại trực tiếp trong một relation mới hoặc có thể được suy ra từ các FD thuộc những relation mới.</p>
+<p>Cho:</p>
+<div class="chapter-math">\[
+D=\{R_1,R_2,\ldots,R_m\}
+\]</div>
+<p>Đặt:</p>
+<div class="chapter-math">\[
+F_i=\pi_{R_i}(F)
+\]</div>
+<p>Trong đó \(F_i\) là tập các FD thuộc \(F^+\) mà toàn bộ thuộc tính của FD nằm trong \(R_i\).</p>
+<p>Điều kiện bảo toàn phụ thuộc hàm là:</p>
+<div class="chapter-math">\[
+\boxed{(F_1\cup F_2\cup\cdots\cup F_m)^+=F^+}
+\]</div>
+<h3>9.2. Ví dụ bảo toàn FD</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+R(A,B,C),\quad F=\{A\to B,B\to C\}
+\]</div>
+<p>Phân rã:</p>
+<div class="lesson-schema-grid" role="group" aria-label="9.2.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>R1(A,B)</strong></div><p>\(F_1=\{A\to B\}\)</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>R2(B,C)</strong></div><p>\(F_2=\{B\to C\}\)</p></section>
+</div>
+<div class="chapter-math">\[
+F_1\cup F_2=\{A\to B,B\to C\}
+\]</div>
+<p>Dependency Preserving</p>
+<p>Toàn bộ FD ban đầu vẫn có thể được kiểm tra thông qua các relation riêng lẻ.</p>
+<h3>9.3. Ví dụ không bảo toàn FD – TEACH</h3>
+<p>Nhắc lại:</p>
+<div class="chapter-math">\[
+R(S,C,I),\quad F=\{SC\to I,I\to C\}
+\]</div>
+<p>Phân rã thành:</p>
+<div class="chapter-math">\[
+R_1(S,I),\qquad R_2(I,C)
+\]</div>
+<div class="lesson-schema-grid" role="group" aria-label="9.3.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>R1(S,I)</strong></div><p>Không có Non-trivial FD được chiếu từ F</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>R2(I,C)</strong></div><p>\(I\to C\)</p></section>
+</div>
+<div class="chapter-math">\[
+F&#x27;=\{I\to C\}
+\]</div>
+<div class="chapter-math">\[
+(SC)^+_{F&#x27;}=\{S,C\}
+\]</div>
+<p>Không suy ra được SC → I</p>
+<p>Phép phân rã không bảo toàn phụ thuộc \(SC\to I\).</p>
+<p>Muốn kiểm tra FD này, có thể phải JOIN hai bảng hoặc sử dụng cơ chế kiểm tra ràng buộc bổ sung.</p>
+<p><strong>Mẹo làm bài:</strong> Dependency Preservation thực chất là một dạng bài FD Equivalence đã học ở Part 7.</p>
+<hr>
+<h2>10. Lossless Join – Bảo toàn thông tin (Slide 289–292)</h2>
+<p>Đây là tính chất đặc biệt quan trọng. Nếu phân rã không Lossless, khi JOIN lại có thể sinh ra Spurious Tuples.</p>
+<h3>10.1. Định nghĩa</h3>
+<p>Phép phân rã Lossless nếu với mọi trạng thái hợp lệ r của R:</p>
+<div class="chapter-math">\[
+\pi_{R_1}(r)\bowtie\pi_{R_2}(r)
+\bowtie\cdots\bowtie\pi_{R_m}(r)=r
+\]</div>
+<p>Nghĩa là Natural Join phải tái tạo chính xác relation ban đầu.</p>
+<h3>10.2. Điều kiện kiểm tra Binary Decomposition</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+R\longrightarrow R_1,R_2
+\]</div>
+<p>Đặt:</p>
+<div class="chapter-math">\[
+X=R_1\cap R_2
+\]</div>
+<p>Phép phân rã Lossless khi và chỉ khi:</p>
+<div class="chapter-math">\[
+X\to(R_1-R_2)\in F^+
+\]</div>
+<p>hoặc:</p>
+<div class="chapter-math">\[
+X\to(R_2-R_1)\in F^+
+\]</div>
+<p>Có thể viết tương đương và dễ nhớ hơn:</p>
+<div class="chapter-math">\[
+\boxed{X\to R_1\quad\lor\quad X\to R_2}
+\]</div>
+<p>Tức là <strong>tập thuộc tính chung phải là Superkey của ít nhất một trong hai relation sau phân rã.</strong></p>
+<h3>10.3. So sánh hai phép phân rã TEACH trong giáo trình</h3>
+<p>Relation ban đầu:</p>
+<div class="chapter-math">\[
+R(S,C,I),\quad F=\{SC\to I,I\to C\}
+\]</div>
+<p>Giả sử có dữ liệu minh họa:</p>
+<table><thead><tr><th scope="col">Student</th><th scope="col">Course</th><th scope="col">Instructor</th></tr></thead><tbody>
+<tr><td>An</td><td>Database</td><td>John</td></tr>
+<tr><td>Bình</td><td>Database</td><td>Mark</td></tr>
+</tbody></table>
+<section class="lesson-widget" data-lesson-widget="join" ><h3>Mô phỏng Lossless và Lossy Join – TEACH</h3><div data-widget-body><p>Cần bật JavaScript để dùng mô phỏng này. Phần lý thuyết và dữ liệu gốc vẫn có trong bài.</p></div></section>
+
+<h3>Kết luận hai phép phân rã</h3>
+<table><thead><tr><th scope="col">Tính chất</th><th scope="col">Decomposition 1</th><th scope="col">Decomposition 2</th></tr></thead><tbody>
+<tr><td>Attribute Preservation</td><td>✓</td><td>✓</td></tr>
+<tr><td>Dependency Preservation</td><td>✗</td><td>✗</td></tr>
+<tr><td>Lossless Join</td><td>✗</td><td>✓</td></tr>
+<tr><td>Các relation con đạt BCNF</td><td>✓</td><td>✓</td></tr>
+</tbody></table>
+<p>Điều này chứng minh rằng chỉ đưa các relation con về BCNF thôi chưa đủ. Ta còn phải kiểm tra các tính chất của phép phân rã.</p>
+<p>Đây là nội dung chính của ví dụ slide 279–292.</p>
+<hr>
+<h2>C. Algorithms for Relational Database Schema Design</h2>
+<h2>11. Thuật toán 3NF Synthesis (Slide 293–295)</h2>
+<p>Tên đầy đủ trong giáo trình:</p>
+<p><em>Dependency-preserving and nonadditive (lossless) join decomposition into 3NF schemas.</em></p>
+<p>Thuật toán này đảm bảo đồng thời:</p>
+<ul>
+<li>Các relation con đạt 3NF.</li>
+<li>Dependency Preservation.</li>
+<li>Lossless Join.</li>
+</ul>
+<h3>11.2. Giải bài tập slide 295</h3>
+<p>Đây là bài tập tiếp nối ví dụ Minimal Cover của Part 7.</p>
+<p>Cho:</p>
+<div class="chapter-math">\[
+R(A,B,C,D,G,H,I,J)
+\]</div>
+<div class="chapter-math">\[
+E=\left\{
+\begin{array}{l}
+A\to B\\
+ABCD\to I\\
+IJ\to G\\
+IJ\to H\\
+ACDJ\to GI
+\end{array}
+\right\}
+\]</div>
+<p>Yêu cầu: Phân rã R về 3NF, bảo toàn FD và thông tin.</p>
+<p><strong>Bước 1: Tìm Minimal Cover</strong></p>
+<p>Theo kết quả đã giải ở Part 7:</p>
+<div class="chapter-math">\[
+F=\{A\to B,ACD\to I,IJ\to G,IJ\to H\}
+\]</div>
+<p><strong>Bước 2: Tìm Candidate Keys</strong></p>
+<div class="chapter-math">\[
+RHS=\{B,I,G,H\}
+\]</div>
+<div class="chapter-math">\[
+N=R-RHS=\{A,C,D,J\}
+\]</div>
+<p>Tính bao đóng:</p>
+<div class="chapter-math">\[
+(ACDJ)^+=R
+\]</div>
+<p>Vậy Candidate Key duy nhất:</p>
+<div class="chapter-math">\[
+\boxed{K=ACDJ}
+\]</div>
+<p>Relation hiện tại đạt 1NF do tồn tại Partial Dependencies \(A\to B\) và \(ACD\to I\).</p>
+<p><strong>Bước 3: Tạo relation theo từng LHS</strong></p>
+<table><thead><tr><th scope="col">Functional Dependency</th><th scope="col">Relation mới</th></tr></thead><tbody>
+<tr><td>\(A\to B\)</td><td>R1(A,B)</td></tr>
+<tr><td>\(ACD\to I\)</td><td>R2(A,C,D,I)</td></tr>
+<tr><td>\(IJ\to G,\ IJ\to H\)</td><td>R3(I,J,G,H)</td></tr>
+</tbody></table>
+<p>Chú ý hai FD có cùng LHS là IJ nên được gộp vào một relation.</p>
+<p><strong>Bước 4: Kiểm tra Candidate Key</strong></p>
+<p>Không có relation nào trong R1, R2, R3 chứa toàn bộ Candidate Key ACDJ.</p>
+<p>Vì vậy, thêm:</p>
+<div class="chapter-math">\[
+R_4(A,C,D,J)
+\]</div>
+<p><strong>R(A,B,C,D,G,H,I,J)</strong></p>
+<p>Original Relation</p>
+
+<hr>
+<p>3NF  Lossless Join  FD Preservation</p>
+<p>Kết quả cuối cùng:</p>
+<div class="chapter-math">\[
+\boxed{
+D=\{AB,ACDI,IJGH,ACDJ\}
+}
+\]</div>
+<p>Đây cũng chính là kết quả của slide 295.</p>
+<p><strong>Lỗi thường gặp nhất:</strong> Quên thêm relation chứa Candidate Key ở bước 4, khiến thuật toán không còn đảm bảo Lossless Join.</p>
+<hr>
+<h2>12. Thuật toán BCNF Decomposition (Slide 296–297)</h2>
+<p>Tên đầy đủ:</p>
+<p><em>Relational Decomposition into BCNF with Nonadditive Join Property.</em></p>
+<p>Khác với 3NF Synthesis, thuật toán BCNF sử dụng cách tiếp cận Top-down Decomposition.</p>
+<h3>12.1. Thuật toán</h3>
+<p>Bắt đầu với:</p>
+<div class="chapter-math">\[
+D=\{R\}
+\]</div>
+<p>Nếu tồn tại relation Q trong D chưa đạt BCNF, tìm một Non-trivial FD vi phạm BCNF:</p>
+<div class="chapter-math">\[
+X\to Y
+\]</div>
+<p>Tức là X không phải Superkey của Q.</p>
+<p>Phân rã Q thành:</p>
+<div class="chapter-math">\[
+\boxed{
+Q_1=X\cup Y
+}
+\]</div>
+<div class="chapter-math">\[
+\boxed{
+Q_2=Q-(Y-X)
+}
+\]</div>
+<p>Nếu X và Y không giao nhau, công thức thứ hai chính là \(Q-Y\), như trình bày ở slide 296.</p>
+<p>Tiếp tục phân rã cho đến khi mọi relation đều đạt BCNF.</p>
+<pre><code class="language-text">D = {R}
+
+while tồn tại Q trong D chưa đạt BCNF:
+    Tìm FD X → Y vi phạm BCNF trong Q
+
+    Q1 = X ∪ Y
+    Q2 = Q - (Y - X)
+
+    D = (D - {Q}) ∪ {Q1, Q2}
+
+return D</code></pre>
+<p>Khi kiểm tra từng relation mới, phải xét các FD được chiếu từ \(F^+\) lên relation đó, không chỉ các FD ban đầu có sẵn trong F.</p>
+<h3>12.2. Giải bài tập slide 297</h3>
+<p>Cho:</p>
+<div class="chapter-math">\[
+R(A,B,C,D,E)
+\]</div>
+<div class="chapter-math">\[
+F=\{A\to BC,CD\to E,B\to D,E\to A\}
+\]</div>
+<p><strong>Bước 1: Tìm tất cả Candidate Keys</strong></p>
+<table><thead><tr><th scope="col">X</th><th scope="col">\(X^+\)</th><th scope="col">Candidate Key?</th></tr></thead><tbody>
+<tr><td>A</td><td>ABCDE</td><td>Có</td></tr>
+<tr><td>E</td><td>ABCDE</td><td>Có</td></tr>
+<tr><td>BC</td><td>ABCDE</td><td>Có</td></tr>
+<tr><td>CD</td><td>ABCDE</td><td>Có</td></tr>
+<tr><td>B</td><td>BD</td><td>Không</td></tr>
+<tr><td>C</td><td>C</td><td>Không</td></tr>
+<tr><td>D</td><td>D</td><td>Không</td></tr>
+</tbody></table>
+<p>Kết quả:</p>
+<div class="chapter-math">\[
+K=\{A,E,BC,CD\}
+\]</div>
+<p>Tất cả các thuộc tính đều là Prime Attributes.</p>
+<p><strong>Bước 2: Xác định Normal Form hiện tại</strong></p>
+<table><thead><tr><th scope="col">FD</th><th scope="col">LHS là Superkey?</th><th scope="col">RHS là Prime?</th><th scope="col">Vi phạm BCNF?</th></tr></thead><tbody>
+<tr><td>\(A\to BC\)</td><td>✓</td><td>✓</td><td>Không</td></tr>
+<tr><td>\(CD\to E\)</td><td>✓</td><td>✓</td><td>Không</td></tr>
+<tr><td>\(B\to D\)</td><td>✗</td><td>✓</td><td>Có</td></tr>
+<tr><td>\(E\to A\)</td><td>✓</td><td>✓</td><td>Không</td></tr>
+</tbody></table>
+<p>R đạt 3NF nhưng chưa đạt BCNF.</p>
+<p><strong>Bước 3: Phân rã theo FD vi phạm</strong></p>
+<p>Chọn:</p>
+<div class="chapter-math">\[
+B\to D
+\]</div>
+<p>Trong đó X = B, Y = D.</p>
+<div class="chapter-math">\[
+R_1=X\cup Y=BD
+\]</div>
+<div class="chapter-math">\[
+R_2=R-Y=ABCE
+\]</div>
+<div class="lesson-schema-grid" role="group" aria-label="12.2.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>R(A,B,C,D,E)</strong></div><p>\(B\to D\)</p>
+<p>Vi phạm BCNF</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="12.2. Giải bài tập slide 297" viewBox="0 0 300 40" width="100%" height="40px" xmlns="http://www.w3.org/2000/svg"><path d="M150 0 V15 H75 V40 M150 15 H225 V40" stroke="currentColor" fill="none" /><text x="51" y="27" font-size="10" fill="currentColor" text-anchor="end">X ∪ Y</text><text x="245" y="27" font-size="10" fill="currentColor">R − Y</text></svg><figcaption>12.2. Giải bài tập slide 297</figcaption></figure></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>R1(B,D)</strong></div><p>\(F_1=\{B\to D\}\)</p>
+<p>Candidate Key: B</p>
+<p>BCNF</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>R2(A,B,C,E)</strong></div><p>\(A\to BCE\)</p>
+<p>\(BC\to AE\)</p>
+<p>\(E\to ABC\)</p>
+<p>Candidate Keys: A, BC, E</p>
+<p>BCNF</p></section>
+</div>
+<p><strong>Bước 4: Kiểm tra Lossless Join</strong></p>
+<div class="chapter-math">\[
+R_1\cap R_2=\{B\}
+\]</div>
+<p>Vì:</p>
+<div class="chapter-math">\[
+B\to D\Rightarrow B\to BD
+\]</div>
+<p>Nên phép phân rã là Lossless Join.</p>
+<p><strong>Bước 5: Kiểm tra Dependency Preservation</strong></p>
+<p>FD \(CD\to E\) không thể được suy ra từ hợp các FD sau phân rã.</p>
+<p>Cụ thể:</p>
+<div class="chapter-math">\[
+(CD)^+_{F_1\cup F_2}=\{C,D\}
+\]</div>
+<p>Do đó không bảo toàn FD \(CD\to E\).</p>
+<p>Kết quả:</p>
+<div class="chapter-math">\[
+\boxed{D=\{BD,ABCE\}}
+\]</div>
+<table><thead><tr><th scope="col">Tính chất</th><th scope="col">Kết quả</th></tr></thead><tbody>
+<tr><td>BCNF</td><td>Đạt</td></tr>
+<tr><td>Attribute Preservation</td><td>Đạt</td></tr>
+<tr><td>Lossless Join</td><td>Đạt</td></tr>
+<tr><td>Dependency Preservation</td><td>Không đạt</td></tr>
+<tr><td>Lost FD</td><td>\(CD\to E\)</td></tr>
+</tbody></table>
+<p>Đây là kết quả của bài tập ở slide 297.</p>
+<hr>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b200927-e0c8-83ec-94e9-5e53e14a9789" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Tin nhắn nguồn dài bị cắt; bài giữ các mục khôi phục trọn vẹn. Phần cuối chưa khôi phục đầy đủ.</p>
+</div>

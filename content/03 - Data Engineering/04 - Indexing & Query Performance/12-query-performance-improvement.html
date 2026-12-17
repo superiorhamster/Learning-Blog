@@ -1,0 +1,300 @@
+<h1>Part 11 – Query Performance Improvement</h1>
+<p class="lead">Các quyết định thiết kế, Index, query plan, chi phí và viết lại SQL bảo toàn kết quả.</p>
+<div class="callout note">Tin nhắn nguồn bị cắt trong code CTE của Case 3 – Temporary Table &amp; Semi-join. Bỏ khối code dang dở; chưa có đủ phần sau.</div>
+<div class="chapter-indexing">
+<p><em>Slide 99–115 | Cải thiện hiệu năng truy vấn</em></p>
+<p>Phần này tổng hợp các kỹ thuật cải thiện hiệu năng truy vấn, từ thiết kế Database, lựa chọn Index, lập trình ứng dụng và phần cứng cho đến các kỹ thuật tối ưu tự động bên trong DBMS.</p>
+<p>Khác với các phần trước tập trung vào cấu trúc Index, phần này tập trung vào <strong>cách giảm chi phí thực thi của một truy vấn SQL mà vẫn bảo toàn kết quả</strong>.</p>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>99</td><td>Tổng quan các kỹ thuật cải thiện hiệu năng</td></tr><tr><td>100</td><td>Database Design</td></tr><tr><td>101</td><td>Index Selection</td></tr><tr><td>102</td><td>Programming Decisions</td></tr><tr><td>103</td><td>Hardware Tuning</td></tr><tr><td>104</td><td>Query Plan Caching</td></tr><tr><td>105–106</td><td>Semantic Query Optimization</td></tr><tr><td>107–109</td><td>Query Rewriting &amp; Cost-based Optimization</td></tr><tr><td>110</td><td>Cost Components</td></tr><tr><td>111–115</td><td>Nested Subquery Optimization</td></tr></tbody></table>
+<h2>1. Tổng quan Query Performance Improvement</h2>
+<p><em>Slide 99</em></p>
+<p>Slide chia các kỹ thuật cải thiện hiệu năng truy vấn thành hai nhóm chính.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>From Users</strong></div><p>Database Designer · DBA · Developer</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>From DBMSs</strong></div><p>Các kỹ thuật tối ưu tự động</p></section></div>
+<hr>
+<p>Người thiết kế hệ thống chịu trách nhiệm tạo ra môi trường lưu trữ và truy vấn hiệu quả. DBMS chịu trách nhiệm lựa chọn cách thực thi phù hợp dựa trên những tài nguyên, cấu trúc và thông tin được cung cấp.</p>
+<hr>
+<h2>2. Database Design Decisions</h2>
+<p><em>Slide 100</em></p>
+<h3>2.1. Appropriate Normal Form</h3>
+<p>Lựa chọn dạng chuẩn phù hợp cho mỗi relation.</p>
+<table><thead><tr><th scope="col">Normalization</th><th scope="col">Denormalization</th></tr></thead><tbody><tr><td>Giảm dư thừa dữ liệu</td><td>Có thể chủ động lưu dữ liệu dư thừa</td></tr><tr><td>Hạn chế Update Anomalies</td><td>Có thể giảm số JOIN</td></tr><tr><td>Tăng tính nhất quán</td><td>Có thể tăng tốc truy vấn đọc</td></tr><tr><td>Có thể cần nhiều JOIN</td><td>Tăng chi phí duy trì nhất quán</td></tr></tbody></table>
+<p>Không nhất thiết cứ sử dụng dạng chuẩn cao nhất thì mọi truy vấn sẽ có hiệu năng tốt nhất. Cần cân bằng giữa tính toàn vẹn dữ liệu và workload.</p>
+<h3>2.2. Vertical Partitioning</h3>
+<p><strong>Vertical Partitioning</strong> là chia bảng theo chiều dọc, tức chia theo các nhóm thuộc tính.</p>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Original Employee Table</strong></div><p>Chia nhóm thuộc tính</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Employee Basic</strong></div><p>Giữ Primary Key</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Employee Detail</strong></div><p>Giữ Primary Key</p></section></div></div>
+<p>Primary Key được giữ lại trong các partition để có thể kết hợp dữ liệu khi cần.</p>
+<p>Ưu điểm là những truy vấn chỉ cần một nhóm thuộc tính không phải đọc toàn bộ record có kích thước lớn. Nhược điểm là cần kết hợp các partition khi truy vấn yêu cầu dữ liệu từ nhiều nhóm.</p>
+<h3>2.3. Horizontal Partitioning</h3>
+<p><strong>Horizontal Partitioning</strong> là chia bảng theo chiều ngang, tức chia các record thành nhiều nhóm nhưng giữ nguyên cấu trúc thuộc tính.</p>
+<p>Ví dụ chia bảng Sales theo năm.</p>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Sales Table</strong></div><p>30 triệu records; chia theo năm</p></section><p>Ví dụ chọn partition năm 2025. Bản đọc không nêu năm / số record từng partition còn lại; không tự chia đều 30 triệu record.</p>
+<p>Ví dụ minh họa: truy vấn chỉ cần dữ liệu năm 2025 có thể bỏ qua hai partition còn lại.</p>
+<pre><code class="language-sql">SELECT SUM(Revenue)
+FROM Sales
+WHERE Sale_date &gt;= &#x27;2025-01-01&#x27;
+  AND Sale_date &lt; &#x27;2026-01-01&#x27;;</code></pre>
+<p>Nếu DBMS có thể xác định partition tương ứng với điều kiện truy vấn, nó có thể bỏ qua các partition không liên quan. Kỹ thuật này được gọi là <strong>Partition Pruning</strong>.</p>
+<p>Theo slide 100, Horizontal Partitioning được sử dụng trong cả hệ thống tập trung lẫn hệ thống lưu trữ, xử lý song song và phân tán.</p>
+<h3>2.4. Physical Schema Tuning</h3>
+<p>Physical Schema Tuning là tối ưu cách tổ chức và lưu trữ dữ liệu vật lý.</p>
+<table><thead><tr><th scope="col">Kỹ thuật</th><th scope="col">Mục đích</th></tr></thead><tbody><tr><td>Index Selection</td><td>Chọn Index phù hợp</td></tr><tr><td>Materialized View</td><td>Lưu sẵn kết quả của một truy vấn</td></tr><tr><td>Partitioning</td><td>Chia nhỏ dữ liệu để cải thiện truy xuất</td></tr><tr><td>Storage Mechanism</td><td>Lựa chọn cơ chế lưu trữ vật lý</td></tr><tr><td>Parallel Database</td><td>Phân bổ dữ liệu để hỗ trợ xử lý song song</td></tr></tbody></table>
+<p>Materialized View có thể giảm việc tính toán lặp lại, nhưng cần được làm mới hoặc duy trì khi dữ liệu nguồn thay đổi.</p>
+<hr>
+<h2>3. Index Selection</h2>
+<p><em>Slide 101</em></p>
+<h3>3.1. Phân tích trước khi tạo Index</h3>
+<p>Slide đề xuất theo dõi tài nguyên hệ thống, sau đó phân tích những truy vấn đang thực hiện Full Relation Scan trên các bảng lớn.</p>
+<p>Ví dụ:</p>
+<pre><code class="language-sql">SELECT *
+FROM Employee
+WHERE Department = &#x27;IT&#x27;;</code></pre>
+<p>Có thể xem xét tạo Index:</p>
+<pre><code class="language-sql">CREATE INDEX idx_department
+ON Employee(Department);</code></pre>
+<p>Tuy nhiên, việc có Index không đảm bảo DBMS luôn sử dụng Index. Nếu truy vấn lấy phần lớn records trong bảng, Full Table Scan đôi khi có chi phí thấp hơn.</p>
+<h3>3.2. Index Trade-off</h3>
+<p>Index giúp tăng hiệu năng đọc nhưng cũng cần được duy trì khi dữ liệu thay đổi.</p>
+<p>Khi thay đổi dữ liệu ảnh hưởng đến nhiều Index, DBMS cần cập nhật cả bảng và các Index tương ứng.</p>
+<table><thead><tr><th scope="col">Read Performance</th><th scope="col">Write Performance</th></tr></thead><tbody><tr><td>Index phù hợp có thể giảm thời gian tìm kiếm</td><td>Index bổ sung có thể làm tăng chi phí cập nhật</td></tr><tr><td>Hỗ trợ nhiều access paths</td><td>Tăng chi phí duy trì cấu trúc</td></tr><tr><td>Giảm số block accesses trong nhiều trường hợp</td><td>Tốn thêm dung lượng lưu trữ</td></tr></tbody></table>
+<p>Nếu Update là bottleneck, slide 101 đề xuất xem xét loại bỏ các Index không cần thiết.</p>
+<h3>3.3. Lựa chọn Index Structure</h3>
+<p>Liên hệ với những phần đã học:</p>
+<table><thead><tr><th scope="col">Workload</th><th scope="col">Index Structure phù hợp</th></tr></thead><tbody><tr><td>Equality Search</td><td>Hash Index</td></tr><tr><td>Range Search</td><td>B+-tree</td></tr><tr><td>Write-intensive Workload</td><td>LSM-tree</td></tr><tr><td>Spatial Query</td><td>R-tree</td></tr><tr><td>Low Cardinality, OLAP</td><td>Bitmap Index</td></tr><tr><td>Membership Checking</td><td>Bloom Filter – cấu trúc hỗ trợ</td></tr></tbody></table>
+<p><strong>Không có một loại Index tối ưu cho tất cả workload.</strong></p>
+<hr>
+<h2>4. Programming Decisions</h2>
+<p><em>Slide 102</em></p>
+<p>Slide đưa ra ba nhóm vấn đề cần quan tâm khi lập trình ứng dụng truy xuất Database.</p>
+<h3>4.1. Query Writing</h3>
+<p>Cần xem xét các truy vấn có quá nhiều Nested Subqueries hoặc các trường hợp ứng dụng gửi nhiều truy vấn riêng lẻ thay vì lấy dữ liệu cần thiết bằng một truy vấn phù hợp.</p>
+<p>Ví dụ bổ sung về vấn đề N+1 Queries:</p>
+<pre><code class="language-python">employees = db.query(&quot;SELECT * FROM Employee&quot;)
+
+for employee in employees:
+    department = db.query(
+        &quot;SELECT * FROM Department WHERE Dnumber = ?&quot;,
+        employee.Dno
+    )</code></pre>
+<p>Nếu có 1.000 nhân viên, ứng dụng có thể gửi 1.001 truy vấn.</p>
+<p>Có thể thay thế bằng một truy vấn JOIN nếu mục đích là lấy các nhân viên cùng thông tin phòng ban tương ứng:</p>
+<pre><code class="language-sql">SELECT E.*, D.Dname
+FROM Employee E
+JOIN Department D
+    ON E.Dno = D.Dnumber;</code></pre>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>N+1 Queries</strong></div><p>1.001 lượt gửi truy vấn</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>JOIN Query</strong></div><p>1 lượt gửi truy vấn</p></section></div>
+<p>Ví dụ giả định mọi nhân viên đều có phòng ban hợp lệ. Nếu cần giữ cả nhân viên không có phòng ban, phải xem xét LEFT JOIN. Số lượt gửi truy vấn giảm không đồng nghĩa thời gian thực thi giảm theo đúng tỷ lệ đó.</p>
+<h3>4.2. Database Connections</h3>
+<p>Số lượng kết nối JDBC hoặc ODBC đến Database là hữu hạn. Cần quản lý kết nối phù hợp để tránh quá tải.</p>
+<p>Một kỹ thuật bổ sung thường dùng là <strong>Connection Pooling</strong> – tái sử dụng các kết nối đã được thiết lập thay vì liên tục tạo và đóng kết nối mới.</p>
+<h3>4.3. Concurrent Transactions</h3>
+<p>Cần tối ưu các giao dịch thực thi đồng thời, hạn chế việc giữ lock quá lâu, lock contention và thời gian chờ giữa các transaction.</p>
+<hr>
+<h2>5. Hardware Tuning</h2>
+<p><em>Slide 103</em></p>
+<p>Hardware Bottleneck là hiện tượng một thành phần phần cứng giới hạn hiệu năng chung của hệ thống.</p>
+<table><thead><tr><th scope="col">Bottleneck</th><th scope="col">Giải pháp được đề cập hoặc suy ra từ slide</th></tr></thead><tbody><tr><td>Memory</td><td>Tăng dung lượng RAM</td></tr><tr><td>Disk I/O</td><td>Thêm disk, thay HDD bằng SSD</td></tr><tr><td>CPU</td><td>Sử dụng hệ thống có nhiều processors hơn</td></tr><tr><td>Storage</td><td>Lựa chọn RAID phù hợp</td></tr><tr><td>Network</td><td>Xác định và xử lý giới hạn băng thông</td></tr></tbody></table>
+<p>Slide đề cập RAID 1 và RAID 5 như những ví dụ về cấu hình RAID cần cân nhắc.</p>
+<p>Nguyên tắc quan trọng là <strong>xác định đúng bottleneck trước khi nâng cấp phần cứng</strong>. Chẳng hạn, tăng CPU không nhất thiết giúp một truy vấn đang bị giới hạn bởi Disk I/O.</p>
+<hr>
+<h2>6. Query Plan Caching</h2>
+<p><em>Slide 104</em></p>
+<h3>6.1. Query Execution Plan là gì?</h3>
+<p><strong>Query Execution Plan</strong> là kế hoạch mô tả cách DBMS sẽ thực thi một truy vấn, bao gồm phương pháp truy xuất bảng, sử dụng Index, thứ tự JOIN và các thuật toán xử lý dữ liệu.</p>
+<h3>6.2. Plan Caching</h3>
+<p><strong>Plan Caching</strong> là kỹ thuật lưu lại Query Execution Plan đã được tạo để có thể tái sử dụng trong những lần thực thi tiếp theo.</p>
+<p>Nhiều ứng dụng thực hiện cùng một cấu trúc truy vấn nhưng với các giá trị tham số khác nhau.</p>
+<pre><code class="language-sql">SELECT *
+FROM Employee
+WHERE SSN = ?;</code></pre>
+<div class="lesson-panel-grid"><div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Lần thực thi đầu tiên</strong></div><p>Tạo Execution Plan</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Plan Cache</strong></div><p>Lưu Execution Plan</p></section></div><div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Những lần thực thi tiếp theo</strong></div><p>SSN = 200</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Cached Plan</strong></div><p>Execute — tái sử dụng kế hoạch</p></section></div></div>
+<h3>6.3. Plan Cache vs. Result Cache</h3>
+<table><thead><tr><th scope="col">Plan Cache</th><th scope="col">Result Cache</th></tr></thead><tbody><tr><td>Lưu kế hoạch thực thi</td><td>Lưu kết quả truy vấn</td></tr><tr><td>Có thể dùng với tham số mới</td><td>Phụ thuộc vào dữ liệu và điều kiện truy vấn</td></tr><tr><td>Giảm chi phí Optimization</td><td>Giảm chi phí thực thi truy vấn</td></tr><tr><td>Vẫn phải thực thi truy vấn</td><td>Có thể trả về kết quả đã lưu</td></tr></tbody></table>
+<p>Slide lưu ý Plan Caching là <strong>DBMS-dependent</strong>, tức cơ chế cụ thể phụ thuộc vào DBMS.</p>
+<p>Ngoài ra, một kế hoạch phù hợp với tham số ban đầu chưa chắc phù hợp với tất cả tham số tiếp theo, đặc biệt khi dữ liệu có phân phối không đồng đều.</p>
+<hr>
+<h2>7. Semantic Query Optimization</h2>
+<p><em>Slide 105–106</em></p>
+<h3>7.1. Định nghĩa</h3>
+<p><strong>Semantic Query Optimization</strong> là kỹ thuật sử dụng các ràng buộc và metadata của Database Schema để chuyển đổi một truy vấn thành truy vấn tương đương nhưng có chi phí thực thi thấp hơn.</p>
+<p>Các thông tin có thể được tận dụng bao gồm Primary Key, Foreign Key, Unique Constraint, Integrity Constraints và Business Rules.</p>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Original Query</strong></div></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Schema Constraints</strong></div></section></div><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Semantic Query Optimizer</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Equivalent Query</strong></div><p>Cùng kết quả, có thể giảm chi phí thực thi</p></section></div>
+<h3>7.2. Ví dụ 1 – Loại bỏ truy vấn không thể có kết quả</h3>
+<p><em>Slide 106</em></p>
+<p>Giả sử Database Schema có một constraint:</p>
+<blockquote><p>Không có nhân viên nào được nhận mức lương cao hơn người quản lý trực tiếp của mình.</p></blockquote>
+<p>Truy vấn ban đầu:</p>
+<pre><code class="language-sql">SELECT E.Lname, M.Lname
+FROM EMPLOYEE E, EMPLOYEE M
+WHERE E.Super_ssn = M.Ssn
+  AND E.Salary &gt; M.Salary;</code></pre>
+<p>Truy vấn yêu cầu tìm những nhân viên có mức lương lớn hơn người quản lý trực tiếp.</p>
+<p>Tuy nhiên, điều kiện này mâu thuẫn với constraint:</p>
+<div class="chapter-math">\[
+E.Salary\leq M.Salary
+\]</div>
+<div class="lesson-architecture" role="group" aria-label="7.2. Ví dụ 1"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Database Constraint</strong></div><p>\(E.Salary\leq M.Salary\)</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Query Condition</strong></div><p>\(E.Salary&gt;M.Salary\)</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Contradiction</strong></div><p>Hai điều kiện không thể đồng thời đúng</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Empty Result ∅</strong></div><p>Không cần thực hiện JOIN hay đọc dữ liệu để tìm các record phù hợp.</p></section></div>
+<p>Nếu DBMS biết và có thể tin cậy constraint này, nó có thể trả về tập kết quả rỗng mà không cần thực hiện các thao tác truy xuất dữ liệu thông thường.</p>
+<h3>7.3. Ví dụ 2 – Join Elimination</h3>
+<p><em>Slide 106</em></p>
+<p>Truy vấn ban đầu:</p>
+<pre><code class="language-sql">SELECT Lname, Salary
+FROM EMPLOYEE, DEPARTMENT
+WHERE EMPLOYEE.Dno = DEPARTMENT.Dnumber
+  AND EMPLOYEE.Salary &gt; 100000;</code></pre>
+<p>Nhận xét:</p>
+<ul><li>Các thuộc tính cần lấy đều thuộc EMPLOYEE.</li><li>Điều kiện Salary cũng thuộc EMPLOYEE.</li><li><code>EMPLOYEE.Dno</code> là Foreign Key tham chiếu đến <code>DEPARTMENT.Dnumber</code>, một Primary Key.</li></ul>
+<p>Nếu Foreign Key được bảo đảm hợp lệ, mọi giá trị <code>Dno</code> khác NULL đều có một record phòng ban tương ứng.</p>
+<p>Do đó, có thể viết lại:</p>
+<pre><code class="language-sql">SELECT Lname, Salary
+FROM EMPLOYEE
+WHERE Dno IS NOT NULL
+  AND Salary &gt; 100000;</code></pre>
+<div class="lesson-panel-grid"><div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Before Optimization</strong></div><p>EMPLOYEE + DEPARTMENT</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>JOIN</strong></div><p>Filter Salary</p></section></div><div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>After Optimization</strong></div><p>EMPLOYEE</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Filter Salary</strong></div><p>Dno IS NOT NULL</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Result</strong></div></section></div></div><div class="callout note">Loại bỏ JOIN không cần thiết bằng cách tận dụng quan hệ Primary Key–Foreign Key.</div>
+<p><strong>Tại sao cần <code>Dno IS NOT NULL</code>?</strong></p>
+<p>Vì INNER JOIN ban đầu không trả về các employee có <code>Dno = NULL</code>. Nếu loại bỏ JOIN mà không giữ điều kiện này, kết quả có thể thay đổi.</p>
+<p>Nếu <code>Dno</code> đã được khai báo NOT NULL thì điều kiện bổ sung cũng có thể được loại bỏ.</p>
+<p>Đây là dạng bài tập Semantic Query Optimization quan trọng nhất trong slide.</p>
+<hr>
+<h2>8. Query Rewriting &amp; Optimization</h2>
+<p><em>Slide 107–109</em></p>
+<h3>8.1. Query Optimization</h3>
+<p><strong>Query Optimization</strong> là quá trình lựa chọn một Execution Strategy phù hợp để xử lý truy vấn.</p>
+<p>Mục tiêu là tìm một Execution Plan có chi phí thấp dựa trên thông tin về Database Schema và nội dung của các relation, đồng thời không dành quá nhiều thời gian cho chính quá trình tối ưu hóa.</p>
+<div class="callout note">Pipeline gốc tại đây không có node trong bản đọc. Mục 8.3–8.4 giữ công thức chọn plan và các thành phần Optimizer cần quyết định.</div>
+<p>Điểm quan trọng trong slide 107:</p>
+<p><strong>Execution Plan được chọn không nhất thiết là Execution Plan tối ưu nhất có thể.</strong></p>
+<p>DBMS cần cân bằng giữa chi phí tìm kiếm kế hoạch và chi phí thực thi kế hoạch.</p>
+<h3>8.2. Hai phương pháp Query Optimization</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Heuristic Rule-based</th><th scope="col">Cost-based</th></tr></thead><tbody><tr><td>Cơ chế</td><td>Áp dụng các quy tắc tối ưu</td><td>Ước lượng chi phí các kế hoạch</td></tr><tr><td>Thông tin sử dụng</td><td>Quy tắc có sẵn</td><td>Statistics, metadata và Cost Model</td></tr><tr><td>Ví dụ</td><td>Thực hiện Selection sớm</td><td>Chọn Join Method có chi phí thấp nhất</td></tr><tr><td>Chi phí tối ưu</td><td>Thường thấp hơn</td><td>Có thể cao hơn</td></tr><tr><td>Khả năng thích ứng</td><td>Hạn chế</td><td>Tốt hơn khi ước lượng chính xác</td></tr></tbody></table>
+<p>Slide 107 đánh dấu phương pháp Heuristic Rule-based thuần túy là obsolete. Tuy nhiên, điều đó không có nghĩa các quy tắc heuristic không còn được sử dụng. Chúng vẫn có thể kết hợp với Cost-based Optimization.</p>
+<h3>8.3. Cost-based Query Optimization</h3>
+<p><em>Slide 108–109</em></p>
+<p>Cost-based Query Optimization thực hiện ước lượng và so sánh chi phí của nhiều Execution Strategies, sau đó lựa chọn chiến lược có Estimated Cost thấp nhất trong số các phương án được xem xét.</p>
+<div class="chapter-math">\[
+P^*=\arg\min_{P\in\mathcal{P}}
+\widehat{Cost}(P)
+\]</div>
+<p>Trong đó \(\mathcal{P}\) là tập hợp các Execution Plans được xem xét.</p>
+<div class="callout note">Ví dụ trong chat chọn Plan C, nhưng bản đọc không có giá trị chi phí của các plan. Không dựng lại biểu đồ cột logarithm khi thiếu số liệu.</div>
+<p>Hai vấn đề chính được nêu ở slide 108:</p>
+<table><thead><tr><th scope="col">Vấn đề</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>Cost Function</td><td>Ước lượng chi phí thực thi một kế hoạch</td></tr><tr><td>Number of Execution Strategies</td><td>Xác định số lượng kế hoạch cần xem xét</td></tr></tbody></table>
+<h3>8.4. Query Optimizer cần quyết định những gì?</h3>
+<p>Theo slide 109:</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Các phương án</th></tr></thead><tbody><tr><td>Table Access Path</td><td>Full Table Scan, các access path khác</td></tr><tr><td>Index Access Path</td><td>Lựa chọn Index để truy xuất</td></tr><tr><td>Join Order</td><td>Thứ tự kết hợp các bảng</td></tr><tr><td>Join Method</td><td>Phương pháp JOIN</td></tr><tr><td>Group-by Method</td><td>Phương pháp thực hiện GROUP BY</td></tr><tr><td>Optimization Scope</td><td>Một hoặc nhiều Query Blocks</td></tr></tbody></table>
+<p>Ví dụ, truy vấn JOIN ba bảng A, B và C có thể có nhiều thứ tự thực thi.</p>
+<div class="lesson-comparison"><section class="lesson-panel"><strong>Plan A · (A JOIN B) JOIN C</strong><svg data-diagram-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 235" role="img" aria-label="Plan A: (A JOIN B) JOIN C" style="color:var(--ink);font:16px var(--font-sans)"><path d="M90 94L160 51" stroke="var(--ink-secondary)"/><path d="M260 94L160 51" stroke="var(--ink-secondary)"/><path d="M40 184L90 126" stroke="var(--ink-secondary)"/><path d="M140 184L90 126" stroke="var(--ink-secondary)"/><rect x="128" y="19" width="64" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"/><text x="160" y="40" text-anchor="middle" fill="currentColor">JOIN</text><rect x="58" y="94" width="64" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"/><text x="90" y="115" text-anchor="middle" fill="currentColor">JOIN</text><rect x="228" y="94" width="64" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"/><text x="260" y="115" text-anchor="middle" fill="currentColor">C</text><rect x="8" y="184" width="64" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"/><text x="40" y="205" text-anchor="middle" fill="currentColor">A</text><rect x="108" y="184" width="64" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"/><text x="140" y="205" text-anchor="middle" fill="currentColor">B</text></svg></section><section class="lesson-panel"><strong>Plan B · A JOIN (B JOIN C)</strong><svg data-diagram-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 235" role="img" aria-label="Plan B: A JOIN (B JOIN C)" style="color:var(--ink);font:16px var(--font-sans)"><path d="M60 94L160 51" stroke="var(--ink-secondary)"/><path d="M220 94L160 51" stroke="var(--ink-secondary)"/><path d="M170 184L220 126" stroke="var(--ink-secondary)"/><path d="M270 184L220 126" stroke="var(--ink-secondary)"/><rect x="128" y="19" width="64" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"/><text x="160" y="40" text-anchor="middle" fill="currentColor">JOIN</text><rect x="28" y="94" width="64" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"/><text x="60" y="115" text-anchor="middle" fill="currentColor">A</text><rect x="188" y="94" width="64" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"/><text x="220" y="115" text-anchor="middle" fill="currentColor">JOIN</text><rect x="138" y="184" width="64" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"/><text x="170" y="205" text-anchor="middle" fill="currentColor">B</text><rect x="238" y="184" width="64" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"/><text x="270" y="205" text-anchor="middle" fill="currentColor">C</text></svg></section></div><p>Đọc cây từ các bảng ở lá lên JOIN tại root. Chỉ mô tả thứ tự JOIN, không gán số dòng hay cost chưa có trong nguồn.</p>
+<p>Hai kế hoạch có thể trả về cùng kết quả với INNER JOIN phù hợp, nhưng số lượng intermediate records và chi phí xử lý có thể khác nhau.</p>
+<p>Optimizer sử dụng các <strong>Equivalence Rules</strong> để tạo ra các biểu thức tương đương, giữ lại những phương án có chi phí thấp và loại bỏ những phương án đắt hơn (Pruning).</p>
+<h3>8.5. Local vs. Global Query Optimization</h3>
+<table><thead><tr><th scope="col">Local Optimization</th><th scope="col">Global Optimization</th></tr></thead><tbody><tr><td>Tối ưu một Query Block</td><td>Tối ưu nhiều Query Blocks</td></tr><tr><td>Phạm vi tìm kiếm nhỏ hơn</td><td>Có thể phát hiện thêm cơ hội tối ưu</td></tr><tr><td>Chi phí tối ưu thường thấp hơn</td><td>Không gian tìm kiếm phức tạp hơn</td></tr></tbody></table>
+<hr>
+<h2>9. Cost Components for Query Execution</h2><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Storage Access</strong></div><p>Truy xuất Secondary Storage</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Storage</strong></div><p>Dung lượng lưu trữ</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg><strong>Computation</strong></div><p>Xử lý tính toán</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg><strong>Memory Usage</strong></div><p>Sử dụng bộ nhớ</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Communication</strong></div><p>Trao đổi dữ liệu</p></section></div>
+<p><em>Slide 110</em></p>
+<p>Slide giới thiệu năm thành phần chi phí chính.</p>
+<p>Có thể biểu diễn Cost Model dưới dạng khái quát:</p>
+<div class="chapter-math">\[
+Cost=f(C_{I/O},C_{storage},C_{CPU},
+C_{memory},C_{network})
+\]</div>
+<p>Đây là biểu diễn bổ sung, slide không quy định một hàm chi phí hoặc bộ trọng số cố định.</p>
+<table><thead><tr><th scope="col">Database Environment</th><th scope="col">Chi phí thường đáng quan tâm</th></tr></thead><tbody><tr><td>Disk-based Database</td><td>Storage Access</td></tr><tr><td>In-memory Database</td><td>CPU, Memory</td></tr><tr><td>Distributed Database</td><td>Communication, I/O</td></tr><tr><td>Analytical Database</td><td>I/O, CPU, Memory</td></tr></tbody></table>
+<p>Theo slide 110, <strong>Access Cost to Secondary Storage</strong> là thành phần được sử dụng rộng rãi nhất trong các Cost Functions.</p>
+<p>Đây cũng là lý do các bài tập Index ở Part 3 và Part 4 chủ yếu tính chi phí dựa trên số Block Accesses.</p>
+<hr>
+<h2>10. Nested Subquery Optimization</h2>
+<p><em>Slide 111–115</em></p>
+<p>Đây là phần quan trọng nhất về bài tập viết lại SQL.</p>
+<h3>10.1. Hai trường hợp Nested Subquery</h3>
+<table><thead><tr><th scope="col">Non-correlated Subquery</th><th scope="col">Correlated Subquery</th></tr></thead><tbody><tr><td>Inner Query không tham chiếu Outer Query</td><td>Inner Query tham chiếu Outer Query</td></tr><tr><td>Có thể tính kết quả độc lập</td><td>Kết quả phụ thuộc vào giá trị từ Outer Query</td></tr><tr><td>Có thể thực thi một lần</td><td>Về mặt logic có thể cần đánh giá cho nhiều outer rows</td></tr><tr><td>Ví dụ: <code>SELECT MAX(Salary)</code></td><td>Ví dụ: <code>WHERE D.Dnumber = E.Dno</code></td></tr></tbody></table>
+<div class="lesson-comparison"><div class="lesson-architecture" role="group" aria-label="Non-correlated Subquery"><p><strong>Non-correlated Subquery</strong></p><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Inner Query</strong></div><p>Không tham chiếu Outer Query</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Result</strong></div><p>Tính một lần khi phù hợp</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Outer Query</strong></div><p>Sử dụng kết quả</p></section></div><div class="lesson-architecture" role="group" aria-label="Correlated Subquery"><p><strong>Correlated Subquery</strong></p><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Outer Query</strong></div><p>Cung cấp giá trị tham chiếu</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Inner Query</strong></div><p>Nhận Variable từ Outer Query</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Result</strong></div><p>Trả kết quả cho Outer Query</p></section></div></div>
+<p>Correlated Subquery nhận giá trị từ Outer Query. Optimizer có thể chuyển đổi để tránh việc đánh giá lặp lại không cần thiết.</p>
+<p>Slide đề xuất hai phương pháp tối ưu quan trọng: chuyển Subquery thành JOIN khi có thể, hoặc tạo Temporary Result Table rồi thực hiện JOIN.</p>
+<h2>11. Case 1 – Scalar Non-correlated Subquery</h2>
+<p><em>Slide 112–113</em></p>
+<h3>11.1. Truy vấn ban đầu</h3>
+<p>Tìm những nhân viên có mức lương cao nhất.</p>
+<pre><code class="language-sql">SELECT E1.Fname, E1.Lname
+FROM EMPLOYEE E1
+WHERE E1.Salary = (
+    SELECT MAX(Salary)
+    FROM EMPLOYEE E2
+);</code></pre>
+<p>Inner Query không tham chiếu E1 và chỉ trả về một giá trị.</p>
+<h3>11.2. Phương pháp tối ưu</h3>
+<p>Bước 1. Tính kết quả Inner Query một lần:</p>
+<pre><code class="language-sql">SELECT MAX(Salary)
+FROM EMPLOYEE E2;</code></pre>
+<p>Giả sử nhận được:</p>
+<div class="chapter-math">\[
+M=200000
+\]</div>
+<p>Bước 2. Sử dụng giá trị đó để thực thi Outer Query:</p>
+<pre><code class="language-sql">SELECT E1.Fname, E1.Lname
+FROM EMPLOYEE E1
+WHERE E1.Salary = 200000;</code></pre>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Inner Query</strong></div><p>MAX(Salary) = 200.000</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Outer Query</strong></div><p>Lấy mọi nhân viên có Salary = 200.000</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Result</strong></div><p>Employee C · Employee D</p></section></div>
+<p>Lưu ý truy vấn trả về tất cả nhân viên có cùng mức lương cao nhất, không chỉ một nhân viên.</p>
+<p>Slide 113 biểu diễn \(M\) như biến trung gian trong quá trình thực thi. Đây không phải yêu cầu bắt buộc phải gửi hai câu SQL riêng biệt từ ứng dụng.</p>
+<hr>
+<h2>12. Case 2 – Correlated Subquery to JOIN</h2>
+<p><em>Slide 112, 114</em></p>
+<h3>12.1. Truy vấn ban đầu</h3>
+<p>Tìm những nhân viên làm việc tại phòng ban có Zipcode bằng 30332.</p>
+<pre><code class="language-sql">SELECT Fname, Lname, Salary
+FROM EMPLOYEE E
+WHERE EXISTS (
+    SELECT *
+    FROM DEPARTMENT D
+    WHERE D.Dnumber = E.Dno
+      AND D.Zipcode = 30332
+);</code></pre>
+<p>Đây là Correlated Subquery vì Inner Query tham chiếu thuộc tính <code>E.Dno</code> của Outer Query.</p>
+<h3>12.2. Query Rewriting</h3>
+<p>Viết lại bằng JOIN theo ý tưởng tại slide 114:</p>
+<pre><code class="language-sql">SELECT E.Fname, E.Lname, E.Salary
+FROM EMPLOYEE E
+JOIN DEPARTMENT D
+    ON E.Dno = D.Dnumber
+WHERE D.Zipcode = 30332;</code></pre>
+<p><strong>EMPLOYEE</strong></p>
+<table><thead><tr><th scope="col">Name</th><th scope="col">Dno</th></tr></thead><tbody><tr><td>An</td><td>1</td></tr><tr><td>Nam</td><td>2</td></tr><tr><td>Minh</td><td>1</td></tr><tr><td>Hoa</td><td>3</td></tr></tbody></table>
+<p><strong>DEPARTMENT</strong></p>
+<table><thead><tr><th scope="col">Dnumber</th><th scope="col">Zipcode</th></tr></thead><tbody><tr><td>1</td><td>30332</td></tr><tr><td>2</td><td>10001</td></tr><tr><td>3</td><td>30332</td></tr></tbody></table>
+<div class="lesson-architecture" role="group" aria-label="Luồng xử lý"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Filter DEPARTMENT</strong></div><p>Zipcode = 30332 → Dnumber = 1, 3</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>JOIN</strong></div><p>Employee với Department đã lọc</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Result</strong></div><p>Bảng kết quả bên dưới</p></section></div>
+<table><thead><tr><th scope="col">Name</th><th scope="col">Dno</th></tr></thead><tbody><tr><td>An</td><td>1</td></tr><tr><td>Minh</td><td>1</td></tr><tr><td>Hoa</td><td>3</td></tr></tbody></table>
+<p>Ví dụ dữ liệu bổ sung minh họa phép chuyển đổi ở slide 114.</p>
+<h3>12.3. Tại sao có thể tối ưu?</h3>
+<p>Thay vì đánh giá Subquery riêng cho từng Employee, DBMS có thể sử dụng các thuật toán JOIN và tận dụng Index phù hợp.</p>
+<p><strong>Điều kiện cần lưu ý:</strong> Phép chuyển từ EXISTS sang INNER JOIN ở ví dụ này bảo toàn số lượng record vì <code>Dnumber</code> là Primary Key. Nếu phía DEPARTMENT có nhiều record cùng khớp, JOIN thông thường có thể tạo ra dữ liệu trùng lặp, trong khi EXISTS chỉ kiểm tra sự tồn tại.</p>
+<hr>
+<h2>13. Case 3 – Temporary Table &amp; Semi-join</h2>
+<p><em>Slide 112, 115</em></p>
+<h3>13.1. Truy vấn ban đầu</h3>
+<p>Đếm số phòng ban có ít nhất một nhân viên nhận lương trên 200.000.</p>
+<pre><code class="language-sql">SELECT COUNT(*)
+FROM DEPARTMENT D
+WHERE D.Dnumber IN (
+    SELECT E.Dno
+    FROM EMPLOYEE E
+    WHERE E.Salary &gt; 200000
+);</code></pre>
+<p>Mặc dù slide 112 đặt ví dụ này trong nhóm Correlated Nested Queries, xét theo cú pháp thì Inner Query không tham chiếu Outer Query. Do đó, đây thực chất là Non-correlated Subquery trả về một tập giá trị.</p>
+<h3>13.2. Ví dụ dữ liệu</h3>
+<table><thead><tr><th scope="col">Employee</th><th scope="col">Dno</th><th scope="col">Salary</th></tr></thead><tbody><tr><td>A</td><td>1</td><td>250000</td></tr><tr><td>B</td><td>1</td><td>300000</td></tr><tr><td>C</td><td>2</td><td>150000</td></tr><tr><td>D</td><td>3</td><td>220000</td></tr><tr><td>E</td><td>3</td><td>100000</td></tr></tbody></table>
+<p>Giả sử DEPARTMENT có ba phòng ban 1, 2, 3.</p>
+<p>Inner Query trả về:</p>
+<div class="chapter-math">\[
+[1,1,3]
+\]</div>
+<p>Nhưng truy vấn chỉ cần đếm số phòng ban có ít nhất một employee thỏa mãn điều kiện.</p>
+<p>Kết quả đúng là 2 phòng ban, không phải 3 nhân viên.</p>
+<h3>13.3. Phương pháp 1 – Temporary Result Table</h3>
+<p>Tạo tập kết quả trung gian chứa các giá trị Dno phân biệt:</p>
+<pre><code class="language-sql">SELECT DISTINCT E.Dno
+FROM EMPLOYEE E
+WHERE E.Salary &gt; 200000;</code></pre>
+<p>Kết quả:</p>
+<table><thead><tr><th scope="col">Dno</th></tr></thead><tbody><tr><td>1</td></tr><tr><td>3</td></tr></tbody></table>
+<p>Sau đó JOIN với DEPARTMENT.</p>
+<div class="callout note">Khối CTE tiếp theo bị cắt trong nguồn; chưa nhập đoạn SQL dang dở hoặc phần giải thích sau đó.</div>
+</div>

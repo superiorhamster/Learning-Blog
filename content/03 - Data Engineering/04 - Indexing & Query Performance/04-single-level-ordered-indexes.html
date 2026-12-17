@@ -1,0 +1,333 @@
+<h1>Part 3 – Single-level Ordered Indexes</h1>
+<p class="lead">Primary, Clustering, Secondary, Dense / Sparse và chi phí truy xuất theo block.</p>
+<div class="callout note">Tin nhắn nguồn bị cắt trong bảng Concept cuối Part 3. Các đoạn, hàng bảng và công thức hoàn chỉnh được giữ; chưa có đủ phần cuối.</div>
+<div class="chapter-indexing">
+<p><em>Slide 23–50 | Chỉ mục có thứ tự một cấp</em></p>
+<p>Đây là một trong những phần quan trọng nhất của chương <strong>Indexing and Query Performance</strong>. Phần này tập trung vào cách xây dựng index, phân loại index dựa trên cách tổ chức dữ liệu và tính toán chi phí truy xuất dữ liệu (Block Access Cost).</p>
+<h2>1. Indexing – Khái niệm chỉ mục</h2>
+<p><em>Slide 23–26</em></p>
+<h3>1.1. Index là gì?</h3>
+<p><strong>Index là một cấu trúc truy xuất bổ sung (Auxiliary Access Structure)</strong> được xây dựng trên một data file nhằm tăng tốc độ tìm kiếm record thỏa mãn một điều kiện nhất định.</p>
+<p>Index cung cấp một <strong>Secondary Access Path</strong>, tức là một con đường truy xuất dữ liệu thay thế mà không nhất thiết phải thay đổi cách bố trí vật lý của data file ban đầu.</p>
+<p>Slide 24–25 minh họa Index tương tự như bảng tra cứu thuật ngữ ở cuối một cuốn sách.</p>
+<p>Thay vì đọc toàn bộ cuốn sách, người đọc tìm từ khóa trong Index rồi truy cập trang tương ứng.</p>
+<p>Trong Database, các thuật ngữ tương ứng là:</p>
+<table><thead><tr><th scope="col">Book Index</th><th scope="col">Database Index</th></tr></thead><tbody><tr><td>Thuật ngữ</td><td>Indexing field value</td></tr><tr><td>Số trang</td><td>Block Pointer hoặc Record Pointer</td></tr><tr><td>Trang sách</td><td>Data Block</td></tr><tr><td>Nội dung sách</td><td>Data File</td></tr><tr><td>Bảng tra cứu</td><td>Index File</td></tr></tbody></table>
+<h3>1.2. Tại sao cần Index?</h3>
+<p>Giả sử có một bảng Employee gồm 30.000 records.</p>
+<pre><code class="language-sql">SELECT *
+FROM Employee
+WHERE SSN = &#x27;123456789&#x27;;</code></pre>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Không có Index</strong></div><p>Có thể phải duyệt qua rất nhiều data block.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Có Index</strong></div><p>Tìm vị trí qua Index rồi truy cập data block cần thiết.</p></section></div>
+<p>Mục đích chính của Index là giảm số lượng block cần truy xuất và từ đó giảm chi phí I/O. Đổi lại, Index cần thêm dung lượng lưu trữ và chi phí duy trì khi dữ liệu thay đổi.</p>
+<h2>2. Single-level Ordered Index</h2>
+<p><em>Slide 27–29</em></p>
+<h3>2.1. Cấu trúc Index</h3>
+<p>Single-level Ordered Index là một index file được sắp xếp theo giá trị của một hoặc nhiều thuộc tính.</p>
+<p>Mỗi index entry có dạng:</p>
+<div class="chapter-math">\[
+\langle K_i,P_i\rangle
+\]</div>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>\(K_i\)</td><td>Giá trị của Indexing Field</td></tr><tr><td>\(P_i\)</td><td>Block Pointer hoặc Record Pointer</td></tr><tr><td>Indexing Field</td><td>Thuộc tính được dùng để xây dựng Index</td></tr><tr><td>Index Entry</td><td>Một bản ghi trong Index File</td></tr></tbody></table>
+<p>Ví dụ:</p>
+<table><thead><tr><th scope="col">Indexing field (SSN)</th><th scope="col">Block Pointer</th></tr></thead><tbody><tr><td>2</td><td>B1</td></tr><tr><td>10</td><td>B2</td></tr><tr><td>18</td><td>B3</td></tr><tr><td>23</td><td>B4</td></tr><tr><td>35</td><td>B5</td></tr></tbody></table>
+<p>Do Index File được sắp xếp theo Indexing Field, có thể sử dụng Binary Search cho các điều kiện:</p>
+<p><code>=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>BETWEEN</code>.</p>
+<p>Index entry thường nhỏ hơn data record, vì chỉ cần lưu giá trị của thuộc tính được lập chỉ mục và con trỏ.</p>
+<h3>2.2. Dense Index vs. Sparse Index</h3>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Dense Index</strong></div><p>Mỗi record có một index entry trong ví dụ indexing field là key.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Sparse Index (Non-dense Index)</strong></div><p>Chỉ một số giá trị được lưu trong Index File, ví dụ record đầu tiên của mỗi block.</p></section></div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Dense Index</th><th scope="col">Sparse Index</th></tr></thead><tbody><tr><td>Index entry</td><td>Bao phủ mọi giá trị tìm kiếm</td><td>Chỉ lưu một số giá trị</td></tr><tr><td>Kích thước index</td><td>Thường lớn hơn</td><td>Thường nhỏ hơn</td></tr><tr><td>Số entry trong ví dụ</td><td>6</td><td>3</td></tr><tr><td>Truy xuất</td><td>Có thể xác định trực tiếp record</td><td>Có thể cần tìm tiếp trong block</td></tr><tr><td>Ví dụ điển hình</td><td>Secondary Index trên key</td><td>Primary Index</td></tr></tbody></table>
+<p>Cần lưu ý rằng khi indexing field có giá trị trùng lặp, số entry và cách phân loại còn phụ thuộc vào cách lưu danh sách con trỏ.</p>
+<hr>
+<h2>3. Phân loại Single-level Ordered Index</h2>
+<p><em>Slide 30, 49–50</em></p>
+<p>Để phân loại Index, cần trả lời hai câu hỏi:</p>
+<ul><li>Data File có được sắp xếp vật lý theo Indexing Field không?</li><li>Indexing Field có phải là key field, tức có giá trị duy nhất, không?</li></ul>
+<figure><svg role="img" aria-label="Indexing Field cũng là · Ordering Field? · Yes" data-diagram-theme="auto" viewBox="0 0 350 230" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="77" y="5" width="196" height="45" rx="6" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".08" /><text x="175" y="23" font-size="11" text-anchor="middle" fill="currentColor">Indexing Field cũng là</text><text x="175" y="38" font-size="11" font-weight="bold" text-anchor="middle" fill="currentColor">Ordering Field?</text><path d="M175 50 V66 H92 V88 M175 66 H280 V88" fill="none" stroke="var(--accent)" stroke-width="1.5" /><text x="112" y="79" font-size="10" fill="var(--tip-border)">Yes</text><text x="262" y="79" font-size="10" fill="var(--warn-border)">No</text><rect x="20" y="88" width="144" height="40" rx="5" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".08" /><text x="92" y="112" text-anchor="middle" font-size="11" fill="currentColor">Key Field?</text><rect x="216" y="88" width="128" height="40" rx="5" stroke="var(--ink-secondary)" fill="var(--ink-secondary)" fill-opacity=".10" /><text x="280" y="105" font-size="11" text-anchor="middle" font-weight="bold" fill="currentColor">Secondary</text><text x="280" y="120" font-size="11" text-anchor="middle" fill="currentColor">Index</text><path d="M92 128 V151 H47 V174 M92 151 H151 V174" fill="none" stroke="var(--accent)" stroke-width="1.5" /><text x="55" y="164" font-size="10" fill="var(--tip-border)">Yes</text><text x="157" y="164" font-size="10" fill="var(--warn-border)">No</text><rect x="2" y="174" width="92" height="48" rx="5" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".12" /><text x="48" y="194" text-anchor="middle" font-size="11" font-weight="bold" fill="currentColor">Primary</text><text x="48" y="209" text-anchor="middle" font-size="11" fill="currentColor">Index</text><rect x="104" y="174" width="102" height="48" rx="5" stroke="var(--tip-border)" fill="var(--tip-border)" fill-opacity=".12" /><text x="155" y="194" text-anchor="middle" font-size="11" font-weight="bold" fill="currentColor">Clustering</text><text x="155" y="209" text-anchor="middle" font-size="11" fill="currentColor">Index</text></svg></figure>
+<p>Cây quyết định phân loại Index theo bảng ở slide 49.</p>
+<table><thead><tr><th scope="col">Indexing Field</th><th scope="col">Ordering Field</th><th scope="col">Non-ordering Field</th></tr></thead><tbody><tr><td>Key Field</td><td>Primary Index</td><td>Secondary Index (Key)</td></tr><tr><td>Non-key Field</td><td>Clustering Index</td><td>Secondary Index (Non-key)</td></tr></tbody></table>
+<p><strong>Ordering Field</strong> quyết định thứ tự lưu trữ vật lý của records trong data file.</p>
+<p><strong>Indexing Field</strong> quyết định thuộc tính được sử dụng để xây dựng index.</p>
+<p>Hai thuộc tính này có thể giống hoặc khác nhau.</p>
+<h2>4. Primary Index</h2>
+<p><em>Slide 31–34</em></p>
+<h3>4.1. Định nghĩa</h3><div class="callout note">Các giá trị cụ thể của hình Primary Index / Block Anchor không có trong nguồn đọc. Giữ định nghĩa, ví dụ tìm SSN=19 và các phép tính hoàn chỉnh.</div>
+<p>Primary Index là index được xây dựng trên <strong>Ordering Key Field</strong> của một Ordered Data File.</p>
+<p>Đặc điểm:</p>
+<ul><li>Data File được sắp xếp vật lý theo key field.</li><li>Mỗi data block có một index entry.</li><li>Index entry chứa giá trị key của record đầu tiên và Block Pointer.</li><li>Record đầu tiên trong block được gọi là <strong>Block Anchor</strong>.</li><li>Primary Index là Sparse Index.</li></ul>
+<p>Nguồn mô tả hình có 12 record và 4 Block Anchors nhưng không cung cấp đủ key từng record. Không tô màu hoặc tự điền các record còn thiếu.</p>
+<h3>4.2. Cách tìm kiếm</h3>
+<p>Giả sử cần tìm record có <code>SSN = 19</code>.</p>
+<p>Thực hiện Binary Search trên Index File để tìm entry có key lớn nhất không vượt quá 19, tức entry <code>18</code>. Sau đó truy xuất Block 3 và tìm record có SSN bằng 19 trong block đó.</p><div class="lesson-architecture" role="group" aria-label="Primary Index lookup 19"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Search SSN = 19</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-4-4 3-3m-6 0 3-3"/></svg><strong>Index Entry: 18</strong></div><p>Key lớn nhất không vượt quá 19</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Block 3</strong></div><p>Tìm record SSN = 19 trong block</p></section></div>
+<h3>4.3. Ưu điểm và nhược điểm</h3>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Nhược điểm</th></tr></thead><tbody><tr><td>Kích thước Index nhỏ</td><td>Phải duy trì thứ tự vật lý</td></tr><tr><td>Giảm số block accesses</td><td>Insert và Delete phức tạp hơn</td></tr><tr><td>Hỗ trợ equality và range search</td><td>Có thể phải thay đổi Block Anchor</td></tr></tbody></table>
+<h3>4.4. Bài tập Primary Index – Slide 34</h3>
+<p>Cho data file:</p>
+<div class="chapter-math">\[
+EMPLOYEE(NAME,SSN,ADDRESS,JOB,SAL,...)
+\]</div>
+<table><thead><tr><th scope="col">Thông số</th><th scope="col">Giá trị</th></tr></thead><tbody><tr><td>Record size \(R\)</td><td>150 bytes</td></tr><tr><td>Block size \(B\)</td><td>512 bytes</td></tr><tr><td>Number of records \(r\)</td><td>30.000</td></tr><tr><td>SSN field size \(V\)</td><td>9 bytes</td></tr><tr><td>Block pointer size \(P_B\)</td><td>6 bytes</td></tr></tbody></table>
+<p><strong>Bước 1. Tính Blocking Factor của Data File</strong></p>
+<div class="chapter-math">\[
+bfr=\left\lfloor\frac{512}{150}\right\rfloor=3
+\]</div>
+<p><strong>Bước 2. Tính số Data Block</strong></p>
+<div class="chapter-math">\[
+b=\left\lceil\frac{30000}{3}\right\rceil=10000
+\]</div>
+<p><strong>Bước 3. Tính kích thước Index Entry</strong></p>
+<div class="chapter-math">\[
+R_i=V+P_B=9+6=15\text{ bytes}
+\]</div>
+<p><strong>Bước 4. Tính Index Blocking Factor</strong></p>
+<div class="chapter-math">\[
+bfr_i=\left\lfloor\frac{512}{15}\right\rfloor=34
+\]</div>
+<p><strong>Bước 5. Tính số Index Entry</strong></p>
+<p>Primary Index có một entry trên mỗi data block:</p>
+<div class="chapter-math">\[
+r_i=b=10000
+\]</div>
+<p><strong>Bước 6. Tính số Index Block</strong></p>
+<div class="chapter-math">\[
+b_i=\left\lceil\frac{10000}{34}\right\rceil=295
+\]</div>
+<p><strong>Bước 7. Tính Search Cost</strong></p>
+<p>Binary Search trên Index File:</p>
+<div class="chapter-math">\[
+\left\lceil\log_2 295\right\rceil=9
+\]</div>
+<p>Truy xuất thêm một data block:</p>
+<div class="chapter-math">\[
+\boxed{Cost=9+1=10}
+\]</div>
+<h3>So sánh Search Cost</h3>
+<figure><svg data-diagram-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" role="img" aria-label="Search Cost – ví dụ slide 34" style="color:var(--ink);font:14px var(--font-sans)"><path d="M240.0 20V150" stroke="var(--border)"/><text x="240.0" y="172" text-anchor="middle" fill="currentColor">1</text><path d="M337.5 20V150" stroke="var(--border)"/><text x="337.5" y="172" text-anchor="middle" fill="currentColor">10</text><path d="M435.0 20V150" stroke="var(--border)"/><text x="435.0" y="172" text-anchor="middle" fill="currentColor">100</text><path d="M532.5 20V150" stroke="var(--border)"/><text x="532.5" y="172" text-anchor="middle" fill="currentColor">1000</text><path d="M630.0 20V150" stroke="var(--border)"/><text x="630.0" y="172" text-anchor="middle" fill="currentColor">10000</text><text x="230" y="43" text-anchor="end" fill="currentColor">Linear Search trung bình</text><rect x="240" y="25" width="360.6495754227618" height="27" rx="4" fill="var(--accent)"/><text x="610.6495754227618" y="43" fill="currentColor">5000</text><text x="230" y="93" text-anchor="end" fill="currentColor">Primary Index</text><rect x="240" y="75" width="97.5" height="27" rx="4" fill="var(--accent)"/><text x="347.5" y="93" fill="currentColor">10</text><text x="435" y="186" text-anchor="middle" font-size="12" fill="currentColor">block accesses · logarithm cơ số 10</text></svg><figcaption>Search Cost – ví dụ slide 34 · block accesses · trục logarithm cơ số 10</figcaption></figure><details class="lesson-details"><summary>Số liệu biểu đồ</summary><table><thead><tr><th scope="col">Phương án</th><th scope="col">block accesses</th></tr></thead><tbody><tr><td>Linear Search trung bình</td><td>5000</td></tr><tr><td>Primary Index</td><td>10</td></tr></tbody></table></details>
+<p>Primary Index giúp giảm chi phí tìm kiếm từ 5.000 xuống 10 block accesses so với Linear Search trung bình trong ví dụ này.</p>
+<hr>
+<h2>5. Clustering Index</h2>
+<p><em>Slide 35–39</em></p>
+<h3>5.1. Định nghĩa</h3>
+<p>Clustering Index là index được xây dựng trên <strong>Ordering Non-key Field</strong> của một Ordered Data File.</p>
+<p>Khác với Primary Index, thuộc tính được sử dụng để sắp xếp có thể chứa nhiều giá trị trùng lặp.</p>
+<p>Mỗi index entry tương ứng với một giá trị phân biệt (Distinct Value) và trỏ đến data block đầu tiên chứa giá trị đó.</p>
+<p>Ví dụ: Data File được sắp xếp theo <code>Department</code>.</p>
+<p>Một index entry đại diện cho cả nhóm record có cùng Department.</p>
+<p>Clustering Index là Sparse Index.</p>
+<p>Nếu có 30.000 records nhưng chỉ có 125 Department khác nhau, Clustering Index chỉ cần 125 index entries.</p>
+<h3>5.2. Hai cách tổ chức Clustering Index</h3>
+<table><thead><tr><th scope="col">Cách tổ chức</th><th scope="col">Đặc điểm</th><th scope="col">Slide</th></tr></thead><tbody><tr><td>Không có Block Anchor</td><td>Một block có thể chứa nhiều giá trị Department khác nhau</td><td>36</td></tr><tr><td>Có Block Anchor</td><td>Mỗi nhóm Department bắt đầu từ một block riêng hoặc một block cluster riêng</td><td>37</td></tr></tbody></table>
+<p>Cách thứ hai giúp dễ quản lý các nhóm dữ liệu hơn khi Insert, nhưng có thể làm tăng dung lượng bị bỏ trống.</p>
+<h3>5.3. Bài tập Clustering Index – Slide 38–39</h3>
+<p>Cho các thông số:</p>
+<table><thead><tr><th scope="col">Thông số</th><th scope="col">Giá trị</th></tr></thead><tbody><tr><td>Record size \(R\)</td><td>150 bytes</td></tr><tr><td>Block size \(B\)</td><td>512 bytes</td></tr><tr><td>Number of records \(r\)</td><td>30.000</td></tr><tr><td>Department field size \(V\)</td><td>4 bytes</td></tr><tr><td>Block pointer size \(P_B\)</td><td>6 bytes</td></tr><tr><td>Distinct Department \(d\)</td><td>125</td></tr><tr><td>Phân phối dữ liệu</td><td>Đồng đều</td></tr></tbody></table>
+<p><strong>Blocking Factor:</strong></p>
+<p>Trong ví dụ này, mỗi data block dành thêm chỗ cho Block Pointer.</p>
+<div class="chapter-math">\[
+bfr=\left\lfloor\frac{512-6}{150}\right\rfloor=3
+\]</div>
+<p><strong>Số Data Block:</strong></p>
+<div class="chapter-math">\[
+b=\frac{30000}{3}=10000
+\]</div>
+<p><strong>Kích thước Index Entry:</strong></p>
+<div class="chapter-math">\[
+R_i=4+6=10\text{ bytes}
+\]</div>
+<p><strong>Index Blocking Factor:</strong></p>
+<div class="chapter-math">\[
+bfr_i=\left\lfloor\frac{512}{10}\right\rfloor=51
+\]</div>
+<p><strong>Số Index Entry:</strong></p>
+<div class="chapter-math">\[
+r_i=d=125
+\]</div>
+<p><strong>Số Index Block:</strong></p>
+<div class="chapter-math">\[
+b_i=\left\lceil\frac{125}{51}\right\rceil=3
+\]</div>
+<h3>Trường hợp A: Tìm record đầu tiên</h3>
+<div class="chapter-math">\[
+Cost=\lceil\log_2 3\rceil+1
+\]</div>
+<div class="chapter-math">\[
+\boxed{Cost=3}
+\]</div>
+<h3>Trường hợp B: Tìm tất cả record thuộc một Department</h3>
+<p>Do dữ liệu phân phối đồng đều:</p>
+<div class="chapter-math">\[
+s=\frac{30000}{125}=240\text{ records}
+\]</div>
+<p>Số data block chứa nhóm records này, theo cách bố trí của ví dụ:</p>
+<div class="chapter-math">\[
+b_s=\left\lceil\frac{240}{3}\right\rceil=80
+\]</div>
+<p>Tổng Search Cost:</p>
+<div class="chapter-math">\[
+Cost=\lceil\log_2 3\rceil+80
+\]</div>
+<div class="chapter-math">\[
+\boxed{Cost=82}
+\]</div>
+<table><thead><tr><th scope="col">Phương pháp</th><th scope="col">Record đầu tiên</th><th scope="col">Tất cả record của nhóm</th></tr></thead><tbody><tr><td>Linear Search</td><td>5.000</td><td>5.079</td></tr><tr><td>Binary Search</td><td>14</td><td>93</td></tr><tr><td>Clustering Index</td><td>3</td><td>82</td></tr></tbody></table>
+<p>Đây là các kết quả theo mô hình ước lượng và giả định bố trí dữ liệu ở slide 38–39, không phải chi phí cố định của mọi hệ thống.</p>
+<p><strong>Điểm cần nhớ:</strong> Clustering Index đặc biệt hữu ích khi truy vấn trả về nhiều records có cùng giá trị thuộc tính, vì các record đó được lưu gần nhau.</p>
+<hr>
+<h2>6. Secondary Index</h2>
+<p><em>Slide 40–48</em></p>
+<h3>6.1. Định nghĩa</h3>
+<p>Secondary Index là index được xây dựng trên <strong>Non-ordering Field</strong>.</p>
+<p>Data File không cần được sắp xếp vật lý theo thuộc tính đang được lập chỉ mục.</p>
+<p>Ví dụ, bảng Employee được sắp xếp theo SSN nhưng người dùng thường xuyên truy vấn theo Name hoặc Department. Khi đó có thể xây dựng Secondary Index trên các thuộc tính này.</p>
+<p>Có hai trường hợp:</p>
+<table><thead><tr><th scope="col">Loại</th><th scope="col">Indexing Field</th><th scope="col">Ví dụ</th></tr></thead><tbody><tr><td>Secondary Index (Key)</td><td>Giá trị duy nhất</td><td>SSN, Employee ID</td></tr><tr><td>Secondary Index (Non-key)</td><td>Giá trị có thể trùng lặp</td><td>Department, Salary</td></tr></tbody></table>
+<h3>6.2. Secondary Index trên Key Field</h3>
+<p>Index File được sắp xếp theo key, nhưng Data File không được sắp xếp theo key đó.</p>
+<p>Trong trường hợp Key Field, mỗi record cần một index entry, vì vậy:</p>
+<div class="chapter-math">\[
+r_i=r
+\]</div>
+<p>Đây là Dense Index.</p>
+<p>Secondary Index cung cấp <strong>Logical Ordering</strong> mà không yêu cầu thay đổi Physical Ordering của Data File.</p>
+<h3>6.3. Bài tập Secondary Index trên Key Field – Slide 42</h3>
+<p>Sử dụng cùng thông số với bài Primary Index:</p>
+<div class="chapter-math">\[
+R=150,\quad B=512,\quad r=30000
+\]</div>
+<div class="chapter-math">\[
+V=9,\quad P_B=6
+\]</div>
+<p>Các bước tính:</p>
+<table><thead><tr><th scope="col">Đại lượng</th><th scope="col">Công thức</th><th scope="col">Kết quả</th></tr></thead><tbody><tr><td>Data Blocking Factor</td><td>\(\lfloor512/150\rfloor\)</td><td>3</td></tr><tr><td>Data Blocks</td><td>\(\lceil30000/3\rceil\)</td><td>10.000</td></tr><tr><td>Index Entry Size</td><td>\(9+6\)</td><td>15 bytes</td></tr><tr><td>Index Blocking Factor</td><td>\(\lfloor512/15\rfloor\)</td><td>34</td></tr><tr><td>Index Entries</td><td>\(r\)</td><td>30.000</td></tr><tr><td>Index Blocks</td><td>\(\lceil30000/34\rceil\)</td><td>883</td></tr></tbody></table>
+<p>Search Cost:</p>
+<div class="chapter-math">\[
+Cost=\left\lceil\log_2 883\right\rceil+1
+\]</div>
+<div class="chapter-math">\[
+\boxed{Cost=11}
+\]</div>
+<p>Không thể sử dụng Binary Search trực tiếp trên Data File theo SSN trong ví dụ này vì file không được sắp xếp theo SSN.</p>
+<hr>
+<h3>6.4. Secondary Index trên Non-key Field</h3>
+<p>Khi indexing field có giá trị trùng lặp, một giá trị có thể tương ứng với nhiều records.</p>
+<p>Slide 43–46 giới thiệu ba phương pháp triển khai.</p>
+<div class="lesson-comparison"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Option 1. Duplicate Index Entries</strong></div><p>Mỗi record có một index entry riêng. Các giá trị trùng lặp được lưu nhiều lần trong Index File.</p><div class="chapter-math">\[
+r_i=r
+\]</div></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Option 2. Variable-length Index Entries</strong></div><p>Mỗi giá trị phân biệt có một index entry, nhưng mỗi entry chứa danh sách con trỏ có độ dài thay đổi.</p><div class="chapter-math">\[
+\langle K_i,[P_1,P_2,...,P_k]\rangle
+\]</div></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Option 3. Indirection Level</strong></div><p>Mỗi index entry có kích thước cố định và trỏ đến một tầng trung gian chứa danh sách Record Pointers.</p></section></div>
+<h3>So sánh ba phương pháp</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Option 1</th><th scope="col">Option 2</th><th scope="col">Option 3</th></tr></thead><tbody><tr><td>Số entry tầng đầu</td><td>Số record</td><td>Số distinct value</td><td>Số distinct value</td></tr><tr><td>Key bị lặp</td><td>Có</td><td>Không</td><td>Không</td></tr><tr><td>Entry size</td><td>Cố định</td><td>Thay đổi</td><td>Cố định</td></tr><tr><td>Indirection Level</td><td>Không</td><td>Không</td><td>Có</td></tr><tr><td>Dense/Sparse theo bảng slide 50</td><td>Dense</td><td>Non-dense</td><td>Non-dense</td></tr></tbody></table>
+<p>Lưu ý: Slide 40 giới thiệu Secondary Index là Dense Index, nhưng bảng tổng hợp ở slide 50 phân loại chi tiết hơn: Secondary Index trên non-key field có thể Dense hoặc Non-dense tùy phương pháp triển khai. Cần sử dụng cách phân loại chi tiết này khi làm bài.</p>
+<hr>
+<h2>7. Secondary Index using Indirection Level</h2>
+<p><em>Slide 47–48</em></p>
+<p>Đây là dạng bài tính toán phức tạp nhất trong phần Single-level Index.</p>
+<h3>7.1. Đề bài</h3>
+<table><thead><tr><th scope="col">Thông số</th><th scope="col">Giá trị</th></tr></thead><tbody><tr><td>Record size \(R\)</td><td>150 bytes</td></tr><tr><td>Block size \(B\)</td><td>512 bytes</td></tr><tr><td>Number of records \(r\)</td><td>30.000</td></tr><tr><td>Indexing field size \(V\)</td><td>4 bytes</td></tr><tr><td>Block Pointer \(P_B\)</td><td>6 bytes</td></tr><tr><td>Record Pointer \(P_R\)</td><td>7 bytes</td></tr><tr><td>Distinct Department \(d\)</td><td>125</td></tr><tr><td>Phân phối</td><td>Đồng đều</td></tr></tbody></table>
+<h3>7.2. Tính tầng Index</h3>
+<p>Kích thước Index Entry:</p>
+<div class="chapter-math">\[
+R_i=V+P_B=4+6=10
+\]</div>
+<p>Index Blocking Factor:</p>
+<div class="chapter-math">\[
+bfr_i=\left\lfloor\frac{512}{10}\right\rfloor=51
+\]</div>
+<p>Số Index Block:</p>
+<div class="chapter-math">\[
+b_i=\left\lceil\frac{125}{51}\right\rceil=3
+\]</div>
+<h3>7.3. Tính Indirection Level</h3><div class="lesson-architecture" role="group" aria-label="Indirection Level"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Index File</strong></div><p>125 entries – 3 blocks</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Indirection Level của một Department</strong></div><p>240 Record Pointers / 4 pointer blocks</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Data File</strong></div><p>240 records có thể rải rác trên nhiều block</p></section></div>
+<p>Mỗi pointer block chứa các Record Pointer và dành chỗ cho một Block Pointer trỏ sang block tiếp theo.</p>
+<p>Số Record Pointer trên mỗi pointer block:</p>
+<div class="chapter-math">\[
+bfr_{ii}=\left\lfloor\frac{B-P_B}{P_R}\right\rfloor
+\]</div>
+<div class="chapter-math">\[
+bfr_{ii}=\left\lfloor\frac{512-6}{7}\right\rfloor=72
+\]</div>
+<p>Số Record Pointer của mỗi Department:</p>
+<div class="chapter-math">\[
+r_{ii}=\frac{30000}{125}=240
+\]</div>
+<p>Số pointer block của mỗi Department:</p>
+<div class="chapter-math">\[
+b_{ii}=\left\lceil\frac{240}{72}\right\rceil=4
+\]</div>
+
+<h3>7.4. Tính Search Cost</h3>
+<p><strong>Trường hợp A: Tìm record đầu tiên</strong></p>
+<div class="chapter-math">\[
+Cost=2+1+1
+\]</div>
+<div class="chapter-math">\[
+\boxed{Cost=4}
+\]</div>
+<p><strong>Trường hợp B: Tìm tất cả records thuộc Department</strong></p>
+<p>Slide giả định mỗi record cần một data block access:</p>
+<div class="chapter-math">\[
+Cost=2+4+240
+\]</div>
+<div class="chapter-math">\[
+\boxed{Cost=246}
+\]</div>
+<h3>Phân tích 246 Block Accesses</h3>
+<figure><svg data-diagram-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" aria-label="Phân tích 246 block accesses" style="color:var(--ink);font:14px var(--font-sans)"><path d="M240.0 20V200" stroke="var(--border)"/><text x="240.0" y="222" text-anchor="middle" fill="currentColor">0</text><path d="M435.0 20V200" stroke="var(--border)"/><text x="435.0" y="222" text-anchor="middle" fill="currentColor">120</text><path d="M630.0 20V200" stroke="var(--border)"/><text x="630.0" y="222" text-anchor="middle" fill="currentColor">240</text><text x="230" y="43" text-anchor="end" fill="currentColor">Index</text><rect x="240" y="25" width="3.25" height="27" rx="4" fill="var(--accent)"/><text x="253.25" y="43" fill="currentColor">2</text><text x="230" y="93" text-anchor="end" fill="currentColor">Pointer blocks</text><rect x="240" y="75" width="6.5" height="27" rx="4" fill="var(--accent)"/><text x="256.5" y="93" fill="currentColor">4</text><text x="230" y="143" text-anchor="end" fill="currentColor">Data records</text><rect x="240" y="125" width="390.0" height="27" rx="4" fill="var(--accent)"/><text x="640.0" y="143" fill="currentColor">240</text><text x="435" y="236" text-anchor="middle" font-size="12" fill="currentColor">block accesses · tuyến tính</text></svg><figcaption>Phân tích 246 block accesses · block accesses · trục tuyến tính</figcaption></figure><details class="lesson-details"><summary>Số liệu biểu đồ</summary><table><thead><tr><th scope="col">Phương án</th><th scope="col">block accesses</th></tr></thead><tbody><tr><td>Index</td><td>2</td></tr><tr><td>Pointer blocks</td><td>4</td></tr><tr><td>Data records</td><td>240</td></tr></tbody></table></details><p>2 + 4 + 240 = 246; theo giả định mỗi record cần một data block access ở mục 7.4.</p>
+<p>246 là chi phí theo giả định của slide. Nếu nhiều record cùng nằm trong một data block đã được đọc hoặc được cache, số lần truy cập vật lý thực tế có thể thấp hơn.</p>
+<h2>8. Tổng hợp Primary, Clustering và Secondary Index</h2>
+<p><em>Slide 49–50</em></p>
+<p>Đây là bảng cần học thuộc để phân loại Index và giải bài tập.</p>
+<table><thead><tr><th scope="col">Đặc điểm</th><th scope="col">Primary</th><th scope="col">Clustering</th><th scope="col">Secondary (Key)</th><th scope="col">Secondary (Non-key)</th></tr></thead><tbody><tr><td>Ordering Field</td><td>Có</td><td>Có</td><td>Không</td><td>Không</td></tr><tr><td>Key Field</td><td>Có</td><td>Không</td><td>Có</td><td>Không</td></tr><tr><td>Index Entries</td><td>Số data block</td><td>Số distinct value</td><td>Số record</td><td>Số record hoặc distinct value</td></tr><tr><td>Dense/Sparse</td><td>Sparse</td><td>Sparse</td><td>Dense</td><td>Tùy triển khai</td></tr><tr><td>Block Anchor</td><td>Có</td><td>Có thể</td><td>Không</td><td>Không</td></tr><tr><td>Số lượng trên file</td><td>Tối đa 1</td><td>Tối đa 1</td><td>Có thể nhiều</td><td>Có thể nhiều</td></tr></tbody></table>
+<h3>Tại sao không thể có nhiều Primary hoặc Clustering Index?</h3>
+<p>Một Data File chỉ có thể được sắp xếp vật lý theo một ordering field (hoặc một thứ tự khóa tổng hợp) tại một thời điểm trong mô hình của slide.</p>
+<p>Ví dụ Data File được sắp xếp theo SSN:</p>
+<table><thead><tr><th scope="col">SSN</th><th scope="col">Name</th><th scope="col">Department</th></tr></thead><tbody><tr><td>1</td><td>Minh</td><td>D2</td></tr><tr><td>2</td><td>Nam</td><td>D1</td></tr><tr><td>3</td><td>An</td><td>D3</td></tr><tr><td>4</td><td>Hoa</td><td>D1</td></tr></tbody></table>
+<p>Khi đó:</p>
+<table><thead><tr><th scope="col">Index trên thuộc tính</th><th scope="col">Loại Index</th></tr></thead><tbody><tr><td>SSN</td><td>Primary Index</td></tr><tr><td>Name (giả sử unique)</td><td>Secondary Index (Key)</td></tr><tr><td>Department</td><td>Secondary Index (Non-key)</td></tr></tbody></table>
+<p>Nếu Data File được tổ chức lại theo Department, Index trên Department trở thành Clustering Index theo cách phân loại đang học.</p>
+<p>Do đó, một file có tối đa một Primary Index <strong>hoặc</strong> một Clustering Index, nhưng có thể có nhiều Secondary Index.</p>
+<hr>
+<h2>9. Tổng hợp công thức tính toán</h2>
+<h3>9.1. Data File</h3>
+<div class="chapter-math">\[
+\boxed{bfr=\left\lfloor\frac{B}{R}\right\rfloor}
+\]</div>
+<div class="chapter-math">\[
+\boxed{b=\left\lceil\frac{r}{bfr}\right\rceil}
+\]</div>
+<h3>9.2. Index File</h3>
+<div class="chapter-math">\[
+\boxed{R_i=V+P}
+\]</div>
+<div class="chapter-math">\[
+\boxed{bfr_i=\left\lfloor\frac{B}{R_i}\right\rfloor}
+\]</div>
+<div class="chapter-math">\[
+\boxed{b_i=\left\lceil\frac{r_i}{bfr_i}\right\rceil}
+\]</div>
+<p>Trong đó, \(r_i\) phụ thuộc vào loại Index:</p>
+<table><thead><tr><th scope="col">Index Type</th><th scope="col">Số Index Entry \(r_i\)</th></tr></thead><tbody><tr><td>Primary</td><td>\(b\)</td></tr><tr><td>Clustering</td><td>\(d\)</td></tr><tr><td>Secondary (Key)</td><td>\(r\)</td></tr><tr><td>Secondary (Non-key), Option 1</td><td>\(r\)</td></tr><tr><td>Secondary (Non-key), Option 2–3</td><td>\(d\)</td></tr></tbody></table>
+<h3>9.3. Search Cost</h3>
+<p>Theo quy ước ước lượng trong các bài tập của slide:</p>
+<table><thead><tr><th scope="col">Phương pháp</th><th scope="col">Công thức</th></tr></thead><tbody><tr><td>Linear Search trung bình, tìm một record tồn tại</td><td>\(\lceil b/2\rceil\)</td></tr><tr><td>Binary Search trên Ordered Data File</td><td>\(\lceil\log_2 b\rceil\)</td></tr><tr><td>Single-level Index, tìm một record</td><td>\(\lceil\log_2 b_i\rceil+1\)</td></tr><tr><td>Clustering Index, tìm cả nhóm</td><td>\(\lceil\log_2 b_i\rceil+\lceil s/bfr\rceil\)</td></tr><tr><td>Secondary Index có Indirection, tìm record đầu tiên</td><td>\(\lceil\log_2 b_i\rceil+2\)</td></tr><tr><td>Secondary Index có Indirection, tìm cả nhóm</td><td>\(\lceil\log_2 b_i\rceil+b_{ii}+s\)</td></tr></tbody></table>
+<p>Với:</p>
+<div class="chapter-math">\[
+s=\frac{r}{d}
+\]</div>
+<p>nếu dữ liệu được phân phối đồng đều.</p>
+<p>Các công thức trên cần được điều chỉnh nếu đề bài có thêm block header, pointer overhead, dữ liệu phân phối không đồng đều hoặc giả định truy cập block khác.</p>
+<h3>9.4. Công cụ thực hành tính Index Cost</h3>
+<section class="lesson-widget" data-lesson-widget="single-index" ><h3>Single-level Index Calculator</h3><p>Tính theo mô hình block access trong bài; Clustering dành chỗ cho Block Pointer như ví dụ slide 38.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<hr>
+<h2>10. So sánh hiệu năng các Index trong ví dụ của slide</h2>
+<h3>Chi phí tìm record đầu tiên</h3>
+<figure><svg data-diagram-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" role="img" aria-label="Chi phí trong từng ví dụ độc lập" style="color:var(--ink);font:14px var(--font-sans)"><path d="M240.0 20V250" stroke="var(--border)"/><text x="240.0" y="272" text-anchor="middle" fill="currentColor">0</text><path d="M435.0 20V250" stroke="var(--border)"/><text x="435.0" y="272" text-anchor="middle" fill="currentColor">5.5</text><path d="M630.0 20V250" stroke="var(--border)"/><text x="630.0" y="272" text-anchor="middle" fill="currentColor">11</text><text x="230" y="43" text-anchor="end" fill="currentColor">Primary Index</text><rect x="240" y="25" width="354.54545454545456" height="27" rx="4" fill="var(--accent)"/><text x="604.5454545454545" y="43" fill="currentColor">10</text><text x="230" y="93" text-anchor="end" fill="currentColor">Clustering Index</text><rect x="240" y="75" width="106.36363636363636" height="27" rx="4" fill="var(--accent)"/><text x="356.3636363636364" y="93" fill="currentColor">3</text><text x="230" y="143" text-anchor="end" fill="currentColor">Secondary — Key</text><rect x="240" y="125" width="390.0" height="27" rx="4" fill="var(--accent)"/><text x="640.0" y="143" fill="currentColor">11</text><text x="230" y="193" text-anchor="end" fill="currentColor">Secondary — Indirection</text><rect x="240" y="175" width="141.8181818181818" height="27" rx="4" fill="var(--accent)"/><text x="391.8181818181818" y="193" fill="currentColor">4</text><text x="435" y="286" text-anchor="middle" font-size="12" fill="currentColor">block accesses · tuyến tính</text></svg><figcaption>Chi phí trong từng ví dụ độc lập · block accesses · trục tuyến tính</figcaption></figure><details class="lesson-details"><summary>Số liệu biểu đồ</summary><table><thead><tr><th scope="col">Phương án</th><th scope="col">block accesses</th></tr></thead><tbody><tr><td>Primary Index</td><td>10</td></tr><tr><td>Clustering Index</td><td>3</td></tr><tr><td>Secondary — Key</td><td>11</td></tr><tr><td>Secondary — Indirection</td><td>4</td></tr></tbody></table></details><p>Các loại index phục vụ các điều kiện và thứ tự lưu trữ khác nhau. Số liệu lấy từ lời giải từng mục, không phải so sánh cùng một workload.</p>
+<hr>
+<h3>Chi phí lấy toàn bộ 240 record của một Department</h3><figure><svg data-diagram-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" role="img" aria-label="Truy xuất nhóm 240 records" style="color:var(--ink);font:14px var(--font-sans)"><path d="M240.0 20V150" stroke="var(--border)"/><text x="240.0" y="172" text-anchor="middle" fill="currentColor">0</text><path d="M435.0 20V150" stroke="var(--border)"/><text x="435.0" y="172" text-anchor="middle" fill="currentColor">123</text><path d="M630.0 20V150" stroke="var(--border)"/><text x="630.0" y="172" text-anchor="middle" fill="currentColor">246</text><text x="230" y="43" text-anchor="end" fill="currentColor">Clustering</text><rect x="240" y="25" width="130.0" height="27" rx="4" fill="var(--accent)"/><text x="380.0" y="43" fill="currentColor">82</text><text x="230" y="93" text-anchor="end" fill="currentColor">Secondary — Indirection</text><rect x="240" y="75" width="390.0" height="27" rx="4" fill="var(--accent)"/><text x="640.0" y="93" fill="currentColor">246</text><text x="435" y="186" text-anchor="middle" font-size="12" fill="currentColor">block accesses · tuyến tính</text></svg><figcaption>Truy xuất nhóm 240 records · block accesses · trục tuyến tính</figcaption></figure><details class="lesson-details"><summary>Số liệu biểu đồ</summary><table><thead><tr><th scope="col">Phương án</th><th scope="col">block accesses</th></tr></thead><tbody><tr><td>Clustering</td><td>82</td></tr><tr><td>Secondary — Indirection</td><td>246</td></tr></tbody></table></details><p>Số liệu theo các giả định ở mục 5.3 và 7.4, chưa xét cache.</p>
+<p>Clustering Index tận dụng việc các record cùng Department được lưu gần nhau.</p>
+<p>Không thể kết luận Clustering Index luôn tốt hơn Primary hoặc Secondary Index, vì chúng phục vụ những điều kiện tìm kiếm và cách tổ chức dữ liệu khác nhau.</p>
+<h2>11. Các Concept quan trọng cần nắm</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cần nhớ</th><th scope="col">Ưu tiên</th></tr></thead><tbody><tr><td>Auxiliary Access Structure</td><td>Index là cấu trúc truy xuất bổ sung</td><td>★★★★</td></tr><tr><td>Indexing Field</td><td>Thuộc tính dùng để xây dựng Index</td><td>★★★★★</td></tr></tbody></table>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ba03-5190-83ec-96d7-549573b78aa7" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Nội dung sử dụng bản chat đọc được; các giới hạn được ghi tại mục liên quan.</p>
+</div>

@@ -1,0 +1,5 @@
+{
+  "title": "Chương 9 – Generative Models for Images",
+  "order": 9,
+  "description": "Mô hình phân biệt vs mô hình sinh, VAE (ELBO & Reparameterization Trick), GAN (Minimax, Non-saturating Loss, DCGAN) và DDPM Diffusion."
+}

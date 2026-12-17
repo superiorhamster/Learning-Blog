@@ -1,0 +1,56 @@
+<h1>Part 3 – LLM APIs, Automation, Evaluation &amp; Cheat Sheet Chương 10</h1>
+<p class="lead">Tích hợp LLM qua API tương thích OpenAI (biến môi trường an toàn, retry exponential backoff), các mẫu tự động hóa (Batching, Structured JSON Output, Function/Tool Calling), kiểm thử thực dụng, nguyên tắc bảo mật và 5 câu tự kiểm tra ôn thi Chương 10.</p>
+<p><em>Nguồn: <code>10-llms/03-ModernLLMs.ENE.pdf</code> (Slide 50–60 / 60).</em></p>
+
+<h2>1. Gọi LLM API &amp; Tự động hóa sản xuất (Slide 50–55)</h2>
+<pre><code class="language-python">import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["OPENAI_API_KEY"],            # Không bao giờ hardcode hay commit key lên Git!
+    base_url=os.environ.get("OPENAI_BASE_URL"),      # Hỗ trợ server local (vLLM / Ollama) dùng chung schema
+)
+resp = client.chat.completions.create(
+    model="gpt-4o-mini",
+    messages=[{"role": "user", "content": "Hello!"}],
+    temperature=0.2,
+)</code></pre>
+
+<ul>
+  <li><strong>Bốn thực hành tốt khi gọi API hàng loạt:</strong>
+    <ul>
+      <li><strong>Retry + Exponential Backoff:</strong> Bắt lỗi giới hạn tốc độ (HTTP <code>429</code>) và lỗi mạng tạm thời, chờ tăng dần trước khi thử lại.</li>
+      <li><strong>Batch / Throttling:</strong> Chia lô hợp lý, đặt timeout rõ ràng, ghi log token usage để kiểm soát chi phí.</li>
+      <li><strong>Structured Output (JSON Mode / Schema):</strong> Ép phản hồi đúng cấu trúc JSON rồi parse và validate bằng schema.</li>
+      <li><strong>Tools / Function Calling:</strong> Mô hình chỉ trả về tên hàm + tham số JSON; <em>code ứng dụng của bạn</em> thực thi hàm/truy vấn an toàn rồi gửi kết quả lại cho mô hình sinh câu trả lời cuối.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>2. Đánh giá nhanh &amp; An toàn (Evaluation, Cost, Safety — Slide 56–58)</h2>
+<ul>
+  <li><strong>Evaluation thực dụng:</strong> Luôn giữ tập Validation riêng (khớp chuỗi/accuracy hoặc bộ reference prompts cố định qua các lần thử), kiểm tra hiện tượng lặp chữ, theo dõi mức tiêu thụ token / 1,000 requests.</li>
+  <li><strong>An toàn &amp; Bảo mật:</strong> Tuyệt đối không dán bí mật API key, mật khẩu hoặc dữ liệu cá nhân/nội bộ nhạy cảm vào API bên thứ ba nếu chưa được phép; luôn có bước kiểm tra con người (human-in-the-loop) cho quyết định rủi ro cao vì LLM có thể bịa đặt thông tin tự tin (hallucination).</li>
+</ul>
+
+<h2>3. Tự kiểm tra nhanh Chương 10 (5 câu cốt lõi)</h2>
+<details class="lesson-details">
+  <summary>Câu 1: Khi huấn luyện GPT theo Teacher Forcing với batch chuỗi độ dài \(T\), cách cắt <code>input_ids</code> và <code>labels</code> như thế nào và vì sao vẫn chạy song song được?</summary>
+  <p><strong>Đáp án:</strong> Đặt <code>inputs = x[:, :-1]</code> (từ \(1 \dots T-1\)) và <code>labels = x[:, 1:]</code> (từ \(2 \dots T\)) kết hợp với Causal Mask hạ tam giác. Nhờ Causal Mask chặn mọi token nhìn sang phải, toàn bộ \(T-1\) bước dự đoán kế tiếp được tính song song trong đúng 1 lượt forward.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 2: Phân biệt Top-\(k\) và Top-\(p\) (Nucleus) Sampling khi sinh văn bản.</summary>
+  <p><strong>Đáp án:</strong> Top-\(k\) luôn cắt cứng đúng \(k\) từ xác suất cao nhất (có thể quá rộng khi câu chắc chắn hoặc quá hẹp khi nhiều lựa chọn ngang nhau). Top-\(p\) linh động chọn tập nhỏ nhất có tổng xác suất tích lũy \(\ge p\), nên tự thu hẹp khi mô hình tự tin và mở rộng khi ngữ cảnh đa dạng.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 3: Tính dung lượng KV-Cache (GB) cho mô hình 32 tầng, <code>H_q = 32</code>, <code>H_kv = 8</code> (GQA), <code>d_h = 128</code>, độ dài ngữ cảnh <code>S = 8192</code>, <code>B = 1</code>, FP16 (2 bytes).</summary>
+  <p><strong>Đáp án:</strong> \(\text{Bytes} = 2 \times 32 \times 8 \times 128 \times 8192 \times 1 \times 2 = 1{,}073{,}741{,}824\text{ bytes} = \mathbf{1.000\text{ GiB}}\) (~1.074 GB theo hệ \(10^9\)). So với MHA chuẩn (32 KV heads = 4.000 GiB), GQA 8 KV heads tiết kiệm đúng <strong>75%</strong> dung lượng KV-Cache!</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 4: Cho tầng <code>q_proj</code> có kích thước \(4096 \times 4096\). Khi gắn LoRA hạng \(r = 16\), tỷ lệ số tham số huấn luyện thêm so với \(W_0\) là bao nhiêu?</summary>
+  <p><strong>Đáp án:</strong> \(W_0\) có \(4096^2 = 16{,}777{,}216\) tham số. LoRA \(A \in \mathbb{R}^{16\times 4096}, B \in \mathbb{R}^{4096\times 16}\) chỉ có \(16\times (4096 + 4096) = \mathbf{131{,}072}\) tham số → chỉ bằng \(131{,}072 / 16{,}777{,}216 = \mathbf{0.78\%}\) so với ma trận gốc!</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 5: QLoRA dùng hai kỹ thuật nào để thu nhỏ cả weights lẫn metadata lượng tử hóa, và lúc train cần lưu ý cờ gì?</summary>
+  <p><strong>Đáp án:</strong> Dùng <strong>NF4 (4-bit NormalFloat)</strong> khớp phân phối chuẩn trọng số LLM và <strong>Double Quantization</strong> (lượng tử hóa tiếp cả các scaling factor từng block). Lúc huấn luyện phải bật Gradient Checkpointing và tắt KV-Cache (<code>use_cache=False</code>) vì cache chỉ dành cho sinh chuỗi từng bước lúc suy luận.</p>
+</details>

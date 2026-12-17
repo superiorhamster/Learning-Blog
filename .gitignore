@@ -1,0 +1,10 @@
+# Static build output for GitHub Pages
+_site/
+
+# Node / OS / Editor artifacts
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

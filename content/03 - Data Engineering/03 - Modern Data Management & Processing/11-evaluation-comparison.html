@@ -1,0 +1,176 @@
+<h1>Part 10 – Evaluation &amp; Comparison of Processing Models</h1>
+<p class="lead">Tiêu chí đánh giá, so sánh engine và sáu câu Review có hướng trả lời.</p>
+
+<div class="chapter-three">
+<p><strong>Phạm vi:</strong> Slide 126–129, Chapter 3 – Data Engineering (CO5173).</p>
+<p>Đây là phần cuối cùng của chương 3, tập trung vào đánh giá các mô hình xử lý dữ liệu, so sánh những công nghệ đã học và tổng hợp các câu hỏi ôn tập của toàn chương.</p>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>126</td><td>Evaluation Criteria &amp; Streaming Systems Comparison</td></tr><tr><td>127</td><td>Comparison of Spark, Flink and MapReduce</td></tr><tr><td>128</td><td>Chapter Summary</td></tr><tr><td>129</td><td>Review Questions</td></tr></tbody></table>
+<p><strong>Mục tiêu:</strong> Không chỉ hiểu từng công nghệ hoạt động như thế nào, mà còn phải giải thích được tại sao một công nghệ phù hợp hơn công nghệ khác đối với một bài toán cụ thể.</p>
+<hr>
+<h2>1. Evaluation of Processing Models (Slide 126)</h2>
+<h3>1.1. Các tiêu chí đánh giá</h3>
+<p>Slide 126 sử dụng nghiên cứu <em>Realtime Data Processing at Facebook</em> của Chen và cộng sự (SIGMOD 2016) để đánh giá các hệ thống xử lý dữ liệu theo năm tiêu chí.</p>
+<table><thead><tr><th scope="col">Evaluation Metric</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td><strong>Ease of Use</strong></td><td>Mức độ dễ sử dụng, lập trình và triển khai</td></tr><tr><td><strong>Performance</strong></td><td>Hiệu năng xử lý dữ liệu</td></tr><tr><td><strong>Fault Tolerance</strong></td><td>Khả năng chịu lỗi và phục hồi</td></tr><tr><td><strong>Scalability</strong></td><td>Khả năng mở rộng khi workload tăng</td></tr><tr><td><strong>Correctness</strong></td><td>Tính đúng đắn của kết quả xử lý</td></tr></tbody></table>
+<p>Một hệ thống có Performance cao chưa chắc có Correctness, Fault Tolerance hoặc Ease of Use tốt. Vì vậy, cần đánh giá đồng thời nhiều tiêu chí.</p>
+<h3>1.2. Các quyết định thiết kế hệ thống</h3>
+<p>Giáo trình đưa ra năm nhóm Design Decision có ảnh hưởng đến chất lượng của hệ thống xử lý dữ liệu.</p>
+<table><thead><tr><th scope="col">Design Decision</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Language Paradigm</td><td>Mô hình và ngôn ngữ lập trình</td></tr><tr><td>Data Transfer</td><td>Cơ chế truyền dữ liệu giữa các thành phần</td></tr><tr><td>Processing Semantics</td><td>Các bảo đảm khi xử lý dữ liệu</td></tr><tr><td>State-saving Mechanism</td><td>Cơ chế lưu trữ trạng thái</td></tr><tr><td>Reprocessing</td><td>Cơ chế xử lý lại dữ liệu</td></tr></tbody></table>
+<h3>1.3. Ma trận ảnh hưởng của Design Decisions</h3>
+<p>Bảng dưới đây được trình bày lại từ Figure 4 ở slide 126.</p>
+<div class="callout note">Nguồn đọc chỉ có tiêu đề bảng, chưa có dữ liệu các ô. Giữ phần giải thích bên dưới; chưa dựng lại bảng này.</div>
+<p>Dấu ✓ tương ứng với dấu X trong bảng gốc, biểu thị tiêu chí chịu ảnh hưởng bởi quyết định thiết kế.</p>
+<h3>1.4. Phân tích từng Design Decision</h3>
+<p><strong>Language Paradigm</strong></p>
+<p>Ngôn ngữ và mô hình lập trình ảnh hưởng đến Ease of Use và Performance.</p>
+<p>Ví dụ, Spark SQL cho phép mô tả truy vấn ở mức trừu tượng cao, trong khi MapReduce yêu cầu lập trình viên xác định logic Map và Reduce.</p>
+<p><strong>Data Transfer</strong></p>
+<p>Cơ chế truyền dữ liệu ảnh hưởng đến Performance, Fault Tolerance, Scalability và Ease of Use.</p>
+<p>Ví dụ, việc truyền lượng lớn dữ liệu trung gian trong Shuffle Phase có thể trở thành điểm nghẽn của hệ thống.</p>
+<p><strong>Processing Semantics</strong></p>
+<p>Liên quan trực tiếp đến Fault Tolerance và Correctness. Đây là ba khái niệm đã học ở Part 9:</p>
+<table><thead><tr><th scope="col">Semantics</th><th scope="col">Có thể mất dữ liệu</th><th scope="col">Có thể tạo hiệu ứng trùng</th></tr></thead><tbody><tr><td>At-most-once</td><td>Có</td><td>Không</td></tr><tr><td>At-least-once</td><td>Không</td><td>Có</td></tr><tr><td>Exactly-once</td><td>Không</td><td>Không</td></tr></tbody></table>
+<p>Các bảo đảm trên được xét trong phạm vi điều kiện hoạt động mà hệ thống cam kết.</p>
+<p><strong>State-saving Mechanism</strong></p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Checkpoint / Snapshot</strong></div><p>Lưu trạng thái để phục hồi</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Local / Remote Database</strong></div><p>Trạng thái ảnh hưởng đến cả 5 tiêu chí đánh giá</p></section></div>
+<p>Cơ chế lưu trạng thái có ảnh hưởng đến cả năm tiêu chí trong bảng gốc.</p>
+<p><strong>State-saving Mechanism</strong></p>
+<p>Checkpoint · Snapshot · Local / Remote Database</p>
+<p>Correctness</p>
+<p>Ví dụ, checkpoint thường xuyên có thể giúp giảm lượng dữ liệu cần xử lý lại khi xảy ra lỗi, nhưng cũng phát sinh thêm chi phí ghi trạng thái.</p>
+<p><strong>Reprocessing</strong></p>
+<p>Khả năng xử lý lại dữ liệu lịch sử khi xảy ra lỗi, thay đổi Processing Logic hoặc cần tính toán lại kết quả.</p>
+<p>Liên hệ với Kappa Architecture: hệ thống có thể replay các event đã lưu để thực thi lại logic xử lý.</p>
+<p><strong>Điểm cần nhớ:</strong> Trong ma trận của slide 126, State-saving Mechanism là quyết định thiết kế duy nhất ảnh hưởng đến cả năm tiêu chí đánh giá.</p>
+<hr>
+<h2>2. Comparison of Streaming Systems (Slide 126)</h2>
+<p>Figure 5 so sánh tám hệ thống Streaming Processing theo các quyết định thiết kế.</p>
+<h3>2.1. Language Paradigm và Data Transfer</h3>
+<table><thead><tr><th scope="col">System</th><th scope="col">Language Paradigm</th><th scope="col">Data Transfer</th></tr></thead><tbody><tr><td>Puma</td><td>SQL</td><td>Scribe</td></tr><tr><td>Stylus</td><td>C++</td><td>Scribe</td></tr><tr><td>Swift</td><td>Python</td><td>Scribe</td></tr><tr><td>Heron</td><td>Java</td><td>Stream Manager</td></tr><tr><td>Spark Streaming</td><td>Functional</td><td>RPC</td></tr><tr><td>Millwheel</td><td>C++</td><td>RPC</td></tr><tr><td>Flink</td><td>Functional</td><td>RPC</td></tr><tr><td>Samza</td><td>Java</td><td>Kafka</td></tr></tbody></table>
+<h3>2.2. Processing Semantics và State Management</h3>
+<table><thead><tr><th scope="col">System</th><th scope="col">Processing Semantics</th><th scope="col">State-saving</th></tr></thead><tbody><tr><td>Puma</td><td>At-least-once</td><td>Remote DB</td></tr><tr><td>Stylus</td><td>At-least, At-most, Exactly-once</td><td>Local / Remote DB</td></tr><tr><td>Swift</td><td>At-least, At-most-once</td><td>Không nêu</td></tr><tr><td>Heron</td><td>At-least-once</td><td>Không nêu</td></tr><tr><td>Spark Streaming</td><td>Best effort, Exactly-once</td><td>Limited</td></tr><tr><td>Millwheel</td><td>At-least, Exactly-once</td><td>Remote DB</td></tr><tr><td>Flink</td><td>At-least, Exactly-once</td><td>Global Snapshot</td></tr><tr><td>Samza</td><td>At-least-once</td><td>Local DB</td></tr></tbody></table>
+<h3>2.3. Reprocessing</h3>
+<table><thead><tr><th scope="col">Reprocessing Mechanism</th><th scope="col">Systems</th></tr></thead><tbody><tr><td>Same Code</td><td>Puma, Stylus, Spark Streaming, Millwheel, Flink</td></tr><tr><td>Same DSL</td><td>Heron</td></tr><tr><td>No Batch</td><td>Swift, Samza</td></tr></tbody></table>
+<p>Bảng này phản ánh nghiên cứu năm <strong>2016</strong> được trích dẫn trong giáo trình. Không nên sử dụng nó để kết luận về khả năng của các phiên bản phần mềm hiện nay.</p>
+<p>Khi ôn thi, không cần học thuộc toàn bộ tám hệ thống. Quan trọng hơn là hiểu năm nhóm Design Decision và các tiêu chí mà chúng ảnh hưởng.</p>
+<hr>
+<h2>3. Comparison of Spark, Flink and MapReduce (Slide 127)</h2>
+<p>Đây là bảng so sánh quan trọng nhất của Part 10, được trích từ nghiên cứu <em>A Survey on Spark Ecosystem: Big Data Processing Infrastructure, Machine Learning, and Applications</em> của Tang và cộng sự, năm 2022.</p>
+<h3>3.1. Bảng so sánh theo giáo trình</h3>
+<div class="callout note">Nguồn đọc chỉ có tiêu đề bảng, chưa có dữ liệu các ô. Giữ phần giải thích bên dưới; chưa dựng lại bảng này.</div>
+<p>Bảng đánh giá định tính trong nghiên cứu năm 2022 tại slide 127, không phải benchmark hiện hành.</p>
+<h3>3.2. Ý nghĩa của các tiêu chí</h3>
+<table><thead><tr><th scope="col">Metric</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Usability</td><td>Mức độ thuận tiện khi sử dụng hệ thống</td></tr><tr><td>Performance</td><td>Hiệu quả xử lý dữ liệu</td></tr><tr><td>Generality</td><td>Khả năng hỗ trợ nhiều loại bài toán</td></tr><tr><td>Flexibility</td><td>Tính linh hoạt khi triển khai xử lý</td></tr><tr><td>Scalability</td><td>Khả năng mở rộng hệ thống</td></tr><tr><td>Fault Tolerance</td><td>Khả năng chịu lỗi</td></tr><tr><td>Memory Consumption</td><td>Mức độ tiêu thụ bộ nhớ</td></tr><tr><td>Security</td><td>Khả năng bảo mật</td></tr><tr><td>Learning</td><td>Mức độ khó khi học công nghệ</td></tr><tr><td>Popularity</td><td>Mức độ phổ biến</td></tr></tbody></table>
+<p>Cần phân biệt Usability và Learning. Một framework có thể thuận tiện khi sử dụng thành thạo nhưng vẫn có nhiều kiến thức cần học trước khi sử dụng hiệu quả.</p>
+<h3>3.3. Giải thích sự khác biệt về Processing Model</h3>
+<h3>Hadoop MapReduce — Batch-oriented</h3><div class="lesson-architecture" role="group" aria-label="Hadoop MapReduce — Batch-oriented"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Historical Dataset</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Map → Shuffle &amp; Sort → Reduce</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Batch Output</strong></div></section></div>
+<p>Phù hợp với xử lý theo lô lớn, nhưng có thể phát sinh nhiều chi phí I/O khi thực hiện các job liên tiếp.</p>
+<hr>
+<h3>Apache Spark — Unified Processing</h3><div class="lesson-architecture" role="group" aria-label="Apache Spark — Unified Processing"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Batch / Streaming Input</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>DAG + Caching</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Result</strong></div></section></div>
+<p>Hỗ trợ DAG linh hoạt, caching, Batch Processing và Structured Streaming.</p>
+<hr>
+<h3>Apache Flink — Stream-oriented</h3><div class="lesson-architecture" role="group" aria-label="Apache Flink — Stream-oriented"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Continuous Data Stream</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Stateful Stream Processing</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Continuous Result</strong></div></section></div>
+<p>Thiết kế hướng đến xử lý dòng dữ liệu liên tục và quản lý trạng thái.</p>
+<p>Các sơ đồ trên là phần diễn giải bổ trợ dựa trên những mô hình đã học ở các phần trước.</p>
+<p>Không nên kết luận Spark luôn nhanh hơn MapReduce, Flink có bảo mật kém hay Flink không phổ biến hiện nay chỉ dựa vào bảng năm 2022. Kết quả thực tế còn phụ thuộc phiên bản, workload, cấu hình và môi trường triển khai.</p>
+<hr>
+<h2>4. Khi nào sử dụng MapReduce, Spark hoặc Flink?</h2>
+<p>Bảng vận dụng dưới đây được tổng hợp từ các kiến thức của Part 3, Part 8 và Part 9.</p>
+<table><thead><tr><th scope="col">Workload</th><th scope="col">Công nghệ phù hợp để xem xét</th><th scope="col">Lý do</th></tr></thead><tbody><tr><td>Xử lý file lịch sử nhiều TB</td><td>MapReduce / Spark</td><td>Distributed Batch Processing</td></tr><tr><td>Batch ETL phức tạp</td><td>Spark</td><td>DAG linh hoạt</td></tr><tr><td>Iterative Machine Learning</td><td>Spark</td><td>Caching và tái sử dụng dữ liệu</td></tr><tr><td>Distributed SQL Analytics</td><td>Spark SQL</td><td>Structured Data Processing</td></tr><tr><td>Real-time Analytics</td><td>Spark Structured Streaming / Flink</td><td>Stream Processing</td></tr><tr><td>Stateful Streaming độ trễ thấp</td><td>Flink</td><td>Stream-oriented Architecture</td></tr><tr><td>Báo cáo tổng hợp cuối ngày</td><td>MapReduce / Spark</td><td>Batch Processing</td></tr></tbody></table>
+<section class="lesson-widget" data-lesson-widget="processing-engine"><h3>Processing Engine Selection</h3><p>Gợi ý lấy từ bảng workload ngay phía trên; không thay thế benchmark hệ thống.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Bảng, ví dụ và công thức gốc vẫn có trong bài.</p></div></section>
+<h2>5. Chapter Summary (Slide 128)</h2>
+<p>Slide 128 tổng kết chương 3 thành sáu nhóm kiến thức chính.</p>
+<h3>Mindmap tổng hợp toàn bộ Chapter 3</h3>
+<pre class="mermaid">flowchart TD
+    A[Modern Applications] --&gt; B[Big Data]
+    A --&gt; C[Data Management]
+    A --&gt; D[Data Processing]
+    A --&gt; E[Indexing and Optimization]
+
+    B --&gt; B1[Big Data Vs]
+    B --&gt; B2[Data Analytics]
+
+    C --&gt; C1[SQL / NoSQL / NewSQL]
+    C --&gt; C2[HDFS]
+
+    D --&gt; D1[Transaction]
+    D --&gt; D2[Batch]
+    D --&gt; D3[Stream]
+
+    D2 --&gt; F[MapReduce]
+    D2 --&gt; G[Spark]
+    D3 --&gt; G
+    D3 --&gt; H[Flink]
+
+    F --&gt; I[Resource Management - YARN]
+
+    E --&gt; E1[B-tree]
+    E --&gt; E2[LSM-tree]
+    E --&gt; E3[Data Pruning]</pre>
+<hr>
+<h2>6. Review Questions – Hướng dẫn trả lời (Slide 129)</h2>
+<p>Slide 129 đưa ra <strong>sáu câu hỏi Review chính thức của chương</strong>. Đây là những câu nên ưu tiên luyện tập khi ôn thi.</p>
+<p>Phần dưới đây giữ nguyên câu hỏi tiếng Anh và bổ sung hướng trả lời bằng tiếng Việt.</p>
+<h2>Câu 1. Describe the main features of a modern application in a specific application domain. Introduce the technologies that support those features.</h2>
+<p><strong>Yêu cầu:</strong> Mô tả đặc điểm của một ứng dụng hiện đại trong lĩnh vực cụ thể và giới thiệu các công nghệ hỗ trợ.</p>
+<h3>Gợi ý trả lời – Financial Analysis System</h3>
+<table><thead><tr><th scope="col">Modern Feature</th><th scope="col">Application Example</th><th scope="col">Technology</th></tr></thead><tbody><tr><td>Continual Evolution</td><td>Liên tục cập nhật chức năng</td><td>CI/CD, Microservices</td></tr><tr><td>Native AI</td><td>Phân tích tin tức và dự báo thị trường</td><td>PyTorch, NLP, MLlib</td></tr><tr><td>Hyper-automation</td><td>Tự động thu thập và xử lý dữ liệu</td><td>Airflow, ETL Pipeline</td></tr><tr><td>Real-time Streams</td><td>Cập nhật dữ liệu thị trường liên tục</td><td>Kafka, Flink, Spark</td></tr><tr><td>Zero Trust</td><td>Kiểm soát quyền truy cập dữ liệu</td><td>IAM, Authentication, Authorization</td></tr></tbody></table>
+<p>Kiến thức cần ôn: <strong>Part 1 – Modern Applications &amp; Modern Data Architecture.</strong></p>
+<hr>
+<h2>Câu 2. Discuss data management and processing in modern applications.</h2>
+<p><strong>Yêu cầu:</strong> Thảo luận về quản lý và xử lý dữ liệu trong ứng dụng hiện đại.</p>
+<p>Cần phân biệt hai nhóm trách nhiệm.</p>
+<table><thead><tr><th scope="col">Data Management</th><th scope="col">Data Processing</th></tr></thead><tbody><tr><td>Storage</td><td>Transformation</td></tr><tr><td>Database Design</td><td>Aggregation</td></tr><tr><td>Data Integration</td><td>Data Analytics</td></tr><tr><td>Indexing</td><td>Batch Processing</td></tr><tr><td>Replication</td><td>Stream Processing</td></tr><tr><td>Sharding</td><td>Transaction Processing</td></tr><tr><td>Data Governance</td><td>Machine Learning</td></tr></tbody></table>
+<p>Khi trả lời, cần đề cập thêm những vấn đề như Consistency, Scalability, Availability, Fault Tolerance và Performance Optimization.</p>
+<p>Kiến thức cần ôn: <strong>Part 2–7.</strong></p>
+<hr>
+<h2>Câu 3. Describe transaction, batch, and stream processing paradigms in modern applications in a specific application domain. Introduce the technologies that support those processing paradigms.</h2>
+<p><strong>Yêu cầu:</strong> Trình bày ba Processing Paradigm, ví dụ nghiệp vụ và công nghệ hỗ trợ.</p>
+<h3>Gợi ý trả lời</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Transaction</th><th scope="col">Batch</th><th scope="col">Stream</th></tr></thead><tbody><tr><td>Input</td><td>Business Operation</td><td>Bounded Dataset</td><td>Unbounded Events</td></tr><tr><td>Processing</td><td>Theo transaction</td><td>Theo từng đợt</td><td>Liên tục</td></tr><tr><td>Trọng tâm</td><td>Consistency</td><td>Throughput</td><td>Low Latency</td></tr><tr><td>Ví dụ tài chính</td><td>Ghi nhận giao dịch</td><td>Tổng hợp giá lịch sử</td><td>Cập nhật giá trực tiếp</td></tr><tr><td>Công nghệ</td><td>PostgreSQL</td><td>MapReduce, Spark</td><td>Flink, Spark Streaming</td></tr></tbody></table>
+<p>Ba phương pháp có thể cùng tồn tại trong một ứng dụng.</p>
+<div class="lesson-architecture" role="group" aria-label="Financial Application"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Financial Application</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><div class="lesson-panel-grid" role="group" aria-label="Ba mô hình cùng tồn tại"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Transaction</strong></div><p>Ghi nhận giao dịch — PostgreSQL</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Batch</strong></div><p>Tổng hợp giá lịch sử — MapReduce / Spark</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Stream</strong></div><p>Cập nhật giá trực tiếp — Flink / Spark Streaming</p></section></div></div>
+
+<p>Có thể bổ sung Lambda Architecture và Kappa Architecture để minh họa cách kết hợp Batch và Stream Processing.</p>
+<p>Kiến thức cần ôn: <strong>Part 3 – Data Processing Paradigms.</strong></p>
+<hr>
+<h2>Câu 4. Explain the strengths and weaknesses of MapReduce. Introduce at least three case studies where MapReduce is helpful.</h2>
+<p><strong>Yêu cầu:</strong> Trình bày ưu điểm, nhược điểm và ít nhất ba case study của MapReduce.</p>
+<h3>Strengths &amp; Weaknesses</h3>
+<table><thead><tr><th scope="col">Strengths</th><th scope="col">Weaknesses</th></tr></thead><tbody><tr><td>Scalability</td><td>Fixed Map–Reduce Flow</td></tr><tr><td>Fault Tolerance</td><td>High Disk I/O</td></tr><tr><td>Data Locality</td><td>High Latency</td></tr><tr><td>Parallelism</td><td>Hạn chế với Iterative Algorithms</td></tr></tbody></table>
+<h3>Ba case study</h3>
+<table><thead><tr><th scope="col">Case Study</th><th scope="col">Map</th><th scope="col">Reduce</th></tr></thead><tbody><tr><td>Word Count</td><td><code>(word, 1)</code></td><td>SUM</td></tr><tr><td>Sales Aggregation</td><td><code>(product, revenue)</code></td><td>SUM</td></tr><tr><td>Inverted Index</td><td><code>(word, document_id)</code></td><td>COLLECT DISTINCT</td></tr></tbody></table>
+<p>Cần giải thích vì sao MapReduce phù hợp với cả ba bài toán: dữ liệu có thể được chia thành nhiều phần, xử lý song song và tổng hợp theo Key.</p>
+<p>Kiến thức cần ôn: <strong>Part 8 – MapReduce Model.</strong></p>
+<hr>
+<h2>Câu 5. Explain the strengths and weaknesses of Spark Streaming. Introduce at least three case studies where Spark Streaming is helpful.</h2>
+<p><strong>Yêu cầu:</strong> Trình bày ưu điểm, nhược điểm và ít nhất ba case study của Spark Streaming.</p>
+<h3>Strengths &amp; Weaknesses</h3>
+<table><thead><tr><th scope="col">Strengths</th><th scope="col">Weaknesses</th></tr></thead><tbody><tr><td>Xử lý dòng dữ liệu liên tục</td><td>Chi phí quản lý trạng thái</td></tr><tr><td>Distributed Processing</td><td>Có thể tiêu thụ nhiều RAM</td></tr><tr><td>Fault Tolerance</td><td>Chi phí Checkpointing và Shuffle</td></tr><tr><td>Tích hợp hệ sinh thái Spark</td><td>Phức tạp khi cấu hình và tối ưu</td></tr><tr><td>Incremental Processing</td><td>Micro-batch có thể tạo thêm độ trễ</td></tr></tbody></table>
+<p>Đối với Structured Streaming, có thể trình bày thêm những bảo đảm Processing Semantics và cơ chế Checkpointing.</p>
+<h3>Ba case study</h3>
+<table><thead><tr><th scope="col">Case Study</th><th scope="col">Input</th><th scope="col">Processing</th><th scope="col">Output</th></tr></thead><tbody><tr><td>Log Monitoring</td><td>Web Logs</td><td>Filter, Count, Window</td><td>Error Rate</td></tr><tr><td>IoT Monitoring</td><td>Sensor Events</td><td>Window, AVG</td><td>Alerts</td></tr><tr><td>Financial Analytics</td><td>Market Events</td><td>Aggregation, Feature Extraction</td><td>Live Indicators</td></tr></tbody></table>
+<p>Cần lưu ý câu hỏi Review sử dụng thuật ngữ <strong>Spark Streaming</strong>, trong khi slide 118–125 tập trung vào <strong>Structured Streaming</strong>. Khi trả lời, nên phân biệt hai API trước khi trình bày các đặc điểm cụ thể.</p>
+<p>Kiến thức cần ôn: <strong>Part 9 – Apache Spark &amp; Structured Streaming.</strong></p>
+<hr>
+<h2>Câu 6. Compare MapReduce and Spark Streaming based on their main processing features.</h2>
+<p><strong>Yêu cầu:</strong> So sánh MapReduce và Spark Streaming dựa trên các đặc điểm xử lý chính.</p>
+<p>Đây là câu hỏi tổng hợp quan trọng nhất của Part 8 và Part 9.</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">MapReduce</th><th scope="col">Spark Streaming / Structured Streaming</th></tr></thead><tbody><tr><td>Processing Type</td><td>Batch</td><td>Stream</td></tr><tr><td>Input</td><td>Bounded Dataset</td><td>Continuous Data Stream</td></tr><tr><td>Execution Model</td><td>Map → Shuffle → Reduce</td><td>Micro-batch hoặc Continuous tùy API/chế độ</td></tr><tr><td>Data Processing</td><td>Theo Job</td><td>Cập nhật liên tục</td></tr><tr><td>Intermediate Data</td><td>Sử dụng disk đáng kể</td><td>Có thể sử dụng Memory và State</td></tr><tr><td>Latency</td><td>Thường cao hơn</td><td>Hướng đến độ trễ thấp</td></tr><tr><td>Fault Tolerance</td><td>Task Re-execution</td><td>Retry, Lineage, Checkpointing</td></tr><tr><td>Iterative Processing</td><td>Hạn chế</td><td>Linh hoạt hơn nhờ Spark Engine</td></tr><tr><td>Output</td><td>Kết quả Job</td><td>Kết quả cập nhật theo thời gian</td></tr><tr><td>Application</td><td>Offline Analytics</td><td>Near-real-time Analytics</td></tr></tbody></table>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>MapReduce</strong></div><p>Historical Dataset</p><p>Map</p><p>Shuffle &amp; Sort</p><p>Reduce</p><p>Batch Output</p><p>Throughput-oriented</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Structured Streaming</strong></div><p>Live Events</p><p>Input Table</p><p>Incremental Query</p><p>State / Result</p><p>Streaming Output</p><p>Latency-oriented</p></section></div>
+<p><strong>Kết luận mẫu:</strong> MapReduce phù hợp với xử lý dữ liệu lịch sử quy mô lớn theo batch, trong khi Spark Streaming phù hợp với các ứng dụng cần phân tích và cập nhật kết quả liên tục. Việc lựa chọn phụ thuộc vào yêu cầu throughput, latency, fault tolerance và đặc điểm workload.</p>
+<hr>
+<h2>7. Các Concept cần nhớ của Part 10</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Ý nghĩa</th><th scope="col">Ưu tiên</th></tr></thead><tbody><tr><td>Ease of Use</td><td>Mức độ dễ sử dụng</td><td>Cao</td></tr><tr><td>Performance</td><td>Hiệu năng xử lý</td><td>Rất cao</td></tr><tr><td>Fault Tolerance</td><td>Khả năng chịu lỗi</td><td>Rất cao</td></tr><tr><td>Scalability</td><td>Khả năng mở rộng</td><td>Rất cao</td></tr><tr><td>Correctness</td><td>Tính đúng đắn của kết quả</td><td>Rất cao</td></tr><tr><td>Language Paradigm</td><td>Mô hình lập trình</td><td>Trung bình</td></tr><tr><td>Data Transfer</td><td>Cơ chế truyền dữ liệu</td><td>Cao</td></tr><tr><td>Processing Semantics</td><td>Bảo đảm xử lý dữ liệu</td><td>Rất cao</td></tr><tr><td>State-saving Mechanism</td><td>Cơ chế lưu trạng thái</td><td>Rất cao</td></tr><tr><td>Reprocessing</td><td>Xử lý lại dữ liệu</td><td>Cao</td></tr><tr><td>Spark vs Flink vs MapReduce</td><td>So sánh Processing Engine</td><td>Rất cao</td></tr><tr><td>Review Questions</td><td>Sáu câu hỏi tổng hợp chương</td><td>Rất cao</td></tr></tbody></table>
+<hr>
+<h2>8. Checklist ôn tập toàn bộ Chapter 3</h2>
+<div class="callout note">Nguồn không có nội dung từng checkbox của checklist 10 phần. Dùng tiến độ học ở sidebar để đánh dấu các Part đã học.</div>
+<h3>Thứ tự ưu tiên ôn thi đề xuất</h3>
+<table><thead><tr><th scope="col">Xếp hạng</th><th scope="col">Nội dung</th><th scope="col">Slide</th></tr></thead><tbody><tr><td>1</td><td>MapReduce &amp; Spark Structured Streaming</td><td>97–125</td></tr><tr><td>2</td><td>Transaction, Batch, Stream, Lambda, Kappa</td><td>30–36</td></tr><tr><td>3</td><td>Data Indexing, LSM-tree, Optimization</td><td>37–56</td></tr><tr><td>4</td><td>SQL, NoSQL, NewSQL</td><td>57–78</td></tr><tr><td>5</td><td>HDFS &amp; YARN Architecture</td><td>88–96</td></tr><tr><td>6</td><td>Modern Data Architecture</td><td>4–9</td></tr><tr><td>7</td><td>Big Data Vs &amp; Analytics</td><td>10–23</td></tr><tr><td>8</td><td>Evaluation Metrics</td><td>126–127</td></tr></tbody></table>
+<hr>
+<h2>9. Kết luận toàn bộ Chapter 3</h2>
+<p>Tư tưởng của chương có thể được tổng hợp qua năm câu hỏi thiết kế hệ thống.</p>
+<p><strong>Kiến thức quan trọng nhất không phải là học thuộc tên từng công nghệ, mà là biết lựa chọn công nghệ lưu trữ và mô hình xử lý phù hợp với đặc điểm dữ liệu và yêu cầu ứng dụng, đồng thời giải thích được các trade-off của lựa chọn đó.</strong></p>
+<p>Như vậy, chúng ta đã hoàn thành cả 10 phần của Chapter 3, từ slide 4 đến slide 129.</p>
+<p><em>Nguồn: Data Engineering – Chapter 3 – Data Management and Processing in Modern Applications. Tôi đã đối chiếu trực tiếp bốn slide 126–129, giữ nguyên nội dung đánh giá trong các bảng nghiên cứu năm 2016 và 2022. Những lời giải Review, case study, sơ đồ tổng hợp và thứ tự ưu tiên ôn tập là nội dung bổ trợ, không phải đáp án hay phân bố điểm thi chính thức của giảng viên.</em></p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ae42-44e8-83ec-aa23-bb3203a7a14d" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Một số nội dung widget, flashcard hoặc bảng không có trong bản đọc; các giới hạn được ghi ngay tại mục liên quan.</p>
+</div>

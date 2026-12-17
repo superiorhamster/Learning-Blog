@@ -1,0 +1,74 @@
+<h1>Part 7 – CNN Building Blocks (Residual, Bottleneck, MBConv, SE)</h1>
+<p class="lead">Những khối gạch lắp ghép nên các backbone hiện đại: Basic Conv Block, Residual Block giải quyết suy thoái mạng sâu, Bottleneck \(1\times 1 \to 3\times 3 \to 1\times 1\), Depthwise Separable, Inverted Residual (MBConv) với linear projection và Squeeze-and-Excitation (Channel Attention).</p>
+<p><em>Nguồn: <code>03-cnn/07-CNN-Building-Blocks.pdf</code> (40 trang slide).</em></p>
+
+<h2>1. Tại sao mạng phẳng quá sâu bị Degradation (Suy thoái)?</h2>
+<p>Khi tăng độ sâu vượt ngưỡng (vd. mạng 56 tầng vs 20 tầng không skip), <strong>ngay cả Training Error cũng tăng cao hơn</strong> — không phải do Overfitting mà do khó tối ưu hóa ánh xạ đồng nhất (identity mapping) qua hàng chục lớp phi tuyến tính nối tiếp và gradient suy giảm khi truyền ngược.</p>
+
+<h2>2. Cấu trúc các Building Block cốt lõi</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="So sánh Residual, Bottleneck, Inverted Residual và Squeeze-and-Excitation Block" viewBox="0 0 920 270" style="color:var(--ink);font:13px var(--font-sans)">
+    <defs>
+      <marker id="dl-blk-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6">
+      <rect x="14" y="18" width="210" height="232" rx="8"/>
+      <rect x="240" y="18" width="210" height="232" rx="8"/>
+      <rect x="466" y="18" width="215" height="232" rx="8"/>
+      <rect x="697" y="18" width="208" height="232" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="119" y="44" font-weight="600" font-size="14">1. Residual Block</text>
+      <text x="119" y="76">x → [3×3 Conv, BN, ReLU]</text>
+      <text x="119" y="102">→ [3×3 Conv, BN]</text>
+      <text x="119" y="132" fill="var(--accent)" font-weight="600">+ Skip (x hoặc 1×1 W_s x)</text>
+      <text x="119" y="160">→ ReLU</text>
+      <text x="119" y="206" font-size="12">y = F(x) + W_s x</text>
+      <text x="119" y="226" font-size="12">(Dùng W_s khi C/H/W đổi)</text>
+
+      <text x="345" y="44" font-weight="600" font-size="14">2. Bottleneck (ResNet-50+)</text>
+      <text x="345" y="76">1×1 Conv (256 → 64) nén</text>
+      <text x="345" y="102">3×3 Conv (64 → 64)</text>
+      <text x="345" y="128">1×1 Conv (64 → 256) nở</text>
+      <text x="345" y="156" fill="var(--accent)" font-weight="600">+ Skip Connection → ReLU</text>
+      <text x="345" y="206" font-size="12">Giảm mạnh FLOPs ở 3×3</text>
+      <text x="345" y="226" font-size="12">Rộng → Hẹp → Rộng</text>
+
+      <text x="573" y="44" font-weight="600" font-size="14">3. Inverted Residual (MBConv)</text>
+      <text x="573" y="76">1×1 Expand (C → tC) + ReLU6</text>
+      <text x="573" y="102">3×3 Depthwise + ReLU6</text>
+      <text x="573" y="128">1×1 Project (tC → C) LINEAR</text>
+      <text x="573" y="156" fill="var(--accent)" font-weight="600">+ Skip nếu s=1 &amp; C_in=C_out</text>
+      <text x="573" y="206" font-size="12">KHÔNG ReLU cuối để tránh mất tin</text>
+      <text x="573" y="226" font-size="12">Hẹp → Rộng → Hẹp</text>
+
+      <text x="801" y="44" font-weight="600" font-size="14">4. Squeeze-Excitation (SE)</text>
+      <text x="801" y="76">Squeeze: GAP (C×H×W → C)</text>
+      <text x="801" y="102">FC(C → C/r) + ReLU</text>
+      <text x="801" y="128">FC(C/r → C) + Sigmoid</text>
+      <text x="801" y="156" fill="var(--accent)" font-weight="600">Scale: X ⊙ s (nhân từng kênh)</text>
+      <text x="801" y="206" font-size="12">Params ≈ 2·C² / r (r=16)</text>
+      <text x="801" y="226" font-size="12">Channel Attention nhẹ</text>
+    </g>
+  </svg>
+  <figcaption>Bốn khối tiêu chuẩn: Residual giữ gradient xuyên tầng; Bottleneck tiết kiệm tính toán khi C lớn; Inverted Residual đảo chiều mở-rồi-nén cho mạng nhẹ; SE tái cân trọng số kênh.</figcaption>
+</figure>
+
+<details class="lesson-details">
+  <summary>Bảng so sánh thiết kế 4 khối xây dựng</summary>
+  <table>
+    <thead><tr><th scope="col">Khối</th><th scope="col">Chuỗi tầng bên trong</th><th scope="col">Điều kiện Skip / Chú ý thi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Residual</strong></td><td><code>3×3 Conv-BN-ReLU → 3×3 Conv-BN</code> + Skip → <code>ReLU</code></td><td>Dùng <code>1×1 Conv (stride=s)</code> ở nhánh skip khi \(C_{\text{in}} \ne C_{\text{out}}\) hoặc \(s &gt; 1\).</td></tr>
+      <tr><td><strong>Bottleneck</strong></td><td><code>1×1 (C→C/4) → 3×3 (C/4→C/4) → 1×1 (C/4→C)</code></td><td>Giảm 3×3 Conv trên kênh hẹp giúp ResNet-50/101/152 khả thi.</td></tr>
+      <tr><td><strong>Inverted Residual</strong></td><td><code>1×1 Expand (×t) → 3×3 DW → 1×1 Project (Linear)</code></td><td><strong>Linear bottleneck:</strong> không đặt ReLU6 sau lớp 1×1 cuối vì ReLU phá hủy thông tin trên không gian ít chiều; Skip chỉ có khi <code>s == 1</code> và <code>C_in == C_out</code>.</td></tr>
+      <tr><td><strong>SE Block</strong></td><td><code>GAP → Linear(C, C/r) → ReLU → Linear(C/r, C) → Sigmoid</code></td><td>Tạo vector trọng số \((B, C, 1, 1) \in (0,1)\) nhân từng kênh; gần như không tốn FLOPs nhưng tăng accuracy rõ.</td></tr>
+    </tbody>
+  </table>
+</details>
+
+<div class="callout tip">
+  <strong>Công thức đếm tham số SE Block hay gặp:</strong> Với 2 lớp Linear không bias \(C \to C/r \to C\), số tham số là \(C\cdot \frac{C}{r} + \frac{C}{r}\cdot C = \dfrac{2C^2}{r}\). Ví dụ \(C=256, r=16 \Rightarrow 2\times 256^2 / 16 = 8{,}192\) tham số.
+</div>

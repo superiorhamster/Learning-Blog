@@ -1,0 +1,44 @@
+<h1>Part 4 – Relational Data Model</h1>
+<p class="lead">Relation, tuple, attribute, domain, các loại khóa và ràng buộc toàn vẹn trong mô hình quan hệ.</p>
+<style>
+.chapter-one figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-one .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-one .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-one">
+<h2>4.1. Relation Terminology</h2>
+<table><thead><tr><th scope="col">Relational Model</th><th scope="col">Cách gọi thông thường</th></tr></thead><tbody>
+<tr><td>Relation</td><td>Table</td></tr>
+<tr><td>Tuple</td><td>Row</td></tr>
+<tr><td>Attribute</td><td>Column</td></tr>
+<tr><td>Domain</td><td>Tập giá trị hợp lệ</td></tr>
+<tr><td>Degree</td><td>Số thuộc tính</td></tr>
+<tr><td>Cardinality</td><td>Số tuple</td></tr>
+<tr><td>Relation Schema</td><td>Định nghĩa cấu trúc relation</td></tr>
+<tr><td>Relation State</td><td>Dữ liệu tại một thời điểm</td></tr>
+</tbody></table>
+<p><strong>Notable:</strong> Cardinality trong Relational Model là số lượng tuple, khác với Cardinality Ratio trong ER Model.</p>
+<h2>4.2. Key Concepts</h2>
+<table><thead><tr><th scope="col">Key</th><th scope="col">Bản chất</th></tr></thead><tbody>
+<tr><td>Superkey</td><td>Tập thuộc tính xác định duy nhất tuple</td></tr>
+<tr><td>Candidate Key</td><td>Superkey tối tiểu</td></tr>
+<tr><td>Primary Key</td><td>Candidate Key được chọn</td></tr>
+<tr><td>Secondary Key</td><td>Candidate Key còn lại</td></tr>
+<tr><td>Foreign Key</td><td>Tham chiếu đến khóa hợp lệ của relation</td></tr>
+<tr><td>Composite Key</td><td>Khóa gồm nhiều thuộc tính</td></tr>
+<tr><td>Surrogate Key</td><td>Khóa nhân tạo</td></tr>
+</tbody></table>
+<p>Prime Attribute là thuộc tính thuộc ít nhất một Candidate Key, không nhất thiết phải thuộc Primary Key.</p>
+<h2>4.3. Integrity Constraints</h2>
+<table><thead><tr><th scope="col">Constraint</th><th scope="col">Điều kiện</th></tr></thead><tbody>
+<tr><td>Domain Constraint</td><td>Giá trị thuộc miền dữ liệu hợp lệ</td></tr>
+<tr><td>Key Constraint</td><td>Không trùng lặp giá trị khóa</td></tr>
+<tr><td>Entity Integrity</td><td>Primary Key không được NULL</td></tr>
+<tr><td>Referential Integrity</td><td>FK phải tham chiếu đến giá trị khóa tồn tại hoặc NULL nếu được phép</td></tr>
+<tr><td>Semantic Constraint</td><td>Tuân thủ các quy tắc nghiệp vụ</td></tr>
+</tbody></table>
+<p>Ví dụ, khi xóa một record đang được tham chiếu bởi FK, hệ thống có thể áp dụng RESTRICT, CASCADE, SET NULL hoặc SET DEFAULT tùy cấu hình.</p>
+<p><strong>Notable:</strong> Foreign Key có thể NULL trong những trường hợp được schema cho phép; Primary Key thì không.</p>
+<hr>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b200927-e0c8-83ec-94e9-5e53e14a9789" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Phần này lấy từ mục Part 4 của Notable Concepts trong cùng cuộc trò chuyện.</p>
+</div>

@@ -1,0 +1,46 @@
+<h1>Tổng quan Chương 10 – Sinh văn bản tự hồi quy &amp; Decoding</h1>
+<p class="lead">Phân tích xác suất ngôn ngữ tự hồi quy \(p(w_1,\dots,w_T)\), Subword Tokenization (BPE / SentencePiece), cơ chế huấn luyện song song với nhãn dịch phải (Shifted Labels / Teacher Forcing) và kiểm soát độ ngẫu nhiên khi giải mã bằng Temperature, Top-k, Top-p (Nucleus) và Repetition Penalty.</p>
+<p><em>Nguồn: <code>10-llms/01-Gen4TXT.ENE.pdf</code> (18 slides) &amp; <code>03-ModernLLMs.ENE.pdf</code> (Slide 1–23).</em></p>
+
+<h2>1. Mô hình hóa ngôn ngữ &amp; Tokenization</h2>
+<ul>
+  <li><strong>Phân tích tự hồi quy (Autoregressive Factorization):</strong> Phân phối xác suất của chuỗi token \(w_1, \dots, w_T\) được tách thành tích xác suất có điều kiện:
+    <div class="chapter-math">\[ p(w_1, \dots, w_T) = \prod_{t=1}^{T} p(w_t \mid w_{&lt;t}) \]</div>
+  </li>
+  <li><strong>Subword Tokenization (BPE / SentencePiece):</strong> Cắt văn bản thô thành các đơn vị con phổ biến thay vì từng từ rời rạc (giảm từ vựng khổng lồ và xử lý tốt từ hiếm/mới qua ID \(x_t \in \{0,\dots,|V|-1\}\)). <em>Quy tắc sống còn:</em> Luôn dùng đúng tokenizer khớp 100% với checkpoint.</li>
+</ul>
+
+<h2>2. Huấn luyện song song (Shifted Labels) vs Suy luận tuần tự</h2>
+<div class="lesson-comparison">
+  <div class="lesson-panel-grid">
+    <section class="lesson-card">
+      <h3>Training: Song song với Teacher Forcing</h3>
+      <ul>
+        <li>Với chuỗi \(x_1, x_2, \dots, x_T\): đầu vào là tiền tố <code>input_ids = x[:, :-1]</code>, nhãn đích là chuỗi dịch sang phải 1 vị trí <code>labels = x[:, 1:]</code>.</li>
+        <li>Nhờ Causal Mask (tam giác dưới), vị trí \(t\) chỉ nhìn \(1\dots t\) nên toàn bộ \(T-1\) bước được tính <strong>song song 1 lần forward</strong>!</li>
+        <li>Hàm mất mát: Cross-Entropy tính trên từng token với <code>ignore_index=-100</code> cho các token <code>&lt;PAD&gt;</code> hoặc phần prompt khi Supervised Fine-tuning.</li>
+      </ul>
+    </section>
+    <section class="lesson-card">
+      <h3>Inference: Vòng lặp tự hồi quy</h3>
+      <ul>
+        <li>Bước 1: Nạp các prompt tokens qua model (prefill).</li>
+        <li>Bước 2: Lấy vector logits tại vị trí cuối cùng, tính phân phối xác suất → chọn (argmax hoặc sample) token tiếp theo.</li>
+        <li>Bước 3: Nối token mới vào cuối chuỗi (hoặc cập nhật KV-Cache) và lặp lại cho đến khi gặp <code>&lt;EOS&gt;</code> hoặc chạm <code>max_new_tokens</code>.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<h2>3. Siêu tham số giải mã (Decoding Hyperparameters)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Tham số</th><th scope="col">Cơ chế toán học</th><th scope="col">Tác động thực tế</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Greedy / Temperature \(T\)</strong></td><td>\(\operatorname{softmax}(z / T)\)</td><td>\(T \to 0\): tiến tới Greedy \(\arg\max\) (tất định, chính xác cao); \(T &gt; 1\): phân phối phẳng hơn, sáng tạo hơn nhưng dễ lạc đề/ảo giác.</td></tr>
+    <tr><td><strong>Top-\(k\) Sampling</strong></td><td>Chỉ giữ \(k\) ứng viên xác suất cao nhất rồi tái chuẩn hóa</td><td>Cắt bỏ đuôi nhiễu dài, nhưng cố định \(k\) kém linh hoạt giữa chỗ chắc chắn và chỗ nhiều lựa chọn.</td></tr>
+    <tr><td><strong>Top-\(p\) (Nucleus) Sampling</strong></td><td>Giữ tập ứng viên nhỏ nhất từ cao xuống thấp có tổng xác suất tích lũy \(\ge p\)</td><td>Co giãn tự nhiên: lúc chắc chắn giữ 1–2 từ, lúc mở rộng tự động mở rộng tập chọn.</td></tr>
+    <tr><td><strong>Repetition Penalty</strong></td><td>Giảm logit/xác suất các token đã xuất hiện trước đó</td><td>Hạn chế lỗi lặp vô tận một cụm từ.</td></tr>
+  </tbody>
+</table>

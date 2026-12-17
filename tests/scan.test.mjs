@@ -97,6 +97,7 @@ test('dev-server serves UTF-8 Vietnamese paths and 206 Partial Content for audio
   fs.mkdirSync(musicDir, { recursive: true });
 
   fs.writeFileSync(path.join(tmp, 'index.html'), '<h1>StudyBlog</h1>');
+  fs.writeFileSync(path.join(tmp, 'slide.pdf'), '%PDF-1.4\n');
   fs.writeFileSync(path.join(contentDir, '01 - Bài Một.html'), '<h1>Bài Một Tiếng Việt</h1>');
   const fakeAudio = Buffer.from('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ');
   fs.writeFileSync(path.join(musicDir, 'track.mp3'), fakeAudio);
@@ -110,6 +111,9 @@ test('dev-server serves UTF-8 Vietnamese paths and 206 Partial Content for audio
     const htmlRes = await fetch(htmlUrl);
     assert.equal(htmlRes.status, 200);
     assert.match(await htmlRes.text(), /Bài Một Tiếng Việt/);
+
+    const pdfRes = await fetch(`http://127.0.0.1:${port}/slide.pdf`);
+    assert.equal(pdfRes.headers.get('content-type'), 'application/pdf');
 
     const audioUrl = `http://127.0.0.1:${port}/music/lofi/track.mp3`;
     const rangeRes = await fetch(audioUrl, { headers: { Range: 'bytes=0-15' } });

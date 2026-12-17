@@ -1,0 +1,5 @@
+{
+  "title": "Chương 6 – Self-Supervised Learning",
+  "order": 6,
+  "description": "Pretext Tasks 2 pha, Autoencoders & Denoising AE, Predictive Pretext, Contrastive (SimCLR, NT-Xent, MoCo, BYOL), Self-Distillation (DINO) và Masked/AR (MAE, BERT, CLIP, I-JEPA)."
+}

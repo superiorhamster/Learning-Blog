@@ -1,0 +1,444 @@
+<h1>Summary, Case Study &amp; Review</h1>
+<p class="lead">Tổng kết chương, case study Star Schema cho E-commerce, source-to-target mapping, SQL và Review.</p>
+<style>
+.chapter-two figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-two .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-two .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-two">
+<p><em>Chapter 2 – Slide 152–160 | Data Engineering – CO5173</em></p>
+<p>Đây là phần tổng kết toàn bộ Chapter 2 – <strong>Data Warehouse and Data Management Architecture Design</strong>. Phần này đặc biệt quan trọng khi ôn thi vì giáo trình cung cấp một bài tập thiết kế Star Schema và 13 câu hỏi ôn tập bao quát các kiến thức đã học.</p>
+<h2>1. Tổng quan nội dung</h2>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody>
+<tr><td>Data Management Architectures</td><td>153</td><td>Rất cao</td></tr>
+<tr><td>Data Warehouse &amp; Design Approaches</td><td>154</td><td>Rất cao</td></tr>
+<tr><td>Data Warehouse, OLAP &amp; Data Mining</td><td>155</td><td>Cao</td></tr>
+<tr><td>E-commerce Star Schema Case Study</td><td>156</td><td>Rất cao</td></tr>
+<tr><td>Review Questions 1–5</td><td>157</td><td>Rất cao</td></tr>
+<tr><td>Review Questions 6–10</td><td>158</td><td>Rất cao</td></tr>
+<tr><td>Review Questions 11–13</td><td>159</td><td>Rất cao</td></tr>
+</tbody></table>
+<p>Slide 152 và 160 lần lượt là trang mở đầu phần Summary và trang kết thúc chương.</p>
+<hr>
+<h2>2. Summary – Tổng kết kiến thức của chương</h2>
+<h3>2.1. Data Management Architectures (Slide 153)</h3>
+<p>Giáo trình tổng kết sáu kiến trúc và hướng tiếp cận quản lý dữ liệu.</p>
+<table><thead><tr><th scope="col">Architecture</th><th scope="col">Tư tưởng cốt lõi</th><th scope="col">Ứng dụng điển hình</th></tr></thead><tbody>
+<tr><td>Data Warehouse</td><td>Kho dữ liệu tích hợp phục vụ phân tích</td><td>BI, Reporting, OLAP</td></tr>
+<tr><td>Data Lake</td><td>Lưu trữ dữ liệu đa dạng dưới dạng thô hoặc đã xử lý</td><td>Big Data, Machine Learning</td></tr>
+<tr><td>Data Lakehouse</td><td>Kết hợp Data Lake với các khả năng quản lý của Data Warehouse</td><td>BI và AI trên cùng nền tảng</td></tr>
+<tr><td>Data Mesh</td><td>Phân quyền quản lý dữ liệu theo Business Domains</td><td>Doanh nghiệp có nhiều đơn vị nghiệp vụ</td></tr>
+<tr><td>Data Fabric</td><td>Tích hợp và quản trị dữ liệu phân tán thông qua metadata và tự động hóa</td><td>Hybrid Cloud, Multi-cloud</td></tr>
+<tr><td>Data Polyglot</td><td>Sử dụng nhiều công nghệ quản lý dữ liệu phù hợp với từng nhu cầu</td><td>Hệ thống có nhiều loại dữ liệu và workload</td></tr>
+</tbody></table>
+<p>Data Polyglot được liệt kê tại slide 153 nhưng không được giải thích chi tiết tại slide này. Mô tả trong bảng là phần bổ sung để hiểu thuật ngữ.</p>
+<p>Điểm cần lưu ý: Data Warehouse, Data Lake và Lakehouse chủ yếu mô tả cách tổ chức nền tảng dữ liệu. Data Mesh tập trung vào quyền sở hữu và tổ chức quản lý dữ liệu; Data Fabric tập trung vào kết nối, tích hợp và quản trị. Chúng không nhất thiết loại trừ nhau.</p>
+<h3>2.2. Data Warehouse &amp; Design (Slide 154)</h3>
+<p>Theo định nghĩa của Inmon được nhắc lại trong giáo trình, Data Warehouse có bốn đặc tính cơ bản:</p>
+<p>Slide 154 cũng phân biệt hai cấp độ thiết kế:</p>
+<table><thead><tr><th scope="col">Design Level</th><th scope="col">Phương pháp</th></tr></thead><tbody>
+<tr><td>Conceptual Design</td><td>Multidimensional Modeling, ER Modeling</td></tr>
+<tr><td>Logical Design</td><td>Inmon&#x27;s Approach, Kimball&#x27;s Approach</td></tr>
+</tbody></table>
+<p>Non-updatable (hay Non-volatile trong cách diễn đạt phổ biến) không có nghĩa Data Warehouse không bao giờ được nạp, bổ sung hay sửa dữ liệu. Nó nhấn mạnh sự khác biệt với hoạt động cập nhật giao dịch thường xuyên trong Operational Database.</p>
+<h3>2.3. Data Warehouse, OLAP &amp; Data Mining (Slide 155)</h3>
+<div class="lesson-architecture" role="group" aria-label="Data Warehouse, OLAP và Data Mining">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Operational Data Sources</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Integration – ETL / ELT</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Warehouse</strong></div><p>Integrated Historical Data</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>OLAP</strong></div><p>Multidimensional Analysis</p><p>Queries, Aggregation, Reports</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Mining</strong></div><p>Knowledge Discovery</p><p>Patterns, Models, Predictions</p></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Management Decision Making</strong></div></section>
+</div>
+<p>Sơ đồ tổng hợp mối quan hệ giữa các kiến thức đã học trong chương.</p>
+<p>Data Warehouse cung cấp nguồn dữ liệu cho OLAP, Data Mining và các quá trình Knowledge Discovery. Bên cạnh thiết kế, giáo trình cũng nhấn mạnh các vấn đề Implementation, Deployment và Maintenance.</p>
+<hr>
+<h3>2.4. Data Management Fundamentals (Slide 152)</h3>
+<p>Bổ sung sau khi đối chiếu hình ảnh slide gốc: slide 152 không chỉ là trang mở đầu Summary mà còn nhắc lại hai nội dung nền tảng:</p>
+<ul>
+<li><strong>Data Management:</strong> Quá trình thu thập, lưu giữ và sử dụng dữ liệu một cách an toàn, hiệu quả và tiết kiệm chi phí.</li>
+<li><strong>Goal of Data Management:</strong> Tối ưu hóa việc sử dụng dữ liệu trong phạm vi chính sách và quy định cho phép, nhằm hỗ trợ ra quyết định và tối đa hóa lợi ích của tổ chức.</li>
+</ul>
+<p>Đây là mục tiêu chung của tất cả các kiến trúc và công nghệ được giới thiệu trong Chapter 2.</p>
+<hr>
+<h2>3. Case Study – Thiết kế Star Schema cho E-commerce</h2>
+<p><em>Slide 156</em></p>
+<p>Đây là bài tập tổng hợp quan trọng nhất ở cuối chương, yêu cầu vận dụng Dimensional Modeling và phương pháp thiết kế của Kimball.</p>
+<h3>3.1. Đề bài</h3>
+<p>Cho cơ sở dữ liệu nguồn của một hệ thống thương mại điện tử:</p>
+<pre><code class="language-text">Customer(
+    Code, Fullname, Email, Address,
+    Timeregistered
+)
+
+Product(
+    ID, Name, Type, Origin,
+    Soldprice, Originalprice, Quantity
+)
+
+Order(
+    ID, CustomerCode,
+    Transactiontime, Status
+)
+
+Orderline(
+    ProductID, OrderID,
+    Soldquantity, Soldvalue
+)</code></pre>
+<p>Các Primary Keys được gạch chân trong slide gốc:</p>
+<table><thead><tr><th scope="col">Table</th><th scope="col">Primary Key</th></tr></thead><tbody>
+<tr><td>Customer</td><td>Code</td></tr>
+<tr><td>Product</td><td>ID</td></tr>
+<tr><td>Order</td><td>ID</td></tr>
+<tr><td>Orderline</td><td>ProductID, OrderID</td></tr>
+</tbody></table>
+<p>Các Foreign Key Constraints:</p>
+<table><thead><tr><th scope="col">Foreign Key</th><th scope="col">References</th></tr></thead><tbody>
+<tr><td>Order.CustomerCode</td><td>Customer.Code</td></tr>
+<tr><td>Orderline.ProductID</td><td>Product.ID</td></tr>
+<tr><td>Orderline.OrderID</td><td>Order.ID</td></tr>
+</tbody></table>
+<p>Mô hình cơ sở dữ liệu nguồn được tái hiện từ slide 156.</p>
+<div class="lesson-schema-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Customer</strong></div><p>Code (PK)</p><p>Fullname · Email · Address · Timeregistered</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Product</strong></div><p>ID (PK)</p><p>Name · Type · Origin</p><p>Soldprice · Originalprice · Quantity</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Order</strong></div><p>ID (PK)</p><p>CustomerCode (FK → Customer.Code)</p><p>Transactiontime · Status</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Orderline</strong></div><p>ProductID (PK, FK → Product.ID)</p><p>OrderID (PK, FK → Order.ID)</p><p>Soldquantity · Soldvalue</p></section></div>
+
+<h3>3.2. Yêu cầu phân tích</h3>
+<p>Thiết kế Star Schema để nhà quản lý có thể phân tích những thời điểm mà các sản phẩm thuộc nhiều loại khác nhau bán chạy nhất, trong các giao dịch của nhiều khách hàng đến từ những khu vực khác nhau.</p>
+<p>Các yêu cầu chính:</p>
+<table><thead><tr><th scope="col">Business Requirement</th><th scope="col">Dữ liệu cần thiết</th></tr></thead><tbody>
+<tr><td>Phân tích theo ngày</td><td>Day</td></tr>
+<tr><td>Phân tích theo tuần</td><td>Week</td></tr>
+<tr><td>Phân tích theo tháng</td><td>Month</td></tr>
+<tr><td>Phân tích theo quý</td><td>Quarter</td></tr>
+<tr><td>Phân tích theo năm</td><td>Year</td></tr>
+<tr><td>Phân tích theo loại sản phẩm</td><td>Product Type</td></tr>
+<tr><td>Phân tích theo giao dịch</td><td>Order ID</td></tr>
+<tr><td>Phân tích theo khách hàng</td><td>Customer</td></tr>
+<tr><td>Phân tích theo khu vực</td><td>Region</td></tr>
+<tr><td>Xác định sản phẩm bán chạy</td><td>Sold Quantity, Sold Value</td></tr>
+</tbody></table>
+<hr>
+<h2>4. Giải Case Study theo Kimball&#x27;s Approach</h2>
+<p>Slide 156 cho phép đưa ra những giả định cần thiết trước khi thiết kế. Dưới đây là một phương án giải đề xuất, không phải đáp án chính thức được cung cấp trong slide.</p>
+<h3>4.1. Assumptions – Các giả định</h3>
+<table><thead><tr><th scope="col">STT</th><th scope="col">Giả định</th></tr></thead><tbody>
+<tr><td>1</td><td>Soldvalue là tổng giá trị bán của một dòng Orderline</td></tr>
+<tr><td>2</td><td>Chỉ các đơn hàng hoàn tất được tính vào doanh thu</td></tr>
+<tr><td>3</td><td>Region có thể được xác định từ Customer.Address</td></tr>
+<tr><td>4</td><td>Transactiontime được sử dụng để xác định ngày giao dịch</td></tr>
+<tr><td>5</td><td>Mỗi sản phẩm xuất hiện tối đa một dòng trong mỗi đơn hàng theo PK của Orderline</td></tr>
+<tr><td>6</td><td>Sản phẩm bán chạy được đánh giá theo tổng số lượng bán hoặc tổng giá trị bán</td></tr>
+<tr><td>7</td><td>Nếu không có dữ liệu lịch sử về địa chỉ và loại sản phẩm, chỉ có thể sử dụng thông tin hiện có hoặc bắt đầu theo dõi thay đổi từ khi triển khai Warehouse</td></tr>
+</tbody></table>
+<h3>4.2. Step 1 – Select the Business Process</h3>
+<p>Business Process được lựa chọn là <strong>Sales Transaction</strong>.</p>
+<p>Mục đích là phân tích hoạt động bán hàng của hệ thống thương mại điện tử.</p>
+<h3>4.3. Step 2 – Declare the Grain</h3>
+<p>Một dòng trong Fact Table đại diện cho:</p>
+<blockquote><p>Một sản phẩm được bán trong một đơn hàng cụ thể của một khách hàng tại một thời điểm giao dịch.</p></blockquote>
+<p>Grain được chọn là <strong>Order-line-level</strong>.</p>
+<p>Ví dụ một đơn hàng O001 có ba sản phẩm khác nhau sẽ tạo ra ba bản ghi trong Fact Table.</p>
+<p>Việc lựa chọn Order-line-level thay vì Order-level cho phép phân tích theo từng sản phẩm và loại sản phẩm mà không làm mất thông tin chi tiết.</p>
+<h3>4.4. Step 3 – Choose the Dimensions</h3>
+<p>Có ba Dimension Tables chính:</p>
+<table><thead><tr><th scope="col">Dimension</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Dim_Date</td><td>Phân tích theo thời gian</td></tr>
+<tr><td>Dim_Product</td><td>Phân tích theo sản phẩm và loại sản phẩm</td></tr>
+<tr><td>Dim_Customer</td><td>Phân tích theo khách hàng và khu vực</td></tr>
+</tbody></table>
+<p>OrderID được lưu trong Fact Table dưới dạng <strong>Degenerate Dimension</strong>, giúp nhận diện các dòng thuộc cùng một giao dịch mà không cần tạo riêng Dim_Order nếu không có thuộc tính mô tả đơn hàng cần phân tích.</p>
+<h3>4.5. Step 4 – Identify Numeric Facts</h3>
+<table><thead><tr><th scope="col">Measure</th><th scope="col">Source</th><th scope="col">Measure Type</th></tr></thead><tbody>
+<tr><td>SoldQuantity</td><td>Orderline.Soldquantity</td><td>Additive</td></tr>
+<tr><td>SoldValue</td><td>Orderline.Soldvalue</td><td>Additive</td></tr>
+</tbody></table>
+<p>Có thể tính thêm các chỉ số phân tích:</p>
+<div class="chapter-math">\[
+Revenue=\sum SoldValue
+\]</div>
+<div class="chapter-math">\[
+UnitsSold=\sum SoldQuantity
+\]</div>
+<div class="chapter-math">\[
+NumberOfOrders=COUNT(DISTINCT\ OrderID)
+\]</div>
+<div class="chapter-math">\[
+NumberOfCustomers=COUNT(DISTINCT\ CustomerCode)
+\]</div>
+<p>Hai chỉ số cuối là Distinct Count, không được cộng trực tiếp qua các nhóm dữ liệu vì có thể đếm trùng khách hàng hoặc đơn hàng.</p>
+<hr>
+<h2>5. Star Schema hoàn chỉnh</h2>
+<div class="lesson-legend" aria-label="Chú giải schema"><span>Fact Table</span><span>Dimension Tables</span></div>
+<p>Star Schema đề xuất cho Case Study tại slide 156.</p>
+<h3>5.1. Fact_Sales</h3>
+<table><thead><tr><th scope="col">Attribute</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead><tbody>
+<tr><td>ProductKey</td><td>FK</td><td>Tham chiếu Dim_Product</td></tr>
+<tr><td>CustomerKey</td><td>FK</td><td>Tham chiếu Dim_Customer</td></tr>
+<tr><td>DateKey</td><td>FK</td><td>Tham chiếu Dim_Date</td></tr>
+<tr><td>OrderID</td><td>DD</td><td>Mã giao dịch</td></tr>
+<tr><td>SoldQuantity</td><td>Measure</td><td>Số lượng sản phẩm bán</td></tr>
+<tr><td>SoldValue</td><td>Measure</td><td>Giá trị bán</td></tr>
+</tbody></table>
+<p>Có thể sử dụng khóa kết hợp <code>(OrderID, ProductKey)</code> hoặc một Surrogate Fact Key kèm ràng buộc duy nhất để bảo đảm mỗi Orderline nguồn chỉ được nạp một lần.</p>
+<div class="lesson-star" role="group" aria-label="E-commerce Sales Star Schema">
+<section class="lesson-panel lesson-star-fact"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Fact_Sales</strong></div><p>ProductKey (FK)</p><p>CustomerKey (FK)</p><p>DateKey (FK)</p><p>OrderID (DD)</p><p>SoldQuantity · SoldValue</p></section>
+<section class="lesson-panel lesson-star-north"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Dim_Product</strong></div><p>ProductKey (PK)</p><p>ProductID (NK)</p><p>ProductName · ProductType · Origin</p></section>
+<section class="lesson-panel lesson-star-west"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Dim_Customer</strong></div><p>CustomerKey (PK)</p><p>CustomerCode (NK)</p><p>Fullname · Address · City · Region</p></section>
+<section class="lesson-panel lesson-star-east"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Dim_Date</strong></div><p>DateKey (PK)</p><p>Day · Week · Month · Quarter · Year</p></section>
+</div><p class="lesson-visual-note">Dimension → Fact: quan hệ 1:N, liên kết khóa PK → FK.</p>
+
+<h3>5.2. Dim_Product</h3>
+<table><thead><tr><th scope="col">Attribute</th><th scope="col">Description</th></tr></thead><tbody>
+<tr><td>ProductKey (PK)</td><td>Surrogate Key</td></tr>
+<tr><td>ProductID (NK)</td><td>Mã sản phẩm từ nguồn</td></tr>
+<tr><td>ProductName</td><td>Tên sản phẩm</td></tr>
+<tr><td>ProductType</td><td>Loại sản phẩm</td></tr>
+<tr><td>Origin</td><td>Xuất xứ</td></tr>
+</tbody></table>
+<p>Hierarchy phục vụ phân tích:</p>
+<div class="chapter-math">\[
+Product\rightarrow ProductType
+\]</div>
+<p>Không nên đưa trực tiếp <code>Product.Quantity</code> vào Fact_Sales vì đây là số lượng tồn kho trong bảng Product, không phải số lượng của một giao dịch bán hàng.</p>
+<p>Nếu cần phân tích tồn kho theo thời gian, nên xây dựng thêm Fact_Inventory với Grain riêng.</p>
+<h3>5.3. Dim_Customer</h3>
+<table><thead><tr><th scope="col">Attribute</th><th scope="col">Description</th></tr></thead><tbody>
+<tr><td>CustomerKey (PK)</td><td>Surrogate Key</td></tr>
+<tr><td>CustomerCode (NK)</td><td>Mã khách hàng</td></tr>
+<tr><td>Fullname</td><td>Tên khách hàng</td></tr>
+<tr><td>Email</td><td>Email</td></tr>
+<tr><td>Address</td><td>Địa chỉ</td></tr>
+<tr><td>City</td><td>Thành phố, nếu xác định được</td></tr>
+<tr><td>Region</td><td>Khu vực</td></tr>
+<tr><td>Timeregistered</td><td>Thời điểm đăng ký</td></tr>
+</tbody></table>
+<p>Hierarchy có thể sử dụng, nếu quy tắc phân vùng được xác định phù hợp:</p>
+<div class="chapter-math">\[
+Customer\rightarrow City\rightarrow Region
+\]</div>
+<p>Nếu cần phân tích doanh thu theo khu vực của khách hàng tại thời điểm giao dịch, có thể áp dụng <strong>SCD Type 2</strong> cho Address, City và Region.</p>
+<h3>5.4. Dim_Date</h3>
+<table><thead><tr><th scope="col">Attribute</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><td>DateKey (PK)</td><td>20261214</td></tr>
+<tr><td>FullDate</td><td>2026-12-14</td></tr>
+<tr><td>Day</td><td>14</td></tr>
+<tr><td>DayOfWeek</td><td>Monday</td></tr>
+<tr><td>Week</td><td>51</td></tr>
+<tr><td>WeekYear</td><td>2026</td></tr>
+<tr><td>Month</td><td>12</td></tr>
+<tr><td>Quarter</td><td>4</td></tr>
+<tr><td>Year</td><td>2026</td></tr>
+</tbody></table>
+<h2>Time Dimension Hierarchies</h2>
+<p>Hai hierarchy thời gian để hỗ trợ đầy đủ yêu cầu Day, Week, Month, Quarter và Year.</p>
+<div class="lesson-panel-grid"><div class="lesson-architecture" role="group" aria-label="Calendar Hierarchy">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Day</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Month</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Quarter</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Year</strong></div></section>
+</div><div class="lesson-architecture" role="group" aria-label="Week Hierarchy">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Day</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Week</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>WeekYear</strong></div></section>
+</div></div>
+
+<p><strong>Lưu ý:</strong> Không nên mặc định sử dụng hierarchy Day → Week → Month → Quarter → Year, vì một tuần có thể nằm trong hai tháng hoặc hai năm dương lịch. Nên tách Calendar Hierarchy và Week Hierarchy.</p>
+<hr>
+<h2>6. Source-to-Target Mapping &amp; ETL</h2>
+<p>Sau khi thiết kế Star Schema, cần xác định cách nạp dữ liệu từ Operational Database.</p>
+<table><thead><tr><th scope="col">Target</th><th scope="col">Source</th><th scope="col">Transformation</th></tr></thead><tbody>
+<tr><td>Dim_Product</td><td>Product</td><td>Chuẩn hóa thông tin, tạo Surrogate Key</td></tr>
+<tr><td>Dim_Customer</td><td>Customer</td><td>Chuẩn hóa địa chỉ, xác định Region</td></tr>
+<tr><td>Dim_Date</td><td>Calendar, Transactiontime</td><td>Tạo các thuộc tính thời gian</td></tr>
+<tr><td>Fact_Sales</td><td>Order + Orderline</td><td>JOIN, lọc Status, tra cứu Dimension Keys</td></tr>
+</tbody></table>
+<p>Thông thường, Dimension Tables cần được nạp trước Fact Table để có thể xác định Foreign Keys tương ứng.</p>
+<hr>
+<h2>7. Minh họa khai thác Star Schema</h2>
+<p>Giả sử sau ETL, hệ thống có dữ liệu bán hàng minh họa sau:</p>
+<table><thead><tr><th scope="col">Date</th><th scope="col">OrderID</th><th scope="col">Product Type</th><th scope="col">Customer</th><th scope="col">Region</th><th scope="col">Quantity</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>01/01</td><td>O01</td><td>Electronics</td><td>C01</td><td>South</td><td>2</td><td>20</td></tr>
+<tr><td>01/01</td><td>O01</td><td>Accessories</td><td>C01</td><td>South</td><td>5</td><td>5</td></tr>
+<tr><td>02/01</td><td>O02</td><td>Electronics</td><td>C02</td><td>North</td><td>3</td><td>30</td></tr>
+<tr><td>03/01</td><td>O03</td><td>Electronics</td><td>C03</td><td>South</td><td>4</td><td>40</td></tr>
+<tr><td>03/01</td><td>O04</td><td>Accessories</td><td>C01</td><td>South</td><td>8</td><td>8</td></tr>
+</tbody></table>
+<h3>7.1. Phân tích theo Product Type và Region</h3>
+
+<section class="lesson-widget" data-lesson-widget="sales" ><h3>Interactive Sales Analysis</h3><p>Đổi Measure và Dimension để tổng hợp lại năm dòng dữ liệu giả định đã có trong Case Study.</p><div data-widget-body><p>Cần bật JavaScript để dùng mô phỏng này. Phần lý thuyết và dữ liệu gốc vẫn có trong bài.</p></div></section>
+<p>Có thể nhận thấy kết quả bán chạy phụ thuộc vào tiêu chí lựa chọn:</p>
+<table><thead><tr><th scope="col">Criteria</th><th scope="col">Electronics</th><th scope="col">Accessories</th><th scope="col">Best-selling Type</th></tr></thead><tbody>
+<tr><td>Sold Quantity</td><td>9</td><td>13</td><td>Accessories</td></tr>
+<tr><td>Sold Value</td><td>90</td><td>13</td><td>Electronics</td></tr>
+</tbody></table>
+<p>Vì vậy, trước khi xây dựng Dashboard cần thống nhất ý nghĩa nghiệp vụ của thuật ngữ Best-selling.</p>
+<h3>7.2. SQL phân tích doanh thu theo tháng, loại sản phẩm và khu vực</h3>
+<pre><code class="language-sql">SELECT
+    d.Year,
+    d.Month,
+    p.ProductType,
+    c.Region,
+    SUM(f.SoldQuantity) AS TotalQuantity,
+    SUM(f.SoldValue) AS TotalRevenue,
+    COUNT(DISTINCT f.OrderID) AS TotalOrders,
+    COUNT(DISTINCT c.CustomerCode) AS TotalCustomers
+FROM Fact_Sales f
+JOIN Dim_Date d
+    ON f.DateKey = d.DateKey
+JOIN Dim_Product p
+    ON f.ProductKey = p.ProductKey
+JOIN Dim_Customer c
+    ON f.CustomerKey = c.CustomerKey
+GROUP BY
+    d.Year,
+    d.Month,
+    p.ProductType,
+    c.Region;</code></pre>
+<h3>7.3. SQL tìm tháng bán chạy nhất theo loại sản phẩm và khu vực</h3>
+<pre><code class="language-sql">WITH MonthlySales AS (
+    SELECT
+        d.Year,
+        d.Month,
+        p.ProductType,
+        c.Region,
+        SUM(f.SoldQuantity) AS TotalQuantity,
+        SUM(f.SoldValue) AS TotalRevenue
+    FROM Fact_Sales f
+    JOIN Dim_Date d
+        ON f.DateKey = d.DateKey
+    JOIN Dim_Product p
+        ON f.ProductKey = p.ProductKey
+    JOIN Dim_Customer c
+        ON f.CustomerKey = c.CustomerKey
+    GROUP BY
+        d.Year, d.Month,
+        p.ProductType, c.Region
+),
+RankedSales AS (
+    SELECT *,
+        DENSE_RANK() OVER (
+            PARTITION BY ProductType, Region
+            ORDER BY TotalQuantity DESC
+        ) AS SalesRank
+    FROM MonthlySales
+)
+SELECT *
+FROM RankedSales
+WHERE SalesRank = 1;</code></pre>
+<p>Truy vấn trên xác định tháng có số lượng bán lớn nhất của từng loại sản phẩm tại từng khu vực trong toàn bộ khoảng thời gian phân tích. Các tháng đồng hạng đều được giữ lại.</p>
+<p>Đây là ví dụ vận dụng trực tiếp các kiến thức Star Schema, Additive Measures, Dimensional Modeling và OLAP.</p>
+<hr>
+<h2>8. Giải đáp Review – câu 1–7</h2>
+<p><em>Slide 157–159</em></p>
+<p>Dưới đây là các đáp án ôn tập đề xuất cho toàn bộ 13 câu hỏi cuối chương.</p>
+<h2>Question 1. Describe data warehousing approaches. Give examples.</h2>
+<p><strong>Trình bày các phương pháp xây dựng Data Warehouse và cho ví dụ.</strong></p>
+<table><thead><tr><th scope="col">Approach</th><th scope="col">Đặc điểm</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Top-down</td><td>Xây dựng EDW làm nền tảng</td><td>Inmon</td></tr>
+<tr><td>Bottom-up</td><td>Xây dựng Dimensional Data Marts và tích hợp chúng</td><td>Kimball</td></tr>
+<tr><td>Hybrid</td><td>Kết hợp Top-down và Bottom-up</td><td>EDW tổng thể, triển khai từng Data Mart</td></tr>
+<tr><td>Federated</td><td>Tích hợp các hệ thống phân tích hiện có</td><td>Kết nối nhiều Warehouse của các công ty thành viên</td></tr>
+</tbody></table>
+<p>Ngoài ra, cần ôn lại bốn Data Warehouse Architectures ở Part 3:</p>
+<table><thead><tr><th scope="col">Architecture</th><th scope="col">Data Flow</th></tr></thead><tbody>
+<tr><td>Two-level</td><td>Sources → DW</td></tr>
+<tr><td>Independent Data Mart</td><td>Sources → Data Marts</td></tr>
+<tr><td>Dependent Data Mart</td><td>Sources → EDW → Data Marts</td></tr>
+<tr><td>Logical Data Mart</td><td>Sources → EDW → Views</td></tr>
+</tbody></table>
+<p>Hai nhóm kiến thức này có liên quan nhưng không hoàn toàn đồng nhất: một nhóm mô tả phương pháp phát triển, nhóm còn lại mô tả cách tổ chức kiến trúc.</p>
+<h2>Question 2. Describe each component of a star schema.</h2>
+<p><strong>Mô tả từng thành phần của Star Schema.</strong></p>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Description</th></tr></thead><tbody>
+<tr><td>Fact Table</td><td>Lưu các sự kiện nghiệp vụ</td></tr>
+<tr><td>Dimension Table</td><td>Lưu thông tin mô tả</td></tr>
+<tr><td>Measure</td><td>Giá trị cần đo lường</td></tr>
+<tr><td>Grain</td><td>Ý nghĩa của một dòng Fact</td></tr>
+<tr><td>Primary Key</td><td>Định danh bản ghi Dimension</td></tr>
+<tr><td>Foreign Key</td><td>Liên kết Fact với Dimension</td></tr>
+<tr><td>Hierarchy</td><td>Cấu trúc phân cấp trong Dimension</td></tr>
+</tbody></table>
+<p>Quan hệ giữa Dimension và Fact thường là 1:N. Các Dimension Tables trong Star Schema thường được denormalized để đơn giản hóa truy vấn.</p>
+<h2>Question 3. Distinguish between fact and factless fact tables.</h2>
+<p><strong>Phân biệt Fact Table thông thường và Factless Fact Table.</strong></p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Fact Table thông thường</th><th scope="col">Factless Fact Table</th></tr></thead><tbody>
+<tr><td>Foreign Keys</td><td>Có</td><td>Có</td></tr>
+<tr><td>Numeric Measures</td><td>Có</td><td>Không</td></tr>
+<tr><td>Mục đích</td><td>Đo lường nghiệp vụ</td><td>Ghi nhận sự kiện hoặc phạm vi</td></tr>
+<tr><td>Aggregation</td><td>SUM, AVG, COUNT</td><td>COUNT, kiểm tra tồn tại, so sánh tập hợp</td></tr>
+<tr><td>Ví dụ</td><td>Sales</td><td>Attendance, Promotion Coverage</td></tr>
+</tbody></table>
+<p>Ví dụ Fact Table:</p>
+<pre><code class="language-text">Fact_Sales(
+    ProductKey, DateKey, StoreKey,
+    Quantity, Revenue
+)</code></pre>
+<p>Ví dụ Factless Fact Table:</p>
+<pre><code class="language-text">Fact_Attendance(
+    StudentKey, CourseKey,
+    TimeKey, TeacherKey
+)</code></pre>
+<p>Factless Fact Table có hai loại chính:</p>
+<ul>
+<li>Event Tracking: ghi nhận sự kiện đã xảy ra.</li>
+<li>Coverage: ghi nhận phạm vi những sự kiện có thể xảy ra.</li>
+</ul>
+<h2>Question 4. Summarize Inmon&#x27;s approach. Show a case study.</h2>
+<p><strong>Tóm tắt phương pháp Inmon và trình bày ví dụ.</strong></p>
+<p>Inmon sử dụng Top-down Approach, bắt đầu từ Corporate Data Model, phát triển Enterprise Data Warehouse chứa dữ liệu tích hợp ở mức chi tiết, sau đó cung cấp dữ liệu cho các Data Marts.</p>
+<p>Ví dụ: Một ngân hàng tích hợp dữ liệu tài khoản, giao dịch, khoản vay và khách hàng vào EDW. Từ EDW, ngân hàng phát triển Risk Data Mart, Customer Data Mart và Finance Data Mart.</p>
+<p>Các từ khóa: Corporate Data Model, Top-down, Granularity, Partitioning, Metadata, Iterative Development và Wrinkle of Time.</p>
+<h2>Question 5. Summarize Kimball&#x27;s approach. Show a case study.</h2>
+<p><strong>Tóm tắt phương pháp Kimball và trình bày ví dụ.</strong></p>
+<p>Kimball sử dụng Bottom-up Approach, phát triển Data Marts theo từng Business Process và tích hợp bằng Data Warehouse Bus cùng các Conformed Dimensions.</p>
+<p>Operational Data Sources</p>
+<p><strong>Data Warehouse Bus</strong></p>
+<p>Conformed Date · Product · Store Dimensions</p>
+<p>Four-Step Dimensional Design Process:</p>
+<table><thead><tr><th scope="col">Step</th><th scope="col">Activity</th></tr></thead><tbody>
+<tr><td>1</td><td>Select the Business Process</td></tr>
+<tr><td>2</td><td>Declare the Grain</td></tr>
+<tr><td>3</td><td>Choose the Dimensions</td></tr>
+<tr><td>4</td><td>Identify Numeric Facts</td></tr>
+</tbody></table>
+<p>Ví dụ: Case Study E-commerce ở slide 156 vừa được giải ở các mục trên.</p>
+<h2>Question 6. Compare Inmon&#x27;s approach with Kimball&#x27;s approach.</h2>
+<p><strong>So sánh Inmon và Kimball.</strong></p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Inmon</th><th scope="col">Kimball</th></tr></thead><tbody>
+<tr><td>Approach</td><td>Top-down</td><td>Bottom-up</td></tr>
+<tr><td>Starting Point</td><td>Enterprise Data Model</td><td>Business Process</td></tr>
+<tr><td>Architecture</td><td>Centralized EDW</td><td>Integrated Dimensional Marts</td></tr>
+<tr><td>Data Model</td><td>Thường là mô hình quan hệ chuẩn hóa</td><td>Dimensional Modeling</td></tr>
+<tr><td>Integration</td><td>EDW tập trung</td><td>Conformed Dimensions</td></tr>
+<tr><td>Development</td><td>Spiral, Iterative</td><td>Four-step, Incremental</td></tr>
+<tr><td>Orientation</td><td>Subject/Data-driven</td><td>Process-oriented</td></tr>
+<tr><td>Primary Audience theo giáo trình</td><td>IT Professionals</td><td>End Users</td></tr>
+<tr><td>End-user Accessibility theo giáo trình</td><td>Thấp hơn</td><td>Cao hơn</td></tr>
+<tr><td>Typical Output</td><td>Enterprise DW và Data Marts</td><td>Star Schemas tích hợp</td></tr>
+</tbody></table>
+<p>Điểm giống nhau: cả hai đều hướng đến dữ liệu nhất quán, hỗ trợ ra quyết định và có thể phát triển theo từng giai đoạn.</p>
+<h2>Question 7. Distinguish between data warehouses, data lakes and data lakehouses.</h2>
+<p><strong>Phân biệt Data Warehouse, Data Lake và Data Lakehouse.</strong></p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Warehouse</th><th scope="col">Lake</th><th scope="col">Lakehouse</th></tr></thead><tbody>
+<tr><td>Data</td><td>Chủ yếu structured</td><td>Đa dạng</td><td>Đa dạng</td></tr>
+<tr><td>Schema</td><td>Chủ yếu schema-on-write</td><td>Thường schema-on-read</td><td>Hỗ trợ nhiều cách tiếp cận</td></tr>
+<tr><td>Data Quality</td><td>Được quản lý chặt</td><td>Phụ thuộc quy trình quản trị</td><td>Có lớp quản lý bảng</td></tr>
+<tr><td>Transactions</td><td>Thường hỗ trợ</td><td>Không mặc định ở lớp file</td><td>Hỗ trợ qua table format</td></tr>
+<tr><td>Workload</td><td>BI, SQL Analytics</td><td>Data Science, ML</td><td>BI, SQL, ML</td></tr>
+<tr><td>Ví dụ</td><td>Redshift, BigQuery</td><td>S3-based Data Lake</td><td>Object Storage + Delta Lake</td></tr>
+</tbody></table>
+<div class="lesson-panel-grid" role="group" aria-label="Question 7.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Warehouse</strong></div><p>Managed Tables</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Lake</strong></div><p>Open Data Files</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Lakehouse</strong></div><p>Managed Open Files</p></section>
+</div>
+<p>Các đặc điểm trên phản ánh cách so sánh kiến trúc điển hình trong giáo trình, không phải giới hạn bắt buộc của mọi nền tảng.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Phần cuối nguồn bị cắt: khôi phục được lời giải Review câu 1–7; câu 8–13 chưa có đầy đủ.</p>
+</div>

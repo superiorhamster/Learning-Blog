@@ -1,0 +1,63 @@
+<h1>Part 1 – Variational Autoencoder (VAE), ELBO &amp; Reparameterization</h1>
+<p class="lead">Cách VAE biến Autoencoder tất định thành mô hình sinh xác suất: phân tích bài toán tích phân khó \(p_\theta(x)\), chứng minh cận dưới bằng chứng ELBO thành hai số hạng <em>Tái tạo − Điều chuẩn KL</em>, chiêu Reparameterization Trick giúp truyền ngược qua bước lấy mẫu ngẫu nhiên và lý do ảnh sinh bởi VAE thường hơi mờ.</p>
+<p><em>Nguồn: <code>09-generative/Generative4IM.VNE.pdf</code> (Slide 13–31 / 58).</em></p>
+
+<h2>1. Thành phần của VAE &amp; So sánh với AE cổ điển</h2>
+<ul>
+  <li><strong>Mô hình sinh:</strong> Tiên nghiệm đơn giản \(p(z) = \mathcal{N}(0, I)\) và bộ giải mã Decoder \(p_\theta(x \mid z)\).</li>
+  <li><strong>Encoder suy luận (chỉ dùng khi huấn luyện / mã hóa):</strong> \(q_\phi(z \mid x) = \mathcal{N}\!\big(\mu_\phi(x),\, \operatorname{diag}(\sigma_\phi^2(x))\big)\) dự đoán hai vector \((\mu, \log \sigma^2)\) thay vì một vector \(z\) cứng.</li>
+  <li><strong>Suy luận sinh ảnh mới (Inference):</strong> Chỉ cần lấy mẫu \(z \sim p(z) = \mathcal{N}(0, I)\) rồi đưa qua Decoder \(p_\theta(x \mid z)\) — <strong>không cần Encoder!</strong></li>
+</ul>
+
+<h2>2. Suy dẫn ELBO (Evidence Lower Bound)</h2>
+<p>Vì tích phân biên \(p_\theta(x) = \int p_\theta(x \mid z)p(z)\,dz\) và hậu nghiệm thực \(p_\theta(z \mid x)\) không tính giải tích trực tiếp được ở số chiều cao, ta chèn \(q_\phi(z \mid x)\) rồi áp bất đẳng thức Jensen (\(\log \mathbb{E}[Y] \ge \mathbb{E}[\log Y]\)):</p>
+<div class="chapter-math">\[ \log p_\theta(x) = \log \mathbb{E}_{z \sim q_\phi(\cdot \mid x)}\!\left[\frac{p_\theta(x \mid z)p(z)}{q_\phi(z \mid x)}\right] \;\ge\; \underbrace{\mathbb{E}_{q_\phi(z \mid x)}[\log p_\theta(x \mid z)]}_{\text{(A) Reconstruction / Likelihood}} \;-\; \underbrace{\operatorname{KL}\!\big(q_\phi(z \mid x)\,\|\,p(z)\big)}_{\text{(B) KL Regularizer}} =: \mathcal{L}_{\text{ELBO}}(x) \]</div>
+<p>Đẳng thức chính xác cho thấy phần chênh lệch đúng bằng khoảng cách KL tới hậu nghiệm thật: \(\log p_\theta(x) = \mathcal{L}_{\text{ELBO}}(x) + \operatorname{KL}(q_\phi(z \mid x) \,\|\, p_\theta(z \mid x)) \ge \mathcal{L}_{\text{ELBO}}(x)\).</p>
+
+<ul>
+  <li><strong>Hàm mục tiêu tối thiểu hóa trong code (âm ELBO, thêm trọng số \(\beta\) trong \(\beta\)-VAE):</strong>
+    <div class="chapter-math">\[ \mathcal{J}(\theta, \phi; x) = \underbrace{-\log p_\theta(x \mid z)}_{\text{BCE hoặc MSE tái tạo}} \;+\; \beta \cdot \operatorname{KL}\!\big(q_\phi(z \mid x)\,\|\,\mathcal{N}(0, I)\big) \]</div>
+  </li>
+</ul>
+
+<h2>3. Reparameterization Trick &amp; Lý do mẫu VAE hay "mềm"</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Reparameterization Trick cho phép lan truyền ngược trong VAE" viewBox="0 0 900 185" style="color:var(--ink);font:13px var(--font-sans)">
+    <defs>
+      <marker id="dl-vae-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6">
+      <rect x="20" y="34" width="175" height="82" rx="8"/>
+      <rect x="240" y="20" width="215" height="110" rx="8"/>
+      <rect x="500" y="34" width="180" height="82" rx="8"/>
+      <rect x="720" y="34" width="160" height="82" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="107" y="64" font-weight="600">Encoder q_φ(z | x)</text>
+      <text x="107" y="88" font-size="12">Xuất ra (μ, log σ²)</text>
+
+      <text x="347" y="48" font-weight="600" fill="var(--accent)">Tái tham số (Khả vi theo φ)</text>
+      <text x="347" y="76" font-weight="600">z = μ + σ ⊙ ε</text>
+      <text x="347" y="102" font-size="12">Nhiễu ngoài: ε ~ N(0, I)</text>
+
+      <text x="590" y="64" font-weight="600">Decoder p_θ(x | z)</text>
+      <text x="590" y="88" font-size="12">Tái tạo x̂ ≈ x</text>
+
+      <text x="800" y="64" font-weight="600">Loss = Rec + β·KL</text>
+      <text x="800" y="88" font-size="12">Gradient truyền mượt về φ</text>
+    </g>
+    <g stroke="var(--accent)" stroke-width="2" fill="none">
+      <path d="M195 75H236" marker-end="url(#dl-vae-arr)"/>
+      <path d="M455 75H496" marker-end="url(#dl-vae-arr)"/>
+      <path d="M680 75H716" marker-end="url(#dl-vae-arr)"/>
+    </g>
+    <text x="450" y="162" text-anchor="middle" fill="currentColor" font-size="12">Lý do cần z = μ + σ ⊙ ε: Phép lấy mẫu ngẫu nhiên trực tiếp z ~ N(μ, σ²) không có đạo hàm theo φ; đẩy tính ngẫu nhiên sang ε cố định giữ phép cộng/nhân khả vi.</text>
+  </svg>
+  <figcaption>Đồ thị tính toán của VAE: Encoder tạo <code>(μ, log σ²)</code>; độ lệch chuẩn tính bằng <code>σ = exp(0.5 * log_var)</code> rồi hợp với nhiễu chuẩn <code>ε ~ N(0, I)</code>.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Tại sao ảnh sinh bởi VAE thường "mềm / mờ"?</strong> Tối đa hóa likelihood pixel (MSE/BCE) trên phân phối khả năng cao có xu hướng dự đoán <em>trung bình có trọng số</em> giữa nhiều chế độ hình ảnh hợp lệ (ví dụ hai cạnh nét chữ hơi lệch nhau) → biên bị làm nhòe.</li>
+</ul>

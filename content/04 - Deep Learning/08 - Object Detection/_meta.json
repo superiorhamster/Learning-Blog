@@ -1,0 +1,5 @@
+{
+  "title": "Chương 8 – Object Detection",
+  "order": 8,
+  "description": "Two-stage vs One-stage vs DETR, YOLOv8/11/26 (Backbone, FPN/PAN Neck, Decoupled DFL Head, TaskAlignedAssigner), NMS, IoU, AP/mAP và Hungarian Matching."
+}

@@ -1,0 +1,150 @@
+<h1>Part 10 – Bitmap Index</h1>
+<p class="lead">Bitmap theo giá trị, cardinality và các phép toán AND / OR / NOT.</p>
+
+<div class="chapter-indexing">
+<p><em>Slide 96–98 | Chỉ mục bitmap</em></p>
+<p>Bitmap Index là cấu trúc chỉ mục sử dụng các mảng bit để xác định những record có giá trị thuộc tính nhất định. Cấu trúc này đặc biệt phù hợp với <strong>Data Warehouse và các truy vấn phân tích dữ liệu trên nhiều thuộc tính</strong>.</p>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>96</td><td>Định nghĩa, đặc điểm và điều kiện sử dụng Bitmap Index</td></tr><tr><td>97</td><td>Ví dụ xây dựng Bitmap Index</td></tr><tr><td>98</td><td>Thực hiện truy vấn bằng các phép toán trên bitmap</td></tr></tbody></table>
+<h2>1. Bitmap Index là gì?</h2>
+<p><em>Slide 96</em></p>
+<p><strong>Bitmap Index</strong> là một cấu trúc chỉ mục trong đó mỗi giá trị thuộc tính được lập chỉ mục có một mảng bit tương ứng với các record trong bảng.</p>
+<p>Mỗi bit tương ứng với một record:</p>
+<ul><li><strong>Bit = 1:</strong> Record chứa giá trị đang được lập chỉ mục.</li><li><strong>Bit = 0:</strong> Record không chứa giá trị đang được lập chỉ mục.</li></ul>
+<p>Ví dụ, một bảng có 7 records và thuộc tính Gender có hai giá trị M và F.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Original Data</strong></div><p>7 records; Gender = M hoặc F</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Bitmap Index</strong></div><p>M: 1011100</p><p>F: 0100011</p></section></div><p>Hai dãy bit được đối chiếu từ bảng đầy đủ ở mục 4 trong cùng tin nhắn.</p>
+<p>Mỗi giá trị Gender có một bitmap riêng, mỗi bitmap chứa 7 bits tương ứng với 7 records.</p>
+<p>Khác với các Index Structure trước đó, mỗi indexing field value trong Bitmap Index được liên kết với nhiều rows thông qua vị trí của các bit.</p>
+<h2>2. Cấu trúc và kích thước Bitmap Index</h2>
+<p>Giả sử bảng có:</p>
+<table><thead><tr><th scope="col">Ký hiệu</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>\(n\)</td><td>Tổng số records</td></tr><tr><td>\(d\)</td><td>Số giá trị phân biệt của thuộc tính</td></tr><tr><td>\(B_v\)</td><td>Bitmap tương ứng với giá trị \(v\)</td></tr></tbody></table>
+<p>Bitmap của một giá trị được biểu diễn:</p>
+<div class="math-block" data-source-latex="\[
+B_v[i]=
+\begin{cases}
+1 &amp; \text{nếu record }i\text{ chứa giá trị }v\\
+0 &amp; \text{ngược lại}
+\end{cases}
+\]">\(B_v[i]\) = <table><thead><tr><th scope="col">Bit</th><th scope="col">Điều kiện</th></tr></thead><tbody><tr><td>1</td><td>nếu record i chứa giá trị v</td></tr><tr><td>0</td><td>ngược lại</td></tr></tbody></table></div>
+<p>Trong mô hình Bitmap Index đơn giản, không nén và không xét metadata:</p>
+<div class="chapter-math">\[
+\boxed{\text{Index Size}=n\times d\text{ bits}}
+\]</div>
+<p>Ví dụ bổ sung: một bảng có 1.000.000 records, thuộc tính Gender có hai giá trị phân biệt.</p>
+<div class="chapter-math">\[
+Size=1.000.000\times2
+\]</div>
+<div class="chapter-math">\[
+=2.000.000\text{ bits}=250.000\text{ bytes}
+\]</div>
+<p>Công thức này được suy ra từ cách tổ chức bitmap tại slide 96. Các hệ thống thực tế có thể sử dụng kỹ thuật nén bitmap để giảm dung lượng.</p>
+<h2>3. Khi nào nên sử dụng Bitmap Index?</h2>
+<p><em>Slide 96</em></p>
+<h3>3.1. Low Cardinality</h3>
+<p>Cardinality trong ngữ cảnh này là số lượng giá trị phân biệt của một thuộc tính.</p>
+<p>Bitmap Index đặc biệt phù hợp khi số lượng giá trị phân biệt nhỏ so với số lượng records trong bảng.</p>
+<table><thead><tr><th scope="col">Thuộc tính</th><th scope="col">Distinct Values (ví dụ)</th><th scope="col">Mức độ phù hợp với bitmap đơn giản</th></tr></thead><tbody><tr><td>Gender</td><td>2</td><td>Rất tốt</td></tr><tr><td>Is_active</td><td>2</td><td>Rất tốt</td></tr><tr><td>Marital_status</td><td>4</td><td>Rất tốt</td></tr><tr><td>Product_category</td><td>20</td><td>Tốt</td></tr><tr><td>Country</td><td>200</td><td>Tùy dữ liệu</td></tr><tr><td>Email</td><td>1.000.000</td><td>Thấp</td></tr><tr><td>Customer_ID</td><td>1.000.000</td><td>Thấp</td></tr></tbody></table>
+<section class="lesson-widget" data-lesson-widget="bitmap-size" ><h3>Ảnh hưởng của Cardinality</h3><p>Bitmap không nén, không tính metadata: n × d bits. Ba mốc cardinality khôi phục từ control nguồn là 2, 100 và 1.000.000.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<h3>3.2. Read-intensive Workload</h3>
+<p>Theo slide 96, Bitmap Index chủ yếu được thiết kế cho các môi trường:</p>
+<ul><li>Data Warehousing.</li><li>Ad hoc Queries trên nhiều thuộc tính.</li><li>Read-only Tables.</li><li>Các bảng ít bị thay đổi bởi DML Statements như INSERT, UPDATE và DELETE.</li></ul>
+<table><thead><tr><th scope="col">Môi trường</th><th scope="col">Mức độ phù hợp</th></tr></thead><tbody><tr><td>Data Warehouse</td><td>Cao</td></tr><tr><td>OLAP</td><td>Cao</td></tr><tr><td>Business Intelligence</td><td>Cao</td></tr><tr><td>Analytical Database</td><td>Cao</td></tr><tr><td>OLTP có nhiều thao tác ghi</td><td>Thấp hơn</td></tr></tbody></table>
+<p>Điều này xuất phát từ khả năng kết hợp nhanh nhiều điều kiện truy vấn bằng các phép toán bit, trong khi việc thay đổi dữ liệu có thể phát sinh chi phí duy trì index.</p>
+<hr>
+<h2>4. Ví dụ xây dựng Bitmap Index</h2>
+<p><em>Slide 97</em></p>
+<p>Slide sử dụng bảng <code>customers</code> từ ví dụ của Oracle.</p>
+<h3>4.1. Data Table</h3>
+<table><thead><tr><th scope="col">cust_id</th><th scope="col">cust_last_name</th><th scope="col">cust_marital_status</th><th scope="col">cust_gender</th></tr></thead><tbody><tr><td>1</td><td>Kessel</td><td>—</td><td>M</td></tr><tr><td>2</td><td>Koch</td><td>—</td><td>F</td></tr><tr><td>3</td><td>Emmerson</td><td>—</td><td>M</td></tr><tr><td>4</td><td>Hardy</td><td>—</td><td>M</td></tr><tr><td>5</td><td>Gowen</td><td>—</td><td>M</td></tr><tr><td>6</td><td>Charles</td><td>single</td><td>F</td></tr><tr><td>7</td><td>Ingram</td><td>single</td><td>F</td></tr></tbody></table>
+<p>Các ô ký hiệu — là những ô được để trống trong slide gốc.</p>
+<h3>4.2. Bitmap Index tương ứng</h3>
+<table><thead><tr><th scope="col">Value</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th></tr></thead><tbody><tr><td>M</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td>F</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>single</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>divorced</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table>
+<p>Bảng bitmap được vẽ lại theo đúng các giá trị tại slide 97.</p>
+<p>Ý nghĩa:</p>
+<table><thead><tr><th scope="col">Bitmap</th><th scope="col">Giá trị</th><th scope="col">Records tương ứng</th></tr></thead><tbody><tr><td>M</td><td><code>1011100</code></td><td>1, 3, 4, 5</td></tr><tr><td>F</td><td><code>0100011</code></td><td>2, 6, 7</td></tr><tr><td>single</td><td><code>0000011</code></td><td>6, 7</td></tr><tr><td>divorced</td><td><code>0000000</code></td><td>Không có</td></tr></tbody></table>
+<hr>
+<h2>5. Bitwise Operations – Phép toán trên bitmap</h2>
+<p>Ưu điểm quan trọng của Bitmap Index là có thể thực hiện các điều kiện logic bằng phép toán trực tiếp trên bit.</p>
+<h3>5.1. AND Operation</h3><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>AND</strong></div><p>Record phải thỏa cả hai bitmap</p></section>
+<p>Tìm những records thỏa mãn đồng thời hai điều kiện.</p><table><thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">AND</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></tbody></table>
+<h3>5.2. OR Operation</h3><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>OR</strong></div><p>Record thỏa ít nhất một trong hai bitmap</p></section>
+<p>Tìm records thỏa mãn ít nhất một trong hai điều kiện.</p><table><thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">OR</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></tbody></table>
+<h3>5.3. NOT Operation</h3><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>NOT</strong></div><p>Đảo bit trong phạm vi n records; lưu ý ngữ nghĩa NULL khi áp dụng SQL</p></section>
+<p>Đảo ngược các bit trong bitmap.</p><table><thead><tr><th scope="col">A</th><th scope="col">NOT A</th></tr></thead><tbody><tr><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td></tr></tbody></table>
+<h3>Bảng chân trị</h3>
+<table><thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">A AND B</th><th scope="col">A OR B</th><th scope="col">NOT A</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr></tbody></table>
+<p>Các phép toán trên là phần diễn giải bổ sung để hiểu cách giải bài tập slide 98. Khi áp dụng NOT vào SQL thực tế, cần lưu ý quy tắc xử lý NULL.</p>
+<h2>6. Bài tập Bitmap Index</h2>
+<p><em>Slide 98</em></p>
+<p>Đây là bài tập quan trọng nhất của phần này.</p>
+<h3>6.1. Đề bài</h3>
+<p>Cho truy vấn:</p>
+<pre><code class="language-sql">SELECT COUNT(*)
+FROM customers
+WHERE cust_gender = &#x27;F&#x27;
+    AND cust_marital_status IN (&#x27;single&#x27;, &#x27;divorced&#x27;);</code></pre>
+<p>Yêu cầu: đếm số khách hàng nữ có tình trạng hôn nhân là single hoặc divorced.</p>
+<h3>6.2. Phân tích truy vấn</h3>
+<p>Điều kiện SQL có thể biểu diễn bằng:</p>
+<div class="chapter-math">\[
+F\land(single\lor divorced)
+\]</div>
+<p>Do đó, cần thực hiện OR giữa hai bitmap <code>single</code> và <code>divorced</code>, sau đó AND với bitmap <code>F</code>.</p>
+<h3>6.3. Bước 1 – OR Operation</h3>
+<div class="chapter-math">\[
+0000011\lor0000000=0000011
+\]</div>
+<p>Các records thỏa mãn điều kiện này là 6 và 7.</p><div class="lesson-panel-grid"><div class="lesson-bitset"><strong>single</strong><dl><div><dt>1</dt><dd>0</dd></div><div><dt>2</dt><dd>0</dd></div><div><dt>3</dt><dd>0</dd></div><div><dt>4</dt><dd>0</dd></div><div><dt>5</dt><dd>0</dd></div><div><dt>6</dt><dd>1</dd></div><div><dt>7</dt><dd>1</dd></div></dl></div><div class="lesson-bitset"><strong>divorced</strong><dl><div><dt>1</dt><dd>0</dd></div><div><dt>2</dt><dd>0</dd></div><div><dt>3</dt><dd>0</dd></div><div><dt>4</dt><dd>0</dd></div><div><dt>5</dt><dd>0</dd></div><div><dt>6</dt><dd>0</dd></div><div><dt>7</dt><dd>0</dd></div></dl></div><div class="lesson-bitset"><strong>OR result</strong><dl><div><dt>1</dt><dd>0</dd></div><div><dt>2</dt><dd>0</dd></div><div><dt>3</dt><dd>0</dd></div><div><dt>4</dt><dd>0</dd></div><div><dt>5</dt><dd>0</dd></div><div><dt>6</dt><dd>1</dd></div><div><dt>7</dt><dd>1</dd></div></dl></div></div>
+<h3>6.4. Bước 2 – AND Operation</h3>
+<div class="chapter-math">\[
+0000011\land0100011=0000011
+\]</div><div class="lesson-panel-grid"><div class="lesson-bitset"><strong>OR result</strong><dl><div><dt>1</dt><dd>0</dd></div><div><dt>2</dt><dd>0</dd></div><div><dt>3</dt><dd>0</dd></div><div><dt>4</dt><dd>0</dd></div><div><dt>5</dt><dd>0</dd></div><div><dt>6</dt><dd>1</dd></div><div><dt>7</dt><dd>1</dd></div></dl></div><div class="lesson-bitset"><strong>F</strong><dl><div><dt>1</dt><dd>0</dd></div><div><dt>2</dt><dd>1</dd></div><div><dt>3</dt><dd>0</dd></div><div><dt>4</dt><dd>0</dd></div><div><dt>5</dt><dd>0</dd></div><div><dt>6</dt><dd>1</dd></div><div><dt>7</dt><dd>1</dd></div></dl></div><div class="lesson-bitset"><strong>AND result</strong><dl><div><dt>1</dt><dd>0</dd></div><div><dt>2</dt><dd>0</dd></div><div><dt>3</dt><dd>0</dd></div><div><dt>4</dt><dd>0</dd></div><div><dt>5</dt><dd>0</dd></div><div><dt>6</dt><dd>1</dd></div><div><dt>7</dt><dd>1</dd></div></dl></div></div>
+<h3>6.5. Bước 3 – COUNT</h3>
+<p>Đếm số bit bằng 1 trong bitmap kết quả.</p>
+<div class="chapter-math">\[
+COUNT=\sum_{i=1}^{7}B_{\text{result}}[i]
+\]</div>
+<div class="chapter-math">\[
+COUNT=0+0+0+0+0+1+1
+\]</div>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h18l-7 8v7l-4 2v-9Z"/></svg><strong>Query Result</strong></div><p>2 records — Record 6 và 7</p></section>
+<table><thead><tr><th scope="col">cust_id</th><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Gender</th></tr></thead><tbody><tr><td>6</td><td>Charles</td><td>single</td><td>F</td></tr><tr><td>7</td><td>Ingram</td><td>single</td><td>F</td></tr></tbody></table>
+<div class="chapter-math">\[
+\boxed{COUNT(*)=2}
+\]</div>
+<p>Đây chính là kết quả của ví dụ tại slide 98.</p>
+<hr>
+<h2>7. Công cụ thực hành Bitmap Index</h2>
+<p>Bạn có thể thay đổi điều kiện truy vấn để quan sát cách các bitmap được kết hợp dựa trên dữ liệu ở slide 97.</p>
+<section class="lesson-widget" data-lesson-widget="bitmap-query" ><h3>Bitmap Query Simulator</h3><p>Dùng đúng bảy customer trong bảng nguồn. Mặc định đếm F AND (single OR divorced); các ô — được giữ là giá trị chưa có trong nguồn.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<h2>8. Tại sao Bitmap Index phù hợp với Data Warehouse?</h2>
+<p>Trong Data Warehouse, người dùng thường thực hiện các truy vấn phân tích với nhiều điều kiện kết hợp.</p>
+<p>Ví dụ bổ sung:</p>
+<pre><code class="language-sql">SELECT COUNT(*)
+FROM Sales
+WHERE Region = &#x27;South&#x27;
+    AND Product_category = &#x27;Electronics&#x27;
+    AND Payment_method IN (&#x27;Cash&#x27;, &#x27;Card&#x27;);</code></pre>
+<div class="lesson-architecture" role="group" aria-label="Kết hợp bitmap theo truy vấn Sales"><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Region = &#x27;South&#x27;</strong></div><p>Bitmap Region</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Product_category = &#x27;Electronics&#x27;</strong></div><p>Bitmap Product</p></section><div class="lesson-architecture" role="group" aria-label="Payment OR"><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Payment = &#x27;Cash&#x27;</strong></div></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Payment = &#x27;Card&#x27;</strong></div></section></div><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>OR</strong></div><p>Cash hoặc Card</p></section></div></div><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>AND</strong></div><p>Giao bitmap Region, Product và kết quả Payment OR</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>COUNT</strong></div><p>Đếm số bit 1; chưa có dữ liệu Sales để tính kết quả cụ thể</p></section></div>
+<p>DBMS có thể kết hợp nhiều bitmap trước khi quyết định những data records nào cần truy xuất. Với một số truy vấn COUNT, hệ thống còn có thể đếm trực tiếp các bit bằng 1 mà không cần đọc toàn bộ record.</p>
+<p>Đây là lý do Bitmap Index hữu ích trong các truy vấn phân tích OLAP và Ad hoc Query.</p>
+<h2>9. Ưu điểm và nhược điểm</h2>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Nhược điểm</th></tr></thead><tbody><tr><td>Kết hợp nhiều điều kiện hiệu quả</td><td>Chi phí duy trì khi dữ liệu thường xuyên thay đổi</td></tr><tr><td>Tận dụng Bitwise Operations</td><td>Bitmap không nén có thể lớn khi cardinality cao</td></tr><tr><td>Tiết kiệm dung lượng với thuộc tính Low Cardinality</td><td>Không phù hợp với mọi OLTP workload</td></tr><tr><td>Hỗ trợ truy vấn COUNT hiệu quả</td><td>Phải duy trì ánh xạ giữa bit và record</td></tr><tr><td>Phù hợp Data Warehouse</td><td>Có thể cần cơ chế nén và quản lý bitmap</td></tr></tbody></table>
+<h2>10. So sánh Bitmap Index với Bloom Filter</h2>
+<p>Cả Bitmap Index và Bloom Filter đều sử dụng mảng bit, nhưng bản chất và mục đích hoàn toàn khác nhau.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Bitmap Index</strong></div><p>Mỗi bit tương ứng với một record cụ thể.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Bloom Filter</strong></div><p>Mỗi bit tương ứng với một vị trí hash, có thể được nhiều phần tử sử dụng chung.</p></section></div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Bitmap Index</th><th scope="col">Bloom Filter</th></tr></thead><tbody><tr><td>Ý nghĩa của bit</td><td>Record cụ thể</td><td>Vị trí hash</td></tr><tr><td>Hash Function</td><td>Không cần</td><td>Có</td></tr><tr><td>Mục đích</td><td>Xác định records thỏa điều kiện</td><td>Kiểm tra Membership</td></tr><tr><td>False Positive</td><td>Không trong bitmap chính xác</td><td>Có thể</td></tr><tr><td>False Negative</td><td>Không</td><td>Không trong mô hình chuẩn</td></tr><tr><td>Xác định record</td><td>Có</td><td>Không</td></tr><tr><td>AND, OR</td><td>Trực tiếp kết hợp điều kiện</td><td>Không cùng ý nghĩa với điều kiện truy vấn record</td></tr><tr><td>Ứng dụng</td><td>Data Warehouse, OLAP</td><td>Giảm Disk Lookup</td></tr></tbody></table>
+<h2>11. So sánh với các Index Structure đã học</h2>
+<table><thead><tr><th scope="col">Index Structure</th><th scope="col">Cơ chế</th><th scope="col">Phù hợp nhất</th></tr></thead><tbody><tr><td>B-tree</td><td>Balanced Search Tree</td><td>Equality, Range Search</td></tr><tr><td>B+-tree</td><td>Balanced Tree, Linked Leaves</td><td>Equality, Range Search</td></tr><tr><td>LSM-tree</td><td>Deferred Writes, Merge</td><td>Write-intensive Workload</td></tr><tr><td>R-tree</td><td>Spatial Bounding Rectangles</td><td>Spatial Search</td></tr><tr><td>Hash Index</td><td>Hash Function và Bucket</td><td>Equality Search</td></tr><tr><td>Bloom Filter</td><td>Hash Function và Bitmap</td><td>Membership Checking</td></tr><tr><td><strong>Bitmap Index</strong></td><td><strong>Bitmap trên các giá trị thuộc tính</strong></td><td><strong>OLAP, Low Cardinality, Multi-condition Query</strong></td></tr></tbody></table>
+<h2>12. Các Concept quan trọng</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cần nhớ</th><th scope="col">Ưu tiên</th></tr></thead><tbody><tr><td>Bitmap Index</td><td>Mỗi giá trị thuộc tính có một bitmap</td><td>★★★★★</td></tr><tr><td>Bit–Record Mapping</td><td>Mỗi bit tương ứng với một record</td><td>★★★★★</td></tr><tr><td>Cardinality</td><td>Số lượng giá trị phân biệt</td><td>★★★★★</td></tr><tr><td>Low Cardinality</td><td>Điều kiện phù hợp với bitmap đơn giản</td><td>★★★★★</td></tr><tr><td>Bitwise AND</td><td>Kết hợp đồng thời các điều kiện</td><td>★★★★★</td></tr><tr><td>Bitwise OR</td><td>Thỏa mãn ít nhất một điều kiện</td><td>★★★★★</td></tr><tr><td>Bitwise NOT</td><td>Đảo các bit</td><td>★★★★</td></tr><tr><td>Population Count</td><td>Đếm số bit bằng 1</td><td>★★★★★</td></tr><tr><td>Ad hoc Query</td><td>Truy vấn linh hoạt trên nhiều thuộc tính</td><td>★★★★</td></tr><tr><td>Read-intensive Workload</td><td>Môi trường thiên về truy xuất dữ liệu</td><td>★★★★</td></tr></tbody></table>
+<h2>13. Câu hỏi tự kiểm tra</h2>
+<div class="callout note">Nguồn có khung quiz nhưng không cung cấp đủ câu hỏi, lựa chọn và đáp án. Chưa nhập quiz gốc.</div>
+<hr>
+<h2>14. Key Takeaways</h2>
+<p>Sau khi học xong phần này, bạn cần ghi nhớ:</p>
+<ul><li><strong>Bitmap Index:</strong> mỗi giá trị thuộc tính được biểu diễn bằng một mảng bit.</li><li>Mỗi bit tương ứng với một record trong bảng.</li><li>Phù hợp với thuộc tính có <strong>Low Cardinality</strong>.</li><li>Phù hợp với <strong>Data Warehouse, OLAP và Read-intensive Workload</strong>.</li><li>Có thể kết hợp nhiều điều kiện truy vấn bằng Bitwise AND và OR.</li><li>Có thể thực hiện COUNT bằng cách đếm số bit bằng 1 trong bitmap kết quả.</li></ul>
+<p><strong>Quy tắc chuyển đổi điều kiện SQL:</strong></p>
+<table><thead><tr><th scope="col">SQL</th><th scope="col">Bitmap Operation</th></tr></thead><tbody><tr><td><code>WHERE A AND B</code></td><td>\(B_A\land B_B\)</td></tr><tr><td><code>WHERE A OR B</code></td><td>\(B_A\lor B_B\)</td></tr><tr><td><code>WHERE X IN (a, b)</code></td><td>\(B_a\lor B_b\)</td></tr><tr><td><code>COUNT(*)</code></td><td>Đếm số bit 1 của bitmap kết quả</td></tr></tbody></table>
+<p>Đây là phần tương đối dễ. Khi ôn thi, trọng tâm là <strong>biết xây dựng Bitmap Index như slide 97, thực hiện truy vấn kết hợp AND/OR như slide 98 và giải thích tại sao Bitmap Index phù hợp với Data Warehouse</strong>.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ba03-5190-83ec-96d7-549573b78aa7" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Nội dung sử dụng bản chat đọc được; các giới hạn được ghi tại mục liên quan.</p>
+</div>

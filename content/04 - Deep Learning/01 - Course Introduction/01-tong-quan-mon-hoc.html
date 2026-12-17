@@ -1,0 +1,73 @@
+<h1>Tổng quan CO5085 – Deep Learning &amp; Computer Vision</h1>
+<p class="lead">Tóm tắt mục tiêu, cấu trúc điểm, CLOs, lộ trình 10 tuần và bài tập/đồ án của học phần CO5085 (HK261, Cao học HCMUT).</p>
+<p><em>Nguồn: <code>01-introduction/Course_intro.pdf</code> (25 trang) · Giảng viên: Lê Thành Sách (<code>ltsach@hcmut.edu.vn</code>)</em></p>
+
+<h2>1. Trọng tâm &amp; Cấu trúc đánh giá</h2>
+<ul>
+  <li><strong>Phạm vi:</strong> Deep Learning ứng dụng cho Computer Vision — representation learning, pipeline huấn luyện/đánh giá, transfer learning và kiến trúc hiện đại (CNN, Transformer, RNN, Generative, Multimodal).</li>
+  <li><strong>Khối lượng:</strong> 3 tín chỉ (6 ECTS), tổng 150 giờ (30 tiết giảng trong 10 tuần × 3 tiết/tuần + 45 giờ coursework + 60 giờ tự học).</li>
+  <li><strong>Nền tảng cần có:</strong> Python, đại số tuyến tính, ML/AI cơ bản; công cụ chính là <strong>PyTorch</strong>, <code>torchvision</code>, <code>timm</code>, Hugging Face, Ultralytics (YOLO).</li>
+</ul>
+
+<table>
+  <thead>
+    <tr><th scope="col">Thành phần</th><th scope="col">Tỷ trọng</th><th scope="col">Chi tiết đánh giá</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Final Exam</strong></td><td><strong>60%</strong></td><td>90 phút, trắc nghiệm (MCQ) + tự luận; phủ toàn bộ lý thuyết bài giảng.</td></tr>
+    <tr><td><strong>Coursework</strong></td><td><strong>40%</strong></td><td>Trong 40% này: <strong>E1–E4</strong> (40%, mỗi bài 10%), <strong>A1</strong> (30%), <strong>A2</strong> (30%).</td></tr>
+    <tr><td><strong>Midterm Exam</strong></td><td><strong>0%</strong></td><td><strong>Không có thi giữa kỳ</strong>; Tuần 6 (12/10) chỉ là tuần nghỉ giảng theo lịch.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warning">
+  <strong>Quy định nộp muộn &amp; AI:</strong> Hạn nộp cố định <code>23:59 GMT+7</code>; trễ bị trừ <strong>20%/tuần</strong> (tối đa 7 ngày). Được dùng AI tạo sinh nhưng <strong>bắt buộc khai báo</strong> (landing page, từng bài và file <code>AI_USAGE.md</code>) và phải tự hiểu, bảo vệ được toàn bộ mã nguồn/kết quả.
+</div>
+
+<h2>2. Chuẩn đầu ra (CLOs)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Mã CLO</th><th scope="col">Động từ cốt lõi</th><th scope="col">Yêu cầu cụ thể</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>L.O.1</strong></td><td>Explain</td><td>Giải thích dữ liệu/nhãn/biểu diễn (1.1), mô hình/loss/metric theo bài toán (1.2), pipeline DL theo tác vụ (1.3).</td></tr>
+    <tr><td><strong>L.O.2</strong></td><td>Build</td><td>Cài đặt mô hình bằng PyTorch (2.1), dựng pipeline train/eval (2.2), phân tích nguyên lý kiến trúc (2.3).</td></tr>
+    <tr><td><strong>L.O.3</strong></td><td>Select</td><td>Phân tích kiến trúc (3.1), đánh giá thực nghiệm (3.2), chọn phương pháp phù hợp đặc thù bài toán (3.3).</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Lộ trình 10 tuần &amp; Bài tập lớn</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Tuần</th><th scope="col">Ngày</th><th scope="col">Chủ đề bài giảng</th><th scope="col">Mốc nộp bài (23:59 GMT+7)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>W1</td><td>07/09</td><td>Course Intro &amp; Ch.1 Introduction</td><td>Phát đề E1–E4, A1, A2</td></tr>
+    <tr><td>W2</td><td>14/09</td><td>Ch.2 Training DL Networks (Foundation)</td><td>—</td></tr>
+    <tr><td>W3</td><td>21/09</td><td>Ch.3 Classification &amp; Regression (CNN)</td><td>Khung GitHub Pages nhóm</td></tr>
+    <tr><td>W4</td><td>28/09</td><td>Ch.4 Attention &amp; Transformer</td><td>Nộp <strong>E1</strong></td></tr>
+    <tr><td>W5</td><td>05/10</td><td>Ch.5 Self-Supervised Learning</td><td>Nộp <strong>A1.1</strong> (dataset + protocol)</td></tr>
+    <tr><td>W6</td><td>12/10</td><td><em>Nghỉ giảng (không thi giữa kỳ)</em></td><td>—</td></tr>
+    <tr><td>W7</td><td>19/10</td><td>Ch.6 Segmentation</td><td>Nộp <strong>E2</strong>, <strong>A2.1</strong> (topic + paper + data)</td></tr>
+    <tr><td>W8</td><td>26/10</td><td>Ch.7 Detection &amp; ReID</td><td>Nộp <strong>A1.2</strong> (CNN vs Transformer final)</td></tr>
+    <tr><td>W9</td><td>02/11</td><td>Ch.8 Recurrent Neural Networks</td><td>—</td></tr>
+    <tr><td>W10</td><td>09/11</td><td>Ch.9 Generative Methods</td><td>Nộp <strong>E3</strong></td></tr>
+    <tr><td>W11</td><td>16/11</td><td>Ch.10 Multimodal &amp; Multitask; Tổng kết</td><td>Nộp <strong>E4</strong>, <strong>A2.2</strong> (code + paper)</td></tr>
+  </tbody>
+</table>
+
+<h3>Tóm tắt E1–E4 &amp; A1–A2</h3>
+<ul>
+  <li><strong>E1 (Image Classification nhỏ):</strong> Softmax (flatten), MLP (flatten), CNN trên MNIST / Fashion-MNIST / CIFAR-10.</li>
+  <li><strong>E2 (Transformer / MSA):</strong> Cài Multi-Head Self-Attention từ đầu và bằng PyTorch, thử nhiều kiểu tokenization.</li>
+  <li><strong>E3 (LSTM / GRU):</strong> Dữ liệu tuần tự (vd. MNIST dạng chuỗi) so sánh với baseline không hồi quy.</li>
+  <li><strong>E4 (Generative):</strong> VAE, GAN, Diffusion trên tập ảnh nhỏ.</li>
+  <li><strong>A1 (CNN vs Transformer quy mô lớn):</strong> So sánh train from-scratch vs pretrained và các chế độ freeze / partial freeze / full finetune.</li>
+  <li><strong>A2 (Chủ đề CV tự chọn + Paper):</strong> Dựng pipeline chạy được (Detection, Segmentation, …) và phân tích sâu 1 bài báo liên quan.</li>
+</ul>
+
+<h2>4. Tài liệu tham khảo chính</h2>
+<ul>
+  <li><strong>Giáo trình chính:</strong> Aston Zhang et al. (2023), <em>Dive into Deep Learning</em>, Cambridge University Press.</li>
+  <li><strong>Tham khảo:</strong> Goodfellow et al. (2016) <em>Deep Learning</em> (MIT Press); François Chollet (2025) <em>Deep Learning with Python</em> (3rd ed.); tài liệu PyTorch, Hugging Face, Ultralytics.</li>
+</ul>

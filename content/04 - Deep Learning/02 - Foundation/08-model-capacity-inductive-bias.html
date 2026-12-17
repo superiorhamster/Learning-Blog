@@ -1,0 +1,68 @@
+<h1>Part 7 – Model Capacity &amp; Inductive Bias</h1>
+<p class="lead">Giới hạn hình học của mô hình tuyến tính (Linear / Logistic / Softmax), đánh đổi Bias–Variance (Underfitting vs Overfitting), phép biến đổi đặc trưng Φ(x) và bản chất Deep Learning = Deep Representation Learning.</p>
+<p><em>Nguồn: <code>02-foundation/07-ModelCapacity.pdf</code> (Slide 1–25)</em></p>
+
+<h2>1. Giới hạn của các mô hình tuyến tính (Slide 3–12)</h2>
+<ul>
+  <li><strong>Linear Regression</strong> (\(\hat{y} = \mathbf{w}^\top \mathbf{x} + b\)): Chỉ biểu diễn được đường thẳng (1D) hoặc siêu phẳng (nhiều chiều) → <strong>không học được</strong> hàm cong (\(\sin x, x^2\)), hàm tuần hoàn hay phi tuyến trong không gian gốc.</li>
+  <li><strong>Logistic Regression:</strong> Biên quyết định luôn là một <strong>siêu phẳng</strong> \(\mathbf{w}^\top \mathbf{x} + b = 0\) → không tách được dữ liệu phi tuyến (như hai hình trăng khuyết <em>Two Moons</em> hay XOR).</li>
+  <li><strong>Softmax Regression:</strong> Biên giữa lớp \(i\) và \(j\) là siêu phẳng \((\mathbf{w}_i - \mathbf{w}_j)^\top \mathbf{x} + (b_i - b_j) = 0\) → vùng phân lớp luôn là các <strong>đa diện lồi (convex polytopes)</strong>, không thể tạo vùng cong hoặc rời rạc.</li>
+  <li><strong>Cốt lõi:</strong> Hạn chế nằm ở <strong>lớp giả thuyết (hypothesis class)</strong> tuyến tính, <em>không phải</em> do hàm mất mát hay thuật toán tối ưu.</li>
+</ul>
+
+<figure>
+  <img src="./_figures/linear-capacity-slide4.png" alt="So sánh Linear Regression, Polynomial Features bậc 7 và MLP trên dữ liệu sin(x)" />
+  <figcaption>Slide 3 (07-ModelCapacity): Cùng tập dữ liệu \(\sin(x)\), Linear Regression chỉ vẽ được đường thẳng, trong khi Polynomial Features và MLP xấp xỉ tốt đường cong phi tuyến.</figcaption>
+</figure>
+
+<figure>
+  <img src="./_figures/logistic-capacity-slide9.png" alt="So sánh biên quyết định của Logistic Regression, Polynomial Features và MLP trên dữ liệu Two Moons" />
+  <figcaption>Slide 8 (07-ModelCapacity): Logistic Regression chỉ tạo biên thẳng; cần biến đổi đặc trưng (Polynomial hoặc MLP) để tạo biên cong.</figcaption>
+</figure>
+
+<figure>
+  <img src="./_figures/softmax-capacity-slide11.png" alt="So sánh vùng phân lớp 4 lớp của Softmax Regression, Polynomial và MLP" />
+  <figcaption>Slide 10 (07-ModelCapacity): Softmax Regression chia không gian thành các vùng đa diện lồi nên sai ở vùng giao của 2 hình trăng khuyết.</figcaption>
+</figure>
+
+<h2>2. Underfitting, Overfitting &amp; Bias–Variance Tradeoff (Slide 14–15)</h2>
+<div class="chapter-math">\[
+\mathbb{E}\!\left[(\hat{y} - y)^2\right]
+= \underbrace{\big(\mathbb{E}[\hat{y}] - y\big)^2}_{\text{Bias}^2}
++ \underbrace{\mathbb{E}\!\left[(\hat{y} - \mathbb{E}[\hat{y}])^2\right]}_{\text{Variance}}
++ \underbrace{\sigma^2}_{\text{Irreducible Noise}}
+\]</div>
+
+<table>
+  <thead>
+    <tr><th scope="col">Hiện tượng</th><th scope="col">Train Error</th><th scope="col">Val Error</th><th scope="col">Chẩn đoán Bias / Variance</th><th scope="col">Hướng xử lý chính</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Underfitting</strong></td><td>Cao</td><td>Cao</td><td><strong>High Bias</strong> (mô hình quá đơn giản)</td><td>Tăng capacity (thêm tầng/nơ-ron), thêm đặc trưng, train lâu hơn, giảm regularization.</td></tr>
+    <tr><td><strong>Overfitting</strong></td><td>Thấp</td><td>Cao (chênh lệch lớn)</td><td><strong>High Variance</strong> (học thuộc nhiễu train)</td><td>Thêm dữ liệu / Augmentation, Regularization (L2, Dropout), Early Stopping, giảm capacity.</td></tr>
+    <tr><td><strong>Good Fit</strong></td><td>Thấp</td><td>Thấp (sát train)</td><td>Cân bằng Bias–Variance</td><td>Tổng quát hóa tốt trên dữ liệu chưa thấy.</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Feature Transformation &amp; Representation Learning (Slide 17–25)</h2>
+<ul>
+  <li><strong>Ý tưởng cầu nối:</strong> Ánh xạ đầu vào sang không gian đặc trưng mới \(\Phi: \mathbb{R}^D \to \mathbb{R}^M\), rồi áp một đầu dự đoán tuyến tính \(g(\cdot)\):
+    <div class="chapter-math">\[ \mathbf{x} \xrightarrow{\;\Phi\;} \mathbf{h} = \Phi(\mathbf{x}) \xrightarrow{\;g(\cdot)\;} \hat{\mathbf{y}} = \mathbf{W}^\top \Phi(\mathbf{x}) + \mathbf{b} \]</div>
+    Mô hình vẫn tuyến tính theo tham số \((\mathbf{W}, \mathbf{b})\) nhưng <strong>phi tuyến theo đầu vào gốc \(\mathbf{x}\)</strong>.
+  </li>
+</ul>
+
+<table>
+  <thead>
+    <tr><th scope="col">Thế hệ biến đổi đặc trưng \(\Phi\)</th><th scope="col">Đại diện tiêu biểu</th><th scope="col">Đặc trưng cốt lõi</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>1. Thủ công (Manual)</strong></td><td>Polynomial features, Fourier basis, RBF/Kernels, SIFT, HOG</td><td>Con người tự thiết kế bằng tri thức miền; khó mở rộng với ảnh/ngôn ngữ tự nhiên.</td></tr>
+    <tr><td><strong>2. Học nông (Shallow Learned)</strong></td><td>MLP: chuỗi \((\text{FC} + \text{Nonlinearity})^+\)</td><td>Tự học \(\Phi\) trực tiếp từ dữ liệu bằng Gradient Descent.</td></tr>
+    <tr><td><strong>3. Học sâu (Deep Learned)</strong></td><td>CNN (không gian), RNN (thời gian), Transformer (ngữ cảnh), Mamba/SSM (trạng thái chuỗi)</td><td>Hợp nhiều tầng \(\Phi(\mathbf{x}) = f_L(\dots f_2(f_1(\mathbf{x})))\); mỗi tầng tinh chỉnh biểu diễn trừu tượng hơn.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout note">
+  <strong>Thông điệp trọng tâm (Slide 21, 25):</strong> Các kiến trúc Deep Learning hiện đại khác nhau chủ yếu ở <strong>cách thiết kế và học bộ trích chọn biểu diễn \(\Phi\)</strong>, còn phần đầu ra (head) thường chỉ là một tầng tuyến tính / Softmax đơn giản.
+</div>

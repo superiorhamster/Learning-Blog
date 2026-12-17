@@ -1,0 +1,57 @@
+<h1>Part 3 – Các họ mô hình: BERT, GPT, T5 &amp; ViT</h1>
+<p class="lead">Cách 3 cấu trúc liên kết (Topology), 2 loại mặt nạ chú ý (Bidirectional vs Causal) và các mục tiêu Tự giám sát (SSL) định hình nên 4 họ Transformer thống trị NLP và Vision hiện đại.</p>
+<p><em>Nguồn: <code>05-transformers/Lecture2-Families-and-Practice-slides.pdf</code> (Slide 6–37) &amp; <code>Transformers-notes.pdf</code> (§11).</em></p>
+
+<h2>1. Bản đồ 3 Topology &amp; 4 họ tiêu biểu</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Ba cấu trúc Transformer: Encoder-only, Decoder-only và Encoder-Decoder" viewBox="0 0 920 220" style="color:var(--ink);font:13px var(--font-sans)">
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6">
+      <rect x="16" y="20" width="280" height="180" rx="8"/>
+      <rect x="318" y="20" width="280" height="180" rx="8"/>
+      <rect x="620" y="20" width="284" height="180" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="156" y="48" font-weight="600" font-size="14">1. Encoder-only (BERT / ViT)</text>
+      <text x="156" y="76" fill="var(--accent)" font-weight="600">Bidirectional Self-Attention</text>
+      <text x="156" y="102" font-size="12">Mỗi token nhìn cả trái lẫn phải</text>
+      <text x="156" y="124" font-size="12">Pretrain: Masked LM (MLM)</text>
+      <text x="156" y="148" font-size="12">Dùng cho: Phân loại, NER, QA,</text>
+      <text x="156" y="168" font-size="12">Retrieval, ViT ảnh</text>
+
+      <text x="458" y="48" font-weight="600" font-size="14">2. Decoder-only (GPT / Llama)</text>
+      <text x="458" y="76" fill="var(--accent)" font-weight="600">Causal Self-Attention (Tam giác)</text>
+      <text x="458" y="102" font-size="12">Vị trí t chỉ thấy 1…t (che j &gt; t)</text>
+      <text x="458" y="124" font-size="12">Pretrain: Next-Token Prediction</text>
+      <text x="458" y="148" font-size="12">Dùng cho: Sinh văn bản, Chat,</text>
+      <text x="458" y="168" font-size="12">Reasoning, Few-shot Prompting</text>
+
+      <text x="762" y="48" font-weight="600" font-size="14">3. Encoder–Decoder (T5 / BART)</text>
+      <text x="762" y="76" fill="var(--accent)" font-weight="600">Bi-Enc + Causal Dec + Cross-Attn</text>
+      <text x="762" y="102" font-size="12">Cross-Attn: Q từ Dec, K &amp; V từ Enc</text>
+      <text x="762" y="124" font-size="12">Pretrain: Span Corruption</text>
+      <text x="762" y="148" font-size="12">Dùng cho: Dịch máy, Tóm tắt,</text>
+      <text x="762" y="168" font-size="12">Text-to-Text có điều kiện đầu vào</text>
+    </g>
+  </svg>
+  <figcaption>Tất cả dùng cùng một phép toán SDPA — khác biệt duy nhất nằm ở cách nối khối (Topology), mặt nạ chú ý (Mask) và tín hiệu huấn luyện (Pretraining objective).</figcaption>
+</figure>
+
+<details class="lesson-details">
+  <summary>Bảng đối chiếu 4 họ Transformer tiêu chuẩn</summary>
+  <table>
+    <thead><tr><th scope="col">Họ mô hình</th><th scope="col">Cấu trúc</th><th scope="col">Mặt nạ Attention</th><th scope="col">Pretraining Objective</th><th scope="col">Tác vụ phù hợp</th></tr></thead>
+    <tbody>
+      <tr><td><strong>BERT</strong></td><td>Encoder-only</td><td>Bidirectional (+ Padding mask)</td><td>MLM (đoán token bị [MASK])</td><td>Sentiment, NER, QA trích đoạn, Embeddings.</td></tr>
+      <tr><td><strong>GPT</strong></td><td>Decoder-only</td><td>Causal (hạ tam giác)</td><td>Next-token Prediction \(p(x_t \mid x_{&lt;t})\)</td><td>Sinh tự do, Chat, In-context learning.</td></tr>
+      <tr><td><strong>T5</strong></td><td>Encoder–Decoder</td><td>Enc Bidirectional + Dec Causal + Cross-Attn</td><td>Span Corruption (nhiều token liên tiếp → sentinel)</td><td>Dịch máy, tóm tắt, chuyển đổi văn bản→văn bản.</td></tr>
+      <tr><td><strong>ViT</strong></td><td>Encoder-only (trên patches)</td><td>Bidirectional trên \((N_{\text{patch}} + 1)\) token</td><td>Supervised / DINO / MAE / CLIP</td><td>Backbone thị giác, phân loại ảnh.</td></tr>
+    </tbody>
+  </table>
+</details>
+
+<h2>2. Điểm nhấn kỹ thuật từng họ</h2>
+<ul>
+  <li><strong>GPT (Train song song vs Decode tuần tự + KV Cache):</strong> Khi huấn luyện, toàn bộ câu được đưa qua 1 lần duy nhất dưới Causal Mask; nhưng khi suy luận, mỗi bước chỉ sinh 1 token tiếp theo. Nếu không lưu lại các cặp Key/Value của những token trước đó (<strong>KV Cache</strong>), độ phức tạp mỗi token mới sẽ bị tính lại từ đầu cả tiền tố \(O(n^2)\). (Xem công thức đếm VRAM của KV Cache tại Chương 10).</li>
+  <li><strong>Vision Transformer (ViT):</strong> Chia ảnh \((H, W, 3)\) thành các mảnh (patches) không chồng lấn cỡ \(P\times P\), duỗi mỗi patch thành vector \((P^2 \cdot 3)\) rồi chiếu tuyến tính về chiều \(d\) thành chuỗi \(n = \frac{HW}{P^2}\) patch tokens (thêm <code>[CLS]</code> + Positional Embedding). Ví dụ ảnh \(224\times 224\), patch \(16\times 16 \Rightarrow n = 14\times 14 = \mathbf{196}\) patch tokens (+1 CLS = 197 tokens).</li>
+  <li><strong>ViT vs CNN:</strong> CNN có inductive bias cục bộ + đẳng biến tịnh tiến nên học tốt khi ít/vừa dữ liệu; ViT có Global Attention ngay từ tầng 1, ít bias cứng → cần dữ liệu lớn hoặc augmentation/regularization mạnh (hoặc pretrain tự giám sát) nhưng mở rộng (scale) cực tốt.</li>
+</ul>

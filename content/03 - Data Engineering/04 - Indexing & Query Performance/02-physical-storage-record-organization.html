@@ -1,0 +1,156 @@
+<h1>Part 1 – Physical Storage &amp; Record Organization</h1>
+<p class="lead">Block, record, cấp lưu trữ, blocking factor và các phương pháp phân bổ block.</p>
+
+<div class="chapter-indexing">
+<p><em>Slide 4–18 | Lưu trữ vật lý và tổ chức bản ghi</em></p>
+<p>Phần này giải thích cách DBMS lưu trữ dữ liệu trên các thiết bị vật lý, cách tổ chức record thành block và cách bố trí các block trên đĩa. Đây là kiến thức nền tảng để hiểu tại sao Index có thể cải thiện hiệu năng truy vấn.</p>
+<h2>1. Physical Storage – Lưu trữ vật lý</h2>
+<p><em>Slide 4–7</em></p>
+<p>Database là tập hợp dữ liệu và các mối quan hệ giữa chúng, được lưu trữ trên các thiết bị vật lý để DBMS có thể truy xuất, cập nhật và xử lý.</p>
+<h3>1.1. Memory Hierarchy</h3>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Càng lên cao</strong></div><p>Tốc độ càng nhanh</p><p>Chi phí/byte càng cao</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Càng xuống thấp</strong></div><p>Dung lượng càng lớn</p><p>Tốc độ càng chậm</p></section></div>
+<p>Bảng bên dưới giữ ba cấp lưu trữ có trong nguồn; hình Memory Hierarchy chi tiết chưa có node để dựng lại.</p>
+<p>Có ba cấp lưu trữ chính:</p>
+<table><thead><tr><th scope="col">Đặc điểm</th><th scope="col">Primary Storage</th><th scope="col">Secondary Storage</th><th scope="col">Tertiary Storage</th></tr></thead><tbody><tr><td>Ví dụ</td><td>Register, Cache, RAM</td><td>HDD, SSD</td><td>Tape, lưu trữ quang ngoại tuyến</td></tr><tr><td>Tốc độ</td><td>Nhanh nhất</td><td>Chậm hơn RAM</td><td>Thường chậm nhất</td></tr><tr><td>Dung lượng</td><td>Nhỏ</td><td>Lớn</td><td>Rất lớn</td></tr><tr><td>Mất dữ liệu khi mất điện</td><td>Thường có</td><td>Không</td><td>Không</td></tr><tr><td>Mục đích</td><td>Xử lý dữ liệu</td><td>Lưu database</td><td>Sao lưu, lưu trữ dài hạn</td></tr></tbody></table>
+<h3>1.2. Persistent Data vs. Transient Data</h3>
+<table><thead><tr><th scope="col">Persistent Data</th><th scope="col">Transient Data</th></tr></thead><tbody><tr><td>Dữ liệu tồn tại lâu dài</td><td>Dữ liệu tồn tại tạm thời</td></tr><tr><td>Không phụ thuộc vào vòng đời chương trình</td><td>Thường chỉ tồn tại trong quá trình thực thi</td></tr><tr><td>Ví dụ: bảng Employee trên đĩa</td><td>Ví dụ: biến tạm trong RAM</td></tr></tbody></table>
+<p>Database thường được lưu trên Secondary Storage vì dung lượng lớn, khả năng lưu trữ lâu dài và chi phí hợp lý.</p>
+<hr>
+<h2>2. Magnetic Disk – Cấu trúc đĩa từ</h2>
+<p><em>Slide 8–11</em></p>
+<h3>2.1. Cấu tạo vật lý</h3><div class="callout note">Nguồn không có đủ hình cấu tạo đĩa từ; bảng bên dưới giữ các thành phần được nêu trong chat.</div>
+
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Disk Pack</td><td>Tập hợp các đĩa từ</td></tr><tr><td>Platter</td><td>Một đĩa vật lý</td></tr><tr><td>Cylinder</td><td>Tập hợp các track có cùng bán kính trên các mặt đĩa</td></tr><tr><td>Track</td><td>Đường tròn đồng tâm dùng để lưu dữ liệu</td></tr><tr><td>Sector</td><td>Một phần của track</td></tr><tr><td>Block</td><td>Đơn vị truyền dữ liệu giữa disk và main memory</td></tr><tr><td>Read/Write Head</td><td>Đầu đọc và ghi dữ liệu</td></tr></tbody></table>
+<h3>2.2. Block – Đơn vị truy xuất dữ liệu</h3>
+<p><strong>Block là khái niệm quan trọng nhất của phần Physical Storage.</strong></p>
+<p>Khi DBMS cần đọc một record từ disk, hệ thống thường đọc cả block chứa record đó vào bộ nhớ, thay vì chỉ đọc riêng record.</p>
+<div class="lesson-panel-grid"><div class="lesson-architecture" role="group" aria-label="Read từ Disk vào Buffer"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Disk</strong></div><p>Block chứa record</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg><strong>Read → Main Memory</strong></div><p>Đọc cả block vào Buffer</p></section></div><div class="lesson-architecture" role="group" aria-label="Write từ Buffer xuống Disk"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg><strong>Main Memory</strong></div><p>Nội dung Buffer đã cập nhật</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Write → Disk</strong></div><p>Ghi block từ Buffer xuống Disk</p></section></div></div>
+<p>Khi đọc Block 3, toàn bộ dữ liệu trong block được chuyển vào buffer.</p>
+<p>Read Operation sao chép block từ disk vào buffer. Ngược lại, Write Operation sao chép nội dung buffer xuống disk.</p>
+<h3>2.3. Block Pointer</h3>
+<p>Theo mô hình địa chỉ vật lý của đĩa từ trong slide:</p>
+<div class="chapter-math">\[
+\text{Block Address}=
+\begin{cases}
+\text{Cylinder Number}\\
+\text{Track Number}\\
+\text{Block Number}
+\end{cases}
+\]</div>
+<p>Block Pointer là con trỏ xác định vị trí của một block.</p>
+<p>Cần phân biệt Block Pointer (trỏ tới block) và Record Pointer (trỏ tới một record cụ thể).</p>
+<p><strong>Ý nghĩa đối với Query Performance:</strong> Giảm số lượng block phải truy xuất là một cách quan trọng để giảm chi phí I/O và cải thiện tốc độ truy vấn.</p>
+<hr>
+<h2>3. Data File &amp; Record Organization</h2>
+<p><em>Slide 12–15</em></p>
+<h3>3.1. Cách tổ chức dữ liệu</h3>
+<p>Ví dụ bảng Employee:</p>
+<table><thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Salary</th><th scope="col">Department</th></tr></thead><tbody><tr><td>1</td><td>Nam</td><td>2000</td><td>IT</td></tr><tr><td>2</td><td>An</td><td>3000</td><td>HR</td></tr><tr><td>3</td><td>Minh</td><td>2500</td><td>IT</td></tr></tbody></table>
+<p>Trong đó, <code>Salary</code> là một field; <code>(1, Nam, 2000, IT)</code> là một record; tập hợp tên field và kiểu dữ liệu tương ứng được gọi là Record Type. Các record được tổ chức thành data file.</p>
+<h3>3.2. Fixed-length Records</h3>
+<p>Các record thuộc cùng record type và có kích thước bằng nhau.</p>
+<p>Ví dụ minh họa dựa trên slide 14:</p>
+<pre><code class="language-c">struct employee {
+    char name[30];
+    char ssn[9];
+    int salary;
+    int job_code;
+    char department[20];
+};</code></pre>
+<p>Tổng kích thước các field: 67 bytes, chưa tính padding hoặc metadata.</p>
+<p>Fixed-length record dễ xác định vị trí các field và record, nhưng có thể lãng phí dung lượng khi giá trị thực tế ngắn hơn kích thước được cấp phát.</p>
+<h3>3.3. Variable-length Records</h3>
+<p>Các record có thể có kích thước khác nhau do chứa field có độ dài thay đổi, field lặp lại, field tùy chọn hoặc do file chứa nhiều record type khác nhau.</p>
+<p>Ví dụ:</p>
+<pre><code class="language-sql">CREATE TABLE Employee (
+    name VARCHAR2(30),
+    ssn VARCHAR2(9),
+    salary NUMBER,
+    job_code NUMBER,
+    department VARCHAR2(20)
+);</code></pre>
+<p>Với variable-length fields, slide giới thiệu việc sử dụng các ký tự phân cách (Separator Characters) để xác định vị trí kết thúc của field hoặc record.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Fixed-length record</strong></div><p>Các field có kích thước cố định</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Variable-length record</strong></div><p>Dùng separator để xác định kết thúc field / record</p></section></div>
+<h3>So sánh</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Fixed-length</th><th scope="col">Variable-length</th></tr></thead><tbody><tr><td>Kích thước</td><td>Cố định</td><td>Thay đổi</td></tr><tr><td>Xác định vị trí record</td><td>Đơn giản</td><td>Phức tạp hơn</td></tr><tr><td>Quản lý field</td><td>Dựa trên kích thước cố định</td><td>Có thể cần separator hoặc metadata</td></tr><tr><td>Tiết kiệm bộ nhớ</td><td>Có thể lãng phí</td><td>Thường tốt hơn với dữ liệu có độ dài thay đổi</td></tr></tbody></table>
+<hr>
+<h2>4. Spanned vs. Unspanned Records</h2>
+<p><em>Slide 16–17</em></p>
+<p>Khi lưu trữ record vào disk block, có hai cách tổ chức.</p>
+<h3>4.1. Unspanned Records</h3>
+<p>Một record không được phép nằm trên hai block khác nhau. Nếu phần dung lượng còn lại của block không đủ để chứa record tiếp theo, record đó được chuyển sang block mới.</p>
+<p>Điều kiện:</p>
+<div class="chapter-math">\[
+R\leq B
+\]</div>
+<h3>4.2. Spanned Records</h3>
+<p>Một record có thể được chia thành nhiều phần và lưu trên nhiều block khác nhau.</p>
+<p>Phương pháp này giúp giảm dung lượng bị bỏ trống, nhưng việc đọc một record bị chia có thể cần nhiều block accesses.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Unspanned Records</strong></div><p>Record không chia qua hai block</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Spanned Records</strong></div><p>Record có thể chia qua nhiều block</p></section></div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Unspanned</th><th scope="col">Spanned</th></tr></thead><tbody><tr><td>Record vượt ranh giới block</td><td>Không</td><td>Có</td></tr><tr><td>Dung lượng dư thừa</td><td>Nhiều hơn</td><td>Ít hơn</td></tr><tr><td>Đọc một record</td><td>Một data block</td><td>Có thể nhiều block</td></tr><tr><td>Quản lý</td><td>Đơn giản</td><td>Phức tạp hơn</td></tr><tr><td>Hỗ trợ R &gt; B</td><td>Không</td><td>Có</td></tr></tbody></table>
+<hr>
+<h2>5. Blocking Factor – Công thức quan trọng</h2>
+<p>Blocking Factor (bfr) là số record có thể lưu trong một block.</p>
+<p>Đây là kiến thức tính toán cần sử dụng xuyên suốt các phần Index tiếp theo.</p>
+<h3>5.1. Các ký hiệu</h3>
+<table><thead><tr><th scope="col">Ký hiệu</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>\(B\)</td><td>Block size (bytes)</td></tr><tr><td>\(R\)</td><td>Record size (bytes)</td></tr><tr><td>\(r\)</td><td>Tổng số record</td></tr><tr><td>\(bfr\)</td><td>Blocking factor</td></tr><tr><td>\(b\)</td><td>Tổng số block</td></tr></tbody></table>
+<h3>5.2. Công thức cho Unspanned Records</h3>
+<p>Với fixed-length record và bỏ qua metadata:</p>
+<p><strong>Số record trên mỗi block:</strong></p>
+<div class="chapter-math">\[
+\boxed{bfr=\left\lfloor\frac{B}{R}\right\rfloor}
+\]</div>
+<p><strong>Số block cần thiết:</strong></p>
+<div class="chapter-math">\[
+\boxed{b=\left\lceil\frac{r}{bfr}\right\rceil}
+\]</div>
+<p><strong>Dung lượng còn trống của một block đã chứa tối đa record:</strong></p>
+<div class="chapter-math">\[
+W=B-bfr\times R
+\]</div>
+<h3>5.3. Công thức cho Spanned Records</h3>
+<p>Trong trường hợp lý tưởng, bỏ qua dung lượng con trỏ và metadata:</p>
+<div class="chapter-math">\[
+b=\left\lceil\frac{r\times R}{B}\right\rceil
+\]</div>
+<p>Công thức Spanned và dung lượng còn trống là phần diễn giải bổ sung từ cách tổ chức record trong slide 16–17, nhằm giúp bạn áp dụng vào bài tập.</p>
+<h3>5.4. Ví dụ tính toán</h3>
+<p>Giả sử có 30.000 records, kích thước mỗi record là 150 bytes và kích thước mỗi block là 512 bytes. Đây cũng là bộ thông số được sử dụng trong ví dụ Primary Index ở slide 34.</p>
+<section class="lesson-widget" data-lesson-widget="blocking-factor" ><h3>Blocking Factor Calculator</h3><p>Ví dụ nguồn: B = 512 bytes, R = 150 bytes, r = 30.000. Bỏ qua metadata và pointer overhead.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<p>Giải bài tập:</p>
+<div class="chapter-math">\[
+bfr=\left\lfloor\frac{512}{150}\right\rfloor=3
+\]</div>
+<div class="chapter-math">\[
+b=\left\lceil\frac{30000}{3}\right\rceil=10000
+\]</div>
+<p>Mỗi block còn trống:</p>
+<div class="chapter-math">\[
+512-3\times150=62\text{ bytes}
+\]</div>
+<hr>
+<h2>6. Block Allocation – Phân bổ block trên đĩa</h2>
+<p><em>Slide 18</em></p>
+<p>Có bốn phương pháp tổ chức vị trí các file block trên disk.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>6.1. Contiguous Allocation</strong></div><p>Các file block được lưu ở những vị trí liên tiếp trên disk. Hỗ trợ đọc tuần tự hiệu quả và có thể sử dụng Double Buffering, nhưng mở rộng file có thể khó khăn.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>6.2. Linked Allocation</strong></div><p>Mỗi file block chứa con trỏ đến block tiếp theo. Dễ mở rộng file nhưng truy xuất ngẫu nhiên khó hơn vì có thể phải duyệt qua nhiều con trỏ.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>6.3. Cluster Allocation</strong></div><p>Kết hợp Contiguous và Linked Allocation. Các block liên tiếp được nhóm thành segment hoặc extent, sau đó các extent được liên kết với nhau.</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>6.4. Indexed Allocation</strong></div><p>Một hoặc nhiều index block chứa các con trỏ trỏ trực tiếp đến những file block thực tế.</p></section></div>
+<h3>So sánh các phương pháp</h3>
+<table><thead><tr><th scope="col">Allocation</th><th scope="col">Truy xuất ngẫu nhiên</th><th scope="col">Đọc tuần tự</th><th scope="col">Mở rộng file</th></tr></thead><tbody><tr><td>Contiguous</td><td>Tốt</td><td>Tốt</td><td>Khó hơn</td></tr><tr><td>Linked</td><td>Kém</td><td>Duyệt theo liên kết</td><td>Dễ</td></tr><tr><td>Cluster</td><td>Tùy cách quản lý extent</td><td>Tốt trong mỗi extent</td><td>Linh hoạt</td></tr><tr><td>Indexed</td><td>Tốt</td><td>Tùy vị trí block</td><td>Linh hoạt</td></tr></tbody></table>
+<p>Lưu ý: Indexed Allocation ở đây là cách phân bổ block của file, không phải Database Index trên các thuộc tính như Primary Index hay Secondary Index ở phần sau.</p>
+<hr>
+<h2>7. Tổng hợp các Concept quan trọng</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cần nhớ</th><th scope="col">Ưu tiên</th></tr></thead><tbody><tr><td>Memory Hierarchy</td><td>Tốc độ, dung lượng, chi phí</td><td>★★★</td></tr><tr><td>Persistent Data</td><td>Dữ liệu tồn tại lâu dài</td><td>★★★</td></tr><tr><td>Disk Structure</td><td>Cylinder, Track, Sector</td><td>★★★</td></tr><tr><td>Block</td><td>Đơn vị truyền dữ liệu disk–memory</td><td>★★★★★</td></tr><tr><td>Block Pointer</td><td>Địa chỉ của block</td><td>★★★★</td></tr><tr><td>Fixed-length Record</td><td>Record có kích thước cố định</td><td>★★★★</td></tr><tr><td>Variable-length Record</td><td>Record có kích thước thay đổi</td><td>★★★★</td></tr><tr><td>Spanned Record</td><td>Có thể vượt ranh giới block</td><td>★★★★★</td></tr><tr><td>Unspanned Record</td><td>Không vượt ranh giới block</td><td>★★★★★</td></tr><tr><td>Blocking Factor</td><td>Số record/block</td><td>★★★★★</td></tr><tr><td>Block Allocation</td><td>Contiguous, Linked, Cluster, Indexed</td><td>★★★★</td></tr></tbody></table>
+<h2>8. Câu hỏi tự kiểm tra</h2>
+<div class="callout note">Nguồn có khung quiz nhưng không cung cấp đủ câu hỏi, lựa chọn và đáp án. Chưa nhập quiz gốc.</div>
+<hr>
+<h2>9. Key Takeaways</h2>
+<p>Sau khi học xong phần này, bạn cần hiểu được:</p>
+<ul><li>Database được lưu trữ lâu dài trên Secondary Storage.</li><li>Data được tổ chức theo cấu trúc Field → Record → File → Disk Blocks.</li><li>Block là đơn vị cơ bản để tính chi phí truy xuất dữ liệu.</li><li>Spanned giúp giảm dung lượng bị lãng phí so với Unspanned.</li><li>Blocking Factor quyết định số lượng block cần để lưu dữ liệu.</li><li>Cách phân bổ block ảnh hưởng đến hiệu năng đọc, ghi và mở rộng file.</li></ul>
+<p><strong>Hai công thức bắt buộc phải nhớ:</strong></p>
+<div class="chapter-math">\[
+\boxed{bfr=\left\lfloor\frac{B}{R}\right\rfloor}
+\qquad
+\boxed{b=\left\lceil\frac{r}{bfr}\right\rceil}
+\]</div>
+<p>Hai công thức này sẽ được sử dụng lại rất nhiều khi tính toán chi phí của Primary Index, Clustering Index, Secondary Index và Multilevel Index.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ba03-5190-83ec-96d7-549573b78aa7" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Nội dung sử dụng bản chat đọc được; các giới hạn được ghi tại mục liên quan.</p>
+</div>

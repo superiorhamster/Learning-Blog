@@ -1,0 +1,228 @@
+{
+  "conversation": "https://chatgpt.com/c/6b20ae42-44e8-83ec-aa23-bb3203a7a14d",
+  "lessons": [
+    {
+      "file": "01-tong-quan.html",
+      "title": "Tổng quan Chương 3 – Data Management & Processing",
+      "sourceMessage": "877944e8-c03b-4d65-928f-3c169bec40b9",
+      "truncated": false,
+      "note": "",
+      "renderingReviewed": true,
+      "renderingRepairs": [
+        "B. Spark Architecture",
+        "Document Database"
+      ]
+    },
+    {
+      "file": "02-modern-applications-data-architecture.html",
+      "title": "Part 1 – Modern Applications & Modern Data Architecture",
+      "sourceMessage": "c5312254-39ea-43f4-8849-7bb460bca50f",
+      "truncated": false,
+      "note": "",
+      "renderingReviewed": true,
+      "renderingRepairs": [
+        "1.2. Năm đặc điểm",
+        "4.2. Hybrid Architecture"
+      ]
+    },
+    {
+      "file": "03-big-data-fundamentals-analytics.html",
+      "title": "Part 2 – Big Data Fundamentals & Analytics",
+      "sourceMessage": "03ba9793-6c93-4ff4-8136-162f53b069b7",
+      "truncated": false,
+      "note": "",
+      "renderingReviewed": true,
+      "renderingRepairs": [
+        "3.1. Data Domain",
+        "3.2. Statistical Domain",
+        "3.3. Business Intelligence Domain",
+        "8. Từ Information đến Action",
+        "9. Case Study",
+        "Biểu đồ dữ liệu"
+      ]
+    },
+    {
+      "file": "04-data-processing-paradigms.html",
+      "title": "Part 3 – Data Processing Paradigms",
+      "sourceMessage": "ed0ed055-3ee0-4a25-824f-f3ac7dbc2ff3",
+      "truncated": true,
+      "note": "Tin nhắn chi tiết bị cắt trong ví dụ Lambda. Chưa có đủ phần Kappa và các kiến trúc slide 35–36; phần tổng quan có nêu khái niệm Kappa.",
+      "renderingReviewed": true,
+      "renderingRepairs": [
+        "1.2. Các thành phần",
+        "7.1. Định nghĩa",
+        "6.2. Transaction Lifecycle",
+        "10.2. Kiến trúc Lambda",
+        "10.4. Ví dụ hoạt động",
+        "3. Knowledge Discovery"
+      ]
+    },
+    {
+      "file": "05-data-indexing-processing-optimization.html",
+      "title": "Part 4 – Data Indexing & Processing Optimization",
+      "sourceMessage": "19abc6c3-541d-4e8e-8a5e-ed9b076ed0aa",
+      "truncated": true,
+      "note": "Tin nhắn chi tiết bị cắt trong bảng Write-optimized Structures (slide 50); phần chi tiết slide 51–56 chưa đọc được.",
+      "renderingReviewed": true,
+      "renderingRepairs": [
+        "3.2. Quy trình Data Pruning",
+        "4.1. Kiến trúc Metadata Index",
+        "4.2. Partition Pruning",
+        "6.1. Partition Key",
+        "Collection Documents",
+        "Bloom Filter Illustration"
+      ]
+    },
+    {
+      "file": "06-database-technologies.html",
+      "title": "Part 5 – Database Technologies: SQL, NoSQL, NewSQL",
+      "sourceMessage": "553dfcc5-6163-4bc6-a821-e747315018da",
+      "truncated": true,
+      "note": "Tin nhắn chi tiết bị cắt sau Graph Database (slide 76); phần chi tiết NewSQL ở cuối Part chưa đọc được. Xem bảng tổng quan SQL / NoSQL / NewSQL trong bài tổng quan.",
+      "renderingReviewed": true,
+      "renderingRepairs": [
+        "3.2. Relational Data Model",
+        "4.2. Phân loại NoSQL",
+        "7.2. MongoDB vs Relational",
+        "9.2. Replication",
+        "9.3. Sharding",
+        "10.2. Graph Data Model"
+      ]
+    },
+    {
+      "file": "07-hadoop-ecosystem-hdfs.html",
+      "title": "Part 6 – Hadoop Ecosystem & HDFS",
+      "sourceMessage": "a6792eae-6e96-45dd-be50-d6399d78f387",
+      "truncated": true,
+      "note": "Tin nhắn Part 6–7 bị cắt trong bảng so sánh HDFS Read / Write. Phần YARN chi tiết không có trong nguồn đọc; được tách thành bài Part 7 dựa trên tổng quan.",
+      "renderingReviewed": true,
+      "renderingRepairs": [
+        "3.2. Hadoop 1 vs",
+        "4.5. Data Locality",
+        "6.1. Block là gì",
+        "6.2. Replication"
+      ]
+    },
+    {
+      "file": "08-hadoop-yarn.html",
+      "title": "Part 7 – Hadoop YARN",
+      "sourceMessage": "877944e8-c03b-4d65-928f-3c169bec40b9",
+      "truncated": false,
+      "note": "Bài lấy từ phần tổng quan vì nguồn chi tiết YARN không có trong bản đọc.",
+      "renderingReviewed": true,
+      "renderingRepairs": []
+    },
+    {
+      "file": "09-mapreduce-model.html",
+      "title": "Part 8 – MapReduce Model",
+      "sourceMessage": "0c1ac425-0bc5-4a09-8226-afa59cb3fd16",
+      "truncated": true,
+      "note": "Tin nhắn bị cắt trong phần Fault Tolerance & Idempotency. Chỉ giữ những đoạn hoàn chỉnh.",
+      "renderingReviewed": true,
+      "renderingRepairs": [
+        "MapReduce Execution Architecture",
+        "3.1. Mapper",
+        "Without Combiner",
+        "With Combiner",
+        "3.4. Partitioner",
+        "4.3. Reducer",
+        "9.2. Fault Tolerance",
+        "Biểu đồ dữ liệu"
+      ]
+    },
+    {
+      "file": "10-apache-spark-structured-streaming.html",
+      "title": "Part 9 – Apache Spark & Structured Streaming",
+      "sourceMessage": "081b950e-d4f9-491c-b7a6-ece45d4ffc9b",
+      "truncated": true,
+      "note": "Tin nhắn bị cắt sau ví dụ Streaming Word Count. Các batch và biểu đồ đã khôi phục đầy đủ từ phần đọc được.",
+      "renderingReviewed": true,
+      "renderingRepairs": [
+        "Spark Core",
+        "4.1. RDD là gì",
+        "Lazy Evaluation",
+        "6.1. Lazy Evaluation",
+        "6.2. DAG",
+        "RDD Partition Recovery",
+        "7.1. Structured Streaming",
+        "Micro-batch Processing",
+        "Continuous Processing",
+        "Data Stream as an Unbounded Table",
+        "Programming Model – Trigger",
+        "Biểu đồ dữ liệu"
+      ]
+    },
+    {
+      "file": "11-evaluation-comparison.html",
+      "title": "Part 10 – Evaluation & Comparison of Processing Models",
+      "sourceMessage": "725bac3c-c320-4a9a-a6da-4da800dfd3e0",
+      "truncated": false,
+      "note": "",
+      "renderingReviewed": true,
+      "renderingRepairs": [
+        "Hadoop MapReduce — Batch-oriented",
+        "Apache Spark — Unified Processing",
+        "Apache Flink — Stream-oriented",
+        "Gợi ý trả lời"
+      ]
+    }
+  ],
+  "limitations": [
+    "Chỉ dùng nội dung chat; bỏ qua PDF theo yêu cầu.",
+    "Đã đọc hết hai trang trả về và các tóm tắt Part trong thread; không có liên kết chat riêng trong các tin nhắn đọc được.",
+    "Sáu tin nhắn dài bị giới hạn 20.000 ký tự. Không suy đoán nội dung bị cắt.",
+    "Flashcard, checklist, biểu đồ dự báo, Zone Map và các bảng chỉ có header thiếu dữ liệu; ghi rõ tại mục tương ứng.",
+    "Ba biểu đồ có payload đầy đủ được dựng lại bằng SVG và bảng số liệu; tương tác được viết lại bằng Vanilla JS theo dữ liệu ví dụ.",
+    "Nguồn không có đủ node của KDD, hình Data Pruning, cây Metadata Index và Financial Data Engineering Pipeline; đã ghi chú tại mục liên quan."
+  ],
+  "renderingAudit": {
+    "report": "../../../docs/chapter3-import-audit.md",
+    "reviewedLessons": 11,
+    "repairedLessons": 10,
+    "repairedRegions": 56,
+    "preservation": "188 tables, 44 code blocks, 3 Mermaid diagrams and all complete formulas retained.",
+    "lightbox": "Theme-aware SVGs and Mermaid use data-diagram-theme=auto; fixed-color diagrams keep the default white surface."
+  },
+  "diagramSlideReview": {
+    "date": "2026-12-15",
+    "report": "../../../docs/chapter345-diagram-slide-review.md",
+    "slidesRestored": [
+      82,
+      99,
+      116
+    ],
+    "updatedLessons": [
+      "01-tong-quan.html",
+      "07-hadoop-ecosystem-hdfs.html",
+      "09-mapreduce-model.html",
+      "10-apache-spark-structured-streaming.html"
+    ],
+    "scope": "Visually inventoried slide decks and compared selected diagrams; does not assert all individual diagrams are identical to the slides."
+  },
+  "notableConcepts": {
+    "type": "Authored exam cheatsheet based on chapter lessons and original slides, retaining the knowledge reference alongside general problem-solving methods; not an additional recovered chat message.",
+    "lesson": "12-notable-concepts.html",
+    "sources": [
+      "big-data-fundamentals-analytics",
+      "modern-applications-data-architecture",
+      "data-processing-paradigms",
+      "data-indexing-processing-optimization",
+      "database-technologies",
+      "hadoop-ecosystem-hdfs",
+      "hadoop-yarn",
+      "mapreduce-model",
+      "apache-spark-structured-streaming",
+      "evaluation-comparison"
+    ],
+    "pdf": "../../../output/pdf/data-engineering-chapter-3-notable-concepts.pdf",
+    "pages": 19,
+    "layout": "Equal 50/50 columns: content on the left, monochrome white handwriting area on the right; body text 11px.",
+    "sourceLimitationsRemain": true,
+    "contentAudit": "../../../docs/notable-concepts-audit.md",
+    "report": "../../../docs/notable-concepts-cheatsheets.md",
+    "coverage": "../../../docs/notable-concepts-coverage.md",
+    "format": "Knowledge reference plus general problem-solving methods. Method sections contain no worked examples or per-question answers.",
+    "knowledgeCards": 16,
+    "methods": 16
+  }
+}

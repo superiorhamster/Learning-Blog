@@ -1,0 +1,44 @@
+<h1>Part 6 – Pooling &amp; Dropout trong CNN</h1>
+<p class="lead">Giảm kích thước không gian, tóm tắt đặc trưng bằng 0 tham số (MaxPool, AvgPool, Global Average Pooling) và cơ chế chống Overfitting cho mạng tích chập: Inverted Dropout và lý do bắt buộc dùng Spatial Dropout (<code>Dropout2d</code>) trên feature map 2D.</p>
+<p><em>Nguồn: <code>03-cnn/06-Pool-Dropout.pdf</code> (40 trang slide).</em></p>
+
+<h2>1. Các phép Pooling (Không có tham số học được)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Loại Pooling</th><th scope="col">Phép toán</th><th scope="col">Số tham số</th><th scope="col">Mục đích sử dụng</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Max Pooling</strong></td><td>\(\max_{(u,v)\in \Omega} X_c(u,v)\)</td><td><strong>0</strong></td><td>Giữ kích hoạt mạnh nhất (cạnh, đặc trưng nổi bật), bất biến dịch chuyển nhỏ cục bộ.</td></tr>
+    <tr><td><strong>Average Pooling</strong></td><td>\(\frac{1}{k^2}\sum_{(u,v)\in \Omega} X_c(u,v)\)</td><td><strong>0</strong></td><td>Làm mượt nền, giữ mật độ tổng thể; hay dùng ở nhánh downsample nhẹ hoặc cuối khối.</td></tr>
+    <tr><td><strong>Global Average Pooling (GAP)</strong></td><td><code>AdaptiveAvgPool2d((1,1))</code><br />\((B, C, H, W) \to (B, C, 1, 1)\)</td><td><strong>0</strong></td><td>Thay thế Flatten + nhiều lớp FC khổng lồ bằng \((B, C) \to \text{Linear}(C, K)\), giảm mạnh tham số và Overfitting, chấp nhận ảnh mọi kích thước \(H\times W\).</td></tr>
+  </tbody>
+</table>
+
+<h3>Ví dụ sức mạnh của GAP vs Flatten</h3>
+<p>Giả sử Stage 4 trả ra tensor \((B, 512, 7, 7)\) cho bài toán 1,000 lớp:</p>
+<ul>
+  <li><strong>Flatten + FC(\(25088 \to 4096 \to 1000\)):</strong> Riêng tầng FC đầu đã tốn \(25{,}088 \times 4{,}096 \approx \mathbf{102.8\text{ triệu}}\) tham số.</li>
+  <li><strong>GAP + Linear(\(512 \to 1000\)):</strong> Chỉ tốn \(512 \times 1{,}000 + 1{,}000 = \mathbf{513{,}000}\) tham số — giảm ~<strong>200 lần</strong> phần head!</li>
+</ul>
+
+<div class="callout note">
+  <strong>So sánh MaxPool với Strided Conv2D:</strong> Các kiến trúc mới (ResNet, ConvNeXt) thường thay MaxPool ở các stage giữa bằng <code>Conv2d(s=2)</code> để mạng <em>tự học</em> cách giảm độ phân giải thay vì cứng nhắc lấy max.
+</div>
+
+<h2>2. Inverted Dropout &amp; Dropout2d (Spatial Dropout)</h2>
+<ul>
+  <li><strong>Công thức Inverted Dropout khi Train (\(p\) là xác suất tắt phần tử):</strong>
+    <div class="chapter-math">\[ M_i \sim \operatorname{Bernoulli}(1 - p), \qquad Y = \frac{M \odot X}{1 - p} \]</div>
+    Chia cho \((1-p)\) ngay lúc train để kỳ vọng \(\mathbb{E}[Y] = X\) giữ nguyên độ lớn. Khi <strong>Eval / Inference (<code>model.eval()</code>)</strong>, Dropout <strong>tắt hoàn toàn</strong> (\(Y = X\), không nhân thêm \(1-p\)).
+  </li>
+  <li><strong>Tại sao <code>nn.Dropout</code> thường kém hiệu quả ngay sau <code>Conv2d</code>?</strong> Vì các pixel lân cận trên một feature map có <em>tương quan không gian rất cao</em>: nếu tắt lẻ vài pixel, thông tin vẫn truyền y nguyên qua các pixel bên cạnh!</li>
+  <li><strong>Giải pháp — <code>nn.Dropout2d</code> (PyTorch) / <code>SpatialDropout2D</code> (Keras):</strong> Ngẫu nhiên cho về 0 <strong>toàn bộ một kênh (feature map)</strong> \((b, c, :, :)\) với xác suất \(p\), buộc các kênh học biểu diễn độc lập nhau.</li>
+</ul>
+
+<pre><code class="language-python">gap_head = nn.Sequential(
+    nn.AdaptiveAvgPool2d((1, 1)),  # (B, 512, H, W) -> (B, 512, 1, 1)
+    nn.Flatten(),                  # (B, 512)
+    nn.Dropout(p=0.2),             # Tắt ngẫu nhiên phần tử trên vector 1D
+    nn.Linear(512, 10),
+)
+spatial_drop = nn.Dropout2d(p=0.1) # Tắt nguyên channel 2D giữa các tầng Conv</code></pre>

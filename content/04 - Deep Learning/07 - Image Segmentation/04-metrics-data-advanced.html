@@ -1,0 +1,45 @@
+<h1>Part 3 – Độ đo, Data Pipeline &amp; Mô hình hiện đại</h1>
+<p class="lead">Giao thức đánh giá chuẩn (mIoU, Dice, HD95 đo sai khác biên, cạm bẫy Pixel Accuracy), tổ chức Dataset/Augmentation an toàn cho ảnh + mask, mô phỏng tương tác kiểm tra IoU &amp; Dice và tổng quan các kiến trúc mới (DeepLabv3+, SegFormer, Mask2Former, SAM).</p>
+<p><em>Nguồn: <code>07-segmentation/Segmentation.VNE.pdf</code> (Slide 61–87 / 92).</em></p>
+
+<h2>1. Độ đo &amp; Giao thức đánh giá (Slide 61–67)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Metric</th><th scope="col">Công thức</th><th scope="col">Ý nghĩa &amp; Trường hợp dùng</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>mIoU</strong></td><td>\(\frac{1}{K}\sum_{k=1}^K \frac{TP_k}{TP_k + FP_k + FN_k}\)</td><td>Chuẩn vàng cho Semantic Segmentation; đánh đồng trọng số mọi lớp (macro average) → lộ ngay lớp nhỏ yếu.</td></tr>
+    <tr><td><strong>Dice Score</strong></td><td>\(\frac{2\,TP_k}{2\,TP_k + FP_k + FN_k}\)</td><td>Phổ biến nhất trong y khoa (MRI/CT); luôn lớn hơn hoặc bằng IoU.</td></tr>
+    <tr><td><strong>HD95 (Hausdorff 95%)</strong></td><td>Bách phân vị 95 khoảng cách giữa tập biên dự đoán và GT</td><td>Cực kỳ quan trọng khi cần ranh giới chính xác (phẫu thuật, mạch máu, cấu trúc mảnh).</td></tr>
+    <tr><td><strong>Pixel Accuracy</strong></td><td>\(\frac{\sum_k TP_k}{\sum_k (TP_k + FN_k)}\)</td><td><strong>Cẩn thận bẫy mất cân bằng:</strong> nền 98% thì đoán toàn nền vẫn đạt 98% PixAcc! Luôn báo cáo kèm per-class IoU/Dice.</td></tr>
+  </tbody>
+</table>
+
+<section class="lesson-widget" data-lesson-widget="dl-iou-nms">
+  <h3>Mô phỏng tương tác: Kiểm tra IoU, chuyển đổi Dice &amp; Ngưỡng khớp</h3>
+  <p>Tùy chỉnh tọa độ hai vùng/hộp A và B (hoặc chọn preset) để tính ngay diện tích giao/hợp, <strong>IoU</strong>, giá trị <strong>Dice tương ứng \((\frac{2\cdot \text{IoU}}{1+\text{IoU}})\)</strong> và quyết định giữ/loại ở ngưỡng \(\tau\).</p>
+  <div data-widget-body>
+    <p>Bật JavaScript để tính tương tác IoU &amp; Dice.</p>
+  </div>
+</section>
+
+<h2>2. Data Pipeline &amp; Sanity Checklist (Slide 68–78)</h2>
+<ul>
+  <li><strong>Định dạng &amp; Shape chuẩn:</strong> Ảnh <code>(B, 3, H, W)</code> float; Semantic mask là index map số nguyên <code>(B, H, W)</code> kiểu <code>torch.long</code> khớp chiều \((H, W)\) với logits (chú ý <code>ignore_index</code> thống nhất ở cả loss lẫn metric).</li>
+  <li><strong>Hai quy tắc sống còn khi Transform &amp; Split:</strong>
+    <ol>
+      <li>Biến đổi hình học (Crop, Flip, Rotate) áp đồng bộ cho cả <code>image</code> và <code>mask</code>; với <code>mask</code> <strong>CHỈ ĐƯỢC dùng nội suy <code>Nearest</code></strong> (dùng <code>Bilinear</code> trên nhãn 0 và 2 sẽ đẻ ra nhãn ảo 1!).</li>
+      <li>Split theo bệnh nhân / video / scene, tuyệt đối không để các phiên bản augment hoặc frame kề nhau của cùng cảnh lọt sang tập Val/Test.</li>
+    </ol>
+  </li>
+  <li><strong>Visual Sanity Check trước khi train:</strong> Luôn vẽ overlay <code>image + mask</code> kèm colorbar sau bước Augmentation &amp; DataLoader để chắc chắn không lệch kênh màu, không off-by-one class ID và không biến mất vùng void.</li>
+</ul>
+
+<h2>3. Bản đồ mô hình hiện đại &amp; Chế độ giám sát (Slide 79–87)</h2>
+<ul>
+  <li><strong>DeepLabv3+:</strong> Dùng Atrous Conv + ASPP ở neck giữ độ phân giải đặc trưng mà vẫn mở rộng ngữ cảnh đa tỷ lệ.</li>
+  <li><strong>SegFormer:</strong> Hierarchical Transformer Encoder (không cần Positional Encoding cố định) + MLP Decoder cực nhẹ.</li>
+  <li><strong>Mask2Former:</strong> Thống nhất Semantic, Instance và Panoptic bằng cơ chế Masked-attention Transformer Decoder với tập object queries.</li>
+  <li><strong>SAM (Segment Anything Model):</strong> Foundation model nhận prompt điểm/box/mask thô để cắt mọi vật thể (mạnh cho interactive annotation &amp; rapid prototyping; có thể cần fine-tune adapter khi chuyển sang ảnh y tế/vệ tinh khác miền).</li>
+  <li><strong>Weak &amp; Semi-Supervised Segmentation:</strong> Học từ nhãn thưa (box, scribble, image tags) hoặc pseudo-label + consistency regularization khi thiếu nhãn pixel chi tiết.</li>
+</ul>

@@ -1,0 +1,180 @@
+<h1>Tổng quan Chương 3.5 – Indexing &amp; Query Performance</h1>
+<p class="lead">Lộ trình 12 phần về lưu trữ vật lý, tổ chức file, các loại chỉ mục và cải thiện hiệu năng truy vấn.</p>
+
+<div class="chapter-indexing">
+<p><strong>Lập chỉ mục và tối ưu hiệu năng truy vấn</strong></p>
+<p>Tài liệu gồm <strong>129 slides</strong>, thuộc môn Data Engineering (055240). Chương này tập trung vào cách DBMS tổ chức dữ liệu trên bộ nhớ vật lý, xây dựng các cấu trúc chỉ mục và tối ưu quá trình thực thi truy vấn.</p>
+<p>Khác với Database Design tập trung vào thiết kế cấu trúc dữ liệu, chương này tập trung giải quyết câu hỏi: <strong>Làm thế nào để truy xuất dữ liệu nhanh và giảm chi phí xử lý truy vấn?</strong></p>
+<h2>I. Phân chia nội dung chương</h2>
+<p>Tôi chia chương thành 12 phần để thuận tiện cho việc học và ôn thi, dựa trên thứ tự của bộ slide.</p>
+<table><thead><tr><th scope="col">Part</th><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Độ khó</th><th scope="col">Ưu tiên</th></tr></thead><tbody><tr><td>1</td><td>Physical Storage &amp; Record Organization</td><td>4–18</td><td>Dễ</td><td>Trung bình</td></tr><tr><td>2</td><td>File Organization</td><td>19–22</td><td>Dễ</td><td>Cao</td></tr><tr><td>3</td><td>Single-level Ordered Indexes</td><td>23–50</td><td>Khó</td><td>Rất cao</td></tr><tr><td>4</td><td>Multilevel Indexes</td><td>51–64</td><td>Trung bình</td><td>Rất cao</td></tr><tr><td>5</td><td>Composite &amp; Function-based Indexes</td><td>65–68</td><td>Trung bình</td><td>Cao</td></tr><tr><td>6</td><td>B-tree &amp; B+-tree</td><td>69–78</td><td>Khó</td><td>Rất cao</td></tr><tr><td>7</td><td>Log-Structured Merge-Tree (LSM-tree)</td><td>79–84</td><td>Trung bình</td><td>Rất cao</td></tr><tr><td>8</td><td>R-tree</td><td>85–87</td><td>Trung bình</td><td>Cao</td></tr><tr><td>9</td><td>Hash Index &amp; Bloom Filter</td><td>88–95</td><td>Trung bình</td><td>Rất cao</td></tr><tr><td>10</td><td>Bitmap Index</td><td>96–98</td><td>Dễ</td><td>Cao</td></tr><tr><td>11</td><td>Query Performance Improvement</td><td>99–115</td><td>Khó</td><td>Cao</td></tr><tr><td>12</td><td>Summary &amp; Review Questions</td><td>116–128</td><td>Tổng hợp</td><td>Rất cao</td></tr></tbody></table>
+<p>Mức độ khó và ưu tiên là đánh giá của tôi dựa trên lượng kiến thức, ví dụ tính toán và các câu hỏi ôn tập cuối chương, không phải phân bố điểm thi chính thức.</p>
+<h3>Mối liên hệ giữa các phần</h3>
+<div class="lesson-architecture" role="group" aria-label="Mối liên hệ"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Physical Storage</strong></div><p>Cách dữ liệu được lưu trữ trên đĩa</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>File Organization</strong></div><p>Heap · Ordered · Hash</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Index Types</strong></div><p>Primary · Clustering · Secondary</p><p>Single-level · Multilevel</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Index Structures</strong></div><div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>Tree</strong></div><p>B/B+-tree · LSM-tree · R-tree</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h18l-7 8v7l-4 2v-9Z"/></svg><strong>Hash</strong></div><p>Hash Index · Bloom Filter</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Bitmap</strong></div><p>Bitmap Index</p></section></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Query Performance Improvement</strong></div><p>Database Tuning · Query Rewriting · Query Optimization</p></section></div>
+<h2>II. Nội dung cần học trong từng phần</h2>
+<h3>Part 1. Physical Storage &amp; Record Organization</h3>
+<p><em>Slide 4–18</em></p>
+<p>Hiểu cách dữ liệu được lưu trữ vật lý trong hệ thống cơ sở dữ liệu.</p>
+<p><strong>Các khái niệm cần học:</strong></p>
+<ul><li>Primary, Secondary và Tertiary Storage.</li><li>Memory Hierarchy.</li><li>Persistent Data và Transient Data.</li><li>Disk, Cylinder, Track, Sector, Block.</li><li>Block Pointer và Record Pointer.</li><li>Fixed-length và Variable-length Records.</li><li>Spanned và Unspanned Records.</li><li>Contiguous, Linked, Cluster và Indexed Allocation.</li></ul>
+<p><strong>Công thức quan trọng:</strong></p>
+<p>Blocking factor – số record nguyên vẹn lưu được trong một block (unspanned):</p>
+<div class="chapter-math">\[
+bfr=\left\lfloor\frac{B}{R}\right\rfloor
+\]</div>
+<p>Số block cần để lưu file:</p>
+<div class="chapter-math">\[
+b=\left\lceil\frac{r}{bfr}\right\rceil
+\]</div>
+<p>Trong đó:</p>
+<table><thead><tr><th scope="col">Ký hiệu</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>B</td><td>Kích thước block</td></tr><tr><td>R</td><td>Kích thước record</td></tr><tr><td>r</td><td>Tổng số record</td></tr><tr><td>bfr</td><td>Số record trên mỗi block</td></tr><tr><td>b</td><td>Tổng số block</td></tr></tbody></table>
+<p><strong>Yêu cầu:</strong> Hiểu cách tổ chức dữ liệu và tính toán số block cần lưu trữ. Đặc biệt xem hình minh họa Spanned và Unspanned ở slide 17.</p>
+<h3>Part 2. File Organization</h3>
+<p><em>Slide 19–22</em></p>
+<p>Học ba phương pháp tổ chức data file.</p>
+<table><thead><tr><th scope="col">Đặc điểm</th><th scope="col">Heap File</th><th scope="col">Ordered File</th><th scope="col">Hash File</th></tr></thead><tbody><tr><td>Tổ chức</td><td>Không sắp xếp</td><td>Theo ordering field</td><td>Theo hash function</td></tr><tr><td>Tìm kiếm bằng khóa tổ chức</td><td>Linear search</td><td>Binary search</td><td>Hash lookup</td></tr><tr><td>Thêm dữ liệu</td><td>Đơn giản</td><td>Phải duy trì thứ tự</td><td>Phụ thuộc bucket</td></tr><tr><td>Range query</td><td>Kém</td><td>Tốt</td><td>Kém</td></tr><tr><td>Equality query</td><td>Kém</td><td>Tốt</td><td>Tốt</td></tr></tbody></table>
+<p>Cần hiểu thêm Hash Bucket, Hash Collision và Overflow Chaining.</p>
+<p>Slide 22 có bài tập sử dụng hàm băm:</p>
+<div class="chapter-math">\[
+h(K)=K\bmod M
+\]</div>
+<p><strong>Yêu cầu:</strong> Biết lựa chọn cách tổ chức file phù hợp với từng nhu cầu truy xuất dữ liệu.</p>
+<h3>Part 3. Single-level Ordered Indexes</h3>
+<p><em>Slide 23–50</em></p>
+<p>Đây là <strong>một trong những phần quan trọng nhất của chương</strong>, bao gồm cả lý thuyết và bài tập tính toán.</p>
+<p>Index là cấu trúc truy xuất bổ sung giúp tìm dữ liệu mà không cần duyệt toàn bộ data file.</p>
+<p>Một index entry thường gồm giá trị của indexing field và con trỏ.</p>
+<div class="lesson-architecture" role="group" aria-label="Primary Index → Block Anchor"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-4-4 3-3m-6 0 3-3"/></svg><strong>Index Entry</strong></div><p>Giá trị khóa đầu tiên của block + Block Pointer</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Data Block</strong></div><p>Chứa record cần tìm</p></section></div>
+<h3>3.1. Các loại Index</h3>
+<table><thead><tr><th scope="col">Đặc điểm</th><th scope="col">Primary Index</th><th scope="col">Clustering Index</th><th scope="col">Secondary Index</th></tr></thead><tbody><tr><td>Ordering field</td><td>Có</td><td>Có</td><td>Không</td></tr><tr><td>Indexing field là key</td><td>Có</td><td>Không</td><td>Có thể</td></tr><tr><td>Dense/Sparse</td><td>Sparse</td><td>Sparse</td><td>Tùy cách tổ chức</td></tr><tr><td>Số entry</td><td>Số data block</td><td>Số giá trị phân biệt</td><td>Số record hoặc số giá trị phân biệt</td></tr><tr><td>Số lượng trên một file</td><td>Tối đa 1</td><td>Tối đa 1</td><td>Có thể nhiều</td></tr></tbody></table>
+<p>Primary Index và Clustering Index không thể cùng tồn tại trên một data file theo mô hình tổ chức vật lý trong slide, vì file chỉ có một physical ordering field.</p>
+<p>Cần đặc biệt phân biệt:</p>
+<ul><li>Ordering field và Indexing field.</li><li>Key field và Non-key field.</li><li>Dense Index và Sparse Index.</li><li>Block Anchor.</li><li>Ba cách triển khai Secondary Index trên non-key field, bao gồm Indirection Level. </li></ul>
+<h3>3.2. Các công thức tính toán</h3>
+<p>Kích thước index entry:</p>
+<div class="chapter-math">\[
+R_i=V+P
+\]</div>
+<p>Index blocking factor:</p>
+<div class="chapter-math">\[
+bfr_i=\left\lfloor\frac{B}{R_i}\right\rfloor
+\]</div>
+<p>Số index block:</p>
+<div class="chapter-math">\[
+b_i=\left\lceil\frac{r_i}{bfr_i}\right\rceil
+\]</div>
+<p>Chi phí tìm một record qua single-level index đơn giản theo cách ước lượng trong slide:</p>
+<div class="chapter-math">\[
+Cost=\lceil\log_2b_i\rceil+1
+\]</div>
+<p>Cần làm kỹ các ví dụ ở slide <strong>34, 38–39, 42, 47–48</strong>.</p>
+<p>Ví dụ ở slide 34, tìm một record trong file gồm 30.000 record:</p>
+<figure><svg data-diagram-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" role="img" aria-label="Ví dụ Primary Index – 30.000 records" style="color:var(--ink);font:14px var(--font-sans)"><path d="M240.0 20V150" stroke="var(--border)"/><text x="240.0" y="172" text-anchor="middle" fill="currentColor">1</text><path d="M337.5 20V150" stroke="var(--border)"/><text x="337.5" y="172" text-anchor="middle" fill="currentColor">10</text><path d="M435.0 20V150" stroke="var(--border)"/><text x="435.0" y="172" text-anchor="middle" fill="currentColor">100</text><path d="M532.5 20V150" stroke="var(--border)"/><text x="532.5" y="172" text-anchor="middle" fill="currentColor">1000</text><path d="M630.0 20V150" stroke="var(--border)"/><text x="630.0" y="172" text-anchor="middle" fill="currentColor">10000</text><text x="230" y="43" text-anchor="end" fill="currentColor">Linear Search trung bình</text><rect x="240" y="25" width="360.6495754227618" height="27" rx="4" fill="var(--accent)"/><text x="610.6495754227618" y="43" fill="currentColor">5000</text><text x="230" y="93" text-anchor="end" fill="currentColor">Primary Index</text><rect x="240" y="75" width="97.5" height="27" rx="4" fill="var(--accent)"/><text x="347.5" y="93" fill="currentColor">10</text><text x="435" y="186" text-anchor="middle" font-size="12" fill="currentColor">block accesses · logarithm cơ số 10</text></svg><figcaption>Ví dụ Primary Index – 30.000 records · block accesses · trục logarithm cơ số 10</figcaption></figure><details class="lesson-details"><summary>Số liệu biểu đồ</summary><table><thead><tr><th scope="col">Phương án</th><th scope="col">block accesses</th></tr></thead><tbody><tr><td>Linear Search trung bình</td><td>5000</td></tr><tr><td>Primary Index</td><td>10</td></tr></tbody></table></details><p>Đối chiếu số liệu với lời giải hoàn chỉnh ở Part 3, mục 4.4; không phải benchmark thời gian thực thi.</p>
+<p><strong>Yêu cầu:</strong> Có thể tự xây dựng index file, phân loại index, tính dung lượng index và so sánh chi phí truy xuất.</p>
+<h3>Part 4. Multilevel Indexes</h3>
+<p><em>Slide 51–64</em></p>
+<p>Học cách xây dựng index trên chính một index khác để tiếp tục giảm không gian tìm kiếm.</p>
+<div class="lesson-architecture" role="group" aria-label="Search từ trên xuống – ví dụ slide 55"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></svg><strong>Top-level Index</strong></div><p>1 block</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Level 2</strong></div><p>30 blocks</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>First-level Index</strong></div><p>938 blocks</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><strong>Data File</strong></div><p>Truy xuất block chứa record</p></section></div>
+<p><strong>Cần học:</strong> First-level Index, Top-level Index, Fan-out, Static và Dynamic Multilevel Index.</p>
+<p>Công thức:</p>
+<div class="chapter-math">\[
+fo=bfr_i
+\]</div>
+<div class="chapter-math">\[
+b_{j+1}=\left\lceil\frac{b_j}{fo}\right\rceil
+\]</div>
+<p>Ví dụ slide 55:</p>
+<table><thead><tr><th scope="col">Level</th><th scope="col">Số block</th></tr></thead><tbody><tr><td>Level 1</td><td>938</td></tr><tr><td>Level 2</td><td>30</td></tr><tr><td>Level 3</td><td>1</td></tr></tbody></table>
+<p>Với fan-out bằng 32, chi phí truy xuất một record là 3 block index + 1 block data = <strong>4 block accesses</strong>.</p>
+<p><strong>Yêu cầu:</strong> Tính được fan-out, số tầng của index, số block từng tầng và search cost. Hiểu tại sao cần Dynamic Multilevel Index.</p>
+<h3>Part 5. Composite &amp; Function-based Indexes</h3>
+<p><em>Slide 65–68</em></p>
+<p>Học cách tạo index trên nhiều thuộc tính hoặc trên kết quả của một biểu thức.</p>
+<p><strong>Composite Index:</strong></p>
+<pre><code class="language-sql">CREATE INDEX idx_employee
+ON Employee(Department, Salary);</code></pre>
+<p>Cần hiểu thứ tự từ điển (lexicographic ordering) của composite key.</p>
+<p><strong>Function-based Index:</strong></p>
+<pre><code class="language-sql">CREATE INDEX upper_ix
+ON Employee(UPPER(Lname));</code></pre>
+<p>Hỗ trợ những truy vấn như:</p>
+<pre><code class="language-sql">SELECT *
+FROM Employee
+WHERE UPPER(Lname) = &#x27;SMITH&#x27;;</code></pre>
+<p>Cần hiểu vì sao áp dụng một hàm lên cột có thể khiến index thông thường không được sử dụng, cũng như ý nghĩa của <code>UNIQUE</code> và <code>CLUSTER</code> trong ví dụ của slide. Cú pháp thực tế phụ thuộc DBMS.</p>
+<h3>Part 6. B-tree &amp; B+-tree</h3>
+<p><em>Slide 69–78</em></p>
+<p>Đây là <strong>phần quan trọng nhất về cấu trúc dữ liệu và bài tập thuật toán</strong>.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>B-tree</strong></div><p>Data Pointers ở internal và leaf</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>B+-tree</strong></div><p>Data Pointers tại leaf; leaf liên kết</p></section></div>
+<table><thead><tr><th scope="col">Đặc điểm</th><th scope="col">B-tree</th><th scope="col">B+-tree</th></tr></thead><tbody><tr><td>Balanced tree</td><td>Có</td><td>Có</td></tr><tr><td>Các leaf cùng mức</td><td>Có</td><td>Có</td></tr><tr><td>Data pointer</td><td>Mọi node</td><td>Chỉ leaf node</td></tr><tr><td>Liên kết các leaf</td><td>Không bắt buộc</td><td>Thường có</td></tr><tr><td>Kết thúc tìm kiếm</td><td>Có thể ở internal node</td><td>Leaf node</td></tr><tr><td>Fan-out</td><td>Thường nhỏ hơn</td><td>Thường lớn hơn</td></tr><tr><td>Range query</td><td>Kém thuận tiện hơn</td><td>Thuận tiện</td></tr></tbody></table>
+<p>Các thuật toán cần luyện gồm Search, Insertion, Node Splitting, Deletion, Redistribution và Node Merging.</p>
+<p>Cần nắm rõ Tree Order \(p\), Leaf Order \(p_{leaf}\), số key tối đa, số con tối đa và điều kiện cân bằng cây.</p>
+<p><strong>Lưu ý đặc biệt:</strong> Khi làm bài B+-tree, bộ slide sử dụng quy ước khóa phân cách theo giới hạn trên của cây con bên trái (slide 75–76). Không nên tự động áp dụng quy ước lấy khóa nhỏ nhất của cây con bên phải từ tài liệu khác.</p>
+<p>Các câu hỏi 7–11 ở cuối chương yêu cầu xây dựng và cập nhật cả hai loại cây, vì vậy cần luyện vẽ cây bằng tay.</p>
+<h3>Part 7. Log-Structured Merge-Tree</h3>
+<p><em>Slide 79–84</em></p>
+<p>LSM-tree là cấu trúc index được tối ưu cho workload có tần suất ghi dữ liệu cao.</p>
+<figure><svg role="img" aria-label="Memory · Disk · Insert" data-diagram-theme="auto" viewBox="0 0 340 160" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="4" width="100" height="148" rx="6" fill="var(--accent)" fill-opacity=".05" stroke="var(--tip-border)" stroke-dasharray="4 3" /><rect x="112" y="4" width="226" height="148" rx="6" fill="var(--tip-border)" fill-opacity=".05" stroke="var(--tip-border)" stroke-dasharray="4 3" /><text x="52" y="23" text-anchor="middle" font-size="11" fill="currentColor">Memory</text><text x="225" y="23" text-anchor="middle" font-size="11" fill="currentColor">Disk</text><text x="52" y="46" text-anchor="middle" font-size="11" fill="currentColor">Insert</text><path d="M52 51 V67 m-4 -5 l4 5 4 -5" stroke="var(--tip-border)" fill="none" /><path d="M25 114 L52 71 L79 114 Z" fill="var(--accent)" fill-opacity=".2" stroke="var(--tip-border)" /><path d="M126 114 L157 62 L188 114 Z" fill="var(--tip-border)" fill-opacity=".12" stroke="var(--tip-border)" /><path d="M232 114 L279 39 L326 114 Z" fill="var(--tip-border)" fill-opacity=".12" stroke="var(--tip-border)" /><path d="M82 97 H125 m-5 -4 l5 4 -5 4 M191 97 H230 m-5 -4 l5 4 -5 4" stroke="var(--tip-border)" stroke-width="1.4" fill="none" /><text x="103" y="90" text-anchor="middle" font-size="9" fill="currentColor">Merge</text><text x="211" y="90" text-anchor="middle" font-size="9" fill="currentColor">Merge</text><text x="52" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="currentColor">C₀</text><text x="157" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="currentColor">C₁</text><text x="279" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="currentColor">C₂ … Cₖ</text></svg></figure>
+<p>LSM-tree chuyển và hợp nhất dữ liệu từ bộ nhớ xuống các thành phần trên đĩa, theo mô hình tại slide 80.</p>
+<table><thead><tr><th scope="col">Operation</th><th scope="col">Cách hoạt động</th></tr></thead><tbody><tr><td>Insert</td><td>Ghi vào cấu trúc trong memory trước</td></tr><tr><td>Merge</td><td>Hợp nhất dữ liệu xuống các thành phần trên disk</td></tr><tr><td>Search</td><td>Tìm trên nhiều thành phần cây và hợp nhất kết quả</td></tr><tr><td>Delete</td><td>Thêm deletion entry, xử lý khi merge</td></tr><tr><td>Update</td><td>Kết hợp insert và delete</td></tr></tbody></table>
+<p>Cần hiểu ưu điểm giảm random writes, nhược điểm phải tìm kiếm trên nhiều cây và phải sao chép dữ liệu nhiều lần khi merge.</p>
+<p>Các hệ thống ứng dụng được đề cập trong slide: LevelDB, RocksDB, Cassandra, HBase và AsterixDB.</p>
+<p><strong>Yêu cầu:</strong> Giải thích được tại sao LSM-tree thích hợp với hệ thống key-value store có write/insert rate cao, và so sánh với B+-tree.</p>
+<h3>Part 8. R-tree</h3>
+<p><em>Slide 85–87</em></p>
+<p>R-tree là cấu trúc cây cân bằng chiều cao dùng để lập chỉ mục cho các đối tượng không gian đa chiều.</p>
+<figure><svg role="img" aria-label="R1 · R2" data-diagram-theme="auto" viewBox="0 0 340 205" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="10" width="184" height="126" rx="2" stroke="var(--accent)" stroke-width="2" fill="var(--accent)" fill-opacity=".05" /><rect x="154" y="68" width="177" height="129" rx="2" stroke="var(--tip-border)" stroke-width="2" fill="var(--tip-border)" fill-opacity=".05" /><rect x="22" y="35" width="59" height="46" stroke="var(--accent)" stroke-dasharray="3 3" fill="none" /><rect x="104" y="35" width="69" height="60" stroke="var(--accent)" stroke-dasharray="3 3" fill="none" /><rect x="172" y="95" width="53" height="82" stroke="var(--tip-border)" stroke-dasharray="3 3" fill="none" /><rect x="244" y="116" width="71" height="59" stroke="var(--tip-border)" stroke-dasharray="3 3" fill="none" /><circle cx="51" cy="58" r="15" fill="var(--accent)" fill-opacity=".4" /><path d="M110 88 L143 42 L163 82 Z" fill="var(--accent)" fill-opacity=".35" /><ellipse cx="198" cy="137" rx="16" ry="31" fill="var(--tip-border)" fill-opacity=".35" /><path d="M255 129 H301 V143 H282 V164 H255 Z" fill="var(--tip-border)" fill-opacity=".35" /><text x="16" y="24" font-size="11" fill="currentColor">R1</text><text x="317" y="84" font-size="11" fill="currentColor">R2</text></svg></figure>
+<p>Các đối tượng không gian được nhóm trong những vùng bao. Các vùng có thể chồng lấn, tương tự minh họa ở slide 86.</p>
+<p>Cần học Spatial Data, Bounding Rectangle, Spatial Search, Overlapping Regions, R*-tree và R+-tree.</p>
+<p><strong>Yêu cầu:</strong> Hiểu cơ chế lập chỉ mục không gian, so sánh với B/B+-tree và giải thích nhược điểm khi các vùng chồng lấn làm truy vấn phải duyệt nhiều nhánh.</p>
+<h3>Part 9. Hash Index &amp; Bloom Filter</h3>
+<p><em>Slide 88–95</em></p>
+<h3>Hash Index</h3>
+<p>Cần hiểu hàm băm, bucket, static hashing, dynamic hashing và khả năng hỗ trợ Equality Search. Phân biệt Hash Index (cấu trúc truy xuất bổ sung) với Hash File (cách tổ chức data file).</p>
+<h3>Bloom Filter</h3>
+<p>Bloom Filter là cấu trúc dữ liệu dùng bitmap và các hàm băm để kiểm tra khả năng một phần tử có thuộc tập hợp hay không.</p>
+<section class="lesson-widget" data-lesson-widget="bloom-example" ><h3>Bloom Filter – ví dụ slide 93</h3><p>Dùng tập S = {9,15,8} và hai hàm băm được cung cấp đầy đủ trong Part 9.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Các bảng, công thức và ví dụ gốc vẫn có trong bài.</p></div></section>
+<p>Hai tính chất quan trọng của Bloom Filter chuẩn:</p>
+<ul><li>Không xảy ra False Negative.</li><li>Có thể xảy ra False Positive.</li></ul>
+<p>Công thức ước lượng xác suất False Positive theo slide 94:</p>
+<div class="chapter-math">\[
+\phi=\left(1-\frac{d}{N}\right)^n
+\]</div>
+<div class="chapter-math">\[
+P_{FP}=(1-\phi)^d
+\]</div>
+<p>Trong đó \(d\) là số hash function, \(N\) là số bit và \(n\) là số phần tử.</p>
+<p><strong>Yêu cầu:</strong> Biết xây dựng bitmap, kiểm tra phần tử và tính xác suất False Positive.</p>
+<h3>Part 10. Bitmap Index</h3>
+<p><em>Slide 96–98</em></p>
+<p>Bitmap Index biểu diễn các record thỏa mãn một giá trị thuộc tính bằng một dãy bit.</p>
+<p>Ví dụ theo slide 97–98:</p>
+<table><thead><tr><th scope="col">Bitmap</th><th scope="col">Record 1 → 7</th></tr></thead><tbody><tr><td>F</td><td>0100011</td></tr><tr><td>single</td><td>0000011</td></tr><tr><td>divorced</td><td>0000000</td></tr><tr><td>F AND (single OR divorced)</td><td>0000011</td></tr></tbody></table><p>Khôi phục từ các bitmap và truy vấn đầy đủ trong Part 10 của cùng cuộc trò chuyện.</p>
+<p>Kết quả: Record 6 và 7 thỏa mãn điều kiện.</p>
+<p>Cần học các phép toán AND, OR, NOT trên bitmap; hiểu tại sao Bitmap Index phù hợp với thuộc tính có Low Cardinality, dữ liệu ít cập nhật và Data Warehouse.</p>
+<h3>Part 11. Query Performance Improvement</h3>
+<p><em>Slide 99–115</em></p>
+<p>Phần này tập trung vào tối ưu hiệu năng từ hai phía: người thiết kế hệ thống và DBMS.</p>
+<h3>11.1. From Users</h3>
+<table><thead><tr><th scope="col">Nhóm</th><th scope="col">Kỹ thuật</th></tr></thead><tbody><tr><td>Design</td><td>Normalization, Vertical Partitioning, Horizontal Partitioning, Materialized View</td></tr><tr><td>Indexes</td><td>Thêm, xóa và lựa chọn index phù hợp</td></tr><tr><td>Programming</td><td>Tối ưu SQL, subquery, database connection, concurrent transaction</td></tr><tr><td>Hardware</td><td>SSD, RAID, RAM, CPU, giảm bottleneck I/O</td></tr></tbody></table>
+<p>Cần hiểu trade-off khi sử dụng index: tăng tốc đọc nhưng cũng phát sinh chi phí duy trì index khi ghi dữ liệu.</p>
+<h3>11.2. From DBMSs</h3>
+<table><thead><tr><th scope="col">Kỹ thuật</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>Plan Caching</td><td>Tái sử dụng execution plan</td></tr><tr><td>Semantic Query Optimization</td><td>Tận dụng constraint và metadata để tối ưu</td></tr><tr><td>Query Rewriting</td><td>Viết lại truy vấn dưới dạng tương đương</td></tr><tr><td>Cost-based Optimization</td><td>Chọn execution plan có chi phí ước lượng thấp nhất</td></tr><tr><td>Heuristic Optimization</td><td>Áp dụng các quy tắc tối ưu</td></tr></tbody></table>
+<p>Các thành phần chi phí truy vấn được liệt kê ở slide 110 gồm Storage Access, Storage, Computation, Memory Usage và Communication Cost.</p>
+<h3>11.3. Query Rewriting</h3>
+<p>Cần biết phân biệt Correlated và Non-correlated Subquery, chuyển subquery thành JOIN khi bảo toàn kết quả, dùng bảng kết quả trung gian và Semi-join.</p>
+<p><strong>Lưu ý:</strong> Slide 115 có một lỗi không nhất quán về điều kiện <code>Salary &lt; 200000</code> trong bảng trung gian, trong khi truy vấn gốc sử dụng <code>Salary &gt; 200000</code>. Khi thực hiện query rewriting, phải giữ nguyên ngữ nghĩa của truy vấn gốc.</p>
+<h3>Part 12. Summary &amp; Review Questions</h3>
+<p><em>Slide 116–128</em></p>
+<p>Cuối chương có 15 câu hỏi ôn tập, tập trung vào các nhóm sau:</p>
+<table><thead><tr><th scope="col">Câu hỏi</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>1–4</td><td>Index, Primary, Secondary, Clustering, Dense/Sparse</td></tr><tr><td>5</td><td>Single-level và Multilevel Index</td></tr><tr><td>6</td><td>So sánh B-tree và B+-tree</td></tr><tr><td>7–8</td><td>Xây dựng B-tree và B+-tree</td></tr><tr><td>9</td><td>Cập nhật cây khi thay đổi giá trị thuộc tính</td></tr><tr><td>10–11</td><td>Cập nhật cây khi xóa record</td></tr><tr><td>12–13</td><td>LSM-tree và ứng dụng Key-value Store</td></tr><tr><td>14</td><td>R-tree, so sánh và nhược điểm</td></tr><tr><td>15</td><td>Bloom Filter, đặc điểm và nhược điểm</td></tr></tbody></table>
+<p>Fractal Tree và k-d-tree cũng được liệt kê trong chương, nhưng slide không triển khai chi tiết mà chủ yếu cung cấp tài liệu đọc thêm ở slide 119. Vì vậy có thể ưu tiên thấp hơn.</p>
+<hr>
+<h2>III. Tổng hợp các dạng bài tập cần luyện</h2>
+<table><thead><tr><th scope="col">Dạng</th><th scope="col">Bài tập</th><th scope="col">Slide tham khảo</th><th scope="col">Độ khó</th></tr></thead><tbody><tr><td>1</td><td>Tính Blocking Factor và số block</td><td>16, 34</td><td>Dễ</td></tr><tr><td>2</td><td>Xác định bucket trong Hash File</td><td>22</td><td>Dễ</td></tr><tr><td>3</td><td>Xây dựng Primary Index</td><td>28–34</td><td>Trung bình</td></tr><tr><td>4</td><td>Xây dựng Clustering Index</td><td>35–39</td><td>Trung bình</td></tr><tr><td>5</td><td>Xây dựng Secondary Index</td><td>40–48</td><td>Khó</td></tr><tr><td>6</td><td>Tính Search Cost của Index</td><td>34–48</td><td>Khó</td></tr><tr><td>7</td><td>Xây dựng Multilevel Index</td><td>51–62</td><td>Trung bình</td></tr><tr><td>8</td><td>Xây dựng B-tree</td><td>73–74, 123</td><td>Khó</td></tr><tr><td>9</td><td>Xây dựng B+-tree</td><td>75–78, 124</td><td>Khó</td></tr><tr><td>10</td><td>Insert, Delete, Update trên cây</td><td>123–127</td><td>Rất khó</td></tr><tr><td>11</td><td>Xây dựng Bloom Filter</td><td>93</td><td>Trung bình</td></tr><tr><td>12</td><td>Tính False Positive</td><td>94</td><td>Trung bình</td></tr><tr><td>13</td><td>Thực hiện phép toán Bitmap Index</td><td>97–98</td><td>Dễ</td></tr><tr><td>14</td><td>Query Rewriting</td><td>105–115</td><td>Khó</td></tr></tbody></table>
+<h2>IV. Lộ trình học đề xuất</h2><p>Nguồn nêu tổng thời gian 9 giờ 45 phút nhưng không cung cấp nội dung từng mục của checklist / lịch học trong bản đọc.</p>
+<h2>V. Những kiến thức bắt buộc phải nắm khi ôn thi</h2>
+<table><thead><tr><th scope="col">Kiến thức</th><th scope="col">Mức độ ưu tiên</th></tr></thead><tbody><tr><td>Primary vs. Clustering vs. Secondary Index</td><td>★★★★★</td></tr><tr><td>Dense vs. Sparse Index</td><td>★★★★★</td></tr><tr><td>Tính Index Search Cost</td><td>★★★★★</td></tr><tr><td>Multilevel Index và Fan-out</td><td>★★★★★</td></tr><tr><td>B-tree và B+-tree (xây dựng, thêm, xóa)</td><td>★★★★★</td></tr><tr><td>LSM-tree và cơ chế Merge</td><td>★★★★★</td></tr><tr><td>Bloom Filter và False Positive</td><td>★★★★★</td></tr><tr><td>R-tree</td><td>★★★★☆</td></tr><tr><td>Hash Index và Bitmap Index</td><td>★★★★☆</td></tr><tr><td>Query Rewriting và Cost-based Optimization</td><td>★★★★☆</td></tr><tr><td>Composite và Function-based Index</td><td>★★★☆☆</td></tr><tr><td>Physical Storage</td><td>★★★☆☆</td></tr><tr><td>Fractal Tree và k-d-tree</td><td>★☆☆☆☆</td></tr></tbody></table>
+<p><strong>Kết luận:</strong> Nếu mục tiêu là ôn thi, bạn nên dành nhiều thời gian nhất cho <strong>Part 3, Part 4, Part 6, Part 7 và Part 9</strong>. Đây là những phần có nhiều khái niệm cần phân biệt, công thức tính toán, bài tập xây dựng cấu trúc dữ liệu và câu hỏi ôn tập trong chính bộ slide.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ba03-5190-83ec-96d7-549573b78aa7" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Nội dung sử dụng bản chat đọc được; các giới hạn được ghi tại mục liên quan.</p>
+</div>

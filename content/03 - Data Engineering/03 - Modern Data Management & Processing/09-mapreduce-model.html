@@ -1,0 +1,309 @@
+<h1>Part 8 – MapReduce Model</h1>
+<p class="lead">Map, Combine, Partition, Shuffle, Reduce và các ví dụ thực hành.</p>
+<div class="callout note">Tin nhắn bị cắt trong phần Fault Tolerance &amp; Idempotency. Chỉ giữ những đoạn hoàn chỉnh.</div>
+<div class="chapter-three">
+<p><strong>Phạm vi:</strong> Slide 97–111, Chapter 3 – Data Engineering (CO5173).</p>
+<p>Đây là một trong những phần quan trọng nhất của chương 3. Sau khi học HDFS để lưu trữ dữ liệu và YARN để quản lý tài nguyên, chúng ta sẽ tìm hiểu cách MapReduce thực hiện tính toán song song trên các tập dữ liệu lớn.</p>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>97–98</td><td>MapReduce Fundamentals</td></tr><tr><td>99</td><td>MapReduce Architecture, Inputs &amp; Outputs</td></tr><tr><td>100</td><td>Mapper, Combiner &amp; Partitioner</td></tr><tr><td>101–102</td><td>Reducer, Shuffle &amp; Sort</td></tr><tr><td>103</td><td>Number of Mappers &amp; Reducers</td></tr><tr><td>104–109</td><td>Word Count Example – Java Implementation</td></tr><tr><td>110</td><td>MapReduce Execution Flow</td></tr><tr><td>111</td><td>Strengths &amp; Weaknesses</td></tr></tbody></table>
+<hr>
+<h2>1. MapReduce Fundamentals (Slide 97–98)</h2>
+<h3>1.1. MapReduce là gì?</h3>
+<p>MapReduce là một mô hình lập trình trong Apache Hadoop, được thiết kế để xử lý song song các tập dữ liệu rất lớn trên một cluster gồm nhiều máy tính.</p>
+<p>MapReduce là một dạng chuyên biệt của chiến lược <strong>Split – Apply – Combine</strong> trong phân tích dữ liệu.</p>
+<div class="lesson-architecture"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Large Dataset</strong></div><p>Input Data</p><p>Split</p><p>Apply</p><p>Combine</p><p>Group by Key &amp; Reduce</p><p>Final Result</p></section></div>
+<table><thead><tr><th scope="col">Stage</th><th scope="col">Chức năng</th></tr></thead><tbody><tr><td>Split</td><td>Chia dữ liệu thành các phần độc lập</td></tr><tr><td>Apply</td><td>Thực hiện xử lý trên từng phần dữ liệu</td></tr><tr><td>Combine</td><td>Kết hợp các kết quả trung gian</td></tr></tbody></table>
+<h3>1.2. Các đặc điểm chính</h3>
+<p>Theo slide 98, MapReduce có những đặc điểm sau:</p>
+<ul><li>Chia tập dữ liệu đầu vào thành các chunk độc lập để Map Tasks xử lý song song.</li><li>Sắp xếp và nhóm kết quả của Mapper trước khi chuyển đến Reducer.</li><li>Input và Output thường được lưu trữ trong File System.</li><li>Framework tự quản lý lập lịch, theo dõi và thực thi lại các task bị lỗi.</li><li>Compute Node và Storage Node thường được triển khai trên cùng các máy để tận dụng Data Locality.</li></ul>
+<h3>1.3. Mối quan hệ giữa HDFS, YARN và MapReduce</h3>
+<div class="lesson-architecture"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>MapReduce</strong></div><p>Distributed Computation</p></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>YARN</strong></div><p>Resource Allocation &amp; Scheduling</p></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>HDFS</strong></div><p>Distributed File Storage</p></section></div>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Trách nhiệm</th></tr></thead><tbody><tr><td>HDFS</td><td>Dữ liệu được lưu ở đâu?</td></tr><tr><td>YARN</td><td>Task được cấp bao nhiêu tài nguyên và chạy ở đâu?</td></tr><tr><td>MapReduce</td><td>Dữ liệu được tính toán như thế nào?</td></tr></tbody></table>
+<p>Đây là ba trách nhiệm khác nhau, phối hợp với nhau trong một Hadoop Cluster.</p>
+<hr>
+<h2>2. MapReduce Architecture (Slide 99)</h2>
+<h3>2.1. Key-Value Pair</h3>
+<p>MapReduce hoạt động dựa trên các cặp dữ liệu:</p>
+<div class="chapter-math">\[
+\langle key,value\rangle
+\]</div>
+<p>Cả input, intermediate result và output đều được biểu diễn dưới dạng Key-Value Pair. Kiểu dữ liệu của chúng không nhất thiết giống nhau.</p>
+<p>Slide 99 đưa ra luồng chuyển đổi kiểu dữ liệu như sau:</p>
+<div class="chapter-math">\[
+\langle k_1,v_1\rangle
+\xrightarrow{\text{Map}}
+\langle k_2,v_2\rangle
+\]</div>
+<div class="chapter-math">\[
+\langle k_2,v_2\rangle
+\xrightarrow{\text{Combine}}
+\langle k_2,v_2\rangle
+\]</div>
+<div class="chapter-math">\[
+\langle k_2,[v_2]\rangle
+\xrightarrow{\text{Reduce}}
+\langle k_3,v_3\rangle
+\]</div>
+<p>Trong Hadoop Java API, Key và Value cần có khả năng serialization thông qua giao diện <code>Writable</code>. Key còn cần hỗ trợ <code>WritableComparable</code> để framework có thể sắp xếp.</p>
+<h3>2.2. Kiến trúc tổng thể</h3>
+<h3>MapReduce Execution Architecture</h3>
+<figure class="lesson-source-diagram"><img src="./_figures/mapreduce-slide99.png" loading="lazy" alt="Nhiều Map task phát key/value, nhóm theo key và gửi đến các Reduce task"/><figcaption>Slide 99: nhiều mapper có thể gửi cùng key về một nhóm, mỗi nhóm được Reduce trước khi ghi output.</figcaption></figure><p class="lesson-visual-note">Sơ đồ diễn giải hình Overview of MapReduce Execution ở slide 99.</p>
+<p>Điểm quan trọng của kiến trúc này là nhiều Mapper có thể tạo ra cùng một Key. Framework sẽ chuyển các giá trị có cùng Key đến cùng nhóm xử lý Reduce.</p>
+<hr>
+<h2>3. Mapper, Combiner &amp; Partitioner (Slide 100)</h2>
+<h3>3.1. Mapper</h3>
+<p>Mapper chịu trách nhiệm chuyển đổi các bản ghi đầu vào thành các cặp Key-Value trung gian.</p>
+<div class="chapter-math">\[
+Map(k_1,v_1)\rightarrow List(k_2,v_2)
+\]</div>
+<p>Một cặp Key-Value đầu vào có thể tạo ra không có, một hoặc nhiều cặp Key-Value đầu ra.</p>
+<p>Ví dụ, trong bài toán Word Count:</p>
+<div class="lesson-architecture" role="group" aria-label="Mapper ví dụ Word Count"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Input Record</strong></div><p>(0, &quot;Hello Hadoop Hello&quot;)</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Mapper</strong></div><p>Tokenization</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Output</strong></div><p>(Hello, 1), (Hadoop, 1), (Hello, 1)</p></section></div>
+<p>Trong ví dụ này:</p>
+<table><thead><tr><th scope="col">Stage</th><th scope="col">Key</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Input</td><td>Vị trí bắt đầu của dòng</td><td>Nội dung dòng văn bản</td></tr><tr><td>Output</td><td>Từ được tách ra</td><td>Số lần xuất hiện ban đầu: 1</td></tr></tbody></table>
+<h3>3.2. InputSplit và InputFormat</h3>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td>InputFormat</td><td>Xác định cách chia và đọc dữ liệu đầu vào</td></tr><tr><td>InputSplit</td><td>Một phần dữ liệu logic được giao cho Map Task</td></tr><tr><td>RecordReader</td><td>Chuyển dữ liệu trong InputSplit thành các cặp Key-Value</td></tr></tbody></table>
+<p>Hadoop tạo một Map Task cho mỗi InputSplit do InputFormat sinh ra.</p>
+<p><strong>Lưu ý:</strong> InputSplit và HDFS Block thường có mối liên hệ nhưng không hoàn toàn giống nhau. Block là đơn vị lưu trữ vật lý, còn InputSplit là đơn vị phân chia công việc xử lý.</p>
+<h3>3.3. Combiner</h3>
+<p>Combiner là thành phần tùy chọn, thực hiện tổng hợp cục bộ kết quả của Mapper trước khi truyền dữ liệu đến Reducer.</p>
+<h3>Without Combiner</h3>
+<div class="lesson-architecture" role="group" aria-label="Without Combiner"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Mapper Output</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Network Transfer</strong></div><p>6 pairs</p></section></div>
+<hr>
+<h3>With Combiner</h3>
+<div class="lesson-architecture" role="group" aria-label="With Combiner"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Mapper Output</strong></div></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Combiner</strong></div><p>Local Aggregation</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Network Transfer</strong></div><p>3 pairs</p></section></div>
+<p>Trong ví dụ này, Combiner giảm 50% số cặp Key-Value cần truyền, không đồng nghĩa giảm đúng 50% số byte.</p>
+<p>Combiner có tác dụng giảm Network I/O và lượng dữ liệu trung gian được truyền trong Shuffle Phase.</p>
+<p>Tuy nhiên, không phải bài toán nào cũng có thể sử dụng trực tiếp Reducer làm Combiner.</p>
+<table><thead><tr><th scope="col">Phép toán</th><th scope="col">Có thể tổng hợp cục bộ?</th></tr></thead><tbody><tr><td>SUM</td><td>Có</td></tr><tr><td>COUNT</td><td>Có</td></tr><tr><td>MIN</td><td>Có</td></tr><tr><td>MAX</td><td>Có</td></tr><tr><td>AVG</td><td>Không thể chỉ lấy trung bình của các trung bình</td></tr></tbody></table>
+<p>Đối với AVG, cần truyền cả <code>sum</code> và <code>count</code> để tính trung bình toàn cục chính xác.</p>
+<p><strong>Lưu ý bổ trợ:</strong> Hadoop không đảm bảo Combiner luôn được thực thi hoặc chỉ thực thi đúng một lần. Vì vậy, kết quả cuối cùng phải chính xác ngay cả khi không có Combiner.</p>
+<h3>3.4. Partitioner</h3>
+<p>Partitioner xác định cặp Key-Value trung gian sẽ được chuyển đến Reducer nào.</p>
+<p>Một phương pháp phổ biến là Hash Partitioning:</p>
+<div class="chapter-math">\[
+Partition(k)=hash(k)\bmod R
+\]</div>
+<p>Trong đó \(R\) là số Reducer; công thức minh họa giả định giá trị hash được chuyển về phạm vi không âm phù hợp.</p>
+<div class="lesson-architecture" role="group" aria-label="Hash Partitioning"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Partitioner</strong></div><p>Assign keys to reducers</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><div class="lesson-panel-grid" role="group" aria-label="Hai reducer song song"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Reducer 0</strong></div><p>(A, [1,1])</p><p>(C, [1])</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Reducer 1</strong></div><p>(B, [1,1])</p><p>(D, [1])</p></section></div></div><p class="lesson-visual-note">Ví dụ giả định A, C thuộc partition 0 và B, D thuộc partition 1.</p>
+<p>Nguyên tắc quan trọng: <strong>Các Key giống nhau phải được chuyển đến cùng một Reducer</strong>, để Reducer có thể tổng hợp đầy đủ các giá trị thuộc nhóm đó.</p>
+<h3>3.5. Phân biệt Mapper, Combiner và Partitioner</h3>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Chức năng</th><th scope="col">Output</th></tr></thead><tbody><tr><td>Mapper</td><td>Biến đổi dữ liệu</td><td>Intermediate Key-Value Pairs</td></tr><tr><td>Combiner</td><td>Tổng hợp cục bộ</td><td>Reduced Intermediate Pairs</td></tr><tr><td>Partitioner</td><td>Xác định Reducer đích</td><td>Partition Assignment</td></tr></tbody></table>
+<hr>
+<h2>4. Shuffle, Sort &amp; Reducer (Slide 101–102)</h2>
+<p>Theo slide 102, Reducer có ba giai đoạn chính: Shuffle, Sort và Reduce.</p>
+<h3>4.1. Shuffle</h3>
+<p>Shuffle là quá trình truyền các partition dữ liệu trung gian từ Mapper đến Reducer tương ứng.</p>
+<p>Trong Hadoop MapReduce được trình bày ở giáo trình, framework lấy các partition đầu ra của Mapper thông qua HTTP.</p>
+<p>Đây là giai đoạn có thể gây ra chi phí Network I/O rất lớn vì mỗi Reducer có thể cần lấy dữ liệu từ nhiều Mapper khác nhau.</p>
+<h3>4.2. Sort</h3>
+<p>Sort thực hiện sắp xếp và nhóm các giá trị trung gian theo Key.</p>
+<p>Ví dụ:</p>
+<table><thead><tr><th scope="col">Mapper Output</th><th scope="col">Grouped Reducer Input</th></tr></thead><tbody><tr><td><code>(A, 1)</code></td><td><code>A → [1, 1, 1]</code></td></tr><tr><td><code>(B, 1)</code></td><td><code>B → [1, 1]</code></td></tr><tr><td><code>(A, 1)</code></td><td></td></tr><tr><td><code>(C, 1)</code></td><td><code>C → [1]</code></td></tr><tr><td><code>(A, 1)</code></td><td></td></tr><tr><td><code>(B, 1)</code></td><td></td></tr></tbody></table>
+<p>Shuffle và Sort có thể diễn ra đồng thời: khi dữ liệu trung gian được tải về, framework có thể thực hiện merge và sắp xếp.</p>
+<h3>4.3. Reducer</h3><div class="lesson-panel-grid" role="group" aria-label="Ba nhóm key trong bảng Sort ngay phía trên"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>A → [1, 1, 1]</strong></div><p>SUM = 3</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>B → [1, 1]</strong></div><p>SUM = 2</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>C → [1]</strong></div><p>SUM = 1</p></section></div>
+<p>Reducer nhận một Key và tập hợp các Value tương ứng, sau đó thực hiện phép tổng hợp hoặc xử lý để tạo ra kết quả cuối cùng.</p>
+<div class="chapter-math">\[
+Reduce(k_2,[v_2])\rightarrow List(k_3,v_3)
+\]</div>
+<p>Ví dụ:</p>
+<p>Ba nhóm key được tổng hợp độc lập.</p>
+<h3>4.4. Secondary Sort</h3>
+<p>Slide 102 cũng giới thiệu Secondary Sort, cho phép tùy chỉnh cách sắp xếp và cách nhóm các Intermediate Key.</p>
+<p>Ví dụ bổ trợ, nếu Key được thiết kế dạng:</p>
+<div class="chapter-math">\[
+(CustomerID,OrderDate)
+\]</div>
+<p>Ta có thể sắp xếp theo <code>CustomerID</code> và <code>OrderDate</code>, nhưng chỉ nhóm theo <code>CustomerID</code>. Khi đó, Reducer có thể xử lý các đơn hàng của một khách hàng theo thứ tự thời gian.</p>
+<p>Trong phạm vi ôn tập, chỉ cần biết:</p>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td>Sort Comparator</td><td>Kiểm soát thứ tự sắp xếp Key</td></tr><tr><td>Grouping Comparator</td><td>Kiểm soát cách nhóm Key</td></tr><tr><td>Partitioner</td><td>Xác định Reducer nhận Key</td></tr></tbody></table>
+<h3>4.5. Một số điểm dễ nhầm</h3>
+<table><thead><tr><th scope="col">Nhận định</th><th scope="col">Đúng hay sai?</th></tr></thead><tbody><tr><td>Reducer nhận trực tiếp dữ liệu thô từ HDFS</td><td>Sai trong luồng MapReduce thông thường</td></tr><tr><td>Shuffle truyền dữ liệu giữa Mapper và Reducer</td><td>Đúng</td></tr><tr><td>Sort nhóm các giá trị theo Key</td><td>Đúng</td></tr><tr><td>Combiner là thành phần bắt buộc</td><td>Sai</td></tr><tr><td>Shuffle và Sort luôn diễn ra tuần tự hoàn toàn</td><td>Sai</td></tr><tr><td>Output cuối cùng của Reducer luôn được sắp xếp toàn cục</td><td>Sai</td></tr></tbody></table>
+<p>Giáo trình nhấn mạnh ở slide 102 rằng output của Reducer không được framework đảm bảo sắp xếp.</p>
+<hr>
+<h2>5. Word Count – Ví dụ từng bước (Slide 110)</h2>
+<p>Đây là ví dụ cần hiểu kỹ nhất để có thể tự giải bài tập MapReduce.</p>
+<p>Slide 110 đưa ra tập dữ liệu đầu vào:</p>
+<pre><code class="language-text">BAB
+DAD
+CAD</code></pre>
+<p>Mục tiêu: Đếm số lần xuất hiện của từng ký tự.</p>
+<h3>Bước 1. Splitting</h3>
+<p>Chia dữ liệu thành ba phần độc lập.</p>
+<table><thead><tr><th scope="col">InputSplit</th><th scope="col">Data</th></tr></thead><tbody><tr><td>Split 1</td><td>BAB</td></tr><tr><td>Split 2</td><td>DAD</td></tr><tr><td>Split 3</td><td>CAD</td></tr></tbody></table>
+<h3>Bước 2. Mapping</h3>
+<p>Mỗi Mapper thực hiện xử lý một phần dữ liệu.</p>
+<table><thead><tr><th scope="col">Mapper</th><th scope="col">Input</th><th scope="col">Intermediate Output</th></tr></thead><tbody><tr><td>Map 1</td><td>BAB</td><td><code>(B,2), (A,1)</code></td></tr><tr><td>Map 2</td><td>DAD</td><td><code>(D,2), (A,1)</code></td></tr><tr><td>Map 3</td><td>CAD</td><td><code>(C,1), (A,1), (D,1)</code></td></tr></tbody></table>
+<p>Hình trong slide 110 biểu diễn các kết quả đã được đếm cục bộ trong giai đoạn Mapping. Nếu sử dụng Mapper phát ra <code>(character,1)</code> cho từng ký tự thì có thể dùng Combiner để thu được kết quả trung gian tương đương.</p>
+<h3>Bước 3. Shuffling &amp; Sorting</h3>
+<p>Tập hợp những giá trị có cùng Key.</p>
+<table><thead><tr><th scope="col">Key</th><th scope="col">Values</th></tr></thead><tbody><tr><td>A</td><td><code>[1, 1, 1]</code></td></tr><tr><td>B</td><td><code>[2]</code></td></tr><tr><td>C</td><td><code>[1]</code></td></tr><tr><td>D</td><td><code>[2, 1]</code></td></tr></tbody></table>
+<h3>Bước 4. Reducing</h3>
+<p>Thực hiện phép SUM đối với từng Key.</p>
+<table><thead><tr><th scope="col">Key</th><th scope="col">Calculation</th><th scope="col">Result</th></tr></thead><tbody><tr><td>A</td><td>1 + 1 + 1</td><td>3</td></tr><tr><td>B</td><td>2</td><td>2</td></tr><tr><td>C</td><td>1</td><td>1</td></tr><tr><td>D</td><td>2 + 1</td><td>3</td></tr></tbody></table>
+<h3>Bước 5. Aggregating</h3>
+<p>Tập hợp các kết quả Reduce thành tập dữ liệu đầu ra.</p>
+<figure class="lesson-data-chart"><svg data-diagram-theme="auto" viewBox="0 0 640 320" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Số lần xuất hiện" style="color:var(--ink);font:14px var(--font-sans)"><title>Số lần xuất hiện</title><text x="58" y="22" fill="currentColor">Số lần xuất hiện</text><path d="M58 270.0H620" stroke="var(--border)"/><text x="48" y="275.0" text-anchor="end" fill="currentColor">0</text><path d="M58 213.75H620" stroke="var(--border)"/><text x="48" y="218.75" text-anchor="end" fill="currentColor">1</text><path d="M58 157.5H620" stroke="var(--border)"/><text x="48" y="162.5" text-anchor="end" fill="currentColor">2</text><path d="M58 101.25H620" stroke="var(--border)"/><text x="48" y="106.25" text-anchor="end" fill="currentColor">3</text><path d="M58 45.0H620" stroke="var(--border)"/><text x="48" y="50.0" text-anchor="end" fill="currentColor">4</text><g><title>A · Số lần xuất hiện: 3</title><rect x="108.25" y="101.25" width="40" height="168.75" fill="var(--accent)"/><text x="128.25" y="93.25" text-anchor="middle" fill="currentColor">3</text></g><g><title>B · Số lần xuất hiện: 2</title><rect x="248.75" y="157.5" width="40" height="112.5" fill="var(--accent)"/><text x="268.75" y="149.5" text-anchor="middle" fill="currentColor">2</text></g><g><title>C · Số lần xuất hiện: 1</title><rect x="389.25" y="213.75" width="40" height="56.25" fill="var(--accent)"/><text x="409.25" y="205.75" text-anchor="middle" fill="currentColor">1</text></g><g><title>D · Số lần xuất hiện: 3</title><rect x="529.75" y="101.25" width="40" height="168.75" fill="var(--accent)"/><text x="549.75" y="93.25" text-anchor="middle" fill="currentColor">3</text></g><text x="128.25" y="300" text-anchor="middle" fill="currentColor">A</text><text x="268.75" y="300" text-anchor="middle" fill="currentColor">B</text><text x="409.25" y="300" text-anchor="middle" fill="currentColor">C</text><text x="549.75" y="300" text-anchor="middle" fill="currentColor">D</text></svg><figcaption>Số liệu khôi phục từ biểu đồ trong chat. Rê chuột lên cột / điểm để xem giá trị; bảng số liệu nằm ngay bên dưới.</figcaption></figure><details class="lesson-details"><summary>Xem bảng số liệu biểu đồ</summary><table><thead><tr><th scope="col">character</th><th scope="col">Số lần xuất hiện</th></tr></thead><tbody><tr><td>A</td><td>3</td></tr><tr><td>B</td><td>2</td></tr><tr><td>C</td><td>1</td></tr><tr><td>D</td><td>3</td></tr></tbody></table></details>
+<h3>Sơ đồ toàn bộ ví dụ ở slide 110</h3>
+<div class="lesson-architecture"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Input</strong></div><p>BAB · DAD · CAD</p></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>1. Splitting → 2. Mapping</strong></div></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>3. Shuffle &amp; Sort</strong></div></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>4. Reducing → 5. Aggregating</strong></div></section><div class="lesson-connector" aria-hidden="true"><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg></div><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg><strong>Final Output</strong></div><p>A: 3 · B: 2 · C: 1 · D: 3</p></section></div>
+<section class="lesson-widget" data-lesson-widget="mapreduce"><h3>MapReduce Playground</h3><p>Ba InputSplit BAB / DAD / CAD. Có thể đổi ký tự A–Z và bật Combiner; tối đa 40 ký tự hợp lệ mỗi split.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Bảng, ví dụ và công thức gốc vẫn có trong bài.</p></div></section>
+<p>Đây là mô phỏng logic, không thực thi Hadoop Cluster thật.</p>
+<p>Khi bật hoặc tắt Combiner, bạn sẽ thấy số cặp dữ liệu trung gian có thể thay đổi nhưng kết quả cuối cùng vẫn giống nhau.</p>
+<hr>
+<h2>6. Number of Mappers &amp; Reducers (Slide 103)</h2>
+<p>Đây là phần có thể xuất hiện dưới dạng bài tập tính toán.</p>
+<h3>6.1. Số lượng Mapper</h3>
+<p>Số Mapper thường được quyết định bởi số lượng InputSplit, có liên hệ với tổng kích thước các file đầu vào và HDFS Block Size.</p>
+<p>Trong trường hợp mỗi InputSplit tương ứng với một block:</p>
+<div class="chapter-math">\[
+N_{map}\approx
+\left\lceil\frac{InputSize}{BlockSize}\right\rceil
+\]</div>
+<p>Slide 103 sử dụng ví dụ:</p>
+<ul><li>Input Data: 10 TB.</li><li>Block Size: 128 MB.</li><li>Số Map Tasks: khoảng 82.000.</li></ul>
+<p>Nếu tính theo đơn vị nhị phân:</p>
+<div class="chapter-math">\[
+N_{map}=
+\frac{10\times1024\times1024}{128}
+=81.920
+\]</div>
+<p>Slide cũng đưa ra hướng dẫn khoảng 10–100 map tasks trên mỗi node, có thể đến 300 với task rất nhẹ về CPU, đồng thời khuyến nghị task có thời gian xử lý đủ dài để tránh chi phí khởi tạo chiếm tỷ trọng quá lớn.</p>
+<p>Đây là hướng dẫn kinh nghiệm, không phải số lượng Mapper chạy đồng thời bắt buộc trên mỗi node.</p>
+<h3>6.2. Số lượng Reducer</h3>
+<p>Giáo trình đề xuất hai hệ số kinh nghiệm:</p>
+<div class="chapter-math">\[
+R\approx0.95\times N\times C
+\]</div>
+<p>hoặc:</p>
+<div class="chapter-math">\[
+R\approx1.75\times N\times C
+\]</div>
+<p>Trong đó:</p>
+<table><thead><tr><th scope="col">Ký hiệu</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td>\(R\)</td><td>Số Reduce Tasks đề xuất</td></tr><tr><td>\(N\)</td><td>Số node</td></tr><tr><td>\(C\)</td><td>Số container tối đa trên mỗi node</td></tr></tbody></table>
+<p><strong>Hệ số 0.95:</strong> Hướng đến việc các Reduce Tasks có thể được khởi chạy trong một đợt và bắt đầu lấy Map Output khi dữ liệu có sẵn.</p>
+<p><strong>Hệ số 1.75:</strong> Cho phép thực thi nhiều đợt Reducer, giúp các node hoàn thành sớm tiếp tục nhận task và cải thiện Load Balancing.</p>
+<section class="lesson-widget" data-lesson-widget="mapreduce-sizing"><h3>Mapper &amp; Reducer Calculator</h3><p>Theo giả định một InputSplit trên mỗi block, đơn vị nhị phân. Hệ số 0,95 và 1,75 là hướng dẫn kinh nghiệm trong bài.</p><div data-widget-body><p>Bật JavaScript để dùng mô phỏng. Bảng, ví dụ và công thức gốc vẫn có trong bài.</p></div></section>
+<h3>6.3. Trade-off khi tăng Reducer</h3>
+<table><thead><tr><th scope="col">Tăng số lượng Reducer</th><th scope="col">Giảm số lượng Reducer</th></tr></thead><tbody><tr><td>Tăng khả năng xử lý song song</td><td>Giảm Framework Overhead</td></tr><tr><td>Có thể cải thiện Load Balancing</td><td>Ít task và output file hơn</td></tr><tr><td>Giảm lượng công việc phải thực hiện lại khi một task lỗi</td><td>Có thể tạo Bottleneck</td></tr><tr><td>Tăng Scheduling Overhead</td><td>Một Reducer có thể phải xử lý quá nhiều dữ liệu</td></tr></tbody></table>
+<p>Số Reducer tối ưu phụ thuộc vào workload, tài nguyên, phân phối Key và chi phí Shuffle. Hai hệ số trên là hướng dẫn trong slide, không phải công thức tối ưu tuyệt đối.</p>
+<hr>
+<h2>7. WordCount Java Implementation (Slide 104–109)</h2>
+<p>Giáo trình sử dụng chương trình <code>WordCount2</code> của Apache Hadoop để minh họa cách hiện thực MapReduce.</p>
+<h3>7.1. Các thành phần trong chương trình</h3>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Class / Method</th><th scope="col">Chức năng</th></tr></thead><tbody><tr><td>104</td><td>Java Imports</td><td>Khai báo thư viện</td></tr><tr><td>105</td><td><code>TokenizerMapper</code>, <code>setup()</code></td><td>Khởi tạo Mapper và cấu hình</td></tr><tr><td>106</td><td><code>parseSkipFile()</code>, <code>map()</code></td><td>Tiền xử lý và tách từ</td></tr><tr><td>107</td><td><code>IntSumReducer</code>, <code>reduce()</code></td><td>Tính tổng số lần xuất hiện</td></tr><tr><td>108</td><td><code>main()</code></td><td>Cấu hình và thực thi Job</td></tr><tr><td>109</td><td>Hadoop CLI</td><td>Chạy chương trình và đọc kết quả</td></tr></tbody></table>
+<h3>7.2. Mapper Implementation</h3>
+<p>Đoạn Java dưới đây được rút gọn từ logic trong slide 105–106, giữ lại phần cốt lõi để dễ học.</p>
+<pre><code class="language-java">public static class TokenizerMapper
+    extends Mapper&lt;Object, Text, Text, IntWritable&gt; {
+
+    private final static IntWritable one =
+        new IntWritable(1);
+
+    private Text word = new Text();
+
+    public void map(Object key, Text value,
+                    Context context)
+        throws IOException, InterruptedException {
+
+        StringTokenizer itr =
+            new StringTokenizer(value.toString());
+
+        while (itr.hasMoreTokens()) {
+            word.set(itr.nextToken());
+            context.write(word, one);
+        }
+    }
+}</code></pre>
+<p>Phân tích kiểu dữ liệu:</p>
+<pre><code class="language-java">Mapper&lt;Object, Text, Text, IntWritable&gt;</code></pre>
+<table><thead><tr><th scope="col">Generic Parameter</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td><code>Object</code></td><td>Input Key</td></tr><tr><td><code>Text</code></td><td>Input Value</td></tr><tr><td><code>Text</code></td><td>Output Key</td></tr><tr><td><code>IntWritable</code></td><td>Output Value</td></tr></tbody></table>
+<p>Input của Mapper là một dòng văn bản. Output là các cặp <code>(word, 1)</code>.</p>
+<h3>7.3. Reducer Implementation</h3>
+<p>Logic của <code>IntSumReducer</code> trong slide 107:</p>
+<pre><code class="language-java">public static class IntSumReducer
+    extends Reducer&lt;Text, IntWritable,
+                    Text, IntWritable&gt; {
+
+    private IntWritable result = new IntWritable();
+
+    public void reduce(
+        Text key,
+        Iterable&lt;IntWritable&gt; values,
+        Context context
+    ) throws IOException, InterruptedException {
+
+        int sum = 0;
+
+        for (IntWritable val : values) {
+            sum += val.get();
+        }
+
+        result.set(sum);
+        context.write(key, result);
+    }
+}</code></pre>
+<p>Phân tích Input và Output:</p>
+<table><thead><tr><th scope="col">Input</th><th scope="col">Processing</th><th scope="col">Output</th></tr></thead><tbody><tr><td><code>Hello, [1,1]</code></td><td>SUM = 2</td><td><code>(Hello,2)</code></td></tr><tr><td><code>Hadoop, [1]</code></td><td>SUM = 1</td><td><code>(Hadoop,1)</code></td></tr></tbody></table>
+<h3>7.4. Job Configuration</h3>
+<p>Phần <code>main()</code> ở slide 108 cấu hình các class sẽ được Hadoop sử dụng.</p>
+<pre><code class="language-java">Configuration conf = new Configuration();
+
+Job job = Job.getInstance(conf, &quot;word count&quot;);
+
+job.setJarByClass(WordCount2.class);
+
+job.setMapperClass(TokenizerMapper.class);
+
+job.setCombinerClass(IntSumReducer.class);
+
+job.setReducerClass(IntSumReducer.class);
+
+job.setOutputKeyClass(Text.class);
+
+job.setOutputValueClass(IntWritable.class);
+
+FileInputFormat.addInputPath(
+    job, new Path(args[0])
+);
+
+FileOutputFormat.setOutputPath(
+    job, new Path(args[1])
+);
+
+System.exit(job.waitForCompletion(true) ? 0 : 1);</code></pre>
+<p>Đây là đoạn cấu hình rút gọn, không phải toàn bộ chương trình Java độc lập.</p>
+<table><thead><tr><th scope="col">Method</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><td><code>setMapperClass()</code></td><td>Đăng ký Mapper</td></tr><tr><td><code>setCombinerClass()</code></td><td>Đăng ký Combiner tùy chọn</td></tr><tr><td><code>setReducerClass()</code></td><td>Đăng ký Reducer</td></tr><tr><td><code>setOutputKeyClass()</code></td><td>Kiểu dữ liệu Key đầu ra</td></tr><tr><td><code>setOutputValueClass()</code></td><td>Kiểu dữ liệu Value đầu ra</td></tr><tr><td><code>addInputPath()</code></td><td>Đường dẫn dữ liệu đầu vào</td></tr><tr><td><code>setOutputPath()</code></td><td>Đường dẫn kết quả</td></tr><tr><td><code>waitForCompletion()</code></td><td>Chờ Job hoàn thành</td></tr></tbody></table>
+<h3>7.5. Các chức năng mở rộng trong WordCount2</h3>
+<p>Chương trình đầy đủ trong giáo trình còn bổ sung:</p>
+<table><thead><tr><th scope="col">Functionality</th><th scope="col">Vai trò</th></tr></thead><tbody><tr><td><code>setup()</code></td><td>Đọc cấu hình trước khi Mapper xử lý record</td></tr><tr><td><code>caseSensitive</code></td><td>Kiểm soát phân biệt chữ hoa và chữ thường</td></tr><tr><td><code>parseSkipFile()</code></td><td>Đọc danh sách pattern cần loại bỏ</td></tr><tr><td><code>patternsToSkip</code></td><td>Lưu các pattern cần bỏ qua khi tiền xử lý</td></tr><tr><td><code>Counter</code></td><td>Theo dõi số lượng từ được xử lý</td></tr><tr><td><code>GenericOptionsParser</code></td><td>Phân tích tham số Hadoop</td></tr><tr><td><code>addCacheFile()</code></td><td>Cung cấp file cấu hình bổ sung cho task</td></tr></tbody></table>
+<p>Không cần học thuộc toàn bộ Java code. Quan trọng nhất là hiểu cách framework gọi <code>map()</code> và <code>reduce()</code>, cùng với kiểu dữ liệu Input/Output của chúng.</p>
+<hr>
+<h2>8. Thực thi WordCount trên Hadoop (Slide 109)</h2>
+<p>Slide 109 minh họa hai file đầu vào.</p>
+<p><strong>file01:</strong></p>
+<pre><code class="language-text">Hello World, Bye World!</code></pre>
+<p><strong>file02:</strong></p>
+<pre><code class="language-text">Hello Hadoop, Goodbye to hadoop.</code></pre>
+<h3>8.1. Chạy MapReduce Job</h3>
+<p>Lệnh minh họa với đầy đủ đường dẫn input và output:</p>
+<pre><code class="language-bash">hadoop jar wc.jar WordCount2 \
+  /user/joe/wordcount/input \
+  /user/joe/wordcount/output</code></pre>
+<p>Đọc kết quả:</p>
+<pre><code class="language-bash">hadoop fs -cat \
+  /user/joe/wordcount/output/part-r-00000</code></pre>
+<h3>8.2. Kết quả trong slide</h3>
+<table><thead><tr><th scope="col">Key</th><th scope="col">Count</th></tr></thead><tbody><tr><td>Bye</td><td>1</td></tr><tr><td>Goodbye</td><td>1</td></tr><tr><td>Hadoop,</td><td>1</td></tr><tr><td>Hello</td><td>2</td></tr><tr><td>World!</td><td>1</td></tr><tr><td>World,</td><td>1</td></tr><tr><td>hadoop.</td><td>1</td></tr><tr><td>to</td><td>1</td></tr></tbody></table>
+<p>Ở ví dụ mặc định, <code>Hadoop,</code> và <code>hadoop.</code> là hai Key khác nhau; <code>World!</code> và <code>World,</code> cũng được đếm riêng.</p>
+<p>Nguyên nhân là chương trình phân biệt chữ hoa, chữ thường và tách từ theo khoảng trắng nếu không cấu hình thêm bước loại bỏ pattern.</p>
+<p>Đây là ví dụ cho thấy <strong>Data Preprocessing ảnh hưởng trực tiếp đến kết quả MapReduce</strong>.</p>
+<hr>
+<h2>9. MapReduce Strengths &amp; Weaknesses (Slide 111)</h2>
+<h3>9.1. Strengths – Ưu điểm</h3>
+<table><thead><tr><th scope="col">Strength</th><th scope="col">Giải thích</th></tr></thead><tbody><tr><td><strong>Scalability</strong></td><td>Có thể mở rộng khả năng xử lý bằng cách bổ sung node</td></tr><tr><td><strong>Fault Tolerance</strong></td><td>Framework có khả năng thực thi lại task bị lỗi</td></tr><tr><td><strong>Data Locality</strong></td><td>Ưu tiên đưa xử lý đến gần dữ liệu</td></tr><tr><td><strong>Parallelism</strong></td><td>Nhiều Map Tasks và Reduce Tasks có thể xử lý song song</td></tr></tbody></table>
+<h3>9.2. Fault Tolerance &amp; Idempotent Operation</h3>
+<p>Slide 111 nhấn mạnh hai khái niệm Recovery và Idempotent Operation.</p>
+<p>Idempotency là tính chất mà việc thực hiện lại một thao tác không làm thay đổi hiệu ứng cuối cùng so với thực hiện thao tác đó một lần.</p>
+<div class="lesson-architecture" role="group" aria-label="Retry failed task"><div class="lesson-panel-grid" role="group" aria-label="Task status"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Task 1</strong></div><p>Completed</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Task 2</strong></div><p>Failed</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Task 3</strong></div><p>Completed</p></section></div><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Framework retries failed task</strong></div><p>Re-execute Task 2</p></section><svg class="lesson-connector-svg" aria-hidden="true" viewBox="0 0 24 28" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v22m-6-6 6 6 6-6"/></svg><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Successful Job Output</strong></div></section></div>
+<p>Ví dụ, Mapper đọc cùng InputSplit và thực hiện lại phép đếm từ khi task bị lỗi.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ae42-44e8-83ec-aa23-bb3203a7a14d" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Một số nội dung widget, flashcard hoặc bảng không có trong bản đọc; các giới hạn được ghi ngay tại mục liên quan.</p>
+</div>

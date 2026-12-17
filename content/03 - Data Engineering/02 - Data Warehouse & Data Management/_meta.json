@@ -1,0 +1,5 @@
+{
+  "title": "Chương 2 – Data Warehouse & Data Management Architecture Design",
+  "order": 2,
+  "description": "10 phần về nền tảng kho dữ liệu, kiến trúc, dimensional modeling, SCD, OLAP, data mining và data pipeline."
+}

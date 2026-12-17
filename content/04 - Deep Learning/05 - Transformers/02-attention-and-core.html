@@ -1,0 +1,62 @@
+<h1>Part 1 – Scaled Dot-Product &amp; Multi-Head Attention</h1>
+<p class="lead">Cơ chế lõi của mọi Transformer: trực giác Q–K–V, 3 bước Scaled Dot-Product Attention (SDPA), lý do chia \(\sqrt{d_h}\), ví dụ tính tay trọng số Attention, cách thêm Padding/Causal Mask trước Softmax, luồng Shape qua Multi-Head Attention (MHA) và công thức chi phí \(O(n^2 d + nd^2)\).</p>
+<p><em>Nguồn: <code>05-transformers/Lecture1-Transformer-Core-slides.pdf</code> (Slide 28–39) &amp; <code>Transformers-notes.pdf</code> (§5–6).</em></p>
+
+<h2>1. Scaled Dot-Product Attention (SDPA)</h2>
+<ul>
+  <li><strong>Trực giác Q, K, V:</strong> <strong>Query \(Q\)</strong> ("câu hỏi tìm kiếm"), <strong>Key \(K\)</strong> ("nhãn khớp"), <strong>Value \(V\)</strong> ("nội dung thực sự lấy về"). Đầu ra tại mỗi vị trí truy vấn \(i\) là tổ hợp tuyến tính có trọng số của các vector \(v_j\): \(y_i = \sum_j \alpha_{ij} v_j\) với \(\sum_j \alpha_{ij} = 1\).</li>
+  <li><strong>Công thức 3 bước của SDPA (chưa bao gồm các ma trận chiếu \(W_Q, W_K, W_V\)):</strong>
+    <div class="chapter-math">\[ A = \operatorname{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_h}} + M\right), \qquad Y = A V \]</div>
+    <ol>
+      <li><strong>Scores:</strong> \(S = \frac{Q K^\top}{\sqrt{d_h}} \in \mathbb{R}^{n_q \times n_k}\).</li>
+      <li><strong>Weights:</strong> \(A = \operatorname{softmax}(S + M)\) theo chiều key (mỗi hàng có tổng bằng 1).</li>
+      <li><strong>Mix Values:</strong> \(Y = A V \in \mathbb{R}^{n_q \times d_h}\).</li>
+    </ol>
+  </li>
+  <li><strong>Tại sao bắt buộc chia \(\sqrt{d_h}\)?</strong> Nếu các phần tử của \(q, k \in \mathbb{R}^{d_h}\) độc lập phương sai \(\approx 1\), phương sai của tích vô hướng \(q \cdot k\) tỷ lệ thuận với \(d_h\) (độ lệch chuẩn \(\sqrt{d_h}\)). Khi \(d_h\) lớn, logits cực đại làm <strong>Softmax bão hòa (\(\alpha \to 0\) hoặc \(1\))</strong> khiến gradient triệt tiêu.</li>
+</ul>
+
+<h3>Ví dụ tính tay &amp; Ảnh hưởng của Mask (từ Lecture Notes §6)</h3>
+<p>Giả sử hàng truy vấn \(i\) sau khi chia \(\sqrt{d_h}\) có vector điểm <code>[2.0, 0.5, -1.0]</code>:</p>
+<ul>
+  <li>Không có Mask: \(\operatorname{softmax}([2.0, 0.5, -1.0]) \approx [0.78, 0.17, 0.05] \Rightarrow y_i = 0.78 v_1 + 0.17 v_2 + 0.05 v_3\).</li>
+  <li>Nếu key thứ 3 là <code>PAD</code>: cộng mặt nạ \(M = [0, 0, -\infty]\) <strong>trước Softmax</strong> → \(e^{-\infty} = 0\), hai vị trí còn lại tự động chuẩn hóa lại tổng bằng 1!</li>
+</ul>
+
+<h2>2. Padding Mask, Causal Mask &amp; Cross-Attention</h2>
+<div class="lesson-comparison">
+  <div class="lesson-panel-grid">
+    <section class="lesson-card">
+      <h3>Padding Mask vs Causal Mask</h3>
+      <ul>
+        <li><strong>Quy ước giá trị \(M\):</strong> \(0\) cho vị trí hợp lệ, \(-\infty\) (hoặc <code>-1e9</code>) cho vị trí cấm.</li>
+        <li><strong>Padding Mask:</strong> Chặn tất cả truy vấn nhìn vào các cột key <code>&lt;PAD&gt;</code>.</li>
+        <li><strong>Causal Mask:</strong> Ma trận tam giác dưới cho phép vị trí \(i\) chỉ nhìn \(j \le i\), gán \(-\infty\) với mọi \(j &gt; i\) (dùng trong Decoder / GPT).</li>
+        <li><strong>Cảnh báo lỗi kinh điển:</strong> Tuyệt đối không đặt mask <em>sau</em> Softmax vì tổng xác suất sẽ khác 1!</li>
+      </ul>
+    </section>
+    <section class="lesson-card">
+      <h3>Self-Attention vs Cross-Attention</h3>
+      <ul>
+        <li><strong>Self-Attention (\(n_q = n_k = n\)):</strong> \(Q, K, V\) đều chiếu từ cùng một tensor \(X\).</li>
+        <li><strong>Cross-Attention (\(n_q \ne n_k\)):</strong> \(Q\) đến từ Decoder (chuỗi đang sinh), còn \(K, V\) lấy từ đầu ra của Encoder (chuỗi nguồn) — dùng cùng một hàm SDPA!</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<h2>3. Multi-Head Attention (MHA): Luồng Shape &amp; Chi phí</h2>
+<div class="chapter-math">\[ \operatorname{head}_i = \operatorname{SDPA}(X W_Q^{(i)},\, X W_K^{(i)},\, X W_V^{(i)}), \qquad \operatorname{MHA}(X) = \operatorname{Concat}(\operatorname{head}_1, \dots, \operatorname{head}_h) W_O \]</div>
+<ul>
+  <li><strong>Shape walk chuẩn:</strong> \(X:(B, n, d) \xrightarrow{W_Q,W_K,W_V} (B, n, d) \xrightarrow{\text{split } h} (B, h, n, d_h) \xrightarrow{\text{SDPA}} (B, h, n, d_h) \xrightarrow{\text{concat }+\,W_O} (B, n, d)\), với \(d_h = d / h\).</li>
+  <li><strong>Số tham số MHA (không tính bias):</strong> Bốn ma trận \(W_Q, W_K, W_V, W_O \in \mathbb{R}^{d\times d}\) → tổng cộng <strong>\(4d^2\)</strong> (có bias cộng thêm \(4d\)). <em>Lưu ý quan trọng:</em> Chia thành \(h\) head <strong>không làm nhân thêm số tham số</strong> vì mỗi head chỉ giữ \(d_h = d/h\) chiều!</li>
+  <li><strong>Độ phức tạp tính toán của 1 khối Transformer:</strong> Chiếu \(Q,K,V,O\) tốn \(4nd^2 = O(nd^2)\); tính \(QK^\top\) và \(AV\) trong SDPA tốn \(2n^2 d = O(n^2 d)\); khối FFN (\(d \to 4d \to d\)) tốn \(O(n d d_{\text{ff}})\). Khi chuỗi ngắn, FFN chiếm đa số FLOPs; khi ngữ cảnh rất dài (\(n \gg d\)), số hạng bậc hai \(O(n^2 d)\) bùng nổ.</li>
+</ul>
+
+<section class="lesson-widget" data-lesson-widget="dl-attention-calc">
+  <h3>Mô phỏng tương tác: Tính Shape, Ma trận Attention, FLOPs &amp; Tham số MHA/FFN</h3>
+  <p>Thay đổi độ dài chuỗi \(N\), chiều \(d_{\text{model}}\) và số heads \(h\) để thấy điểm chuyển pha khi thành phần bậc hai \(2N^2 d\) của Attention vượt chi phí chiếu tuyến tính \(4N d^2\) và Conv1d.</p>
+  <div data-widget-body>
+    <p>Bật JavaScript để tính toán tự động chi phí Attention vs FFN vs Conv1d.</p>
+  </div>
+</section>

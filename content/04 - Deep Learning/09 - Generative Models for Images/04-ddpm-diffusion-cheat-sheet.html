@@ -1,0 +1,56 @@
+<h1>Part 3 – DDPM Diffusion, So sánh VAE/GAN/DDPM &amp; Cheat Sheet Chương 9</h1>
+<p class="lead">Cách Denoising Diffusion Probabilistic Models (DDPM) biến bài toán sinh ảnh khó thành bài toán hồi quy dự đoán nhiễu trên U-Net: chuỗi Markov xuôi + công thức nhảy cóc đóng theo \(\bar{\alpha}_t\), hàm loss \(\mathcal{L}_{\text{simple}}\), thuật toán lấy mẫu lặp ngược (Algorithm 2), bảng đối chiếu VAE vs GAN vs DDPM và 5 câu tự kiểm tra Chương 9.</p>
+<p><em>Nguồn: <code>09-generative/Generative4IM.VNE.pdf</code> (Slide 42–58 / 58).</em></p>
+
+<h2>1. Quá trình xuôi DDPM (Rải nhiễu Gauss &amp; Công thức nhảy cóc đóng)</h2>
+<figure>
+  <img src="./_figures/ddpm-forward-slide46.png" alt="Quá trình xuôi DDPM phá hủy dần ảnh x_0 đến x_T và công thức đóng tính trực tiếp x_t từ x_0" />
+  <figcaption>Trích slide 46 (<code>Generative4IM.VNE.pdf</code>): Chuỗi Markov xuôi \(q(x_t \mid x_{t-1}) = \mathcal{N}(\sqrt{1-\beta_t}x_{t-1}, \beta_t I)\) biến ảnh \(x_0\) về nhiễu chuẩn \(x_T \approx \mathcal{N}(0, I)\) khi \(T\) lớn. Đặt \(\alpha_t = 1-\beta_t\), \(\bar{\alpha}_t = \prod_{s=1}^t \alpha_s\), ta lấy mẫu trực tiếp ở bước \(t\) bất kỳ qua \(x_t = \sqrt{\bar{\alpha}_t}x_0 + \sqrt{1 - \bar{\alpha}_t}\epsilon_t\).</figcaption>
+</figure>
+
+<h2>2. Đồ thị Huấn luyện (Training) &amp; Quá trình Lấy mẫu ngược (Sampling)</h2>
+<figure>
+  <img src="./_figures/ddpm-training-slide47.png" alt="Sơ đồ huấn luyện DDPM dự đoán nhiễu bằng mạng UNet có nhúng bước thời gian t" />
+  <figcaption>Trích slide 47: Trong mỗi bước huấn luyện, chỉ cần bốc ngẫu nhiên \((x_0, t, \epsilon_t)\), tạo ngay \(x_t\) qua công thức đóng rồi dạy mạng U-Net \(\epsilon_\theta(x_t, t)\) (có time embedding sin) tối thiểu hóa sai số dự đoán nhiễu \(\mathcal{L}_{\text{simple}} = \mathbb{E}_{t, x_0, \epsilon}[\|\epsilon - \epsilon_\theta(x_t, t)\|_2^2]\).</figcaption>
+</figure>
+
+<figure>
+  <img src="./_figures/ddpm-reverse-slide48.png" alt="Quá trình khử nhiễu ngược và Algorithm 2 Sampling từ x_T về x_0 trong DDPM" />
+  <figcaption>Trích slide 48: Khi suy luận (Algorithm 2 Sampling), bắt đầu từ nhiễu thuần \(x_T \sim \mathcal{N}(0, I)\), lặp ngược \(t = T \dots 1\) ước lượng nhiễu \(\epsilon_\theta(x_t, t)\) để bóc từng lớp nhiễu cho tới ảnh sạch \(x_0\).</figcaption>
+</figure>
+
+<h2>3. Bảng đối chiếu toàn diện: VAE vs GAN vs DDPM (Slide 55–56)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Tiêu chí</th><th scope="col">VAE</th><th scope="col">GAN</th><th scope="col">DDPM (Diffusion)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Thành phần học</strong></td><td>Encoder \(q_\phi(z|x)\) + Decoder \(p_\theta(x|z)\)</td><td>Generator \(G(z)\) + Discriminator \(D(x)\)</td><td>U-Net dự đoán nhiễu \(\epsilon_\theta(x_t, t)\)</td></tr>
+    <tr><td><strong>Hàm mục tiêu</strong></td><td>\(\text{Reconstruction} + \beta\,\text{KL}\) (ELBO)</td><td>Minimax / Non-saturating BCE</td><td>MSE dự đoán nhiễu \(\|\epsilon - \epsilon_\theta(x_t, t)\|^2\)</td></tr>
+    <tr><td><strong>Ước lượng mật độ \(p(x)\)</strong></td><td>Xấp xỉ qua ELBO</td><td><strong>Không có</strong> mật độ tường minh</td><td>Cận dưới chuỗi Markov Gauss</td></tr>
+    <tr><td><strong>Chất lượng / Độ sắc</strong></td><td>Thường hơi mờ/mềm</td><td><strong>Sắc nét</strong> (nhưng dễ Mode Collapse)</td><td><strong>Rất sắc nét và đa dạng cao</strong></td></tr>
+    <tr><td><strong>Độ ổn định Train &amp; Tốc độ Sinh</strong></td><td>Train ổn định · Sinh <strong>1 bước (nhanh)</strong></td><td><strong>Train khó cân bằng</strong> · Sinh <strong>1 bước (cực nhanh)</strong></td><td><strong>Train rất ổn định</strong> · Sinh <strong>chậm (\(T\) bước lặp)</strong></td></tr>
+  </tbody>
+</table>
+
+<h2>4. Tự kiểm tra nhanh Chương 9 (5 câu cốt lõi)</h2>
+<details class="lesson-details">
+  <summary>Câu 1: Tại sao trong VAE phải dùng Reparameterization Trick \(z = \mu + \sigma \odot \epsilon\) thay vì lấy mẫu trực tiếp \(z \sim \mathcal{N}(\mu, \sigma^2)\)?</summary>
+  <p><strong>Đáp án:</strong> Vì thao tác lấy mẫu ngẫu nhiên không phải là một hàm tất định khả vi theo \(\mu\) và \(\sigma\) nên Backpropagation bị đứt, không thể truyền gradient về tham số \(\phi\) của Encoder. Khi viết \(z = \mu_\phi(x) + \sigma_\phi(x) \odot \epsilon\) với nhiễu độc lập \(\epsilon \sim \mathcal{N}(0, I)\), phép biến đổi hoàn toàn khả vi theo \(\mu, \sigma\).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 2: Hai số hạng trong hàm mất mát của VAE (\(\text{Reconstruction} + \beta\,\text{KL}\)) đóng vai trò đối trọng gì?</summary>
+  <p><strong>Đáp án:</strong> Số hạng <strong>Reconstruction</strong> ép Decoder tái tạo \(x\) trung thực từ \(z\); còn số hạng <strong>KL Divergence</strong> ép phân phối hậu nghiệm \(q_\phi(z \mid x)\) bám sát tiên nghiệm \(\mathcal{N}(0, I)\) để không gian tiềm ẩn liên tục, không bị rỗng lỗ khi ta bốc ngẫu nhiên \(z \sim \mathcal{N}(0, I)\) để sinh ảnh mới.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 3: Vì sao huấn luyện Generator \(G\) trong GAN lại tối đa hóa \(\log D(G(z))\) thay vì tối thiểu hóa \(\log(1 - D(G(z)))\)?</summary>
+  <p><strong>Đáp án:</strong> Khi mới bắt đầu train, \(G\) tạo ảnh rất giả nên \(D(G(z)) \approx 0\). Tại vùng gần 0, độ dốc của \(\log(1 - D(G(z)))\) gần bằng 0 gây bão hòa/triệt tiêu gradient. Hàm non-saturating \(\max \log D(G(z))\) có cùng điểm tối ưu nhưng độ dốc cực lớn khi \(D(G(z))\) nhỏ, giúp \(G\) học nhanh hơn.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 4: Nhờ công thức gì mà quá trình huấn luyện DDPM tại bước \(t = 500\) KHÔNG phải chạy tuần tự 500 bước Markov từ \(x_0\)?</summary>
+  <p><strong>Đáp án:</strong> Nhờ tính chất tổng các phân phối Gauss độc lập cho ra dạng đóng trực tiếp tại mọi \(t\): \(x_t = \sqrt{\bar{\alpha}_t} x_0 + \sqrt{1 - \bar{\alpha}_t}\epsilon\) với \(\bar{\alpha}_t = \prod_{s=1}^t (1 - \beta_s)\). Ta lấy mẫu trực tiếp \(x_t\) chỉ trong \(O(1)\) phép tính!</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 5: Khi cần triển khai sinh ảnh thời gian thực (real-time, độ trễ 1 lần forward) vs khi ưu tiên huấn luyện ổn định &amp; độ đa dạng mode tối đa, chọn họ nào?</summary>
+  <p><strong>Đáp án:</strong> Sinh 1 bước nhanh nhất: <strong>GAN</strong> (hoặc VAE nếu chấp nhận mềm hơn, hoặc bản Distillation/Consistency của Diffusion). Ưu tiên ổn định lúc train và chất lượng + bao phủ mode tối đa khi chấp nhận lặp nhiều bước (hoặc tăng tốc bằng DDIM): <strong>Diffusion (DDPM)</strong>.</p>
+</details>

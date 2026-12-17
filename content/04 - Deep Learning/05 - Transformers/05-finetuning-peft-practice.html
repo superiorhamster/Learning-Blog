@@ -1,0 +1,35 @@
+<h1>Part 4 – Fine-tuning, LoRA &amp; Thực hành ViT</h1>
+<p class="lead">Hợp đồng nhất quán 6 khâu khi Fine-tune Transformer pretrained, so sánh 3 chế độ cập nhật trọng số (Full Fine-tuning vs Linear Probe vs LoRA), các kỹ thuật tiết kiệm VRAM và quy trình gỡ lỗi / thực hành bài toán Image-as-Sequence (ViT nhỏ).</p>
+<p><em>Nguồn: <code>05-transformers/Lecture2-Families-and-Practice-slides.pdf</code> (Slide 38–54) &amp; <code>Transformers-notes.pdf</code> (§12–13).</em></p>
+
+<h2>1. Hợp đồng Fine-tuning (Contract Checklist)</h2>
+<p>Hầu hết lỗi im lặng khi dùng model pretrained đến từ việc gãy khớp giữa 6 thành phần:</p>
+<div class="chapter-math">\[ \text{Checkpoint} \;\longleftrightarrow\; \text{Tokenizer / Image Processor} \;\longleftrightarrow\; \text{Collate \&amp; Pad Mask} \;\longleftrightarrow\; \text{Task Head} \;\longleftrightarrow\; \text{Loss (ignore\_index)} \;\longleftrightarrow\; \text{Metrics} \]</div>
+<ul>
+  <li><strong>Kiểm tra bắt buộc:</strong> Không trộn tokenizer của mô hình này với checkpoint khác; luôn truyền attention mask cho token <code>PAD</code> và đặt <code>ignore_index=-100</code> (PyTorch) trên vị trí PAD khi tính Cross-Entropy.</li>
+</ul>
+
+<h2>2. Ba chế độ Adaptation: Full FT vs Linear Probe vs LoRA</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Chế độ</th><th scope="col">Phần được cập nhật</th><th scope="col">Ưu điểm</th><th scope="col">Khi nào chọn</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Full Fine-Tuning</strong></td><td>Toàn bộ trọng số backbone + Head</td><td>Đạt chất lượng tối đa nếu LR &amp; regularization chuẩn.</td><td>Mô hình nhỏ/vừa (BERT-base, ViT-S/B), đủ GPU VRAM.</td></tr>
+    <tr><td><strong>Linear Probe</strong></td><td>Đóng băng backbone, chỉ train Head tuyến tính</td><td>Cực nhanh, ít overfit, kiểm chứng trực tiếp chất lượng biểu diễn.</td><td>Baseline nhanh hoặc đánh giá biểu diễn SSL (Ch.6).</td></tr>
+    <tr><td><strong>LoRA / PEFT</strong></td><td>Đóng băng \(W_0\); học hai ma trận hạng thấp \(\Delta W = B A\)</td><td>Chỉ train &lt;1–5% tham số, nhẹ VRAM optimizer states, ghép lại \(W_0 + BA\) khi deploy → <strong>0 độ trễ tăng thêm</strong>.</td><td>LLM lớn / GPU hạn chế; phục vụ nhiều tác vụ dùng chung 1 backbone.</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li><strong>Cơ chế LoRA:</strong> Với \(W_0 \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}\), phân tách nhánh song song \(B \in \mathbb{R}^{d_{\text{out}} \times r}\) (khởi tạo 0), \(A \in \mathbb{R}^{r \times d_{\text{in}}}\) (khởi tạo Gaussian) với \(r \ll \min(d_{\text{in}}, d_{\text{out}})\): đầu ra \(h = W_0 x + \frac{\alpha}{r} B A x\). Số tham số học thêm chỉ là \(r(d_{\text{in}} + d_{\text{out}})\).</li>
+</ul>
+
+<h2>3. Kỹ thuật tiết kiệm bộ nhớ &amp; Gỡ lỗi nhanh</h2>
+<ul>
+  <li><strong>4 nút chỉnh hiệu năng:</strong> (1) <em>Gradient Accumulation</em> (giả lập batch lớn khi VRAM nhỏ), (2) <em>Mixed Precision</em> (BF16 / FP16 + GradScaler), (3) <em>Activation Checkpointing</em> (không lưu toàn bộ activation trung gian mà tính lại khi backward), (4) <em>Giới hạn Sequence Length \(n\)</em> vì Attention tăng theo \(O(n^2)\).</li>
+  <li><strong>Mẹo gỡ lỗi số 1:</strong> Trước khi chạy cả bộ dữ liệu, thử <strong>overfit đúng 1 mini-batch nhỏ</strong>. Nếu ngay trên 1 batch mà loss không giảm về ~0, kiểm tra ngay shape, pad mask, LR hoặc nhãn loss.</li>
+</ul>
+
+<h2>4. Lộ trình thực hành: Small ViT phân loại ảnh</h2>
+<div class="chapter-math">\[ \text{Image } (B, C, H, W) \xrightarrow{\text{Patchify}} (B, n, d_{\text{in}}) \xrightarrow{\text{Linear }+\text{ Pos}} (B, n, d) \xrightarrow{L \text{ Encoders}} (B, n, d) \xrightarrow{\text{Pool / [CLS]}} (B, d) \xrightarrow{\text{Head}} (B, K) \]</div>
+<p>Khi báo cáo thí nghiệm, luôn so sánh ViT nhỏ với baseline Linear / MLP / CNN cùng tập dữ liệu về: Độ chính xác vs Tham số/Độ trễ, độ nhạy theo độ sâu \(L\) / kích thước patch \(P\), và các ca dự đoán sai khi tập dữ liệu nhỏ.</p>

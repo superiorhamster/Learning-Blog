@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T15:14:37.590Z",
+  "generatedAt": "2026-12-17T03:56:37.932Z",
   "subjects": [
     {
       "id": "he-dieu-hanh",
@@ -73,6 +73,992 @@
               "title": "Mẫu Biểu Đồ XML & Mermaid",
               "src": "content/02 - Hướng Dẫn Viết Bài/01 - Bắt Đầu Nhanh/02 - Mẫu Biểu Đồ XML & Mermaid.html",
               "dir": "content/02 - Hướng Dẫn Viết Bài/01 - Bắt Đầu Nhanh"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-engineering",
+      "slug": "data-engineering",
+      "title": "Data Engineering",
+      "icon": "🗄️",
+      "description": "Database Design, Data Warehouse, modern data architecture và xử lý dữ liệu phân tán; bài học từ các cuộc trò chuyện học tập.",
+      "chapters": [
+        {
+          "id": "data-engineering/database-design",
+          "slug": "database-design",
+          "title": "Chương 1 – Database Design",
+          "description": "Nền tảng, ER/EER, mapping, phụ thuộc hàm, chuẩn hóa và tối ưu.",
+          "lessons": [
+            {
+              "id": "data-engineering/database-design/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 1 – Database Design",
+              "src": "content/03 - Data Engineering/01 - Database Design/01-tong-quan.html",
+              "dir": "content/03 - Data Engineering/01 - Database Design"
+            },
+            {
+              "id": "data-engineering/database-design/database-fundamentals",
+              "slug": "database-fundamentals",
+              "title": "Part 1 – Database Fundamentals",
+              "src": "content/03 - Data Engineering/01 - Database Design/02-database-fundamentals.html",
+              "dir": "content/03 - Data Engineering/01 - Database Design"
+            },
+            {
+              "id": "data-engineering/database-design/database-design-process",
+              "slug": "database-design-process",
+              "title": "Part 2 – Database Design Process",
+              "src": "content/03 - Data Engineering/01 - Database Design/03-database-design-process.html",
+              "dir": "content/03 - Data Engineering/01 - Database Design"
+            },
+            {
+              "id": "data-engineering/database-design/er-eer-modeling",
+              "slug": "er-eer-modeling",
+              "title": "Part 3 – ER & EER Modeling",
+              "src": "content/03 - Data Engineering/01 - Database Design/04-er-eer-modeling.html",
+              "dir": "content/03 - Data Engineering/01 - Database Design"
+            },
+            {
+              "id": "data-engineering/database-design/relational-data-model",
+              "slug": "relational-data-model",
+              "title": "Part 4 – Relational Data Model",
+              "src": "content/03 - Data Engineering/01 - Database Design/05-relational-data-model.html",
+              "dir": "content/03 - Data Engineering/01 - Database Design"
+            },
+            {
+              "id": "data-engineering/database-design/data-model-mapping",
+              "slug": "data-model-mapping",
+              "title": "Part 5 – Data Model Mapping",
+              "src": "content/03 - Data Engineering/01 - Database Design/06-data-model-mapping.html",
+              "dir": "content/03 - Data Engineering/01 - Database Design"
+            },
+            {
+              "id": "data-engineering/database-design/database-design-guidelines",
+              "slug": "database-design-guidelines",
+              "title": "Part 6 – Database Design Guidelines",
+              "src": "content/03 - Data Engineering/01 - Database Design/07-database-design-guidelines.html",
+              "dir": "content/03 - Data Engineering/01 - Database Design"
+            },
+            {
+              "id": "data-engineering/database-design/functional-dependencies",
+              "slug": "functional-dependencies",
+              "title": "Part 7 – Functional Dependencies",
+              "src": "content/03 - Data Engineering/01 - Database Design/08-functional-dependencies.html",
+              "dir": "content/03 - Data Engineering/01 - Database Design"
+            },
+            {
+              "id": "data-engineering/database-design/normalization-decomposition",
+              "slug": "normalization-decomposition",
+              "title": "Part 8 – Normalization & Decomposition",
+              "src": "content/03 - Data Engineering/01 - Database Design/09-normalization-decomposition.html",
+              "dir": "content/03 - Data Engineering/01 - Database Design"
+            },
+            {
+              "id": "data-engineering/database-design/physical-design-optimization",
+              "slug": "physical-design-optimization",
+              "title": "Part 9 – Physical Design & Optimization",
+              "src": "content/03 - Data Engineering/01 - Database Design/10-physical-design-optimization.html",
+              "dir": "content/03 - Data Engineering/01 - Database Design"
+            },
+            {
+              "id": "data-engineering/database-design/notable-concepts",
+              "slug": "notable-concepts",
+              "title": "Notable Concepts",
+              "src": "content/03 - Data Engineering/01 - Database Design/11-notable-concepts.html",
+              "dir": "content/03 - Data Engineering/01 - Database Design"
+            },
+            {
+              "id": "data-engineering/database-design/cheat-sheet",
+              "slug": "cheat-sheet",
+              "title": "Cheat Sheet – Functional Dependencies",
+              "src": "content/03 - Data Engineering/01 - Database Design/12-cheat-sheet.html",
+              "dir": "content/03 - Data Engineering/01 - Database Design"
+            }
+          ]
+        },
+        {
+          "id": "data-engineering/data-warehouse-data-management",
+          "slug": "data-warehouse-data-management",
+          "title": "Chương 2 – Data Warehouse & Data Management Architecture Design",
+          "description": "10 phần về nền tảng kho dữ liệu, kiến trúc, dimensional modeling, SCD, OLAP, data mining và data pipeline.",
+          "lessons": [
+            {
+              "id": "data-engineering/data-warehouse-data-management/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 2 – Data Warehouse & Data Management",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/01-tong-quan.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            },
+            {
+              "id": "data-engineering/data-warehouse-data-management/data-management-data-warehouse-fundamentals",
+              "slug": "data-management-data-warehouse-fundamentals",
+              "title": "Part 1 – Data Management & Data Warehouse Fundamentals",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/02-data-management-data-warehouse-fundamentals.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            },
+            {
+              "id": "data-engineering/data-warehouse-data-management/modern-data-management-architectures",
+              "slug": "modern-data-management-architectures",
+              "title": "Part 2 – Modern Data Management Architectures",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/03-modern-data-management-architectures.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            },
+            {
+              "id": "data-engineering/data-warehouse-data-management/data-warehouse-architecture",
+              "slug": "data-warehouse-architecture",
+              "title": "Part 3 – Data Warehouse Architecture",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/04-data-warehouse-architecture.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            },
+            {
+              "id": "data-engineering/data-warehouse-data-management/dimensional-modeling-star-schema",
+              "slug": "dimensional-modeling-star-schema",
+              "title": "Part 4 – Dimensional Modeling & Star Schema",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/05-dimensional-modeling-star-schema.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            },
+            {
+              "id": "data-engineering/data-warehouse-data-management/inmon-kimball-approaches",
+              "slug": "inmon-kimball-approaches",
+              "title": "Part 5 – Inmon & Kimball Approaches",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/06-inmon-kimball-approaches.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            },
+            {
+              "id": "data-engineering/data-warehouse-data-management/slowly-changing-dimensions",
+              "slug": "slowly-changing-dimensions",
+              "title": "Part 6 – Slowly Changing Dimensions (SCD)",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/07-slowly-changing-dimensions.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            },
+            {
+              "id": "data-engineering/data-warehouse-data-management/olap-multidimensional-analysis",
+              "slug": "olap-multidimensional-analysis",
+              "title": "Part 7 – OLAP & Multidimensional Analysis",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/08-olap-multidimensional-analysis.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            },
+            {
+              "id": "data-engineering/data-warehouse-data-management/data-mining-knowledge-discovery",
+              "slug": "data-mining-knowledge-discovery",
+              "title": "Part 8 – Data Mining & Knowledge Discovery",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/09-data-mining-knowledge-discovery.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            },
+            {
+              "id": "data-engineering/data-warehouse-data-management/data-pipeline-data-integration",
+              "slug": "data-pipeline-data-integration",
+              "title": "Part 9 – Data Pipeline & Data Integration",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/10-data-pipeline-data-integration.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            },
+            {
+              "id": "data-engineering/data-warehouse-data-management/related-technologies",
+              "slug": "related-technologies",
+              "title": "Part 10 – Related Technologies",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/11-related-technologies.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            },
+            {
+              "id": "data-engineering/data-warehouse-data-management/summary-case-study-review",
+              "slug": "summary-case-study-review",
+              "title": "Summary, Case Study & Review",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/12-summary-case-study-review.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            },
+            {
+              "id": "data-engineering/data-warehouse-data-management/notable-concepts",
+              "slug": "notable-concepts",
+              "title": "Notable Concepts",
+              "src": "content/03 - Data Engineering/02 - Data Warehouse & Data Management/13-notable-concepts.html",
+              "dir": "content/03 - Data Engineering/02 - Data Warehouse & Data Management"
+            }
+          ]
+        },
+        {
+          "id": "data-engineering/modern-data-management-processing",
+          "slug": "modern-data-management-processing",
+          "title": "Chương 3 – Data Management & Processing in Modern Applications",
+          "description": "10 phần về modern applications, Big Data, indexing, database technologies, Hadoop/HDFS/YARN, MapReduce và Spark Structured Streaming.",
+          "lessons": [
+            {
+              "id": "data-engineering/modern-data-management-processing/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 3 – Data Management & Processing",
+              "src": "content/03 - Data Engineering/03 - Modern Data Management & Processing/01-tong-quan.html",
+              "dir": "content/03 - Data Engineering/03 - Modern Data Management & Processing"
+            },
+            {
+              "id": "data-engineering/modern-data-management-processing/modern-applications-data-architecture",
+              "slug": "modern-applications-data-architecture",
+              "title": "Part 1 – Modern Applications & Modern Data Architecture",
+              "src": "content/03 - Data Engineering/03 - Modern Data Management & Processing/02-modern-applications-data-architecture.html",
+              "dir": "content/03 - Data Engineering/03 - Modern Data Management & Processing"
+            },
+            {
+              "id": "data-engineering/modern-data-management-processing/big-data-fundamentals-analytics",
+              "slug": "big-data-fundamentals-analytics",
+              "title": "Part 2 – Big Data Fundamentals & Analytics",
+              "src": "content/03 - Data Engineering/03 - Modern Data Management & Processing/03-big-data-fundamentals-analytics.html",
+              "dir": "content/03 - Data Engineering/03 - Modern Data Management & Processing"
+            },
+            {
+              "id": "data-engineering/modern-data-management-processing/data-processing-paradigms",
+              "slug": "data-processing-paradigms",
+              "title": "Part 3 – Data Processing Paradigms",
+              "src": "content/03 - Data Engineering/03 - Modern Data Management & Processing/04-data-processing-paradigms.html",
+              "dir": "content/03 - Data Engineering/03 - Modern Data Management & Processing"
+            },
+            {
+              "id": "data-engineering/modern-data-management-processing/data-indexing-processing-optimization",
+              "slug": "data-indexing-processing-optimization",
+              "title": "Part 4 – Data Indexing & Processing Optimization",
+              "src": "content/03 - Data Engineering/03 - Modern Data Management & Processing/05-data-indexing-processing-optimization.html",
+              "dir": "content/03 - Data Engineering/03 - Modern Data Management & Processing"
+            },
+            {
+              "id": "data-engineering/modern-data-management-processing/database-technologies",
+              "slug": "database-technologies",
+              "title": "Part 5 – Database Technologies: SQL, NoSQL, NewSQL",
+              "src": "content/03 - Data Engineering/03 - Modern Data Management & Processing/06-database-technologies.html",
+              "dir": "content/03 - Data Engineering/03 - Modern Data Management & Processing"
+            },
+            {
+              "id": "data-engineering/modern-data-management-processing/hadoop-ecosystem-hdfs",
+              "slug": "hadoop-ecosystem-hdfs",
+              "title": "Part 6 – Hadoop Ecosystem & HDFS",
+              "src": "content/03 - Data Engineering/03 - Modern Data Management & Processing/07-hadoop-ecosystem-hdfs.html",
+              "dir": "content/03 - Data Engineering/03 - Modern Data Management & Processing"
+            },
+            {
+              "id": "data-engineering/modern-data-management-processing/hadoop-yarn",
+              "slug": "hadoop-yarn",
+              "title": "Part 7 – Hadoop YARN",
+              "src": "content/03 - Data Engineering/03 - Modern Data Management & Processing/08-hadoop-yarn.html",
+              "dir": "content/03 - Data Engineering/03 - Modern Data Management & Processing"
+            },
+            {
+              "id": "data-engineering/modern-data-management-processing/mapreduce-model",
+              "slug": "mapreduce-model",
+              "title": "Part 8 – MapReduce Model",
+              "src": "content/03 - Data Engineering/03 - Modern Data Management & Processing/09-mapreduce-model.html",
+              "dir": "content/03 - Data Engineering/03 - Modern Data Management & Processing"
+            },
+            {
+              "id": "data-engineering/modern-data-management-processing/apache-spark-structured-streaming",
+              "slug": "apache-spark-structured-streaming",
+              "title": "Part 9 – Apache Spark & Structured Streaming",
+              "src": "content/03 - Data Engineering/03 - Modern Data Management & Processing/10-apache-spark-structured-streaming.html",
+              "dir": "content/03 - Data Engineering/03 - Modern Data Management & Processing"
+            },
+            {
+              "id": "data-engineering/modern-data-management-processing/evaluation-comparison",
+              "slug": "evaluation-comparison",
+              "title": "Part 10 – Evaluation & Comparison of Processing Models",
+              "src": "content/03 - Data Engineering/03 - Modern Data Management & Processing/11-evaluation-comparison.html",
+              "dir": "content/03 - Data Engineering/03 - Modern Data Management & Processing"
+            },
+            {
+              "id": "data-engineering/modern-data-management-processing/notable-concepts",
+              "slug": "notable-concepts",
+              "title": "Notable Concepts",
+              "src": "content/03 - Data Engineering/03 - Modern Data Management & Processing/12-notable-concepts.html",
+              "dir": "content/03 - Data Engineering/03 - Modern Data Management & Processing"
+            }
+          ]
+        },
+        {
+          "id": "data-engineering/indexing-query-performance",
+          "slug": "indexing-query-performance",
+          "title": "Chương 3.5 – Indexing & Query Performance",
+          "description": "12 phần về physical storage, tổ chức file, single/multilevel index, B/B+-tree, LSM/R-tree, Hash/Bloom/Bitmap và query performance.",
+          "lessons": [
+            {
+              "id": "data-engineering/indexing-query-performance/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 3.5 – Indexing & Query Performance",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/01-tong-quan.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/physical-storage-record-organization",
+              "slug": "physical-storage-record-organization",
+              "title": "Part 1 – Physical Storage & Record Organization",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/02-physical-storage-record-organization.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/file-organization",
+              "slug": "file-organization",
+              "title": "Part 2 – File Organization",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/03-file-organization.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/single-level-ordered-indexes",
+              "slug": "single-level-ordered-indexes",
+              "title": "Part 3 – Single-level Ordered Indexes",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/04-single-level-ordered-indexes.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/multilevel-indexes",
+              "slug": "multilevel-indexes",
+              "title": "Part 4 – Multilevel Indexes",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/05-multilevel-indexes.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/composite-function-based-indexes",
+              "slug": "composite-function-based-indexes",
+              "title": "Part 5 – Composite & Function-based Indexes",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/06-composite-function-based-indexes.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/b-tree-b-plus-tree",
+              "slug": "b-tree-b-plus-tree",
+              "title": "Part 6 – B-tree & B+-tree",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/07-b-tree-b-plus-tree.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/lsm-tree",
+              "slug": "lsm-tree",
+              "title": "Part 7 – Log-Structured Merge-Tree (LSM-tree)",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/08-lsm-tree.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/r-tree",
+              "slug": "r-tree",
+              "title": "Part 8 – R-tree",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/09-r-tree.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/hash-index-bloom-filter",
+              "slug": "hash-index-bloom-filter",
+              "title": "Part 9 – Hash Index & Bloom Filter",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/10-hash-index-bloom-filter.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/bitmap-index",
+              "slug": "bitmap-index",
+              "title": "Part 10 – Bitmap Index",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/11-bitmap-index.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/query-performance-improvement",
+              "slug": "query-performance-improvement",
+              "title": "Part 11 – Query Performance Improvement",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/12-query-performance-improvement.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/summary-review-questions",
+              "slug": "summary-review-questions",
+              "title": "Part 12 – Summary & Review Questions",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/13-summary-review-questions.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            },
+            {
+              "id": "data-engineering/indexing-query-performance/notable-concepts",
+              "slug": "notable-concepts",
+              "title": "Notable Concepts",
+              "src": "content/03 - Data Engineering/04 - Indexing & Query Performance/14-notable-concepts.html",
+              "dir": "content/03 - Data Engineering/04 - Indexing & Query Performance"
+            }
+          ]
+        },
+        {
+          "id": "data-engineering/other-research-issues",
+          "slug": "other-research-issues",
+          "title": "Chương 4 – Other Research Issues about Data Engineering",
+          "description": "Ứng dụng hiện đại, workload, phân phối dữ liệu, thách thức, kiến trúc tham chiếu, Batch/CDC/Streaming, Lakehouse và AI. Nguồn chi tiết hiện bị cắt giữa Part 8.",
+          "lessons": [
+            {
+              "id": "data-engineering/other-research-issues/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 4 – Other Research Issues about Data Engineering",
+              "src": "content/03 - Data Engineering/05 - Other Research Issues/01-tong-quan.html",
+              "dir": "content/03 - Data Engineering/05 - Other Research Issues"
+            },
+            {
+              "id": "data-engineering/other-research-issues/modern-database-applications",
+              "slug": "modern-database-applications",
+              "title": "Part 1 – Modern Database Applications",
+              "src": "content/03 - Data Engineering/05 - Other Research Issues/02-modern-database-applications.html",
+              "dir": "content/03 - Data Engineering/05 - Other Research Issues"
+            },
+            {
+              "id": "data-engineering/other-research-issues/workload-analysis",
+              "slug": "workload-analysis",
+              "title": "Part 2 – Workload Analysis",
+              "src": "content/03 - Data Engineering/05 - Other Research Issues/03-workload-analysis.html",
+              "dir": "content/03 - Data Engineering/05 - Other Research Issues"
+            },
+            {
+              "id": "data-engineering/other-research-issues/data-distribution",
+              "slug": "data-distribution",
+              "title": "Part 3 – Data Distribution",
+              "src": "content/03 - Data Engineering/05 - Other Research Issues/04-data-distribution.html",
+              "dir": "content/03 - Data Engineering/05 - Other Research Issues"
+            },
+            {
+              "id": "data-engineering/other-research-issues/data-engineering-challenges",
+              "slug": "data-engineering-challenges",
+              "title": "Part 4 – Data Engineering Challenges",
+              "src": "content/03 - Data Engineering/05 - Other Research Issues/05-data-engineering-challenges.html",
+              "dir": "content/03 - Data Engineering/05 - Other Research Issues"
+            },
+            {
+              "id": "data-engineering/other-research-issues/reference-architecture",
+              "slug": "reference-architecture",
+              "title": "Part 5 – Reference Architecture",
+              "src": "content/03 - Data Engineering/05 - Other Research Issues/06-reference-architecture.html",
+              "dir": "content/03 - Data Engineering/05 - Other Research Issues"
+            },
+            {
+              "id": "data-engineering/other-research-issues/batch-cdc-streaming",
+              "slug": "batch-cdc-streaming",
+              "title": "Part 6 – Batch, CDC and Streaming",
+              "src": "content/03 - Data Engineering/05 - Other Research Issues/07-batch-cdc-streaming.html",
+              "dir": "content/03 - Data Engineering/05 - Other Research Issues"
+            },
+            {
+              "id": "data-engineering/other-research-issues/lakehouse-medallion-architecture",
+              "slug": "lakehouse-medallion-architecture",
+              "title": "Part 7 – Lakehouse Architecture",
+              "src": "content/03 - Data Engineering/05 - Other Research Issues/08-lakehouse-medallion-architecture.html",
+              "dir": "content/03 - Data Engineering/05 - Other Research Issues"
+            },
+            {
+              "id": "data-engineering/other-research-issues/data-serving-ai",
+              "slug": "data-serving-ai",
+              "title": "Part 8 – Data Serving & AI Applications",
+              "src": "content/03 - Data Engineering/05 - Other Research Issues/09-data-serving-ai.html",
+              "dir": "content/03 - Data Engineering/05 - Other Research Issues"
+            },
+            {
+              "id": "data-engineering/other-research-issues/notable-concepts",
+              "slug": "notable-concepts",
+              "title": "Notable Concepts",
+              "src": "content/03 - Data Engineering/05 - Other Research Issues/10-notable-concepts.html",
+              "dir": "content/03 - Data Engineering/05 - Other Research Issues"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deep-learning",
+      "slug": "deep-learning",
+      "title": "Deep Learning",
+      "icon": "🧠",
+      "description": "CO5085 — Deep Learning & Computer Vision (HCMUT): Foundation, CNN, RNN, Transformers, SSL, Segmentation, Detection, Generative, LLMs & Multimodal.",
+      "chapters": [
+        {
+          "id": "deep-learning/course-introduction",
+          "slug": "course-introduction",
+          "title": "Chương 1 – Course Introduction",
+          "description": "Tổng quan CO5085, tín chỉ & đánh giá, CLOs, lịch 10 tuần và quy định học phần.",
+          "lessons": [
+            {
+              "id": "deep-learning/course-introduction/tong-quan-mon-hoc",
+              "slug": "tong-quan-mon-hoc",
+              "title": "Tổng quan CO5085 – Deep Learning & Computer Vision",
+              "src": "content/04 - Deep Learning/01 - Course Introduction/01-tong-quan-mon-hoc.html",
+              "dir": "content/04 - Deep Learning/01 - Course Introduction"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning/foundation",
+          "slug": "foundation",
+          "title": "Chương 2 – Foundation",
+          "description": "Problem Formulation, Datasets, Linear/Logistic Regression, Losses, Metrics, Model Capacity, MLP và Training ANN.",
+          "lessons": [
+            {
+              "id": "deep-learning/foundation/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 2 – Foundation",
+              "src": "content/04 - Deep Learning/02 - Foundation/01-tong-quan.html",
+              "dir": "content/04 - Deep Learning/02 - Foundation"
+            },
+            {
+              "id": "deep-learning/foundation/problem-formulation",
+              "slug": "problem-formulation",
+              "title": "Part 1 – Problem Formulation & Notation",
+              "src": "content/04 - Deep Learning/02 - Foundation/02-problem-formulation.html",
+              "dir": "content/04 - Deep Learning/02 - Foundation"
+            },
+            {
+              "id": "deep-learning/foundation/datasets-splits-batching",
+              "slug": "datasets-splits-batching",
+              "title": "Part 2 – Datasets, Splits & Batching",
+              "src": "content/04 - Deep Learning/02 - Foundation/03-datasets-splits-batching.html",
+              "dir": "content/04 - Deep Learning/02 - Foundation"
+            },
+            {
+              "id": "deep-learning/foundation/linear-regression",
+              "slug": "linear-regression",
+              "title": "Part 3 – Linear Regression",
+              "src": "content/04 - Deep Learning/02 - Foundation/04-linear-regression.html",
+              "dir": "content/04 - Deep Learning/02 - Foundation"
+            },
+            {
+              "id": "deep-learning/foundation/logistic-softmax-classification",
+              "slug": "logistic-softmax-classification",
+              "title": "Part 4 – Logistic & Softmax Classification",
+              "src": "content/04 - Deep Learning/02 - Foundation/05-logistic-softmax-classification.html",
+              "dir": "content/04 - Deep Learning/02 - Foundation"
+            },
+            {
+              "id": "deep-learning/foundation/loss-functions",
+              "slug": "loss-functions",
+              "title": "Part 5 – Loss Functions",
+              "src": "content/04 - Deep Learning/02 - Foundation/06-loss-functions.html",
+              "dir": "content/04 - Deep Learning/02 - Foundation"
+            },
+            {
+              "id": "deep-learning/foundation/evaluation-metrics",
+              "slug": "evaluation-metrics",
+              "title": "Part 6 – Evaluation Metrics",
+              "src": "content/04 - Deep Learning/02 - Foundation/07-evaluation-metrics.html",
+              "dir": "content/04 - Deep Learning/02 - Foundation"
+            },
+            {
+              "id": "deep-learning/foundation/model-capacity-inductive-bias",
+              "slug": "model-capacity-inductive-bias",
+              "title": "Part 7 – Model Capacity & Inductive Bias",
+              "src": "content/04 - Deep Learning/02 - Foundation/08-model-capacity-inductive-bias.html",
+              "dir": "content/04 - Deep Learning/02 - Foundation"
+            },
+            {
+              "id": "deep-learning/foundation/multilayer-perceptron",
+              "slug": "multilayer-perceptron",
+              "title": "Part 8 – Multilayer Perceptron (MLP)",
+              "src": "content/04 - Deep Learning/02 - Foundation/09-multilayer-perceptron.html",
+              "dir": "content/04 - Deep Learning/02 - Foundation"
+            },
+            {
+              "id": "deep-learning/foundation/training-ann",
+              "slug": "training-ann",
+              "title": "Part 9 – Training Algorithms for ANN",
+              "src": "content/04 - Deep Learning/02 - Foundation/10-training-ann.html",
+              "dir": "content/04 - Deep Learning/02 - Foundation"
+            },
+            {
+              "id": "deep-learning/foundation/cheat-sheet",
+              "slug": "cheat-sheet",
+              "title": "Cheat Sheet – Ôn thi nhanh Chương 2 (Foundation)",
+              "src": "content/04 - Deep Learning/02 - Foundation/11-cheat-sheet.html",
+              "dir": "content/04 - Deep Learning/02 - Foundation"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning/convolutional-neural-networks",
+          "slug": "convolutional-neural-networks",
+          "title": "Chương 3 – Convolutional Neural Networks",
+          "description": "Conv2D cơ bản, Depthwise Separable & Group Conv, Transposed Conv, Dilated/ASPP, Normalization, Pooling/Dropout, Building Blocks, Kiến trúc CNN và Data Pipeline.",
+          "lessons": [
+            {
+              "id": "deep-learning/convolutional-neural-networks/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 3 – Convolutional Neural Networks",
+              "src": "content/04 - Deep Learning/03 - Convolutional Neural Networks/01-tong-quan.html",
+              "dir": "content/04 - Deep Learning/03 - Convolutional Neural Networks"
+            },
+            {
+              "id": "deep-learning/convolutional-neural-networks/conv2d-overview",
+              "slug": "conv2d-overview",
+              "title": "Part 1 – Conv2D cơ bản, Shapes & Receptive Field",
+              "src": "content/04 - Deep Learning/03 - Convolutional Neural Networks/02-conv2d-overview.html",
+              "dir": "content/04 - Deep Learning/03 - Convolutional Neural Networks"
+            },
+            {
+              "id": "deep-learning/convolutional-neural-networks/conv2d-efficient",
+              "slug": "conv2d-efficient",
+              "title": "Part 2 – Efficient Conv2D (Depthwise, Pointwise & Grouped)",
+              "src": "content/04 - Deep Learning/03 - Convolutional Neural Networks/03-conv2d-efficient.html",
+              "dir": "content/04 - Deep Learning/03 - Convolutional Neural Networks"
+            },
+            {
+              "id": "deep-learning/convolutional-neural-networks/conv2d-transposed",
+              "slug": "conv2d-transposed",
+              "title": "Part 3 – Transposed Conv2D & Upsampling",
+              "src": "content/04 - Deep Learning/03 - Convolutional Neural Networks/04-conv2d-transposed.html",
+              "dir": "content/04 - Deep Learning/03 - Convolutional Neural Networks"
+            },
+            {
+              "id": "deep-learning/convolutional-neural-networks/conv2d-dilated",
+              "slug": "conv2d-dilated",
+              "title": "Part 4 – Dilated (Atrous) Conv2D & ASPP",
+              "src": "content/04 - Deep Learning/03 - Convolutional Neural Networks/05-conv2d-dilated.html",
+              "dir": "content/04 - Deep Learning/03 - Convolutional Neural Networks"
+            },
+            {
+              "id": "deep-learning/convolutional-neural-networks/normalization",
+              "slug": "normalization",
+              "title": "Part 5 – Normalization Layers (BN, IN, LN, GN)",
+              "src": "content/04 - Deep Learning/03 - Convolutional Neural Networks/06-normalization.html",
+              "dir": "content/04 - Deep Learning/03 - Convolutional Neural Networks"
+            },
+            {
+              "id": "deep-learning/convolutional-neural-networks/pooling-dropout",
+              "slug": "pooling-dropout",
+              "title": "Part 6 – Pooling & Dropout trong CNN",
+              "src": "content/04 - Deep Learning/03 - Convolutional Neural Networks/07-pooling-dropout.html",
+              "dir": "content/04 - Deep Learning/03 - Convolutional Neural Networks"
+            },
+            {
+              "id": "deep-learning/convolutional-neural-networks/cnn-building-blocks",
+              "slug": "cnn-building-blocks",
+              "title": "Part 7 – CNN Building Blocks (Residual, Bottleneck, MBConv, SE)",
+              "src": "content/04 - Deep Learning/03 - Convolutional Neural Networks/08-cnn-building-blocks.html",
+              "dir": "content/04 - Deep Learning/03 - Convolutional Neural Networks"
+            },
+            {
+              "id": "deep-learning/convolutional-neural-networks/cnn-architectures",
+              "slug": "cnn-architectures",
+              "title": "Part 8 – Tiến hóa kiến trúc CNN & Fine-tuning",
+              "src": "content/04 - Deep Learning/03 - Convolutional Neural Networks/09-cnn-architectures.html",
+              "dir": "content/04 - Deep Learning/03 - Convolutional Neural Networks"
+            },
+            {
+              "id": "deep-learning/convolutional-neural-networks/data-pipeline-augmentation",
+              "slug": "data-pipeline-augmentation",
+              "title": "Part 9 – Data Splits, Augmentation & DataLoader Pipeline",
+              "src": "content/04 - Deep Learning/03 - Convolutional Neural Networks/10-data-pipeline-augmentation.html",
+              "dir": "content/04 - Deep Learning/03 - Convolutional Neural Networks"
+            },
+            {
+              "id": "deep-learning/convolutional-neural-networks/cheat-sheet",
+              "slug": "cheat-sheet",
+              "title": "Cheat Sheet – Ôn thi Chương 3 (CNN)",
+              "src": "content/04 - Deep Learning/03 - Convolutional Neural Networks/11-cheat-sheet.html",
+              "dir": "content/04 - Deep Learning/03 - Convolutional Neural Networks"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning/recurrent-neural-networks",
+          "slug": "recurrent-neural-networks",
+          "title": "Chương 4 – Recurrent Neural Networks",
+          "description": "Mô hình chuỗi thời gian, 5 mẫu bài toán tuần tự, Vanilla RNN, BPTT, Exploding/Vanishing Gradient, LSTM, GRU, Bidirectional RNN và Seq2Seq.",
+          "lessons": [
+            {
+              "id": "deep-learning/recurrent-neural-networks/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 4 – Recurrent Neural Networks",
+              "src": "content/04 - Deep Learning/04 - Recurrent Neural Networks/01-tong-quan.html",
+              "dir": "content/04 - Deep Learning/04 - Recurrent Neural Networks"
+            },
+            {
+              "id": "deep-learning/recurrent-neural-networks/vanilla-rnn-bptt",
+              "slug": "vanilla-rnn-bptt",
+              "title": "Part 1 – Vanilla RNN, BPTT & Vấn đề Gradient",
+              "src": "content/04 - Deep Learning/04 - Recurrent Neural Networks/02-vanilla-rnn-bptt.html",
+              "dir": "content/04 - Deep Learning/04 - Recurrent Neural Networks"
+            },
+            {
+              "id": "deep-learning/recurrent-neural-networks/lstm-gru-bidirectional",
+              "slug": "lstm-gru-bidirectional",
+              "title": "Part 2 – LSTM, GRU & Bidirectional RNN",
+              "src": "content/04 - Deep Learning/04 - Recurrent Neural Networks/03-lstm-gru-bidirectional.html",
+              "dir": "content/04 - Deep Learning/04 - Recurrent Neural Networks"
+            },
+            {
+              "id": "deep-learning/recurrent-neural-networks/seq2seq-cheat-sheet",
+              "slug": "seq2seq-cheat-sheet",
+              "title": "Part 3 – PyTorch/Keras Sequence API & Cheat Sheet Chương 4",
+              "src": "content/04 - Deep Learning/04 - Recurrent Neural Networks/04-seq2seq-cheat-sheet.html",
+              "dir": "content/04 - Deep Learning/04 - Recurrent Neural Networks"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning/transformers",
+          "slug": "transformers",
+          "title": "Chương 5 – Transformers",
+          "description": "Scaled Dot-Product Attention, Multi-Head Attention, Pre-Norm/Post-Norm, Positional Encoding/RoPE, BERT/GPT/T5/ViT và Fine-tuning/LoRA.",
+          "lessons": [
+            {
+              "id": "deep-learning/transformers/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 5 – Transformers & Application Pipeline",
+              "src": "content/04 - Deep Learning/05 - Transformers/01-tong-quan.html",
+              "dir": "content/04 - Deep Learning/05 - Transformers"
+            },
+            {
+              "id": "deep-learning/transformers/attention-and-core",
+              "slug": "attention-and-core",
+              "title": "Part 1 – Scaled Dot-Product & Multi-Head Attention",
+              "src": "content/04 - Deep Learning/05 - Transformers/02-attention-and-core.html",
+              "dir": "content/04 - Deep Learning/05 - Transformers"
+            },
+            {
+              "id": "deep-learning/transformers/encoder-ffn-positions",
+              "slug": "encoder-ffn-positions",
+              "title": "Part 2 – Encoder Block, FFN, Positions & Code View",
+              "src": "content/04 - Deep Learning/05 - Transformers/03-encoder-ffn-positions.html",
+              "dir": "content/04 - Deep Learning/05 - Transformers"
+            },
+            {
+              "id": "deep-learning/transformers/transformer-families",
+              "slug": "transformer-families",
+              "title": "Part 3 – Các họ mô hình: BERT, GPT, T5 & ViT",
+              "src": "content/04 - Deep Learning/05 - Transformers/04-transformer-families.html",
+              "dir": "content/04 - Deep Learning/05 - Transformers"
+            },
+            {
+              "id": "deep-learning/transformers/finetuning-peft-practice",
+              "slug": "finetuning-peft-practice",
+              "title": "Part 4 – Fine-tuning, LoRA & Thực hành ViT",
+              "src": "content/04 - Deep Learning/05 - Transformers/05-finetuning-peft-practice.html",
+              "dir": "content/04 - Deep Learning/05 - Transformers"
+            },
+            {
+              "id": "deep-learning/transformers/cheat-sheet",
+              "slug": "cheat-sheet",
+              "title": "Cheat Sheet – Ôn thi Chương 5 (Transformers)",
+              "src": "content/04 - Deep Learning/05 - Transformers/06-cheat-sheet.html",
+              "dir": "content/04 - Deep Learning/05 - Transformers"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning/self-supervised-learning",
+          "slug": "self-supervised-learning",
+          "title": "Chương 6 – Self-Supervised Learning",
+          "description": "Pretext Tasks 2 pha, Autoencoders & Denoising AE, Predictive Pretext, Contrastive (SimCLR, NT-Xent, MoCo, BYOL), Self-Distillation (DINO) và Masked/AR (MAE, BERT, CLIP, I-JEPA).",
+          "lessons": [
+            {
+              "id": "deep-learning/self-supervised-learning/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 6 – Self-Supervised Learning (SSL)",
+              "src": "content/04 - Deep Learning/06 - Self-Supervised Learning/01-tong-quan.html",
+              "dir": "content/04 - Deep Learning/06 - Self-Supervised Learning"
+            },
+            {
+              "id": "deep-learning/self-supervised-learning/reconstruction-predictive-contrastive",
+              "slug": "reconstruction-predictive-contrastive",
+              "title": "Part 1 – Reconstruction, Predictive & Contrastive (SimCLR)",
+              "src": "content/04 - Deep Learning/06 - Self-Supervised Learning/02-reconstruction-predictive-contrastive.html",
+              "dir": "content/04 - Deep Learning/06 - Self-Supervised Learning"
+            },
+            {
+              "id": "deep-learning/self-supervised-learning/dino-masked-autoregressive",
+              "slug": "dino-masked-autoregressive",
+              "title": "Part 2 – Self-Distillation (DINO) & Masked / Autoregressive SSL",
+              "src": "content/04 - Deep Learning/06 - Self-Supervised Learning/03-dino-masked-autoregressive.html",
+              "dir": "content/04 - Deep Learning/06 - Self-Supervised Learning"
+            },
+            {
+              "id": "deep-learning/self-supervised-learning/downstream-practice-cheat-sheet",
+              "slug": "downstream-practice-cheat-sheet",
+              "title": "Part 3 – Downstream Probe/Fine-tune, Code & Cheat Sheet Chương 6",
+              "src": "content/04 - Deep Learning/06 - Self-Supervised Learning/04-downstream-practice-cheat-sheet.html",
+              "dir": "content/04 - Deep Learning/06 - Self-Supervised Learning"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning/image-segmentation",
+          "slug": "image-segmentation",
+          "title": "Chương 7 – Image Segmentation",
+          "description": "Semantic, Instance & Panoptic Segmentation, kiến trúc Encoder-Decoder & UNet, Dice/IoU/CE/Focal/Tversky Loss, HD95/mIoU/PQ, Data Pipeline và DeepLab/SegFormer/Mask2Former/SAM.",
+          "lessons": [
+            {
+              "id": "deep-learning/image-segmentation/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 7 – Image Segmentation & Taxonomy",
+              "src": "content/04 - Deep Learning/07 - Image Segmentation/01-tong-quan.html",
+              "dir": "content/04 - Deep Learning/07 - Image Segmentation"
+            },
+            {
+              "id": "deep-learning/image-segmentation/unet-encoder-decoder",
+              "slug": "unet-encoder-decoder",
+              "title": "Part 1 – Kiến trúc Encoder–Decoder, UNet, Neck & Head",
+              "src": "content/04 - Deep Learning/07 - Image Segmentation/02-unet-encoder-decoder.html",
+              "dir": "content/04 - Deep Learning/07 - Image Segmentation"
+            },
+            {
+              "id": "deep-learning/image-segmentation/segmentation-losses",
+              "slug": "segmentation-losses",
+              "title": "Part 2 – Hàm mất mát (CE, Dice, IoU, Hybrid, Focal, Tversky)",
+              "src": "content/04 - Deep Learning/07 - Image Segmentation/03-segmentation-losses.html",
+              "dir": "content/04 - Deep Learning/07 - Image Segmentation"
+            },
+            {
+              "id": "deep-learning/image-segmentation/metrics-data-advanced",
+              "slug": "metrics-data-advanced",
+              "title": "Part 3 – Độ đo, Data Pipeline & Mô hình hiện đại",
+              "src": "content/04 - Deep Learning/07 - Image Segmentation/04-metrics-data-advanced.html",
+              "dir": "content/04 - Deep Learning/07 - Image Segmentation"
+            },
+            {
+              "id": "deep-learning/image-segmentation/cheat-sheet",
+              "slug": "cheat-sheet",
+              "title": "Cheat Sheet – Ôn thi Chương 7 (Image Segmentation)",
+              "src": "content/04 - Deep Learning/07 - Image Segmentation/05-cheat-sheet.html",
+              "dir": "content/04 - Deep Learning/07 - Image Segmentation"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning/object-detection",
+          "slug": "object-detection",
+          "title": "Chương 8 – Object Detection",
+          "description": "Two-stage vs One-stage vs DETR, YOLOv8/11/26 (Backbone, FPN/PAN Neck, Decoupled DFL Head, TaskAlignedAssigner), NMS, IoU, AP/mAP và Hungarian Matching.",
+          "lessons": [
+            {
+              "id": "deep-learning/object-detection/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 8 – Object Detection & Định dạng dữ liệu",
+              "src": "content/04 - Deep Learning/08 - Object Detection/01-tong-quan.html",
+              "dir": "content/04 - Deep Learning/08 - Object Detection"
+            },
+            {
+              "id": "deep-learning/object-detection/yolo-backbone-neck-head-loss",
+              "slug": "yolo-backbone-neck-head-loss",
+              "title": "Part 1 – Kiến trúc YOLO (v8/11/26), DFL, Assigner & Loss",
+              "src": "content/04 - Deep Learning/08 - Object Detection/02-yolo-backbone-neck-head-loss.html",
+              "dir": "content/04 - Deep Learning/08 - Object Detection"
+            },
+            {
+              "id": "deep-learning/object-detection/inference-nms-evaluation-metrics",
+              "slug": "inference-nms-evaluation-metrics",
+              "title": "Part 2 – Quy trình suy diễn, NMS, IoU & mAP",
+              "src": "content/04 - Deep Learning/08 - Object Detection/03-inference-nms-evaluation-metrics.html",
+              "dir": "content/04 - Deep Learning/08 - Object Detection"
+            },
+            {
+              "id": "deep-learning/object-detection/detr-hungarian-cheat-sheet",
+              "slug": "detr-hungarian-cheat-sheet",
+              "title": "Part 3 – DETR, Hungarian Matching & Cheat Sheet Chương 8",
+              "src": "content/04 - Deep Learning/08 - Object Detection/04-detr-hungarian-cheat-sheet.html",
+              "dir": "content/04 - Deep Learning/08 - Object Detection"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning/generative-models-for-images",
+          "slug": "generative-models-for-images",
+          "title": "Chương 9 – Generative Models for Images",
+          "description": "Mô hình phân biệt vs mô hình sinh, VAE (ELBO & Reparameterization Trick), GAN (Minimax, Non-saturating Loss, DCGAN) và DDPM Diffusion.",
+          "lessons": [
+            {
+              "id": "deep-learning/generative-models-for-images/tong-quan",
+              "slug": "tong-quan",
+              "title": "Tổng quan Chương 9 – Mô hình sinh ảnh & Giao thức",
+              "src": "content/04 - Deep Learning/09 - Generative Models for Images/01-tong-quan.html",
+              "dir": "content/04 - Deep Learning/09 - Generative Models for Images"
+            },
+            {
+              "id": "deep-learning/generative-models-for-images/vae-elbo-reparameterization",
+              "slug": "vae-elbo-reparameterization",
+              "title": "Part 1 – Variational Autoencoder (VAE), ELBO & Reparameterization",
+              "src": "content/04 - Deep Learning/09 - Generative Models for Images/02-vae-elbo-reparameterization.html",
+              "dir": "content/04 - Deep Learning/09 - Generative Models for Images"
+            },
+            {
+              "id": "deep-learning/generative-models-for-images/gan-minimax-dcgan",
+              "slug": "gan-minimax-dcgan",
+              "title": "Part 2 – Mạng đối kháng sinh (GAN) & Minimax",
+              "src": "content/04 - Deep Learning/09 - Generative Models for Images/03-gan-minimax-dcgan.html",
+              "dir": "content/04 - Deep Learning/09 - Generative Models for Images"
+            },
+            {
+              "id": "deep-learning/generative-models-for-images/ddpm-diffusion-cheat-sheet",
+              "slug": "ddpm-diffusion-cheat-sheet",
+              "title": "Part 3 – DDPM Diffusion, So sánh VAE/GAN/DDPM & Cheat Sheet Chương 9",
+              "src": "content/04 - Deep Learning/09 - Generative Models for Images/04-ddpm-diffusion-cheat-sheet.html",
+              "dir": "content/04 - Deep Learning/09 - Generative Models for Images"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning/large-language-models",
+          "slug": "large-language-models",
+          "title": "Chương 10 – Large Language Models",
+          "description": "Sinh văn bản tự hồi quy, Tokenization (BPE), Teacher Forcing, Decoding (Temperature/Top-k/Top-p), Kiến trúc Decoder-only (RoPE, SwiGLU, GQA, KV Cache), LoRA/QLoRA NF4 và gọi LLM API an toàn.",
+          "lessons": [
+            {
+              "id": "deep-learning/large-language-models/tong-quan-text-generation",
+              "slug": "tong-quan-text-generation",
+              "title": "Tổng quan Chương 10 – Sinh văn bản tự hồi quy & Decoding",
+              "src": "content/04 - Deep Learning/10 - Large Language Models/01-tong-quan-text-generation.html",
+              "dir": "content/04 - Deep Learning/10 - Large Language Models"
+            },
+            {
+              "id": "deep-learning/large-language-models/causal-lm-and-gpt-architecture",
+              "slug": "causal-lm-and-gpt-architecture",
+              "title": "Part 1 – Kiến trúc GPT Decoder Stack, SwiGLU, GQA & KV-Cache",
+              "src": "content/04 - Deep Learning/10 - Large Language Models/02-causal-lm-and-gpt-architecture.html",
+              "dir": "content/04 - Deep Learning/10 - Large Language Models"
+            },
+            {
+              "id": "deep-learning/large-language-models/lora-qlora-quantization",
+              "slug": "lora-qlora-quantization",
+              "title": "Part 2 – LoRA, Quantization (NF4) & QLoRA Deep Dive",
+              "src": "content/04 - Deep Learning/10 - Large Language Models/03-lora-qlora-quantization.html",
+              "dir": "content/04 - Deep Learning/10 - Large Language Models"
+            },
+            {
+              "id": "deep-learning/large-language-models/llm-apis-eval-cheat-sheet",
+              "slug": "llm-apis-eval-cheat-sheet",
+              "title": "Part 3 – LLM APIs, Automation, Evaluation & Cheat Sheet Chương 10",
+              "src": "content/04 - Deep Learning/10 - Large Language Models/04-llm-apis-eval-cheat-sheet.html",
+              "dir": "content/04 - Deep Learning/10 - Large Language Models"
+            }
+          ]
+        },
+        {
+          "id": "deep-learning/multimodal-models",
+          "slug": "multimodal-models",
+          "title": "Chương 11 – Multimodal Models",
+          "description": "Taxonomy học đa phương thức (Early/Late/Embedding/Cross-Attention/Q-Former/VLM), CLIP & SigLIP, CLAP/ImageBind, Grounding DINO & Grounded-SAM, BLIP-2, LLaVA, Flamingo và Multitask Learning.",
+          "lessons": [
+            {
+              "id": "deep-learning/multimodal-models/tong-quan-taxonomy-fusion",
+              "slug": "tong-quan-taxonomy-fusion",
+              "title": "Tổng quan Chương 11 – Multimodal, Multitask & Taxonomy Fusion",
+              "src": "content/04 - Deep Learning/11 - Multimodal Models/01-tong-quan-taxonomy-fusion.html",
+              "dir": "content/04 - Deep Learning/11 - Multimodal Models"
+            },
+            {
+              "id": "deep-learning/multimodal-models/embedding-matching-clip-siglip",
+              "slug": "embedding-matching-clip-siglip",
+              "title": "Part 1 – Embedding Matching: CLIP, SigLIP, CLAP & ImageBind",
+              "src": "content/04 - Deep Learning/11 - Multimodal Models/02-embedding-matching-clip-siglip.html",
+              "dir": "content/04 - Deep Learning/11 - Multimodal Models"
+            },
+            {
+              "id": "deep-learning/multimodal-models/cross-attention-grounding-vlm",
+              "slug": "cross-attention-grounding-vlm",
+              "title": "Part 2 – Cross-Attention, Grounding, Q-Former (BLIP-2), LLaVA & Flamingo",
+              "src": "content/04 - Deep Learning/11 - Multimodal Models/03-cross-attention-grounding-vlm.html",
+              "dir": "content/04 - Deep Learning/11 - Multimodal Models"
+            },
+            {
+              "id": "deep-learning/multimodal-models/multitask-learning",
+              "slug": "multitask-learning",
+              "title": "Part 3 – Multitask Learning, Negative Transfer & Loss Weighting",
+              "src": "content/04 - Deep Learning/11 - Multimodal Models/04-multitask-learning.html",
+              "dir": "content/04 - Deep Learning/11 - Multimodal Models"
+            },
+            {
+              "id": "deep-learning/multimodal-models/cheat-sheet-course-wrapup",
+              "slug": "cheat-sheet-course-wrapup",
+              "title": "Cheat Sheet Chương 11 & Bản đồ tổng kết toàn khóa CO5085",
+              "src": "content/04 - Deep Learning/11 - Multimodal Models/05-cheat-sheet-course-wrapup.html",
+              "dir": "content/04 - Deep Learning/11 - Multimodal Models"
             }
           ]
         }

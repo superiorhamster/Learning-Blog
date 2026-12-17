@@ -1,0 +1,77 @@
+<h1>Part 5 – Loss Functions</h1>
+<p class="lead">Các hàm mất mát trọng tâm cho Regression (MSE, MAE, Huber) và Classification (Hard/Soft Label, BCE, Multiclass Cross-Entropy, Label Smoothing, Focal Loss) kèm ví dụ tính tay và mô phỏng trực tiếp.</p>
+<p><em>Nguồn: <code>02-foundation/05-Losses.pdf</code> (Slide 1–24) · Đối chiếu bổ sung công thức Huber/Focal/Label Smoothing tại <code>09-TrainingANN.pdf</code> (Slide 6–12)</em></p>
+
+<h2>1. Regression Losses (Slide 3–6)</h2>
+<ul>
+  <li>Đặt phần dư (residual) \(e_i = y_i - \hat{y}_i\):</li>
+</ul>
+
+<table>
+  <thead>
+    <tr><th scope="col">Hàm Loss</th><th scope="col">Công thức</th><th scope="col">Đặc tính &amp; Khi nào chọn</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>MSE</strong></td><td>\(\mathcal{L}_{\text{MSE}} = \dfrac{1}{n}\sum_{i=1}^n (y_i - \hat{y}_i)^2\)</td><td>Phạt <strong>bậc 2</strong> → nhạy với outlier; trơn, khả vi mọi nơi; khớp giả định nhiễu Gaussian \(\mathcal{N}(0,\sigma^2)\).</td></tr>
+    <tr><td><strong>MAE</strong></td><td>\(\mathcal{L}_{\text{MAE}} = \dfrac{1}{n}\sum_{i=1}^n |y_i - \hat{y}_i|\)</td><td>Phạt <strong>tuyến tính</strong> → bền với outlier; không khả vi tại \(0\), hội tụ thường chậm hơn MSE.</td></tr>
+    <tr><td><strong>Huber Loss</strong></td><td>\(L_\delta(e) = \begin{cases}\frac{1}{2}e^2 &amp; |e|\le\delta \\ \delta(|e|-\frac{1}{2}\delta) &amp; |e|&gt;\delta\end{cases}\)</td><td>Kết hợp ưu điểm cả hai: mượt gần \(0\) như MSE, tuyến tính với outlier như MAE.</td></tr>
+  </tbody>
+</table>
+
+<h3>Ví dụ tính tay từ slide (Slide 5–6)</h3>
+<p>Cho \(\mathbf{y} = [3, -0.5, 2, 7]\) và \(\hat{\mathbf{y}} = [2.5, 0, 2, 8]\):</p>
+<table>
+  <thead>
+    <tr><th scope="col">\(i\)</th><th scope="col">\(y_i\)</th><th scope="col">\(\hat{y}_i\)</th><th scope="col">\(e_i = y_i - \hat{y}_i\)</th><th scope="col">\(|e_i|\)</th><th scope="col">\(e_i^2\)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>3.0</td><td>2.5</td><td>0.5</td><td>0.5</td><td>0.25</td></tr>
+    <tr><td>2</td><td>-0.5</td><td>0.0</td><td>-0.5</td><td>0.5</td><td>0.25</td></tr>
+    <tr><td>3</td><td>2.0</td><td>2.0</td><td>0.0</td><td>0.0</td><td>0.00</td></tr>
+    <tr><td>4</td><td>7.0</td><td>8.0</td><td>-1.0</td><td>1.0</td><td>1.00</td></tr>
+    <tr><td><strong>Kết quả</strong></td><td colspan="3">\(n = 4\)</td><td>\(\text{MAE} = 2.0/4 = \mathbf{0.5}\)</td><td>\(\text{MSE} = 1.5/4 = \mathbf{0.375}\)</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Biểu diễn nhãn cho Classification (Slide 8–14)</h2>
+<ul>
+  <li><strong>Index encoding:</strong> Ánh xạ chữ sang chỉ số nguyên \(y \in \{0, 1, \dots, K-1\}\). <strong>Lưu ý:</strong> chỉ số chỉ là ký hiệu, <em>không mang thứ tự độ lớn</em>.</li>
+  <li><strong>One-hot (Hard Label):</strong> \(\mathbf{y} \in \{0,1\}^K\), đúng 1 phần tử bằng \(1\) (vd. lớp 1 → \([0,1,0]\)). Là một phân phối xác suất đặc biệt (\(\sum_k y_k = 1\)).</li>
+  <li><strong>Soft Label:</strong> phân phối có độ bất định (vd. \([0.05, 0.90, 0.05]\)), xuất hiện trong <strong>Label Smoothing</strong> (\(y_{y_i} = 1-\varepsilon\), các lớp khác \(\frac{\varepsilon}{K-1}\)), Knowledge Distillation và nhãn mập mờ.</li>
+  <li><strong>Cả Hard và Soft label</strong> đều dùng trực tiếp được trong công thức Cross-Entropy.</li>
+</ul>
+
+<h2>3. Classification Losses (Slide 16–24)</h2>
+<ul>
+  <li><strong>Ý tưởng lõi:</strong> Loss = <em>mức độ bất ngờ (surprise)</em> khi thấy nhãn thật; nhỏ nếu gán xác suất cao cho lớp đúng, và <strong>tăng vọt nếu đoán sai nhưng rất tự tin</strong>.</li>
+  <li><strong>Binary Cross-Entropy (BCE)</strong> cho \(y \in \{0, 1\}\), \(\hat{p} = \sigma(z)\):
+    <div class="chapter-math">\[ \mathcal{L}_{\text{BCE}} = -\big[y\log\hat{p} + (1 - y)\log(1 - \hat{p})\big] \]</div>
+    <ul>
+      <li>Dạng ổn định số trực tiếp từ logit \(z\) (<code>BCEWithLogitsLoss</code>): \(\max(0, z) - yz + \log(1 + e^{-|z|})\).</li>
+      <li>Ví dụ slide 18–19: \(y=1, \hat{p}=0.9 \Rightarrow L = -\ln(0.9) = 0.105\); \(y=1, \hat{p}=0.1 \Rightarrow L = -\ln(0.1) = 2.303\); \(y=0, \hat{p}=0.7 \Rightarrow L = -\ln(0.3) = 1.204\).</li>
+    </ul>
+  </li>
+  <li><strong>Multiclass Cross-Entropy (CE)</strong> cho \(K\) lớp (\(\hat{\mathbf{p}} = \operatorname{softmax}(\mathbf{z})\)):
+    <div class="chapter-math">\[ \mathcal{L}_{\text{CE}} = -\sum_{k=1}^K y_k \log \hat{p}_k = -\log \hat{p}_{y} \quad \text{(với hard label)} \]</div>
+    <ul>
+      <li>Ví dụ slide 20–21: \(\mathbf{y}=(0,0,1,0)\), \(\hat{\mathbf{p}}=(0.1,0.2,0.6,0.1) \Rightarrow L = -\ln(0.6) = 0.511\); nếu \(\hat{\mathbf{p}}=(0.05,0.05,0.05,0.85) \Rightarrow L = -\ln(0.05) = 2.996\).</li>
+    </ul>
+  </li>
+  <li><strong>Focal Loss (mất cân bằng lớp mạnh):</strong>
+    <div class="chapter-math">\[ \mathcal{L}_{\text{Focal}} = -\alpha_y (1 - \hat{p}_y)^\gamma \log \hat{p}_y, \qquad \gamma \ge 0 \]</div>
+    Hệ số \((1 - \hat{p}_y)^\gamma\) hạ trọng số các mẫu dễ (đoán gần đúng) để tập trung vào mẫu khó.
+  </li>
+  <li><strong>Vì sao dùng Logarithm? (Slide 23):</strong> (1) Biến tích xác suất (likelihood) thành tổng, (2) Phạt rất nặng lỗi sai tự tin, (3) Trơn và khả vi đẹp (đạo hàm theo logit rút gọn thành \(\hat{\mathbf{p}} - \mathbf{y}\)).</li>
+</ul>
+
+<section class="lesson-widget" data-lesson-widget="dl-loss-explorer">
+  <h3>Mô phỏng tương tác: So sánh Loss &amp; Gradient</h3>
+  <p>Thử thay đổi sai số dự đoán hoặc logit để quan sát độ lớn của Loss và đạo hàm (MSE vs MAE vs Huber; BCE vs Focal; Softmax + CE).</p>
+  <div data-widget-body>
+    <p>Bật JavaScript để dùng mô phỏng. Các bảng ví dụ tính tay ở mục 1 và mục 3 vẫn đầy đủ nội dung ôn tập.</p>
+  </div>
+</section>
+
+<div class="callout tip">
+  <strong>Lưu ý Log tự nhiên:</strong> Trong Deep Learning và các ví dụ slide trên, \(\log\) luôn là <strong>logarit tự nhiên \(\ln\)</strong> (cơ số \(e\)), vì thế \(-\ln(0.1) \approx 2.303\), \(-\ln(0.6) \approx 0.511\).
+</div>

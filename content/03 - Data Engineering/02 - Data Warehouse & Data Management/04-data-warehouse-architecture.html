@@ -1,0 +1,377 @@
+<h1>Part 3 – Data Warehouse Architecture</h1>
+<p class="lead">So sánh các kiến trúc kho dữ liệu, Data Mart, EDW, ODS và hai ví dụ Redshift, BigQuery trong chat.</p>
+<style>
+.chapter-two figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-two .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-two .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-two">
+<p><em>Chapter 2 – Slide 42–50 | Data Engineering – CO5173</em></p>
+<p>Phần này tập trung vào cách tổ chức các thành phần trong hệ thống Data Warehouse, cách dữ liệu di chuyển từ nguồn đến người dùng cuối và cách triển khai các Data Mart.</p>
+<p>Nếu Part 2 giúp xác định <strong>nên sử dụng loại kiến trúc quản lý dữ liệu nào</strong>, thì Part 3 giúp hiểu <strong>một hệ thống Data Warehouse được tổ chức như thế nào</strong>.</p>
+<h2>1. Tổng quan nội dung cần học</h2>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody>
+<tr><td>Two-level Architecture</td><td>42–43</td><td>Cao</td></tr>
+<tr><td>Independent Data Mart Architecture</td><td>44</td><td>Rất cao</td></tr>
+<tr><td>Data Warehouse vs. Data Mart</td><td>45</td><td>Rất cao</td></tr>
+<tr><td>Dependent Data Mart Architecture</td><td>46</td><td>Rất cao</td></tr>
+<tr><td>Logical Data Mart Architecture</td><td>47</td><td>Rất cao</td></tr>
+<tr><td>Active Data Warehouse</td><td>47–48</td><td>Cao</td></tr>
+<tr><td>Amazon Redshift Architecture</td><td>49</td><td>Trung bình</td></tr>
+<tr><td>Google BigQuery Architecture</td><td>50</td><td>Trung bình</td></tr>
+</tbody></table>
+<hr>
+<h2>2. Các thành phần cơ bản của Data Warehouse Architecture</h2>
+<p>Trước khi học bốn kiến trúc chính, cần hiểu vai trò của bốn nhóm thành phần được sử dụng trong các sơ đồ của giáo trình.</p>
+<ol class="lesson-flow" aria-label="2. Các thành phần">
+<li><div class="lesson-flow-step"><strong>Source Data Systems</strong><p>Internal Sources · External Sources</p>
+<p>Extract</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Staging Area</strong><p>Cleaning · Reconciliation · Transformation · Deduplication</p>
+<p>Load</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data &amp; Metadata Storage Area</strong><p>Data Warehouse · Data Marts · Metadata</p>
+<p>Feed</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>End-user Presentation Tools</strong><p>Query · Reporting · Visualization · Data Mining</p></div>
+</li>
+</ol>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Source Data Systems</td><td>Cung cấp dữ liệu từ các hệ thống bên trong và bên ngoài doanh nghiệp</td></tr>
+<tr><td>Data Staging Area</td><td>Khu vực trung gian để làm sạch, đối chiếu, kết hợp và chuyển đổi dữ liệu</td></tr>
+<tr><td>Data &amp; Metadata Storage Area</td><td>Lưu trữ dữ liệu đã được xử lý và metadata liên quan</td></tr>
+<tr><td>End-user Presentation Tools</td><td>Cung cấp công cụ khai thác dữ liệu cho người dùng cuối</td></tr>
+</tbody></table>
+<h3>ETL Process</h3>
+<table><thead><tr><th scope="col">Bước</th><th scope="col">Ý nghĩa</th><th scope="col">Công việc</th></tr></thead><tbody>
+<tr><td>Extract</td><td>Trích xuất</td><td>Lấy dữ liệu từ các nguồn</td></tr>
+<tr><td>Transform</td><td>Chuyển đổi</td><td>Làm sạch, chuẩn hóa, loại bỏ trùng lặp, tích hợp</td></tr>
+<tr><td>Load</td><td>Nạp</td><td>Đưa dữ liệu vào Data Warehouse hoặc Data Mart</td></tr>
+</tbody></table>
+<p>ETL là quá trình xuất hiện xuyên suốt cả bốn kiến trúc trong phần này.</p>
+<hr>
+<h2>3. Two-level Architecture</h2>
+<p><em>Slide 43</em></p>
+<h3>3.1. Kiến trúc</h3>
+<p>Two-level Architecture sử dụng một Data Warehouse tập trung để lưu trữ dữ liệu được tích hợp từ nhiều nguồn.</p>
+<p>Sơ đồ đơn giản hóa từ slide 43.</p>
+<div class="lesson-architecture" role="group" aria-label="Two-level Architecture">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Source Data Systems</strong></div><p>Internal Sources · External Sources</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>ETL</strong></div><p>Periodic Update</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Warehouse</strong></div><p>Data &amp; Metadata</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>End-user Tools</strong></div><p>Query · Reporting · Analytics</p></section>
+</div>
+
+<h3>3.2. Nguyên lý hoạt động</h3>
+<p>Dữ liệu được trích xuất định kỳ từ các hệ thống nguồn, đưa vào Data Staging Area để xử lý, sau đó nạp vào Data Warehouse. Người dùng truy cập Data Warehouse thông qua các công cụ phân tích và báo cáo.</p>
+<h3>3.3. Ưu điểm và hạn chế</h3>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Hạn chế</th></tr></thead><tbody>
+<tr><td>Kiến trúc tương đối đơn giản</td><td>Dữ liệu không hoàn toàn cập nhật tức thời</td></tr>
+<tr><td>Dữ liệu được tập trung</td><td>Các nhu cầu phân tích khác nhau cùng truy cập kho dữ liệu</td></tr>
+<tr><td>Dễ thống nhất dữ liệu</td><td>Phụ thuộc vào chu kỳ ETL</td></tr>
+</tbody></table>
+<p><strong>Điểm quan trọng trong slide 43:</strong> Periodic Extraction dẫn đến dữ liệu trong Warehouse không hoàn toàn phản ánh trạng thái hiện tại của hệ thống nguồn.</p>
+<p>Ví dụ, ETL được thực hiện lúc 00:00 mỗi ngày thì các đơn hàng phát sinh lúc 10:00 có thể chưa xuất hiện trong Data Warehouse cho đến lần nạp tiếp theo.</p>
+<hr>
+<h2>4. Independent Data Mart Architecture</h2>
+<p><em>Slide 44–45</em></p>
+<h3>4.1. Data Mart là gì?</h3>
+<p><strong>Data Mart</strong> là một kho dữ liệu có phạm vi giới hạn (mini-warehouse), thường phục vụ một chủ đề, bộ phận hoặc ứng dụng hỗ trợ ra quyết định cụ thể.</p>
+<p>Ví dụ:</p>
+<table><thead><tr><th scope="col">Data Mart</th><th scope="col">Mục đích</th></tr></thead><tbody>
+<tr><td>Sales Data Mart</td><td>Phân tích doanh thu, sản phẩm</td></tr>
+<tr><td>Marketing Data Mart</td><td>Phân tích chiến dịch quảng cáo</td></tr>
+<tr><td>Finance Data Mart</td><td>Phân tích chi phí, lợi nhuận</td></tr>
+<tr><td>HR Data Mart</td><td>Phân tích nhân sự</td></tr>
+</tbody></table>
+<h3>4.2. Independent Data Mart Architecture</h3>
+<p>Trong kiến trúc này, mỗi Data Mart được xây dựng độc lập thông qua quá trình ETL riêng từ các nguồn dữ liệu.</p>
+<div class="lesson-panel-grid"><div class="lesson-architecture" role="group" aria-label="Sales Mart độc lập">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Source Data</strong></div><p>Operational Systems</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>ETL riêng</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Sales Data Mart</strong></div></section>
+</div><div class="lesson-architecture" role="group" aria-label="Finance Mart độc lập">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Source Data</strong></div><p>Operational Systems</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>ETL riêng</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Finance Data Mart</strong></div></section>
+</div></div>
+
+<p>Separate ETL for each independent data mart – Slide 44.</p>
+<h3>4.3. Đặc điểm</h3>
+<p>Không có Enterprise Data Warehouse tập trung làm nguồn chung cho các Data Mart. Mỗi Data Mart có quy trình ETL và phạm vi dữ liệu riêng.</p>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Hạn chế</th></tr></thead><tbody>
+<tr><td>Có thể xây dựng theo nhu cầu từng bộ phận</td><td>Nhiều quy trình ETL riêng biệt</td></tr>
+<tr><td>Triển khai từng Data Mart độc lập</td><td>Dữ liệu có thể bị trùng lặp</td></tr>
+<tr><td>Phạm vi triển khai nhỏ</td><td>Khó thống nhất các định nghĩa nghiệp vụ</td></tr>
+<tr><td>Đáp ứng nhu cầu cụ thể</td><td>Truy cập và tích hợp nhiều Data Mart phức tạp</td></tr>
+</tbody></table>
+<h3>4.4. Ví dụ về vấn đề nhất quán dữ liệu</h3>
+<p>Giả sử Sales Mart và Finance Mart đều tính doanh thu nhưng áp dụng các quy tắc khác nhau.</p>
+<p>Sales Data Mart</p>
+<p><strong>100 triệu</strong></p>
+<p>Doanh thu trước khi trừ hoàn hàng</p>
+<p>Finance Data Mart</p>
+<p><strong>95 triệu</strong></p>
+<p>Doanh thu sau khi trừ hoàn hàng</p>
+<p>Hai bộ phận có thể đưa ra hai con số khác nhau cho cùng một chỉ số nghiệp vụ nếu không thống nhất định nghĩa.</p>
+<p>Đây là ví dụ minh họa cho rủi ro khi xây dựng các Data Mart độc lập.</p>
+<hr>
+<h2>5. Data Warehouse vs. Data Mart</h2>
+<p><em>Slide 45</em></p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Data Warehouse</th><th scope="col">Data Mart</th></tr></thead><tbody>
+<tr><td>Scope</td><td>Toàn doanh nghiệp hoặc phạm vi lớn</td><td>Một ứng dụng DSS hoặc bộ phận</td></tr>
+<tr><td>Organization</td><td>Centralized</td><td>Decentralized by user area</td></tr>
+<tr><td>Planning</td><td>Có kế hoạch tổng thể</td><td>Có thể phát triển theo nhu cầu</td></tr>
+<tr><td>Historical Data</td><td>Dữ liệu lịch sử rộng</td><td>Một phần dữ liệu lịch sử</td></tr>
+<tr><td>Data Detail</td><td>Detailed &amp; Summarized</td><td>Detailed &amp; Summarized</td></tr>
+<tr><td>Denormalization</td><td>Nhẹ</td><td>Cao hơn</td></tr>
+<tr><td>Subjects</td><td>Nhiều chủ đề</td><td>Một chủ đề trọng tâm</td></tr>
+<tr><td>Data Sources</td><td>Nhiều nguồn</td><td>Ít nguồn hơn</td></tr>
+<tr><td>Orientation</td><td>Data-oriented</td><td>Project-oriented</td></tr>
+<tr><td>Flexibility</td><td>Linh hoạt hơn</td><td>Giới hạn theo phạm vi</td></tr>
+<tr><td>Life Cycle</td><td>Dài</td><td>Thường ngắn hơn</td></tr>
+<tr><td>Size</td><td>Lớn</td><td>Ban đầu nhỏ</td></tr>
+<tr><td>Structure</td><td>Một cấu trúc phức tạp</td><td>Nhiều cấu trúc nhỏ hơn</td></tr>
+</tbody></table>
+<p>Minh họa sự khác biệt về phạm vi dữ liệu, không phải quan hệ lưu trữ bắt buộc.</p>
+<p><strong>Điểm cần nhớ:</strong> Data Mart không nhất thiết chỉ chứa dữ liệu tổng hợp. Cả Data Warehouse và Data Mart đều có thể chứa dữ liệu chi tiết và dữ liệu tổng hợp.</p>
+<p>Các đặc điểm trên phản ánh bảng so sánh truyền thống tại slide 45, không phải quy định bắt buộc của mọi hệ thống.</p>
+<hr>
+<h2>6. Dependent Data Mart Architecture</h2>
+<p><em>Slide 46</em></p>
+<h3>6.1. Định nghĩa</h3>
+<p>Dependent Data Mart Architecture là kiến trúc trong đó các Data Mart lấy dữ liệu từ một <strong>Enterprise Data Warehouse (EDW)</strong> thay vì trực tiếp từ các hệ thống nguồn.</p>
+<p>Kiến trúc Dependent Data Mart, tái hiện từ slide 46.</p>
+<div class="lesson-architecture" role="group" aria-label="Dependent Data Mart Architecture">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Source Systems</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Shared ETL &amp; Staging</strong></div><p>Cleaning · Integration</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Enterprise Data Warehouse</strong></div><p>Integrated Historical Data</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Sales Data Mart</strong></div></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Finance Data Mart</strong></div></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>BI &amp; Analytics</strong></div></section>
+</div>
+
+<h3>6.2. Nguyên lý hoạt động</h3>
+<table><thead><tr><th scope="col">Giai đoạn</th><th scope="col">Công việc</th></tr></thead><tbody>
+<tr><td>Data Extraction</td><td>Thu thập dữ liệu từ các hệ thống nguồn</td></tr>
+<tr><td>Data Transformation</td><td>Làm sạch, tích hợp và thống nhất dữ liệu</td></tr>
+<tr><td>Load into EDW</td><td>Nạp dữ liệu vào Enterprise Data Warehouse</td></tr>
+<tr><td>Load into Data Marts</td><td>Phân phối dữ liệu từ EDW đến các Data Mart</td></tr>
+<tr><td>Data Consumption</td><td>Người dùng khai thác EDW hoặc Data Mart</td></tr>
+</tbody></table>
+<p>Hai điểm được nhấn mạnh trong giáo trình:</p>
+<ul>
+<li>Single ETL for Enterprise Data Warehouse: sử dụng quy trình ETL tích hợp chung cho EDW.</li>
+<li>Dependent Data Marts loaded from EDW: các Data Mart được nạp từ EDW, giúp truy cập dữ liệu đơn giản hơn.</li>
+</ul>
+<h3>6.3. Enterprise Data Warehouse (EDW)</h3>
+<p>EDW là kho dữ liệu tích hợp ở phạm vi doanh nghiệp, cung cấp nguồn dữ liệu chung cho nhiều nhu cầu phân tích.</p>
+<p>Ví dụ, Sales Mart và Finance Mart cùng sử dụng dữ liệu doanh thu đã được chuẩn hóa trong EDW, thay vì tự xây dựng các định nghĩa khác nhau.</p>
+<h3>6.4. Operational Data Store (ODS)</h3>
+<p>ODS là thành phần cung cấp khả năng truy cập dữ liệu hiện tại (current data).</p>
+<p>Theo sơ đồ slide 46, ODS nằm trong khu vực Data Staging Area, có khả năng lưu trữ dữ liệu quan hệ và xử lý nhanh. Công cụ người dùng cuối có thể lấy dữ liệu hiện tại từ ODS mà không nhất thiết phải chờ dữ liệu lịch sử được nạp vào EDW.</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">ODS</th><th scope="col">EDW</th></tr></thead><tbody>
+<tr><td>Dữ liệu trọng tâm</td><td>Current Data</td><td>Historical Data</td></tr>
+<tr><td>Mục đích</td><td>Khai thác thông tin hiện tại</td><td>Phân tích dài hạn</td></tr>
+<tr><td>Ví dụ</td><td>Trạng thái đơn hàng hiện tại</td><td>Doanh thu trong 5 năm</td></tr>
+</tbody></table>
+<h3>6.5. Ưu điểm và hạn chế</h3>
+<table><thead><tr><th scope="col">Ưu điểm</th><th scope="col">Hạn chế</th></tr></thead><tbody>
+<tr><td>Tính nhất quán dữ liệu cao hơn</td><td>Phải xây dựng EDW</td></tr>
+<tr><td>Giảm lặp lại việc tích hợp dữ liệu nguồn</td><td>Kiến trúc phức tạp hơn</td></tr>
+<tr><td>Data Mart sử dụng nguồn dữ liệu chung</td><td>Có thể phát sinh thêm độ trễ nạp dữ liệu</td></tr>
+<tr><td>Đơn giản hóa việc truy cập dữ liệu</td><td>Có thể lưu trữ dữ liệu trùng giữa EDW và Data Mart</td></tr>
+</tbody></table>
+<hr>
+<h2>7. Logical Data Mart &amp; Active Data Warehouse Architecture</h2>
+<p><em>Slide 47–48</em></p>
+<h3>7.1. Logical Data Mart</h3>
+<p>Trong kiến trúc này, các Data Mart <strong>không phải những database riêng biệt</strong>, mà là các logical views của Data Warehouse.</p>
+<div class="lesson-architecture" role="group" aria-label="Logical Data Mart Architecture">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Source Systems</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>ETL</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Enterprise Data Warehouse</strong></div><p>Dữ liệu dùng chung</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Sales View</strong></div><p>Logical Data Mart</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Finance View</strong></div><p>Logical Data Mart</p></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>End-user Tools</strong></div></section>
+</div>
+
+<p>Các Data Mart là logical views bên trong Data Warehouse.</p>
+<h3>7.2. Physical Data Mart vs. Logical Data Mart</h3>
+<div class="lesson-panel-grid" role="group" aria-label="7.2.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Physical Data Mart</strong></div><p>Lưu trữ dữ liệu riêng cho từng Data Mart.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Logical Data Mart</strong></div><p>Truy cập dữ liệu chung thông qua các view.</p></section>
+</div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Physical</th><th scope="col">Logical</th></tr></thead><tbody>
+<tr><td>Lưu trữ</td><td>Dữ liệu riêng</td><td>Sử dụng dữ liệu trong DW</td></tr>
+<tr><td>Cách xây dựng</td><td>Nạp dữ liệu vào Mart</td><td>Định nghĩa View</td></tr>
+<tr><td>Data Duplication</td><td>Có thể xảy ra</td><td>Hạn chế với logical view thông thường</td></tr>
+<tr><td>Tạo Data Mart mới</td><td>Cần thiết kế và nạp dữ liệu</td><td>Dễ dàng hơn</td></tr>
+<tr><td>Query Performance</td><td>Có thể tối ưu riêng</td><td>Phụ thuộc vào DW và cách thực thi view</td></tr>
+</tbody></table>
+<p>Ưu điểm được nhấn mạnh tại slide 47 là <strong>dễ dàng tạo thêm Data Mart mới</strong>.</p>
+<h3>7.3. Active Data Warehouse</h3>
+<p>Active Data Warehouse (\@ctive Data Warehouse) là EDW có khả năng tiếp nhận dữ liệu giao dịch gần thời gian thực, phân tích dữ liệu và phản hồi các business rules về hệ thống nghiệp vụ để có thể thực hiện hành động kịp thời.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="7.3. Active Data Warehouse" viewBox="0 0 340 270" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="75" y="7" width="190" height="40" rx="5" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" /><text x="170" y="23" font-size="12" font-weight="bold" text-anchor="middle" fill="currentColor">Systems of Record</text><text x="170" y="36" font-size="10" text-anchor="middle" fill="currentColor">Transactional Systems</text><path d="M170 47 V77 l-4 -5 m4 5 l4 -5" stroke="var(--accent)" fill="none" /><text x="181" y="65" font-size="9" fill="currentColor">Near real-time feeds</text><rect x="75" y="77" width="190" height="44" rx="5" fill="var(--accent)" fill-opacity=".2" stroke="var(--accent)" /><text x="170" y="95" font-size="12" font-weight="bold" text-anchor="middle" fill="currentColor">Active Data Warehouse</text><text x="170" y="110" font-size="10" text-anchor="middle" fill="currentColor">Warehouse Data</text><path d="M170 121 V145 l-4 -5 m4 5 l4 -5" stroke="var(--accent)" fill="none" /><rect x="75" y="145" width="190" height="36" rx="5" fill="var(--accent)" fill-opacity=".15" stroke="var(--accent)" /><text x="170" y="167" font-size="12" text-anchor="middle" fill="currentColor">Data Analysis</text><path d="M170 181 V204" stroke="var(--accent)" /><rect x="75" y="204" width="190" height="42" rx="5" fill="var(--accent)" fill-opacity=".12" stroke="var(--accent)" /><text x="170" y="221" font-size="12" font-weight="bold" text-anchor="middle" fill="currentColor">Business Rules</text><text x="170" y="235" font-size="10" text-anchor="middle" fill="currentColor">Immediate Actions</text><path d="M265 225 H323 V27 H265 l6 -4 m-6 4 l6 4" fill="none" stroke="var(--accent)" stroke-width="1.5" /><path d="M323 99 H265 l6 -4 m-6 4 l6 4" fill="none" stroke="var(--accent)" stroke-width="1.5" /><text x="312" y="174" transform="rotate(-90 312 174)" font-size="10" text-anchor="middle" fill="var(--accent)">Near real-time feedback</text></svg><figcaption>7.3. Active Data Warehouse</figcaption></figure>
+<p>Active Data Warehouse tạo vòng phản hồi giữa phân tích dữ liệu và hệ thống vận hành.</p>
+<p>Ví dụ minh họa: Hệ thống ngân hàng phát hiện một giao dịch bất thường, phân tích giao dịch dựa trên dữ liệu lịch sử, sau đó gửi cảnh báo về hệ thống nghiệp vụ để yêu cầu xác minh.</p>
+<p><strong>Điểm quan trọng:</strong> Active Data Warehouse không chỉ cập nhật dữ liệu nhanh hơn, mà còn có khả năng phản hồi kết quả phân tích để hỗ trợ hành động gần thời gian thực.</p>
+<hr>
+<h2>8. So sánh bốn Data Warehouse Architectures</h2>
+<p>Đây là bảng tổng hợp quan trọng nhất của Part 3.</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Two-level</th><th scope="col">Independent Mart</th><th scope="col">Dependent Mart</th><th scope="col">Logical Mart &amp; Active DW</th></tr></thead><tbody>
+<tr><td>Data Warehouse tập trung</td><td>Có</td><td>Không</td><td>Có</td><td>Có</td></tr>
+<tr><td>Data Mart</td><td>Không yêu cầu</td><td>Có</td><td>Có</td><td>Có</td></tr>
+<tr><td>Nguồn của Data Mart</td><td>—</td><td>Source Systems</td><td>EDW</td><td>EDW Views</td></tr>
+<tr><td>ETL</td><td>Tập trung</td><td>Riêng từng Mart</td><td>Chung cho EDW</td><td>Gần real-time trong kiến trúc slide 47</td></tr>
+<tr><td>Physical Data Mart</td><td>—</td><td>Có</td><td>Có</td><td>Không</td></tr>
+<tr><td>Tính nhất quán</td><td>Cao hơn</td><td>Khó đảm bảo</td><td>Cao hơn</td><td>Cao hơn</td></tr>
+<tr><td>Tạo Data Mart mới</td><td>—</td><td>Cần ETL riêng</td><td>Cần nạp từ EDW</td><td>Định nghĩa View</td></tr>
+<tr><td>Hạn chế chính</td><td>Độ trễ cập nhật</td><td>Tích hợp phức tạp</td><td>Phụ thuộc EDW</td><td>Phụ thuộc năng lực DW</td></tr>
+</tbody></table>
+<h2>So sánh luồng dữ liệu</h2>
+<p>Hãy đặc biệt nhớ sự khác biệt giữa ba loại Data Mart:</p>
+<p><strong>Independent = lấy từ nguồn.</strong></p>
+<p><strong>Dependent = lấy từ EDW.</strong></p>
+<p><strong>Logical = view của EDW.</strong></p>
+<hr>
+<h2>9. Amazon Redshift Architecture</h2>
+<p><em>Slide 49</em></p>
+<p>Giáo trình sử dụng Amazon Redshift làm ví dụ về kiến trúc Data Warehouse trong thực tế.</p>
+<p>ETL / ELT</p>
+<p>Amazon Redshift Cluster</p>
+<p><strong>Leader Node</strong></p>
+<p>Query Coordination</p>
+<div class="lesson-connector"><svg class="lesson-connector-svg" aria-hidden="true" role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="9. Amazon Redshift Architecture" viewBox="0 0 340 36" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M170 0 V15 H55 V35 M170 15 V35 M170 15 H285 V35" fill="none" stroke="var(--accent)" stroke-width="1.5" /></svg></div>
+<p>ODBC / JDBC</p>
+<p><strong>BI &amp; Visualization</strong></p>
+<p><strong>Applications</strong></p>
+<p>Sơ đồ đơn giản hóa Amazon Redshift tại slide 49.</p>
+<div class="lesson-architecture" role="group" aria-label="Amazon Redshift: phối hợp và phân phối xử lý">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>SQL / BI Clients</strong></div><p>ODBC · JDBC</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Leader Node</strong></div><p>Query Coordination</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Compute Nodes</strong></div><p>Parallel Processing</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Storage</strong></div><p>Columnar Data</p></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Query Result</strong></div></section>
+</div>
+
+<h3>Các thành phần chính</h3>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Data Sources</td><td>Files, Applications, Object Storage, APIs</td></tr>
+<tr><td>ETL/ELT</td><td>Đưa dữ liệu vào Redshift</td></tr>
+<tr><td>Leader Node</td><td>Tiếp nhận và điều phối truy vấn</td></tr>
+<tr><td>Compute Nodes</td><td>Thực hiện xử lý dữ liệu</td></tr>
+<tr><td>Node Slices</td><td>Các đơn vị xử lý bên trong Compute Node</td></tr>
+<tr><td>ODBC/JDBC</td><td>Kết nối Data Warehouse với ứng dụng</td></tr>
+<tr><td>Consumption</td><td>BI, Visualization và Applications</td></tr>
+</tbody></table>
+<p>Ý nghĩa cần hiểu từ sơ đồ là việc phân chia khối lượng xử lý truy vấn cho nhiều Compute Nodes thay vì chỉ sử dụng một đơn vị xử lý duy nhất.</p>
+<hr>
+<h2>10. Google BigQuery Architecture</h2>
+<p><em>Slide 50</em></p>
+<p>Khác với sơ đồ Redshift tập trung vào Storage và Compute, slide BigQuery trình bày một kiến trúc dữ liệu hoàn chỉnh từ lúc phát sinh sự kiện đến lúc sử dụng kết quả.</p>
+<div class="lesson-architecture" role="group" aria-label="End-to-end pipeline trong ví dụ BigQuery">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Sources</strong></div><p>Events</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Ingestion</strong></div><p>Pub/Sub</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Processing</strong></div><p>Dataflow</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Storage</strong></div><p>BigQuery</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Consumption</strong></div><p>BI · Analytics</p></section>
+</div>
+
+<h3>10.1. Năm giai đoạn</h3>
+<ol class="lesson-numbered-steps" start="1">
+<li><strong>Trigger – Phát sinh dữ liệu</strong><p>Mobile · Web · Data Store · IoT</p><p>Dữ liệu hoặc sự kiện được tạo ra từ các ứng dụng và thiết bị.</p></li>
+<li><strong>Ingest – Tiếp nhận dữ liệu</strong><p>Google Cloud Pub/Sub</p><p>Tiếp nhận các sự kiện từ nguồn.</p></li><li><strong>Enrich – Xử lý và làm giàu dữ liệu</strong><p>Apache Beam SDK · Dataflow Streaming</p><p>Chuyển đổi và xử lý dữ liệu theo luồng.</p></li><li><strong>Analyze – Phân tích</strong><p>Lưu trữ, truy vấn và phân tích dữ liệu.</p></li><li><strong>Activate – Khai thác kết quả</strong></li></ol>
+<p>Data Studio · Third-party BI · Cloud Functions</p>
+<p>Cung cấp kết quả cho dashboard, báo cáo và ứng dụng.</p>
+<h3>10.2. Vai trò các công nghệ</h3>
+<table><thead><tr><th scope="col">Công nghệ</th><th scope="col">Vai trò trong sơ đồ</th></tr></thead><tbody>
+<tr><td>Pub/Sub</td><td>Data Ingestion và trao đổi sự kiện</td></tr>
+<tr><td>Apache Beam</td><td>Mô hình lập trình xử lý dữ liệu</td></tr>
+<tr><td>Dataflow</td><td>Batch/Streaming Processing</td></tr>
+<tr><td>BigQuery</td><td>Data Warehouse và SQL Analytics</td></tr>
+<tr><td>Vertex AI</td><td>Machine Learning và AI</td></tr>
+<tr><td>Bigtable</td><td>Hệ thống lưu trữ dữ liệu</td></tr>
+<tr><td>Data Studio</td><td>Báo cáo và trực quan hóa</td></tr>
+<tr><td>Cloud Functions</td><td>Thực thi chức năng phục vụ ứng dụng</td></tr>
+</tbody></table>
+<p>Sơ đồ cũng có luồng Backfill/Reprocess sử dụng Dataflow Batch, phục vụ việc xử lý lại hoặc bổ sung dữ liệu.</p>
+<h3>10.3. So sánh hai ví dụ thực tế</h3>
+<table><thead><tr><th scope="col">Amazon Redshift – Slide 49</th><th scope="col">Google BigQuery – Slide 50</th></tr></thead><tbody>
+<tr><td>Tập trung minh họa cấu trúc Warehouse</td><td>Tập trung minh họa Data Pipeline hoàn chỉnh</td></tr>
+<tr><td>Leader Node</td><td>Trigger &amp; Ingestion</td></tr>
+<tr><td>Compute Nodes và Node Slices</td><td>Dataflow Processing</td></tr>
+<tr><td>Storage &amp; Compute</td><td>Analysis &amp; Activation</td></tr>
+<tr><td>ODBC/JDBC</td><td>BI và Cloud Functions</td></tr>
+</tbody></table>
+<p>Đây là sự so sánh về <strong>nội dung hai sơ đồ trong giáo trình</strong>, không phải sự so sánh toàn diện về năng lực của hai sản phẩm.</p>
+<hr>
+<h2>11. Tổng hợp các Concept cần nhớ</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cốt lõi</th></tr></thead><tbody>
+<tr><td>Source Data Systems</td><td>Các hệ thống cung cấp dữ liệu</td></tr>
+<tr><td>Data Staging Area</td><td>Khu vực trung gian xử lý dữ liệu</td></tr>
+<tr><td>ETL</td><td>Extract – Transform – Load</td></tr>
+<tr><td>Data Warehouse</td><td>Kho dữ liệu tích hợp</td></tr>
+<tr><td>Data Mart</td><td>Kho dữ liệu có phạm vi giới hạn</td></tr>
+<tr><td>EDW</td><td>Enterprise Data Warehouse</td></tr>
+<tr><td>ODS</td><td>Operational Data Store, hỗ trợ dữ liệu hiện tại</td></tr>
+<tr><td>Two-level Architecture</td><td>ETL vào một Data Warehouse tập trung</td></tr>
+<tr><td>Independent Data Mart</td><td>Data Mart lấy dữ liệu trực tiếp từ nguồn</td></tr>
+<tr><td>Dependent Data Mart</td><td>Data Mart lấy dữ liệu từ EDW</td></tr>
+<tr><td>Logical Data Mart</td><td>Data Mart dưới dạng logical view</td></tr>
+<tr><td>Active Data Warehouse</td><td>Phân tích và phản hồi gần thời gian thực</td></tr>
+<tr><td>Periodic Extraction</td><td>Trích xuất dữ liệu định kỳ</td></tr>
+<tr><td>Near Real-time ETL</td><td>ETL với độ trễ thấp</td></tr>
+<tr><td>Leader Node</td><td>Điều phối truy vấn</td></tr>
+<tr><td>Compute Node</td><td>Thực hiện xử lý dữ liệu</td></tr>
+<tr><td>Node Slice</td><td>Đơn vị xử lý trong Compute Node</td></tr>
+<tr><td>Data Ingestion</td><td>Tiếp nhận dữ liệu</td></tr>
+<tr><td>Data Consumption</td><td>Khai thác dữ liệu</td></tr>
+</tbody></table>
+<hr>
+<h2>13. Kết luận Part 3</h2>
+<p>Khi ôn thi, bạn nên tập trung vào những nội dung sau:</p>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Mức độ cần nắm</th></tr></thead><tbody>
+<tr><td>Four Data Warehouse Architectures</td><td>Hiểu và tự vẽ được sơ đồ</td></tr>
+<tr><td>Independent vs. Dependent Data Mart</td><td>Nắm chắc sự khác biệt</td></tr>
+<tr><td>Physical vs. Logical Data Mart</td><td>Nắm chắc sự khác biệt</td></tr>
+<tr><td>Data Warehouse vs. Data Mart</td><td>Hiểu bảng so sánh</td></tr>
+<tr><td>ODS và EDW</td><td>Phân biệt vai trò</td></tr>
+<tr><td>Active Data Warehouse</td><td>Hiểu cơ chế phản hồi</td></tr>
+<tr><td>Redshift và BigQuery</td><td>Nhận biết các thành phần và vai trò</td></tr>
+</tbody></table>
+<p>Có thể ghi nhớ toàn bộ phần này bằng bốn công thức kiến trúc:</p>
+<div class="chapter-math">\[
+\begin{aligned}
+\text{Two-level} &amp;: Source \to DW\\
+\text{Independent} &amp;: Source \to DM\\
+\text{Dependent} &amp;: Source \to EDW \to DM\\
+\text{Logical} &amp;: Source \to EDW \to View
+\end{aligned}
+\]</div>
+<p><strong>Điểm cốt lõi nhất:</strong> Hiểu dữ liệu được lưu trữ ở đâu, được tích hợp ở đâu, được cập nhật khi nào và người dùng truy cập dữ liệu thông qua thành phần nào trong từng kiến trúc.</p>
+<p><em>Phạm vi tóm tắt: slide 42–50. Các sơ đồ được đơn giản hóa từ giáo trình; một số phân tích ưu nhược điểm, ví dụ minh họa, mức độ ưu tiên được bổ sung để hỗ trợ việc học. Redshift và BigQuery được trình bày theo kiến trúc trong slide, không phải tài liệu sản phẩm cập nhật mới nhất.</em></p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. </p>
+</div>

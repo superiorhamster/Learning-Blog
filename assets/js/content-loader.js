@@ -15,12 +15,15 @@ export function encodePathSegments(relPath) {
     .join('/');
 }
 
-function resolveRelativeUrl(baseDir, rawPath) {
+export function resolveRelativeUrl(baseDir, rawPath) {
   if (!rawPath) return rawPath;
-  if (/^(https?:|data:|blob:|#|\/)/i.test(rawPath)) {
+  if (/^(https?:|mailto:|tel:|data:|blob:|#|\/)/i.test(rawPath)) {
     return rawPath;
   }
-  const cleanRel = rawPath.replace(/^\.\//, '');
+  const suffixIdx = rawPath.search(/[?#]/);
+  const pathPart = suffixIdx === -1 ? rawPath : rawPath.slice(0, suffixIdx);
+  const suffix = suffixIdx === -1 ? '' : rawPath.slice(suffixIdx);
+  const cleanRel = pathPart.replace(/^\.\//, '');
   const baseSegments = baseDir ? baseDir.split('/').filter(Boolean) : [];
   const relSegments = cleanRel.split('/');
 
@@ -32,7 +35,51 @@ function resolveRelativeUrl(baseDir, rawPath) {
       baseSegments.push(seg);
     }
   }
-  return baseSegments.map((s) => encodeURIComponent(s)).join('/');
+  return baseSegments.map((s) => encodeURIComponent(s)).join('/') + suffix;
+}
+
+/** Fetch and prepare a lesson without mutating the persistent reader shell. */
+export async function prepareLessonFragment(lesson) {
+  const encodedSrc = encodePathSegments(lesson.src);
+  let htmlText = lessonHtmlCache.get(encodedSrc);
+  if (!htmlText) {
+    const res = await fetch(encodedSrc);
+    if (!res.ok) throw new Error(`Không tải được bài học (${res.status})`);
+    htmlText = await res.text();
+    lessonHtmlCache.set(encodedSrc, htmlText);
+  }
+  const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+  const styles = [...doc.querySelectorAll('style')].map((style) => style.textContent);
+  doc.querySelectorAll('style').forEach((style) => style.remove());
+  const fragment = document.createDocumentFragment();
+  for (const child of [...doc.body.childNodes]) fragment.appendChild(document.importNode(child, true));
+  for (const node of fragment.querySelectorAll('img[src], source[src]')) {
+    node.setAttribute('src', resolveRelativeUrl(lesson.dir, node.getAttribute('src')));
+  }
+  for (const link of fragment.querySelectorAll('a[download][href]')) {
+    link.setAttribute('href', resolveRelativeUrl(lesson.dir, link.getAttribute('href')));
+  }
+  for (const node of fragment.querySelectorAll('div.drawio[data-src], drawio-diagram[src]')) {
+    const attr = node.hasAttribute('data-src') ? 'data-src' : 'src';
+    node.setAttribute(attr, resolveRelativeUrl(lesson.dir, node.getAttribute(attr)));
+  }
+  return { fragment, styles };
+}
+
+function getHeadingLabel(heading) {
+  const clone = heading.cloneNode(true);
+  clone.querySelectorAll('.katex-mathml').forEach((node) => node.remove());
+  return clone.textContent.replace(/\s+/g, ' ').trim();
+}
+
+function wrapTables(articleEl) {
+  for (const table of [...articleEl.querySelectorAll('table')]) {
+    if (table.closest('.lesson-table-scroll')) continue;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'lesson-table-scroll';
+    table.parentNode.insertBefore(wrapper, table);
+    wrapper.appendChild(table);
+  }
 }
 
 function buildToc(articleEl, tocListEl) {
@@ -61,7 +108,7 @@ function buildToc(articleEl, tocListEl) {
     a.className = 'toc-link';
     a.dataset.level = h.tagName === 'H3' ? '3' : '2';
     a.href = `#toc-${id}`;
-    a.textContent = h.textContent.trim();
+    a.textContent = getHeadingLabel(h);
     a.addEventListener('click', (event) => {
       event.preventDefault();
       h.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -127,6 +174,9 @@ export async function loadAndRenderLesson({ lesson, articleEl, tocListEl, appThe
   }
 
   // Rewrite relative asset URLs based on the lesson's folder
+  for (const link of fragment.querySelectorAll('a[download][href]')) {
+    link.setAttribute('href', resolveRelativeUrl(lesson.dir, link.getAttribute('href')));
+  }
   for (const img of fragment.querySelectorAll('img[src], source[src]')) {
     const raw = img.getAttribute('src');
     img.setAttribute('src', resolveRelativeUrl(lesson.dir, raw));
@@ -145,6 +195,7 @@ export async function loadAndRenderLesson({ lesson, articleEl, tocListEl, appThe
   }
 
   articleEl.replaceChildren(fragment);
+  wrapTables(articleEl);
 
   await enhanceArticleContent(articleEl, appTheme);
   buildToc(articleEl, tocListEl);

@@ -1,0 +1,42 @@
+<h1>Part 2 – Cross-Attention, Grounding, Q-Former (BLIP-2), LLaVA &amp; Flamingo</h1>
+<p class="lead">Tương tác cấp độ token bằng Cross-Attention để giải quyết Grounding (Grounding DINO &amp; Grounded-SAM), kiến trúc Q-Former đa tác vụ của BLIP-2 với 3 mặt nạ chú ý trên <code>[Q; T]</code> và đối chiếu các cầu nối Vision–LLM kinh điển (BLIP-2 vs LLaVA vs Flamingo).</p>
+<p><em>Nguồn: <code>11-mm/mm.VNE.pdf</code> (Slide 51–84 / 94).</em></p>
+
+<h2>1. Cross-Attention cho Grounding &amp; Grounded-SAM (Slide 51–66)</h2>
+<ul>
+  <li><strong>Khác biệt với Dual-Encoder:</strong> Cho phép từng token văn bản tương tác trực tiếp với từng vùng/patch ảnh:
+    <ul>
+      <li><code>Q = X_text</code>, <code>K/V = X_img</code> → attention weights <code>(B, H, T, N)</code>, đầu ra <code>(B, T, D)</code> (VQA, tìm bằng chứng ảnh cho từng từ).</li>
+      <li><code>Q = X_img</code>, <code>K/V = X_text</code> → attention weights <code>(B, H, N, T)</code>, đầu ra <code>(B, N, D)</code> (dense grounding điều kiện theo chữ).</li>
+    </ul>
+  </li>
+  <li><strong>Grounding DINO vs YOLO closed-set:</strong> YOLO nhận mỗi ảnh và dự đoán tập lớp cố định; Grounding DINO nhận <code>Image + Text prompt</code>, dùng object queries cross-attend vào cả đặc trưng ảnh lẫn text → phát hiện mọi khái niệm tự do (<strong>Open-vocabulary Detection</strong>).</li>
+  <li><strong>Grounded-SAM Pipeline (Text-to-Mask):</strong> <code>Text prompt → Grounding DINO → lọc NMS → Boxes → SAM Predictor → Segmentation Masks</code>.</li>
+</ul>
+
+<h2>2. Cầu nối Vision–LLM: Q-Former (BLIP-2), LLaVA &amp; Flamingo (Slide 67–84)</h2>
+<p>Vì chuỗi patch ảnh rất dài và LLM đóng băng chưa hiểu embedding thị giác thuần, các VLM hiện đại thiết kế <strong>Bridge Module</strong> nối Image Encoder vào LLM:</p>
+
+<figure>
+  <img src="./_figures/qformer-architecture-slide70.png" alt="Kiến trúc Q-Former trong BLIP-2 với Learned Queries, Cross-Attention vào ảnh và 3 mặt nạ ITM, ITG, ITC trên [Q;T]" />
+  <figcaption>Trích slide 70 (<code>mm.VNE.pdf</code>): Q-Former dùng một tập ít Learned Queries (vd. 32 tokens) để rút trích thông tin ảnh qua Cross-Attention, đồng thời dùng chung khối Self-Attention trên chuỗi ghép <code>[Q; T]</code> chỉ bằng cách <strong>đổi Self-Attention Mask</strong> cho 3 mục tiêu ITC, ITM và ITG.</figcaption>
+</figure>
+
+<h3>Ba mặt nạ chú ý trên chuỗi ghép <code>[Q; T]</code> trong Q-Former (Slide 71–74)</h3>
+<ul>
+  <li><strong>ITM (Image–Text Matching — Bi-directional Mask):</strong> Mọi Query và Text token nhìn thấy nhau tự do (<code>mask = False</code> toàn bộ) để khớp chi tiết mịn.</li>
+  <li><strong>ITG (Image-Grounded Text Generation — Multimodal Causal Mask):</strong> Queries nhìn lẫn nhau (<code>Q→Q</code>) nhưng <em>không thấy</em> text; ngược lại Text nhìn được toàn bộ Queries (<code>T→Q</code>) và các từ trước nó (causal <code>T→T</code>) để sinh mô tả ảnh.</li>
+  <li><strong>ITC (Image–Text Contrastive — Uni-modal Mask):</strong> Khối <code>Q</code> chỉ thấy <code>Q</code>, khối <code>T</code> chỉ thấy <code>T</code> (chặn chéo để tránh lộ thông tin trực tiếp trước khi đo tương đồng contrastive).</li>
+</ul>
+
+<h3>So sánh 3 kiến trúc VLM cầu nối phổ biến (Slide 75–83)</h3>
+<table>
+  <thead>
+    <tr><th scope="col">Mô hình</th><th scope="col">Cơ chế Bridge nối Vision → LLM</th><th scope="col">Độ phức tạp &amp; Điểm mạnh</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>BLIP-2</strong></td><td><strong>Q-Former</strong> (2 giai đoạn: Align với ảnh bằng ITC/ITM/ITG → nối Projection vào Frozen LLM)</td><td>Trung bình · Nén chuỗi ảnh dài thành đúng \(N_q \approx 32\) token gọn nhẹ cho VQA/Caption.</td></tr>
+    <tr><td><strong>LLaVA-style</strong></td><td>Chiếu thẳng patch tokens \(V = \operatorname{MLP}(\text{VisionEnc}(x))\) rồi <code>concat([V; T])</code> đưa vào LLM</td><td>Thấp · Dễ cài đặt, cực mạnh cho hội thoại đa phương thức &amp; Instruction Following (nhiều token ảnh hơn).</td></tr>
+    <tr><td><strong>Flamingo</strong></td><td><strong>Perceiver Resampler</strong> nén token ảnh thành \(\tilde{V}\) cố định rồi chèn lớp <strong>Cross-Attention</strong> vào giữa các tầng LLM đóng băng</td><td>Cao · Mạnh về Few-shot Multimodal In-Context Learning trên nhiều ảnh / video xen kẽ text.</td></tr>
+  </tbody>
+</table>

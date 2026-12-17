@@ -1,0 +1,413 @@
+<h1>Part 8 – Data Mining &amp; Knowledge Discovery</h1>
+<p class="lead">KDD, các bài toán Data Mining và sáu giai đoạn CRISP-DM qua các ví dụ trong chat.</p>
+<style>
+.chapter-two figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-two .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-two .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-two">
+<p><em>Chapter 2 – Slide 122–126 | Data Engineering – CO5173</em></p>
+<p>Phần này tập trung vào quá trình khai thác dữ liệu để khám phá các mẫu (Patterns), tri thức (Knowledge) và xây dựng các mô hình hỗ trợ ra quyết định.</p>
+<p>Nếu OLAP ở Part 7 giúp người dùng <strong>phân tích dữ liệu theo những góc nhìn xác định</strong>, thì Data Mining giúp <strong>khám phá những quy luật tiềm ẩn trong dữ liệu</strong>.</p>
+<h2>1. Tổng quan nội dung cần học</h2>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody>
+<tr><td>Knowledge Discovery Process</td><td>122</td><td>Rất cao</td></tr>
+<tr><td>Data Mining Definition</td><td>123</td><td>Cao</td></tr>
+<tr><td>Descriptive &amp; Predictive Mining</td><td>123</td><td>Rất cao</td></tr>
+<tr><td>Data Mining as a Multidisciplinary Field</td><td>124</td><td>Trung bình</td></tr>
+<tr><td>Taxonomy of Data Mining Tasks</td><td>125</td><td>Rất cao</td></tr>
+<tr><td>CRISP-DM Process</td><td>126</td><td>Rất cao</td></tr>
+</tbody></table>
+<hr>
+<h2>2. Knowledge Discovery in Databases (KDD)</h2>
+<p><em>Slide 122</em></p>
+<h3>2.1. Định nghĩa</h3>
+<p><strong>Knowledge Discovery</strong> là quá trình khám phá tri thức hữu ích từ dữ liệu thông qua nhiều giai đoạn xử lý, khai thác và đánh giá.</p>
+<p>Theo slide 122, đây là một quá trình có ba đặc tính:</p>
+<table><thead><tr><th scope="col">Characteristic</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Nontrivial</td><td>Không đơn giản, đòi hỏi nhiều kỹ thuật xử lý</td></tr>
+<tr><td>Iterative</td><td>Có thể lặp lại các giai đoạn</td></tr>
+<tr><td>Interactive</td><td>Có sự tương tác và phản hồi trong quá trình khám phá</td></tr>
+</tbody></table>
+<h3>2.2. Knowledge Discovery Process</h3>
+<ol class="lesson-flow" aria-label="2.2.">
+<li><div class="lesson-flow-step"><strong>Data Cleaning &amp; Integration</strong><p>Làm sạch và tích hợp dữ liệu</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Warehouse</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Selection &amp; Transformation</strong><p>Lựa chọn và chuyển đổi dữ liệu</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Task-relevant Data</strong><p>Dữ liệu phù hợp với bài toán</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Mining</strong><p>Áp dụng các thuật toán khai thác dữ liệu</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Patterns</strong><p>Các mẫu và quy luật được phát hiện</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Pattern Evaluation &amp; Presentation</strong><p>Đánh giá và trình bày kết quả</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Knowledge</strong></div>
+</li>
+</ol>
+<p>Feedback Loop – Có thể quay lại các giai đoạn trước</p>
+<p>Sơ đồ tái hiện Knowledge Discovery Process tại slide 122.</p>
+<h3>2.3. Vai trò của từng giai đoạn</h3>
+<table><thead><tr><th scope="col">Stage</th><th scope="col">Công việc</th><th scope="col">Output</th></tr></thead><tbody>
+<tr><td>Data Sources</td><td>Thu thập dữ liệu</td><td>Raw Data</td></tr>
+<tr><td>Data Cleaning</td><td>Xử lý dữ liệu lỗi, thiếu, trùng lặp</td><td>Clean Data</td></tr>
+<tr><td>Data Integration</td><td>Kết hợp nhiều nguồn</td><td>Integrated Data</td></tr>
+<tr><td>Data Warehousing</td><td>Tổ chức và lưu trữ dữ liệu</td><td>Data Warehouse</td></tr>
+<tr><td>Data Selection</td><td>Lựa chọn dữ liệu liên quan</td><td>Selected Data</td></tr>
+<tr><td>Data Transformation</td><td>Chuyển đổi dữ liệu phù hợp với bài toán</td><td>Task-relevant Data</td></tr>
+<tr><td>Data Mining</td><td>Áp dụng thuật toán khai thác</td><td>Patterns</td></tr>
+<tr><td>Pattern Evaluation</td><td>Đánh giá các mẫu phát hiện được</td><td>Validated Patterns</td></tr>
+<tr><td>Presentation</td><td>Diễn giải và trình bày kết quả</td><td>Knowledge</td></tr>
+</tbody></table>
+<p>Không phải mọi Pattern được phát hiện từ dữ liệu đều hữu ích. Cần có bước đánh giá để xác định những Pattern nào thực sự có giá trị.</p>
+<h3>2.4. KDD vs. Data Mining</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">KDD</th><th scope="col">Data Mining</th></tr></thead><tbody>
+<tr><td>Phạm vi</td><td>Toàn bộ quá trình khám phá tri thức</td><td>Một giai đoạn trong KDD</td></tr>
+<tr><td>Input</td><td>Dữ liệu từ nhiều nguồn</td><td>Dữ liệu đã được chuẩn bị phù hợp</td></tr>
+<tr><td>Output</td><td>Tri thức hữu ích</td><td>Patterns hoặc Models</td></tr>
+<tr><td>Hoạt động</td><td>Cleaning, Integration, Mining, Evaluation</td><td>Áp dụng thuật toán khai thác</td></tr>
+</tbody></table>
+<p><strong>Điểm cần nhớ: Data Mining là một thành phần của Knowledge Discovery, không phải toàn bộ quá trình KDD.</strong></p>
+<hr>
+<h2>3. Data Mining</h2>
+<p><em>Slide 123</em></p>
+<h3>3.1. Định nghĩa</h3>
+<p>Data Mining là quá trình khám phá những mẫu dữ liệu đáng quan tâm và tri thức từ một lượng lớn dữ liệu.</p>
+<p>Nguồn dữ liệu có thể bao gồm:</p>
+<ul>
+<li>Databases.</li>
+<li>Data Warehouses.</li>
+<li>The Web.</li>
+<li>Other Information Repositories.</li>
+<li>Dynamic Data Streams.</li>
+</ul>
+<p>Điều này có nghĩa là Data Mining không bắt buộc phải thực hiện trên Data Warehouse. Tuy nhiên, Data Warehouse cung cấp nguồn dữ liệu đã được tích hợp và tổ chức, thuận lợi cho việc khai thác.</p>
+<h3>3.2. Hai nhóm chức năng chính</h3>
+<p>Slide 123 phân loại các chức năng Data Mining thành hai nhóm: Descriptive và Predictive.</p>
+<div class="lesson-panel-grid" role="group" aria-label="3.2.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Descriptive Mining</strong></div><p>Khám phá cấu trúc và quy luật hiện có</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Ví dụ</strong></div><p>Phân nhóm khách hàng theo hành vi mua sắm.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Predictive Mining</strong></div><p>Dự đoán giá trị hoặc nhãn chưa biết</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Ví dụ</strong></div><p>Dự đoán doanh thu hoặc khả năng khách hàng rời bỏ dịch vụ.</p></section>
+</div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Descriptive</th><th scope="col">Predictive</th></tr></thead><tbody>
+<tr><td>Mục đích</td><td>Hiểu dữ liệu và khám phá quy luật</td><td>Dự đoán kết quả chưa biết</td></tr>
+<tr><td>Câu hỏi</td><td>Dữ liệu có đặc điểm gì?</td><td>Kết quả có khả năng là gì?</td></tr>
+<tr><td>Output</td><td>Patterns, Groups, Relationships</td><td>Predicted Values, Labels</td></tr>
+<tr><td>Kỹ thuật điển hình</td><td>Clustering, Association</td><td>Classification, Regression</td></tr>
+<tr><td>Learning Method thường gặp</td><td>Unsupervised</td><td>Supervised</td></tr>
+</tbody></table>
+<hr>
+<h2>4. Data Mining là lĩnh vực liên ngành</h2>
+<p><em>Slide 124</em></p>
+<p>Theo giáo trình, Data Mining không hoàn toàn là một lĩnh vực mới, mà là sự kết hợp và ứng dụng của nhiều ngành khác nhau.</p>
+<p>Tái hiện giản lược Figure 5.2 – Data Mining as a Blend of Multiple Disciplines, slide 124.</p>
+<table><thead><tr><th scope="col">Discipline</th><th scope="col">Đóng góp vào Data Mining</th></tr></thead><tbody>
+<tr><td>Statistics</td><td>Phân tích phân phối, xác suất, tương quan</td></tr>
+<tr><td>Artificial Intelligence</td><td>Khám phá và suy luận tri thức</td></tr>
+<tr><td>Machine Learning</td><td>Học các quy luật từ dữ liệu</td></tr>
+<tr><td>Pattern Recognition</td><td>Nhận diện các mẫu</td></tr>
+<tr><td>Mathematical Modeling</td><td>Mô hình hóa và tối ưu hóa</td></tr>
+<tr><td>Databases</td><td>Lưu trữ, truy xuất và quản lý dữ liệu</td></tr>
+<tr><td>Management Science</td><td>Ứng dụng kết quả hỗ trợ ra quyết định</td></tr>
+<tr><td>Information Systems</td><td>Tích hợp các kết quả vào hệ thống thông tin</td></tr>
+</tbody></table>
+<p><strong>Data Mining không đồng nghĩa với Machine Learning.</strong> Machine Learning cung cấp nhiều thuật toán phục vụ Data Mining, còn Data Mining tập trung vào mục tiêu khám phá mẫu và tri thức hữu ích.</p>
+<hr>
+<h2>5. Taxonomy of Data Mining Tasks</h2>
+<p><em>Slide 125 – Figure 5.4</em></p>
+<p>Đây là một trong hai nội dung quan trọng nhất của Part 8.</p>
+<h3>5.1. Phân loại các bài toán</h3>
+<p>Taxonomy of Data Mining Tasks theo cách phân loại của slide 125.</p>
+<p>Giáo trình chia các bài toán thành ba nhánh chính:</p>
+<table><thead><tr><th scope="col">Main Task</th><th scope="col">Subtasks</th></tr></thead><tbody>
+<tr><td>Prediction</td><td>Classification, Regression</td></tr>
+<tr><td>Association</td><td>Link Analysis, Sequence Analysis</td></tr>
+<tr><td>Clustering</td><td>Outlier Analysis</td></tr>
+</tbody></table>
+<p>Đây là cách phân nhóm trong Figure 5.4. Trong các tài liệu khác, Outlier Analysis cũng có thể được xem là một nhóm bài toán độc lập.</p>
+<h3>5.2. Classification – Phân loại</h3>
+<p>Classification dự đoán một nhãn thuộc một tập hợp các lớp xác định trước.</p>
+<p>Minh họa bài toán phân loại hai lớp.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Learning Method</td><td>Supervised Learning</td></tr>
+<tr><td>Input</td><td>Features và Labels trong tập huấn luyện</td></tr>
+<tr><td>Output</td><td>Class Label</td></tr>
+<tr><td>Algorithms trong slide</td><td>Decision Trees, ANN/MLP, SVM, Rough Sets, Genetic Algorithms</td></tr>
+<tr><td>Ví dụ</td><td>Spam/Not Spam, Fraud/Normal, Positive/Neutral/Negative</td></tr>
+</tbody></table>
+<h3>5.3. Regression – Hồi quy</h3>
+<p>Regression dự đoán một giá trị định lượng.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Learning Method</td><td>Supervised Learning</td></tr>
+<tr><td>Input</td><td>Features và Numeric Targets</td></tr>
+<tr><td>Output</td><td>Predicted Numeric Value</td></tr>
+<tr><td>Algorithms trong slide</td><td>Linear/Nonlinear Regression, Regression Trees, ANN/MLP, SVM</td></tr>
+<tr><td>Ví dụ</td><td>Dự đoán doanh thu, giá nhà, nhu cầu sản phẩm</td></tr>
+</tbody></table>
+<h3>5.4. Association – Luật kết hợp</h3>
+<p>Association khám phá những đối tượng hoặc sự kiện thường xuất hiện cùng nhau.</p>
+<p>Ví dụ dữ liệu giao dịch:</p>
+<table><thead><tr><th scope="col">Transaction</th><th scope="col">Products</th></tr></thead><tbody>
+<tr><td>T01</td><td>Bread, Milk</td></tr>
+<tr><td>T02</td><td>Bread, Butter</td></tr>
+<tr><td>T03</td><td>Bread, Milk, Butter</td></tr>
+<tr><td>T04</td><td>Milk</td></tr>
+<tr><td>T05</td><td>Bread, Milk</td></tr>
+</tbody></table>
+<p>Một Association Rule có thể được phát hiện:</p>
+<div class="chapter-math">\[
+Bread\Rightarrow Milk
+\]</div>
+<p>Nghĩa là khách hàng mua Bread có xu hướng mua Milk.</p>
+<p>Hai chỉ số minh họa bổ sung:</p>
+<div class="chapter-math">\[
+Support(A\Rightarrow B)=P(A\cap B)
+\]</div>
+<div class="chapter-math">\[
+Confidence(A\Rightarrow B)=P(B\mid A)
+\]</div>
+<div class="lesson-panel-grid" role="group" aria-label="5.4.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Support</strong></div></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>60%</strong></div><p>3/5 giao dịch chứa cả Bread và Milk.</p>
+<p>Confidence</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>75%</strong></div><p>3/4 giao dịch chứa Bread cũng chứa Milk.</p></section>
+</div>
+<p>Các thuật toán Association điển hình gồm Apriori và Eclat. Slide 125 còn liệt kê OneR và ZeroR trong hàng Association; lưu ý rằng trong Machine Learning, hai thuật toán này thường được biết đến như các phương pháp phân loại cơ sở.</p>
+<h3>5.5. Link Analysis</h3>
+<p>Link Analysis khám phá các mối quan hệ giữa những đối tượng có liên kết với nhau.</p>
+<p>Khám phá các quan hệ giữa những đối tượng trong một mạng lưới.</p>
+<p>Ví dụ ứng dụng: Social Network Analysis, liên kết giữa các website hoặc mối quan hệ giữa khách hàng.</p>
+<p>Slide 125 đề cập các kỹ thuật Expectation Maximization, Apriori và Graph-based Matching.</p>
+<h3>5.6. Sequence Analysis</h3>
+<p>Sequence Analysis khám phá các mẫu dữ liệu có thứ tự, trong đó trình tự xuất hiện của sự kiện có ý nghĩa.</p>
+<p>Ví dụ: Customer Purchase Journey</p>
+<p>Phát hiện chuỗi hành vi mua hàng theo thời gian.</p>
+<p>Các thuật toán được liệt kê trong slide gồm Apriori Algorithm và FP-Growth Technique.</p>
+<p>Điểm khác biệt về mục tiêu giữa Association và Sequence Analysis là Sequence Analysis quan tâm đến thứ tự xuất hiện của các sự kiện.</p>
+<h3>5.7. Clustering – Phân cụm</h3>
+<p>Clustering phân chia dữ liệu thành các nhóm dựa trên mức độ tương đồng mà không yêu cầu nhãn có sẵn.</p>
+<p>Minh họa ba cụm dữ liệu được phát hiện mà không cần nhãn.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Learning Method</td><td>Unsupervised Learning</td></tr>
+<tr><td>Input</td><td>Unlabeled Data</td></tr>
+<tr><td>Output</td><td>Clusters</td></tr>
+<tr><td>Algorithms trong slide</td><td>K-means, ANN/SOM</td></tr>
+<tr><td>Ví dụ</td><td>Customer Segmentation, Document Clustering</td></tr>
+</tbody></table>
+<h3>5.8. Outlier Analysis – Phân tích ngoại lệ</h3>
+<p>Outlier Analysis xác định những điểm dữ liệu khác biệt đáng kể so với phần lớn dữ liệu còn lại.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Learning Method trong slide</td><td>Unsupervised Learning</td></tr>
+<tr><td>Output</td><td>Các điểm hoặc sự kiện bất thường</td></tr>
+<tr><td>Algorithms trong slide</td><td>K-means, Expectation Maximization (EM)</td></tr>
+<tr><td>Ví dụ</td><td>Fraud Detection, Intrusion Detection, Anomaly Detection</td></tr>
+</tbody></table>
+<h3>5.9. Tổng hợp các Data Mining Tasks</h3>
+<table><thead><tr><th scope="col">Task</th><th scope="col">Learning Method theo slide</th><th scope="col">Output</th></tr></thead><tbody>
+<tr><td>Prediction</td><td>Supervised</td><td>Giá trị dự đoán</td></tr>
+<tr><td>Classification</td><td>Supervised</td><td>Nhãn phân loại</td></tr>
+<tr><td>Regression</td><td>Supervised</td><td>Giá trị định lượng</td></tr>
+<tr><td>Association</td><td>Unsupervised</td><td>Association Rules</td></tr>
+<tr><td>Link Analysis</td><td>Unsupervised</td><td>Relationships</td></tr>
+<tr><td>Sequence Analysis</td><td>Unsupervised</td><td>Sequential Patterns</td></tr>
+<tr><td>Clustering</td><td>Unsupervised</td><td>Clusters</td></tr>
+<tr><td>Outlier Analysis</td><td>Unsupervised</td><td>Abnormal Points</td></tr>
+</tbody></table>
+<hr>
+<h2>6. CRISP-DM – Data Mining Process</h2>
+<p><em>Slide 126 – Figure 5.5</em></p>
+<p>Đây là nội dung quan trọng nhất về quy trình triển khai Data Mining.</p>
+<p><strong>CRISP-DM (Cross-Industry Standard Process for Data Mining)</strong> là quy trình gồm sáu giai đoạn, được sử dụng để phát triển các dự án khai thác dữ liệu một cách có hệ thống.</p>
+<h3>6.1. Six-Step CRISP-DM Process</h3>
+
+<div class="lesson-architecture" role="group" aria-label="CRISP-DM: quy trình có tính lặp">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Business Understanding</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Understanding</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Preparation</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Modeling</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Evaluation</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Deployment</strong></div><p>Phản hồi để cải tiến và quay lại các bước trước</p></section>
+</div>
+<p>Quy trình CRISP-DM gồm sáu giai đoạn và các vòng phản hồi, tái hiện từ slide 126.</p>
+<h3>6.2. Vai trò, Input và Output của từng giai đoạn</h3>
+<p>Slide 126 trình bày sơ đồ sáu bước; phần diễn giải Input/Output dưới đây được bổ sung để giúp hiểu và vận dụng quy trình.</p>
+<ol start="1">
+<li><strong>Business Understanding</strong></li>
+</ol>
+<p>Xác định vấn đề nghiệp vụ, mục tiêu của dự án và tiêu chí thành công.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Input</td><td>Business Requirements</td></tr>
+<tr><td>Process</td><td>Xác định mục tiêu và phạm vi</td></tr>
+<tr><td>Output</td><td>Data Mining Problem Definition</td></tr>
+</tbody></table>
+<ol start="2">
+<li><strong>Data Understanding</strong></li>
+</ol>
+<p>Thu thập, khám phá dữ liệu và đánh giá chất lượng dữ liệu.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Input</td><td>Data Sources</td></tr>
+<tr><td>Process</td><td>EDA, Data Profiling</td></tr>
+<tr><td>Output</td><td>Data Understanding &amp; Quality Report</td></tr>
+</tbody></table>
+<ol start="3">
+<li><strong>Data Preparation</strong></li>
+</ol>
+<p>Chuẩn bị dữ liệu phù hợp cho các thuật toán.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Input</td><td>Raw/Selected Data</td></tr>
+<tr><td>Process</td><td>Cleaning, Integration, Feature Engineering, Transformation</td></tr>
+<tr><td>Output</td><td>Modeling Dataset</td></tr>
+</tbody></table>
+<ol start="4">
+<li><strong>Model Building</strong></li>
+</ol>
+<p>Lựa chọn thuật toán, xây dựng và huấn luyện mô hình.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Input</td><td>Modeling Dataset</td></tr>
+<tr><td>Process</td><td>Algorithm Selection, Training, Tuning</td></tr>
+<tr><td>Output</td><td>Trained Models hoặc Discovered Patterns</td></tr>
+</tbody></table>
+<ol start="5">
+<li><strong>Testing and Evaluation</strong></li>
+</ol>
+<p>Đánh giá kết quả kỹ thuật và mức độ đáp ứng yêu cầu nghiệp vụ.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Input</td><td>Models, Evaluation Data</td></tr>
+<tr><td>Process</td><td>Testing, Evaluation, Business Validation</td></tr>
+<tr><td>Output</td><td>Evaluated Model &amp; Results</td></tr>
+</tbody></table>
+<ol start="6">
+<li><strong>Deployment</strong></li>
+</ol>
+<p>Đưa kết quả vào sử dụng thực tế.</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Input</td><td>Evaluated Model hoặc Knowledge</td></tr>
+<tr><td>Process</td><td>Integration, Serving, Reporting</td></tr>
+<tr><td>Output</td><td>Deployed Solution</td></tr>
+</tbody></table>
+<h3>6.3. Đặc điểm của CRISP-DM</h3>
+<p>CRISP-DM không phải quy trình tuyến tính cứng nhắc. Có thể quay lại những bước trước khi phát hiện vấn đề.</p>
+<table><thead><tr><th scope="col">Tình huống</th><th scope="col">Giai đoạn cần quay lại</th></tr></thead><tbody>
+<tr><td>Dữ liệu không đủ để giải quyết bài toán</td><td>Business Understanding</td></tr>
+<tr><td>Phát hiện nhiều dữ liệu lỗi</td><td>Data Understanding hoặc Preparation</td></tr>
+<tr><td>Feature chưa phù hợp</td><td>Data Preparation</td></tr>
+<tr><td>Mô hình có hiệu năng thấp</td><td>Model Building</td></tr>
+<tr><td>Mô hình không đáp ứng yêu cầu nghiệp vụ</td><td>Business Understanding</td></tr>
+<tr><td>Nhu cầu nghiệp vụ thay đổi sau triển khai</td><td>Bắt đầu vòng lặp mới</td></tr>
+</tbody></table>
+<p><strong>Keyword: Iterative Data Mining Process.</strong></p>
+<hr>
+<h2>7. Ví dụ áp dụng CRISP-DM vào dự án thực tế</h2>
+<p>Ví dụ bổ sung: Hệ thống phân tích tài chính sử dụng Multimodal AI và Explainable AI mà bạn đang nghiên cứu.</p>
+<table><thead><tr><th scope="col">CRISP-DM Stage</th><th scope="col">Công việc trong dự án</th></tr></thead><tbody>
+<tr><td>Business Understanding</td><td>Dự đoán xu hướng thị trường để hỗ trợ quyết định</td></tr>
+<tr><td>Data Understanding</td><td>EDA dữ liệu OHLCV, Technical Indicators và News</td></tr>
+<tr><td>Data Preparation</td><td>Làm sạch, tạo Features, tạo Labels, chia dữ liệu theo thời gian</td></tr>
+<tr><td>Model Building</td><td>Huấn luyện XGBoost, GRU, LSTM, BERT và Fusion Model</td></tr>
+<tr><td>Testing and Evaluation</td><td>Đánh giá Macro F1, Accuracy, Log Loss và khả năng tổng quát hóa</td></tr>
+<tr><td>Deployment</td><td>Triển khai mô hình, cung cấp dự đoán và giải thích bằng XAI</td></tr>
+</tbody></table>
+<ol class="lesson-flow" aria-label="7. Ví dụ">
+<li><div class="lesson-flow-step"><strong>Data Understanding &amp; Preparation</strong><p>EDA · Preprocessing · Labeling · Feature Engineering</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Fusion Model</strong><p>P(Bearish)</p>
+<p>P(Neutral)</p>
+<p>P(Bullish)</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Testing &amp; Evaluation</strong><p>Macro F1 · Log Loss · Calibration</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Deployment &amp; Explainable AI</strong><p>Prediction API · Dashboard · XAI</p></div>
+</li>
+</ol>
+<p>Xét theo Taxonomy tại slide 125, bài toán dự đoán ba nhãn Bearish, Neutral và Bullish thuộc <strong>Prediction → Classification → Supervised Learning</strong>.</p>
+<hr>
+<h2>8. Mối quan hệ giữa Data Warehouse, OLAP, Data Mining và KDD</h2>
+<div class="lesson-architecture" role="group" aria-label="Data Warehouse cung cấp dữ liệu cho hai hướng phân tích">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Operational Data Sources</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>ETL</strong></div><p>Cleaning &amp; Integration</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Warehouse</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>OLAP</strong></div><p>Queries · Aggregation · Multidimensional Analysis</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Mining</strong></div><p>Patterns · Models · Predictions</p></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Business Intelligence &amp; Decision Support</strong></div></section>
+</div>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Vai trò</th><th scope="col">Câu hỏi chính</th></tr></thead><tbody>
+<tr><td>Data Warehouse</td><td>Lưu trữ dữ liệu tích hợp</td><td>Dữ liệu được tổ chức ở đâu?</td></tr>
+<tr><td>OLAP</td><td>Phân tích đa chiều</td><td>Điều gì đã xảy ra?</td></tr>
+<tr><td>Data Mining</td><td>Khám phá các quy luật và xây dựng mô hình</td><td>Có quy luật nào trong dữ liệu?</td></tr>
+<tr><td>KDD</td><td>Toàn bộ quá trình khám phá tri thức</td><td>Làm sao chuyển dữ liệu thành tri thức?</td></tr>
+<tr><td>CRISP-DM</td><td>Quy trình triển khai dự án Data Mining</td><td>Làm sao thực hiện dự án có hệ thống?</td></tr>
+</tbody></table>
+<p>Ví dụ với dữ liệu bán hàng:</p>
+<table><thead><tr><th scope="col">Yêu cầu</th><th scope="col">Phương pháp</th></tr></thead><tbody>
+<tr><td>Lưu trữ doanh thu trong năm năm</td><td>Data Warehouse</td></tr>
+<tr><td>Tổng hợp doanh thu theo quý và khu vực</td><td>OLAP</td></tr>
+<tr><td>Dự đoán doanh thu quý tiếp theo</td><td>Regression</td></tr>
+<tr><td>Khám phá sản phẩm thường được mua cùng nhau</td><td>Association</td></tr>
+<tr><td>Phân nhóm khách hàng</td><td>Clustering</td></tr>
+<tr><td>Phát hiện giao dịch bất thường</td><td>Outlier Analysis</td></tr>
+</tbody></table>
+<hr>
+<h2>9. Tổng hợp các Concept cần nhớ</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cốt lõi</th></tr></thead><tbody>
+<tr><td>KDD</td><td>Quá trình khám phá tri thức từ dữ liệu</td></tr>
+<tr><td>Data Mining</td><td>Khám phá Patterns và Knowledge</td></tr>
+<tr><td>Pattern Evaluation</td><td>Đánh giá giá trị của các mẫu</td></tr>
+<tr><td>Descriptive Mining</td><td>Mô tả và khám phá cấu trúc dữ liệu</td></tr>
+<tr><td>Predictive Mining</td><td>Dự đoán giá trị hoặc nhãn chưa biết</td></tr>
+<tr><td>Supervised Learning</td><td>Học từ dữ liệu có nhãn</td></tr>
+<tr><td>Unsupervised Learning</td><td>Khám phá cấu trúc từ dữ liệu không nhãn</td></tr>
+<tr><td>Classification</td><td>Dự đoán nhãn</td></tr>
+<tr><td>Regression</td><td>Dự đoán giá trị định lượng</td></tr>
+<tr><td>Association</td><td>Khám phá luật kết hợp</td></tr>
+<tr><td>Link Analysis</td><td>Khám phá mối liên kết</td></tr>
+<tr><td>Sequence Analysis</td><td>Khám phá mẫu có thứ tự</td></tr>
+<tr><td>Clustering</td><td>Phân nhóm dữ liệu</td></tr>
+<tr><td>Outlier Analysis</td><td>Phát hiện ngoại lệ</td></tr>
+<tr><td>CRISP-DM</td><td>Quy trình Data Mining gồm sáu giai đoạn</td></tr>
+<tr><td>Business Understanding</td><td>Hiểu bài toán nghiệp vụ</td></tr>
+<tr><td>Data Understanding</td><td>Hiểu dữ liệu</td></tr>
+<tr><td>Data Preparation</td><td>Chuẩn bị dữ liệu</td></tr>
+<tr><td>Model Building</td><td>Xây dựng mô hình</td></tr>
+<tr><td>Testing and Evaluation</td><td>Kiểm thử và đánh giá</td></tr>
+<tr><td>Deployment</td><td>Triển khai kết quả</td></tr>
+</tbody></table>
+<hr>
+<h2>11. Kết luận Part 8</h2>
+<p>Khi ôn thi, bạn nên ưu tiên các nội dung sau:</p>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Yêu cầu</th><th scope="col">Ưu tiên</th></tr></thead><tbody>
+<tr><td>KDD Process</td><td>Hiểu và tự vẽ được pipeline</td><td>★★★</td></tr>
+<tr><td>KDD vs. Data Mining</td><td>Phân biệt được phạm vi</td><td>★★★</td></tr>
+<tr><td>Descriptive vs. Predictive</td><td>Hiểu sự khác biệt</td><td>★★★</td></tr>
+<tr><td>Data Mining Disciplines</td><td>Nhận biết các lĩnh vực liên quan</td><td>★</td></tr>
+<tr><td>Data Mining Taxonomy</td><td>Phân biệt các bài toán và thuật toán</td><td>★★★</td></tr>
+<tr><td>CRISP-DM</td><td>Thuộc thứ tự, hiểu vai trò sáu bước</td><td>★★★</td></tr>
+<tr><td>DW vs. OLAP vs. Data Mining</td><td>Phân biệt vai trò trong hệ thống</td><td>★★★</td></tr>
+</tbody></table>
+<h3>Ghi nhớ nhanh CRISP-DM</h3>
+<p>Continuous Improvement</p>
+<p><strong>Quan trọng nhất đối với lý thuyết là Taxonomy of Data Mining Tasks tại slide 125. Quan trọng nhất đối với việc vận dụng thực tế là CRISP-DM tại slide 126.</strong></p>
+<p><em>Phạm vi tóm tắt: đã đối chiếu toàn bộ văn bản và hình ảnh slide 122–126. Các ví dụ, sơ đồ tái hiện, công thức Support/Confidence, diễn giải Input/Output, liên hệ dự án thực tế được bổ sung để hỗ trợ học tập.</em></p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. </p>
+</div>

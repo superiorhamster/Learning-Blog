@@ -1,0 +1,369 @@
+<h1>Part 10 – Related Technologies</h1>
+<p class="lead">Công cụ mô hình hóa, Hive, Redshift, Delta Lake, Teradata, Airflow, Kafka và Data Integration Tools.</p>
+<style>
+.chapter-two figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-two .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-two .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-two">
+<p><em>Chapter 2 – Slide 144–151 | Data Engineering – CO5173</em></p>
+<p>Phần cuối của chương giới thiệu các công nghệ hỗ trợ thiết kế, xây dựng và triển khai Data Warehouse, Data Lakehouse, OLAP và Data Integration trong thực tế.</p>
+<p>Khác với những phần trước, phần này không tập trung nhiều vào thuật toán hay quy trình thiết kế mà giúp bạn <strong>nhận biết các công nghệ, hiểu vai trò của chúng và biết lựa chọn công cụ phù hợp với từng bài toán Data Engineering</strong>.</p>
+<h2>1. Tổng quan nội dung cần học</h2>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody>
+<tr><td>Data Modeling Tools – ERM, ORM, UML</td><td>144</td><td>Trung bình</td></tr>
+<tr><td>Apache Hive</td><td>145</td><td>Cao</td></tr>
+<tr><td>IBM DB2 Cube Views</td><td>146</td><td>Trung bình</td></tr>
+<tr><td>Amazon Redshift</td><td>147</td><td>Cao</td></tr>
+<tr><td>Delta Lake</td><td>148</td><td>Rất cao</td></tr>
+<tr><td>Teradata Aster Analytics</td><td>149</td><td>Trung bình</td></tr>
+<tr><td>Data Integration Tools</td><td>150</td><td>Rất cao</td></tr>
+<tr><td>Magic Quadrant for Data Integration Tools</td><td>151</td><td>Trung bình</td></tr>
+</tbody></table>
+<hr>
+<h2>2. Data Modeling Tools</h2>
+<p><em>Slide 144</em></p>
+<p>Giáo trình chia các công nghệ hỗ trợ thành hai hướng: công cụ trong nghiên cứu và công cụ trong các sản phẩm thương mại, đồng thời đề cập đến các giải pháp mã nguồn mở.</p>
+<h3>2.1. Các phương pháp mô hình hóa</h3>
+<table><thead><tr><th scope="col">Method</th><th scope="col">Full Name</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>ERM</td><td>Entity Relationship Modeling</td><td>Mô hình hóa thực thể, thuộc tính và quan hệ</td></tr>
+<tr><td>ORM</td><td>Object Role Modeling</td><td>Mô hình hóa các đối tượng, vai trò và quy tắc nghiệp vụ</td></tr>
+<tr><td>UML</td><td>Unified Modeling Language</td><td>Mô hình hóa cấu trúc và hành vi của hệ thống</td></tr>
+</tbody></table>
+<p>ERM</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="2.1. Các phương pháp mô hình hóa" viewBox="0 0 110 138" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="4" width="86" height="27" rx="2" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".13" /><text x="55" y="21" text-anchor="middle" font-size="10" fill="currentColor">Customer</text><path d="M55 31 V48 M55 80 V98" stroke="currentColor" stroke-opacity=".6" /><polygon points="55,46 96,64 55,82 14,64" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".15" /><text x="55" y="68" text-anchor="middle" font-size="10" fill="currentColor">Places</text><rect x="12" y="98" width="86" height="27" rx="2" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".13" /><text x="55" y="115" text-anchor="middle" font-size="10" fill="currentColor">Order</text></svg><figcaption>2.1. Các phương pháp mô hình hóa</figcaption></figure>
+<p>Entity &amp; Relationship</p>
+<p>ORM</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="2.1. Các phương pháp mô hình hóa" viewBox="0 0 110 138" width="100%" xmlns="http://www.w3.org/2000/svg"><ellipse cx="55" cy="20" rx="43" ry="16" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".13" /><text x="55" y="24" font-size="10" text-anchor="middle" fill="currentColor">Customer</text><path d="M55 36 V53 M55 76 V98" stroke="currentColor" stroke-opacity=".6" /><rect x="43" y="53" width="24" height="24" stroke="var(--accent)" fill="none" /><path d="M43 65 H67" stroke="var(--accent)" /><text x="74" y="62" font-size="9" fill="currentColor">places</text><ellipse cx="55" cy="114" rx="43" ry="16" stroke="var(--accent)" fill="var(--accent)" fill-opacity=".13" /><text x="55" y="118" font-size="10" text-anchor="middle" fill="currentColor">Order</text></svg><figcaption>2.1. Các phương pháp mô hình hóa</figcaption></figure>
+<p>Object &amp; Role</p>
+<p>UML</p>
+<p>Class &amp; Association</p>
+<p>Lưu ý: ORM trong ngữ cảnh mô hình hóa dữ liệu của slide được hiểu là Object Role Modeling, không phải Object-Relational Mapping thường gặp trong lập trình với SQLAlchemy hoặc Hibernate.</p>
+<h3>2.2. Các nhà cung cấp công nghệ</h3>
+<p>Slide 144 đề cập đến Microsoft, Oracle, Amazon, Google, IBM và các giải pháp Open-source. Những công nghệ này hỗ trợ nhiều giai đoạn khác nhau trong vòng đời phát triển hệ thống dữ liệu.</p>
+<hr>
+<h2>3. Apache Hive</h2>
+<p><em>Slide 145</em></p>
+<h3>3.1. Định nghĩa</h3>
+<p><strong>Apache Hive</strong> là công nghệ Data Warehouse mã nguồn mở, hỗ trợ truy vấn và phân tích dữ liệu lớn bằng ngôn ngữ SQL-like trên hệ sinh thái Hadoop.</p>
+<p>Slide 145 giới thiệu kiến trúc Apache Hive 3 trong Hortonworks Data Platform.</p>
+<h3>3.2. Apache Hive Architecture</h3>
+<div class="lesson-architecture" role="group" aria-label="Apache Hive 3 Architecture">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>SQL Query</strong></div><p>User / Client Application</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Apache Hive</strong></div><p>Data Application – Query Compilation</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Apache Tez</strong></div><p>Default Execution Engine</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>LLAP</strong></div><p>Low-latency Processing</p></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Apache YARN</strong></div><p>Resource Manager</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>HDFS</strong></div><p>Distributed File System</p></section>
+</div>
+<p>Tái hiện Apache Hive 3 Architecture tại slide 145.</p>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Hive</td><td>Biên dịch câu truy vấn SQL</td></tr>
+<tr><td>Apache Tez</td><td>Thực thi truy vấn</td></tr>
+<tr><td>LLAP</td><td>Hỗ trợ xử lý truy vấn có độ trễ thấp</td></tr>
+<tr><td>YARN</td><td>Phân bổ và quản lý tài nguyên trên Cluster</td></tr>
+<tr><td>HDFS</td><td>Hệ thống lưu trữ file phân tán</td></tr>
+<tr><td>JDBC</td><td>Kết nối ứng dụng và trả về kết quả truy vấn</td></tr>
+</tbody></table>
+<h3>3.3. Query Execution Process</h3>
+<p>Theo slide 145, một câu truy vấn được xử lý qua các bước:</p>
+<ol start="1">
+<li>Hive biên dịch câu truy vấn.</li>
+<li>Tez thực thi truy vấn.</li>
+<li>YARN phân bổ tài nguyên trên Cluster và quản lý quyền thực thi các Hive Jobs.</li>
+<li>Hive cập nhật dữ liệu trong HDFS hoặc Hive Warehouse, tùy loại bảng và thao tác.</li>
+<li>Hive trả kết quả thông qua JDBC Connection.</li>
+</ol>
+<p>Ví dụ người dùng thực hiện:</p>
+<pre><code class="language-sql">SELECT
+    product_category,
+    SUM(revenue) AS total_revenue
+FROM sales
+GROUP BY product_category;</code></pre>
+<p>Hive chuyển câu SQL thành kế hoạch thực thi phân tán thay vì yêu cầu người dùng trực tiếp lập trình toàn bộ quá trình xử lý dữ liệu lớn.</p>
+<h3>3.4. Các Concept cần phân biệt</h3>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Bản chất</th></tr></thead><tbody>
+<tr><td>Hive</td><td>SQL-based Data Warehouse System</td></tr>
+<tr><td>Tez</td><td>Distributed Execution Engine</td></tr>
+<tr><td>YARN</td><td>Resource Management</td></tr>
+<tr><td>HDFS</td><td>Distributed Storage</td></tr>
+</tbody></table>
+<p><strong>Keyword: SQL Analytics on Hadoop.</strong></p>
+<hr>
+<h2>4. IBM DB2 Cube Views</h2>
+<p><em>Slide 146</em></p>
+<h3>4.1. Định nghĩa</h3>
+<p>IBM DB2 Cube Views là một gói mở rộng (add-on package) của IBM DB2 Universal Database, cung cấp các tính năng quản lý và phân tích dữ liệu đa chiều.</p>
+<p>Công nghệ này tập trung vào việc hỗ trợ OLAP trực tiếp trong môi trường cơ sở dữ liệu.</p>
+<h3>4.2. Các tính năng chính</h3>
+<table><thead><tr><th scope="col">Feature</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Multidimensional Data Management</td><td>Quản lý dữ liệu đa chiều</td></tr>
+<tr><td>OLAP-aware Database Catalog</td><td>Database Catalog nhận biết các cấu trúc OLAP</td></tr>
+<tr><td>OLAP-style Optimization</td><td>Tối ưu truy cập dữ liệu phục vụ phân tích</td></tr>
+<tr><td>ROLAP Functionality</td><td>Hỗ trợ phân tích trên dữ liệu quan hệ</td></tr>
+<tr><td>MOLAP Functionality</td><td>Hỗ trợ phân tích đa chiều</td></tr>
+<tr><td>Metadata</td><td>Mô tả cấu trúc và các thành phần phân tích</td></tr>
+<tr><td>Virtual Cubes</td><td>Cung cấp góc nhìn Cube logic</td></tr>
+<tr><td>SQL</td><td>Khai thác dữ liệu bằng truy vấn</td></tr>
+<tr><td>Web Service Interfaces</td><td>Hỗ trợ tích hợp với Web Services</td></tr>
+</tbody></table>
+<ol class="lesson-flow" aria-label="4.2.">
+<li><div class="lesson-flow-step"><strong>OLAP Applications</strong><p>Reporting · BI · Web Services</p>
+<p>IBM DB2 Cube Views</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>IBM DB2 Universal Database</strong></div>
+</li>
+</ol>
+<p>Sơ đồ minh họa bổ sung dựa trên các tính năng được liệt kê ở slide 146.</p>
+<p>Kiến thức này liên quan trực tiếp đến ROLAP, MOLAP và Multidimensional Analysis đã học ở Part 7.</p>
+<p><strong>Keyword: Multidimensional Data Management &amp; OLAP.</strong></p>
+<hr>
+<h2>5. Amazon Redshift</h2>
+<p><em>Slide 147</em></p>
+<h3>5.1. Định nghĩa</h3>
+<p>Amazon Redshift là giải pháp Data Warehouse được quản lý bởi AWS (Fully Managed Data Warehouse), hỗ trợ phân tích dữ liệu quy mô petabyte.</p>
+<p>Theo giáo trình, Redshift nâng cao hiệu năng truy vấn SQL và I/O thông qua hai kỹ thuật quan trọng:</p>
+<ul>
+<li>Columnar Storage.</li>
+<li>Parallel and Distributed Query Execution.</li>
+</ul>
+<h3>5.2. Columnar Storage</h3>
+<p>Columnar Storage tổ chức dữ liệu theo cột thay vì theo hàng.</p>
+<h2>Row-oriented vs. Column-oriented Storage</h2>
+<hr>
+<p><strong>Row-oriented Storage</strong></p>
+<p>Mỗi nhóm lưu trữ các giá trị thuộc cùng một hàng.</p>
+<hr>
+<p><strong>Column-oriented Storage</strong></p>
+<p>Các giá trị của cùng một cột được lưu trữ cùng nhau.</p>
+<p>Khi thực hiện truy vấn:</p>
+<pre><code class="language-sql">SELECT SUM(Revenue)
+FROM Sales;</code></pre>
+<p>Columnar Storage có thể chỉ cần đọc dữ liệu của cột <code>Revenue</code>, thay vì đọc toàn bộ các thuộc tính không liên quan.</p>
+<p>Kỹ thuật này đặc biệt phù hợp với các truy vấn phân tích và tổng hợp dữ liệu.</p>
+<h3>5.3. Parallel &amp; Distributed Query Execution</h3>
+<p><strong>SQL Query: SUM(Revenue)</strong></p>
+<p><strong>Leader Node</strong></p>
+<p>Phân phối công việc xử lý</p>
+<div class="lesson-connector"><svg class="lesson-connector-svg" aria-hidden="true" role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="5.3. Parallel &amp; Distributed Query Execution" viewBox="0 0 340 35" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M170 0 V15 H56 V34 M170 15 V34 M170 15 H284 V34" stroke="var(--accent)" fill="none" /></svg></div>
+<div class="lesson-connector"><svg class="lesson-connector-svg" aria-hidden="true" role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="5.3. Parallel &amp; Distributed Query Execution" viewBox="0 0 340 35" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M56 0 V16 H170 V34 M170 0 V16 M284 0 V16 H170" stroke="var(--accent)" fill="none" /></svg></div>
+<p>Final Aggregation</p>
+<p>\(1200+800+1500\)</p>
+<p><strong>3.500</strong></p>
+<p>Ví dụ bổ sung về xử lý song song, liên hệ với kiến trúc Redshift ở slide 49 và mô tả ở slide 147.</p>
+<p>Đây là tư tưởng của <strong>MPP (Massively Parallel Processing)</strong>: phân phối dữ liệu và công việc xử lý cho nhiều đơn vị tính toán để thực hiện truy vấn song song.</p>
+<h3>5.4. Các đặc điểm cần nhớ</h3>
+<table><thead><tr><th scope="col">Feature</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Fully Managed</td><td>Giảm công việc quản lý hạ tầng</td></tr>
+<tr><td>Petabyte-scale</td><td>Hỗ trợ khối lượng dữ liệu rất lớn</td></tr>
+<tr><td>Columnar Storage</td><td>Hạn chế đọc các cột không cần thiết</td></tr>
+<tr><td>Parallel Processing</td><td>Xử lý truy vấn song song</td></tr>
+<tr><td>Distributed Computing</td><td>Phân phối xử lý qua nhiều Nodes</td></tr>
+<tr><td>SQL Analytics</td><td>Phục vụ truy vấn phân tích</td></tr>
+</tbody></table>
+<p><strong>Keyword: Columnar Storage + Parallel Query Processing.</strong></p>
+<hr>
+<h2>6. Delta Lake</h2>
+<p><em>Slide 148</em></p>
+<p>Đây là công nghệ quan trọng nhất trong phần Related Technologies đối với kiến trúc Data Lakehouse.</p>
+<h3>6.1. Định nghĩa</h3>
+<p>Delta Lake là lớp quản lý bảng dữ liệu trên Data Lake, bổ sung các khả năng quản lý giao dịch, phiên bản dữ liệu và các cấu trúc hỗ trợ cho những file dữ liệu được lưu trữ dưới định dạng mở.</p>
+<p>Slide 148 sử dụng Figure 2 từ bài nghiên cứu <em>Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics</em> (CIDR 2021).</p>
+<h3>6.2. Delta Lakehouse Architecture</h3>
+<div class="lesson-architecture" role="group" aria-label="Các giao diện dùng chung lớp quản lý Lakehouse">
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>SQL APIs</strong></div></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Declarative DataFrame APIs</strong></div></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Metadata APIs</strong></div></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Metadata, Caching &amp; Indexing Layer</strong></div><p>Transaction Management · Governance · Versioning · Auxiliary Data Structures</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Lake</strong></div><p>Open-format Data Files – e.g. Parquet</p></section>
+</div>
+<p>Tái hiện Example Lakehouse System Design tại slide 148.</p>
+<h3>6.3. Vai trò của các thành phần</h3>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Data Lake</td><td>Lưu trữ các file dữ liệu</td></tr>
+<tr><td>Open File Format</td><td>Sử dụng định dạng dữ liệu mở như Parquet</td></tr>
+<tr><td>Metadata Layer</td><td>Quản lý thông tin và trạng thái của dữ liệu</td></tr>
+<tr><td>Transaction Management</td><td>Quản lý các thao tác giao dịch trên bảng</td></tr>
+<tr><td>Versioning</td><td>Quản lý các phiên bản dữ liệu</td></tr>
+<tr><td>Caching &amp; Indexing</td><td>Hỗ trợ tối ưu truy cập trong kiến trúc Lakehouse</td></tr>
+<tr><td>SQL APIs</td><td>Phục vụ BI và Reporting</td></tr>
+<tr><td>DataFrame APIs</td><td>Phục vụ Data Science và Machine Learning</td></tr>
+</tbody></table>
+<p>Cần lưu ý rằng caching, indexing, governance và các API là những thành phần của kiến trúc Lakehouse tổng thể trong hình. Không nên hiểu rằng chỉ cài đặt Delta Lake là tự động có đầy đủ mọi tính năng này.</p>
+<h3>6.4. Tại sao cần Delta Lake?</h3>
+<p>Liên hệ với Part 2, Data Lake truyền thống có thể thiếu khả năng quản lý giao dịch, quản lý phiên bản và đảm bảo tính nhất quán của các bảng dữ liệu.</p>
+<p>Delta Lake bổ sung một lớp quản lý bảng trên các file dữ liệu mở để giải quyết nhiều vấn đề đó.</p>
+<div class="lesson-panel-grid" role="group" aria-label="6.4.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Data Lake truyền thống</strong></div><p>Các file dữ liệu được lưu trữ trực tiếp.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Data Lake + Delta Lake</strong></div><p>Các file được quản lý thông qua lớp metadata và transaction log.</p></section>
+</div>
+<h3>6.5. Data Versioning – Ví dụ bổ sung</h3>
+
+<p class="lesson-visual-note">Dữ liệu từng phiên bản của widget Time Travel không có trong bản chat đọc lại, nên chưa tái tạo các snapshot hoặc giá trị giá bán.</p>
+<p>Giả sử bảng dữ liệu được cập nhật qua ba phiên bản.</p>
+<p><strong>Lưu ý:</strong> Delta Lake Versioning và SCD Type 2 không giống nhau.</p>
+<table><thead><tr><th scope="col">Delta Lake Versioning</th><th scope="col">SCD Type 2</th></tr></thead><tbody>
+<tr><td>Quản lý phiên bản của bảng dữ liệu</td><td>Quản lý lịch sử thuộc tính Dimension</td></tr>
+<tr><td>Tập trung vào trạng thái bảng</td><td>Tập trung vào lịch sử đối tượng nghiệp vụ</td></tr>
+<tr><td>Truy vấn snapshot của bảng</td><td>JOIN Fact với phiên bản Dimension tương ứng</td></tr>
+</tbody></table>
+<p>Hai kỹ thuật này có thể được sử dụng đồng thời trong cùng một hệ thống.</p>
+<p><strong>Keyword: Transactions &amp; Versioning over Open Data Files.</strong></p>
+<hr>
+<h2>7. Teradata Aster Analytics</h2>
+<p><em>Slide 149</em></p>
+<p>Slide 149 giới thiệu Teradata thông qua kiến trúc Teradata Aster Analytics năm 2017.</p>
+<p>Kiến trúc này kết hợp nhiều loại Data Stores, Analytic Engines và các chức năng phân tích được xây dựng sẵn.</p>
+<h3>7.1. Kiến trúc Teradata Aster Analytics</h3>
+<ol class="lesson-flow" aria-label="7.1.">
+<li><div class="lesson-flow-step"><strong>Business Analytic Solutions</strong><p>Pre-built Apps · Packaged Solutions · BI Tools</p>
+<p>AppCenter</p>
+<p>Pre-built Multi-genre Analytic Functions</p>
+<p>Domain-specific Custom Modules</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Analytic Engines</strong><p>SQL · SQL-MapReduce · SQL-GR · R</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Aster Database</strong><p>Row, Column &amp; Aster File Store</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Hadoop HDFS</strong><p>Distributed Storage</p></div>
+</li>
+</ol>
+<p>Tái hiện giản lược Teradata Aster Analytics Architecture – slide 149.</p>
+<h3>7.2. Bốn nhóm chức năng phân tích</h3>
+<table><thead><tr><th scope="col">Function</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Data Acquisition</td><td>Truy cập dữ liệu từ Teradata, Hadoop và các hệ thống khác</td></tr>
+<tr><td>Data Preparation</td><td>Chuyển đổi và chuẩn bị dữ liệu</td></tr>
+<tr><td>Analytics</td><td>Graph, Time Series, Path and Pattern, Text, Machine Learning, Statistics</td></tr>
+<tr><td>Visualization</td><td>Trực quan hóa luồng, phân cấp và mối liên hệ</td></tr>
+</tbody></table>
+<p>Điểm cần hiểu là một nền tảng phân tích dữ liệu có thể cung cấp nhiều kỹ thuật khác nhau, không chỉ SQL Analytics mà còn Machine Learning, Graph Analytics và Text Analytics.</p>
+<p><strong>Keyword: Multi-genre Analytics.</strong></p>
+<hr>
+<h2>8. Data Integration Tools</h2>
+<p><em>Slide 150</em></p>
+<p>Đây là phần có tính ứng dụng cao nhất đối với việc phát triển Data Pipeline đã học ở Part 9.</p>
+<p>Slide 150 liệt kê bảy công nghệ tiêu biểu. Giáo trình chỉ liệt kê tên; phần phân loại và mô tả chức năng dưới đây là kiến thức giải thích bổ sung.</p>
+<h3>8.2. Phân loại theo chức năng</h3>
+<table><thead><tr><th scope="col">Technology</th><th scope="col">Primary Function</th><th scope="col">Processing Model</th></tr></thead><tbody>
+<tr><td>Pentaho Kettle</td><td>ETL</td><td>Chủ yếu Batch</td></tr>
+<tr><td>Apache Airflow</td><td>Orchestration</td><td>Chủ yếu Batch-oriented Workflows</td></tr>
+<tr><td>Talend Open Studio</td><td>Data Integration</td><td>ETL Workflows</td></tr>
+<tr><td>Oracle Data Integrator</td><td>Integration / ELT</td><td>Data Integration Jobs</td></tr>
+<tr><td>SSIS</td><td>ETL</td><td>Chủ yếu Batch</td></tr>
+<tr><td>Apache Kafka</td><td>Event Streaming</td><td>Continuous Event Flow</td></tr>
+<tr><td>SAP Data Intelligence</td><td>Enterprise Integration &amp; Orchestration</td><td>Data Pipelines</td></tr>
+</tbody></table>
+<p>Không nên xem tất cả các công cụ trên là những ETL Engines có chức năng giống nhau.</p>
+<hr>
+<h2>9. Phân biệt Apache Airflow và Apache Kafka</h2>
+<p>Đây là hai công nghệ đặc biệt đáng chú ý trong danh sách slide 150.</p>
+<h3>9.1. Apache Airflow</h3>
+<p>Airflow tập trung vào <strong>điều phối công việc (Workflow Orchestration)</strong>.</p>
+<p><strong>Airflow Scheduler</strong></p>
+<p>Scheduled Pipeline Run</p>
+<p>Airflow điều phối thứ tự thực thi các Task trong DAG.</p>
+<p>Airflow không nhất thiết trực tiếp xử lý toàn bộ dữ liệu. Nó có thể gọi Python Scripts, SQL Jobs, Spark Jobs hoặc các dịch vụ xử lý dữ liệu khác.</p>
+<h3>9.2. Apache Kafka</h3>
+<p>Kafka tập trung vào <strong>tiếp nhận, lưu trữ và truyền tải các luồng sự kiện</strong>.</p>
+<p>Kafka Topic</p>
+<p>Kafka cung cấp nền tảng truyền tải và lưu giữ sự kiện theo Topic và Partition.</p>
+<h3>9.3. So sánh Airflow và Kafka</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Airflow</th><th scope="col">Kafka</th></tr></thead><tbody>
+<tr><td>Primary Role</td><td>Workflow Orchestration</td><td>Event Streaming</td></tr>
+<tr><td>Đối tượng quản lý</td><td>Tasks, DAGs</td><td>Events, Messages</td></tr>
+<tr><td>Kiến trúc</td><td>Scheduler và Workers</td><td>Producers, Brokers, Consumers</td></tr>
+<tr><td>Execution</td><td>Theo lần chạy Workflow</td><td>Tiếp nhận sự kiện liên tục</td></tr>
+<tr><td>Use Case</td><td>Chạy ETL mỗi ngày</td><td>Tiếp nhận giao dịch theo thời gian thực</td></tr>
+<tr><td>Thay thế nhau?</td><td>Không</td><td>Không</td></tr>
+</tbody></table>
+<p>Hai công nghệ có thể kết hợp trong cùng một Data Pipeline: Kafka thu thập sự kiện liên tục, trong khi Airflow điều phối các công việc tổng hợp, kiểm tra chất lượng và nạp dữ liệu định kỳ.</p>
+<hr>
+<h2>10. Magic Quadrant for Data Integration Tools</h2>
+<p><em>Slide 151</em></p>
+<p>Slide cuối sử dụng Gartner Magic Quadrant để minh họa vị trí của các nhà cung cấp công nghệ tích hợp dữ liệu trên thị trường, tại thời điểm <strong>tháng 11/2025</strong>.</p>
+<h3>10.1. Hai trục đánh giá</h3>
+<table><thead><tr><th scope="col">Axis</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Completeness of Vision</td><td>Mức độ toàn diện của tầm nhìn, chiến lược và định hướng phát triển</td></tr>
+<tr><td>Ability to Execute</td><td>Khả năng hiện thực và cung cấp giải pháp trên thị trường</td></tr>
+</tbody></table>
+<h3>10.2. Bốn nhóm nhà cung cấp</h3>
+<p>Sơ đồ tái hiện giản lược Gartner Magic Quadrant tại slide 151. Vị trí các điểm mang tính minh họa, không phải tọa độ đánh giá chính xác.</p>
+<table><thead><tr><th scope="col">Quadrant</th><th scope="col">Ý nghĩa</th><th scope="col">Nhà cung cấp trong slide 151</th></tr></thead><tbody>
+<tr><td>Leaders</td><td>Có tầm nhìn và năng lực thực thi mạnh</td><td>Microsoft, Informatica, AWS, Google, Oracle, IBM, Denodo, Ab Initio, Qlik</td></tr>
+<tr><td>Challengers</td><td>Năng lực thực thi mạnh, tầm nhìn tương đối hạn chế hơn</td><td>Fivetran, Matillion, Confluent</td></tr>
+<tr><td>Visionaries</td><td>Có tầm nhìn mạnh, năng lực thực thi tương đối hạn chế hơn</td><td>SAP, SnapLogic, Workato, K2view</td></tr>
+<tr><td>Niche Players</td><td>Tập trung vào những thị trường hoặc nhu cầu chuyên biệt</td><td>Safe Software, CData Software, Boomi, Precisely</td></tr>
+</tbody></table>
+<p>Không cần học thuộc vị trí của từng nhà cung cấp. Quan trọng hơn là hiểu ý nghĩa của hai trục và bốn Quadrants.</p>
+<p>Đây là kết quả đánh giá tại thời điểm được ghi trên slide, không phải bảng xếp hạng cập nhật hiện nay. Một công nghệ thuộc nhóm Leaders cũng không mặc nhiên là lựa chọn tốt nhất cho mọi dự án.</p>
+<hr>
+<h2>11. Tổng hợp các công nghệ trong Data Engineering Stack</h2>
+<p>Có thể hệ thống hóa toàn bộ Part 10 và liên hệ với các kiến thức đã học trong chương bằng kiến trúc sau:</p>
+<p><strong>Workflow Orchestration</strong></p>
+<p>Apache Airflow · SAP Data Intelligence</p>
+<p>Điều phối các thành phần trong Data Pipeline</p>
+<p>Phân nhóm bổ sung để ghi nhớ vai trò công nghệ. Một công nghệ có thể đảm nhiệm nhiều chức năng.</p>
+<h3>Bảng lựa chọn công nghệ theo bài toán</h3>
+<table><thead><tr><th scope="col">Yêu cầu</th><th scope="col">Công nghệ có thể cân nhắc</th></tr></thead><tbody>
+<tr><td>Thiết kế mô hình dữ liệu khái niệm</td><td>ERM, ORM, UML</td></tr>
+<tr><td>Truy vấn dữ liệu lớn trong Hadoop</td><td>Apache Hive</td></tr>
+<tr><td>Quản lý tài nguyên Hadoop Cluster</td><td>YARN</td></tr>
+<tr><td>Lưu trữ file phân tán</td><td>HDFS</td></tr>
+<tr><td>Phân tích OLAP đa chiều</td><td>IBM DB2 Cube Views</td></tr>
+<tr><td>Cloud Data Warehouse</td><td>Amazon Redshift</td></tr>
+<tr><td>Quản lý bảng trong Lakehouse</td><td>Delta Lake</td></tr>
+<tr><td>Phân tích nhiều loại dữ liệu</td><td>Teradata</td></tr>
+<tr><td>Tự động hóa Data Pipeline</td><td>Apache Airflow</td></tr>
+<tr><td>Tiếp nhận dữ liệu Streaming</td><td>Apache Kafka</td></tr>
+<tr><td>Xây dựng ETL trực quan</td><td>Pentaho Kettle</td></tr>
+<tr><td>Tích hợp dữ liệu hệ sinh thái Microsoft</td><td>SSIS</td></tr>
+<tr><td>Tích hợp dữ liệu theo ELT</td><td>Oracle Data Integrator</td></tr>
+</tbody></table>
+<p>Bảng này nhằm giúp nhận diện vai trò công nghệ trong giáo trình, không phải đề xuất triển khai những phiên bản sản phẩm cụ thể hiện nay.</p>
+<hr>
+<h2>12. Tổng hợp các Concept cần nhớ</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cốt lõi</th></tr></thead><tbody>
+<tr><td>ERM</td><td>Mô hình hóa thực thể và quan hệ</td></tr>
+<tr><td>ORM</td><td>Mô hình hóa đối tượng và vai trò</td></tr>
+<tr><td>UML</td><td>Ngôn ngữ mô hình hóa hệ thống</td></tr>
+<tr><td>Apache Hive</td><td>SQL Analytics trên Hadoop</td></tr>
+<tr><td>Apache Tez</td><td>Execution Engine</td></tr>
+<tr><td>LLAP</td><td>Xử lý truy vấn có độ trễ thấp</td></tr>
+<tr><td>YARN</td><td>Quản lý tài nguyên</td></tr>
+<tr><td>HDFS</td><td>Hệ thống file phân tán</td></tr>
+<tr><td>JDBC</td><td>Giao diện kết nối cơ sở dữ liệu</td></tr>
+<tr><td>IBM DB2 Cube Views</td><td>Hỗ trợ quản lý dữ liệu đa chiều</td></tr>
+<tr><td>Virtual Cube</td><td>Góc nhìn Cube logic</td></tr>
+<tr><td>Amazon Redshift</td><td>Managed Cloud Data Warehouse</td></tr>
+<tr><td>Columnar Storage</td><td>Lưu trữ dữ liệu theo cột</td></tr>
+<tr><td>MPP</td><td>Xử lý song song trên nhiều đơn vị tính toán</td></tr>
+<tr><td>Delta Lake</td><td>Lớp quản lý bảng dữ liệu trên Data Lake</td></tr>
+<tr><td>Transaction Log</td><td>Nhật ký quản lý các thay đổi của bảng</td></tr>
+<tr><td>Data Versioning</td><td>Quản lý phiên bản dữ liệu</td></tr>
+<tr><td>Time Travel</td><td>Truy vấn phiên bản dữ liệu trước đó</td></tr>
+<tr><td>Teradata Aster Analytics</td><td>Nền tảng phân tích đa dạng</td></tr>
+<tr><td>Apache Airflow</td><td>Workflow Orchestration</td></tr>
+<tr><td>Apache Kafka</td><td>Event Streaming</td></tr>
+<tr><td>Pentaho, Talend, ODI, SSIS</td><td>Data Integration Tools</td></tr>
+<tr><td>Magic Quadrant</td><td>Mô hình đánh giá các nhà cung cấp công nghệ</td></tr>
+</tbody></table>
+<hr>
+<h2>14. Kết luận Part 10</h2>
+<p>Khi ôn thi, bạn nên ưu tiên các nội dung sau:</p>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Yêu cầu</th><th scope="col">Ưu tiên</th></tr></thead><tbody>
+<tr><td>Apache Hive Architecture</td><td>Hiểu vai trò Hive, Tez, YARN, HDFS</td><td>★★★</td></tr>
+<tr><td>IBM DB2 Cube Views</td><td>Nhận biết chức năng OLAP</td><td>★★</td></tr>
+<tr><td>Amazon Redshift</td><td>Hiểu Columnar Storage và Parallel Processing</td><td>★★★</td></tr>
+<tr><td>Delta Lake</td><td>Hiểu cách bổ sung khả năng quản lý dữ liệu cho Lakehouse</td><td>★★★</td></tr>
+<tr><td>Teradata</td><td>Nhận biết các tầng kiến trúc phân tích</td><td>★</td></tr>
+<tr><td>Data Integration Tools</td><td>Phân biệt ETL, Orchestration và Streaming</td><td>★★★</td></tr>
+</tbody></table>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Phần cuối nguồn bị cắt tại dòng Gartner Magic Quadrant trong bảng Kết luận. Các công nghệ được giữ theo nội dung bài học trong chat.</p>
+</div>

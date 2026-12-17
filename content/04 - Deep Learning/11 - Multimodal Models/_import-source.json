@@ -1,0 +1,15 @@
+{
+  "sourceDir": "/home/anhpd/HCMUT Learning on Linux/HK261/CO5085_DeepLearning/updated-slide-oct26/updated-slide-oct26/11-mm",
+  "mode": "pdf-slides-concise-notes",
+  "excludedMerged": [],
+  "figures": [
+    "_figures/qformer-architecture-slide70.png"
+  ],
+  "lessons": [
+    { "file": "01-tong-quan-taxonomy-fusion.html", "title": "Tổng quan Chương 11 – Multimodal, Multitask & Taxonomy Fusion", "sourcePdf": "mm.VNE.pdf & mm.ENE.pdf", "pages": "1–26 / 94" },
+    { "file": "02-embedding-matching-clip-siglip.html", "title": "Part 1 – Embedding Matching: CLIP, SigLIP, CLAP & ImageBind", "sourcePdf": "mm.VNE.pdf & mm.ENE.pdf", "pages": "27–50 / 94" },
+    { "file": "03-cross-attention-grounding-vlm.html", "title": "Part 2 – Cross-Attention, Grounding, Q-Former (BLIP-2), LLaVA & Flamingo", "sourcePdf": "mm.VNE.pdf & mm.ENE.pdf", "pages": "51–84 / 94" },
+    { "file": "04-multitask-learning.html", "title": "Part 3 – Multitask Learning, Negative Transfer & Loss Weighting", "sourcePdf": "mm.VNE.pdf & mm.ENE.pdf", "pages": "85–94 / 94" },
+    { "file": "05-cheat-sheet-course-wrapup.html", "title": "Cheat Sheet Chương 11 & Bản đồ tổng kết toàn khóa CO5085", "sourcePdf": "mm.VNE.pdf & Toàn khóa 01..11", "pages": "Toàn môn học" }
+  ]
+}

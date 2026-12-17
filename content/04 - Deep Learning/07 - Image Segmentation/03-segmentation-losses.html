@@ -1,0 +1,51 @@
+<h1>Part 2 – Hàm mất mát (CE, Dice, IoU, Hybrid, Focal, Tversky)</h1>
+<p class="lead">Tại sao Pixel Cross-Entropy đơn thuần yếu thế trước mất cân bằng lớp nền/vật thể nhỏ, công thức và ví dụ tính tay chuẩn Dice / IoU trên mask nhị phân, Loss lai Hybrid <code>CE + Dice</code> kèm code PyTorch xử lý <code>ignore_index=255</code>, Focal Loss và Tversky Loss bất đối xứng FP/FN.</p>
+<p><em>Nguồn: <code>07-segmentation/Segmentation.VNE.pdf</code> (Slide 47–60 / 92).</em></p>
+
+<h2>1. Pixel Cross-Entropy (Baseline) &amp; Hạn chế</h2>
+<div class="chapter-math">\[ \mathcal{L}_{\text{CE}} = -\frac{1}{|\mathcal{I}|} \sum_{i \in \mathcal{I}} \log p_{i, y_i} \]</div>
+<ul>
+  <li>Tối ưu mượt, ổn định ở đầu quá trình huấn luyện và hỗ trợ sẵn <code>ignore_index</code> (vd. nhãn viền/void = 255).</li>
+  <li><strong>Điểm yếu:</strong> Coi mọi pixel bình đẳng → nếu nền (background) chiếm 95% ảnh, hàm loss nhanh chóng đạt trị số rất thấp dù mô hình đoán sai hoàn toàn các khối u/vùng nhỏ.</li>
+</ul>
+
+<h2>2. Overlap Losses: Dice Loss &amp; IoU Loss + Ví dụ tính tay (Slide 50–55)</h2>
+<div class="chapter-math">\[ \operatorname{Dice}_k = \frac{2 \sum_i p_{i,k} g_{i,k} + \epsilon}{\sum_i p_{i,k} + \sum_i g_{i,k} + \epsilon} = \frac{2\,TP_k}{2\,TP_k + FP_k + FN_k}, \qquad \mathcal{L}_{\text{Dice}} = 1 - \operatorname{Dice} \]</div>
+<div class="chapter-math">\[ \operatorname{IoU}_k = \frac{TP_k}{TP_k + FP_k + FN_k}, \qquad \mathcal{L}_{\text{IoU}} = 1 - \operatorname{IoU}, \qquad \text{Quan hệ: } \operatorname{Dice} = \frac{2\operatorname{IoU}}{1 + \operatorname{IoU}} \]</div>
+
+<h3>Ví dụ tính tay trên lưới \(3\times 3\) (Slide 53–55)</h3>
+<p>Cho Ground-truth \(G = \begin{bmatrix}1&amp;1&amp;0\\1&amp;0&amp;0\\0&amp;0&amp;0\end{bmatrix}\) và Dự đoán \(\hat{Y} = \begin{bmatrix}1&amp;0&amp;0\\1&amp;1&amp;0\\0&amp;0&amp;0\end{bmatrix}\) (\(1=\) foreground):</p>
+<ul>
+  <li>Đếm trên 9 ô: <strong>\(TP = 2\)</strong> (ô (1,1), (2,1)), <strong>\(FP = 1\)</strong> (ô (2,2)), <strong>\(FN = 1\)</strong> (ô (1,2)).</li>
+  <li>\(\operatorname{Dice} = \dfrac{2\cdot 2}{2\cdot 2 + 1 + 1} = \dfrac{4}{6} \approx \mathbf{0.667} \;\Rightarrow\; \mathcal{L}_{\text{Dice}} = 1 - 0.667 = \mathbf{0.333}\).</li>
+  <li>\(\operatorname{IoU} = \dfrac{2}{2 + 1 + 1} = \dfrac{2}{4} = \mathbf{0.500} \;\Rightarrow\; \mathcal{L}_{\text{IoU}} = 1 - 0.500 = \mathbf{0.500}\). (Kiểm tra chéo: \(\frac{2(0.5)}{1+0.5} = 0.667\)).</li>
+</ul>
+
+<h2>3. Hybrid Loss (CE + Dice), Focal &amp; Tversky Loss</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Hàm Loss</th><th scope="col">Công thức / Ý tưởng</th><th scope="col">Khi nào sử dụng</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Hybrid CE + Dice</strong></td><td>\(\mathcal{L} = \lambda_{\text{ce}}\mathcal{L}_{\text{CE}} + \lambda_{\text{dice}}\mathcal{L}_{\text{Dice}}\)</td><td><strong>Khuyên dùng mặc định:</strong> CE giúp gradient ổn định lúc đầu, Dice tối ưu trực tiếp độ chồng lấn vùng nhỏ.</td></tr>
+    <tr><td><strong>Weighted CE / Focal</strong></td><td>Nhân \((1 - p_{i,y_i})^\gamma\) hoặc class weights \(w_k\)</td><td>Khi background áp đảo mạnh, cần tập trung vào pixel biên khó.</td></tr>
+    <tr><td><strong>Tversky Loss</strong></td><td>\(\frac{TP}{TP + \alpha FP + \beta FN}\)</td><td>Khi chi phí giữa <strong>FP (báo giả)</strong> và <strong>FN (bỏ sót)</strong> bất đối xứng (vd. y khoa tăng \(\beta\) để chống bỏ sót tổn thương).</td></tr>
+  </tbody>
+</table>
+
+<h3>Code mẫu Hybrid CE + Dice có <code>ignore_index=255</code> (Slide 57)</h3>
+<pre><code class="language-python">ce = nn.CrossEntropyLoss(ignore_index=255)
+
+def ce_dice_loss(logits, target, eps=1e-6, lam=0.5):
+    # logits: (B, K, H, W), target: (B, H, W)
+    loss_ce = ce(logits, target)
+    valid = (target != 255)
+    t = target.clone()
+    t[~valid] = 0                                      # Tránh lỗi index 255 trong one_hot
+    one_hot = F.one_hot(t, num_classes=logits.size(1)).permute(0, 3, 1, 2).float()
+    probs = torch.softmax(logits, dim=1)
+    valid = valid.unsqueeze(1)
+    inter = (probs * one_hot * valid).sum((0, 2, 3))
+    denom = ((probs + one_hot) * valid).sum((0, 2, 3))
+    loss_dice = 1.0 - ((2.0 * inter + eps) / (denom + eps)).mean()
+    return loss_ce + lam * loss_dice</code></pre>

@@ -1,0 +1,5 @@
+{
+  "title": "Chương 10 – Large Language Models",
+  "order": 10,
+  "description": "Sinh văn bản tự hồi quy, Tokenization (BPE), Teacher Forcing, Decoding (Temperature/Top-k/Top-p), Kiến trúc Decoder-only (RoPE, SwiGLU, GQA, KV Cache), LoRA/QLoRA NF4 và gọi LLM API an toàn."
+}

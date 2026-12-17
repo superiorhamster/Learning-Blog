@@ -1,0 +1,60 @@
+<h1>Part 1 – Kiến trúc GPT Decoder Stack, SwiGLU, GQA &amp; KV-Cache</h1>
+<p class="lead">Giải phẫu chi tiết một khối Decoder-only chuẩn LLM hiện đại (<code>LlamaDecoderLayer</code> vs <code>GPT2Block</code>): bốn ma trận Linear trong Self-Attention, ba ma trận trong SwiGLU FFN — chính là mục tiêu gắn LoRA, mã hóa vị trí RoPE/ALiBi, cơ chế Grouped-Query Attention (GQA) và bộ tính toán dung lượng bộ nhớ KV-Cache.</p>
+<p><em>Nguồn: <code>10-llms/02-GPTDecArch.ENE.pdf</code> (Slide 1–20) &amp; <code>01-Gen4TXT.ENE.pdf</code> (Slide 8–14).</em></p>
+
+<h2>1. Bảy ma trận Linear quan trọng trong mỗi tầng Decoder (LoRA Targets)</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Sơ đồ bảy ma trận tuyến tính trong một tầng Causal Decoder chuẩn Llama" viewBox="0 0 920 230" style="color:var(--ink);font:13px var(--font-sans)">
+    <defs>
+      <marker id="dl-gpt-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6">
+      <rect x="14" y="26" width="430" height="178" rx="8"/>
+      <rect x="476" y="26" width="430" height="178" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="229" y="54" font-weight="600" font-size="14">Khối Causal Self-Attention (4 ma trận Linear)</text>
+      <text x="229" y="84" fill="var(--accent)" font-weight="600">q_proj (W_Q) · k_proj (W_K) · v_proj (W_V)</text>
+      <text x="229" y="110" font-size="12">Áp RoPE lên Q, K → Masked SDPA + Softmax (0 tham số)</text>
+      <text x="229" y="138" fill="var(--accent)" font-weight="600">o_proj (W_O): Concat Heads → chiều d</text>
+      <text x="229" y="172" font-size="12">Residual + RMSNorm / LayerNorm trước mỗi nhánh con</text>
+
+      <text x="691" y="54" font-weight="600" font-size="14">Khối SwiGLU FFN / MLP (3 ma trận Linear)</text>
+      <text x="691" y="84" fill="var(--accent)" font-weight="600">gate_proj (W_gate) &amp; up_proj (W_up)</text>
+      <text x="691" y="110" font-size="12">Tính song song: SiLU(W_gate x) ⊙ (W_up x)</text>
+      <text x="691" y="138" fill="var(--accent)" font-weight="600">down_proj (W_down): d_ff → d</text>
+      <text x="691" y="172" font-size="12">Tất cả 7 nn.Linear này đều là target mặc định của LoRA</text>
+    </g>
+    <path d="M444 115H472" stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#dl-gpt-arr)"/>
+  </svg>
+  <figcaption>Mỗi tầng Decoder-only kiểu Llama gồm 4 phép chiếu Attention (<code>q/k/v/o_proj</code>) và 3 phép chiếu SwiGLU (<code>gate/up/down_proj</code>). Bản thân phép Softmax Causal SDPA và hàm SiLU là cố định, không chứa trọng số học được.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>FFN 2 ma trận (GPT-2 cũ) vs SwiGLU 3 ma trận (Llama / Qwen / Mistral):</strong>
+    <div class="chapter-math">\[ \operatorname{FFN}_{\text{SwiGLU}}(x) = W_{\text{down}}\,\Big(\operatorname{SiLU}(W_{\text{gate}} x) \odot (W_{\text{up}} x)\Big) \]</div>
+    Trong đó \(\operatorname{SiLU}(z) = z\cdot\sigma(z)\). Vì có thêm ma trận <code>W_gate</code>, \(d_{\text{ff}}\) thường được chỉnh khoảng \(\frac{8}{3}d\) để giữ tổng ngân sách tham số FFN tương đương \(8d^2\).
+  </li>
+  <li><strong>RMSNorm &amp; RoPE:</strong> LLM mới hay dùng <strong>RMSNorm</strong> (chỉ chuẩn hóa căn bậc hai tổng bình phương — không tính mean nên nhanh hơn LayerNorm) và <strong>RoPE</strong> (xoay cặp chiều của \(Q, K\) theo góc vị trí để tích \(QK^\top\) phụ thuộc khoảng cách tương đối).</li>
+</ul>
+
+<h2>2. KV-Cache &amp; Grouped-Query Attention (GQA)</h2>
+<ul>
+  <li><strong>Bài toán khi sinh chuỗi dài:</strong> Nếu không lưu trạng thái quá khứ, để sinh token thứ \(t\), mô hình phải chạy lại toàn bộ \(t\) token qua tất cả \(L\) tầng. Nhưng trong Causal Attention, vector Key \(K_{\le t-1}\) và Value \(V_{\le t-1}\) của các token trước <strong>không hề thay đổi</strong> khi thêm token mới!</li>
+  <li><strong>Giải pháp KV-Cache:</strong> Lưu trữ tensor \(K\) và \(V\) đã tính ở mỗi tầng trong VRAM. Tại bước \(t\), chỉ tính chiếu \(q_t, k_t, v_t\) cho <em>đúng 1 token mới</em>, nối \((k_t, v_t)\) vào bộ đệm KV-Cache rồi tính Attention với toàn bộ lịch sử.</li>
+  <li><strong>Tại sao chuyển từ MHA sang MQA / GQA?</strong> Với <strong>MHA</strong> chuẩn (\(H_{\text{kv}} = H_q\)), KV-Cache phình rất lớn khi ngữ cảnh dài \(8\text{K}–128\text{K}\) và bị nghẽn băng thông bộ nhớ lúc giải mã. <strong>MQA</strong> dùng chung 1 head KV; <strong>GQA (Grouped-Query Attention)</strong> cho mỗi nhóm \(H_q / H_{\text{kv}}\) query heads dùng chung 1 head KV (ví dụ Llama-3 8B: 32 Q heads chia sẻ 8 KV heads → <strong>giảm 4 lần (75%) bộ nhớ KV-Cache</strong> mà giữ gần nguyên độ chính xác!).</li>
+  <li><strong>Công thức tính dung lượng KV-Cache (Bytes):</strong>
+    <div class="chapter-math">\[ \text{KV Memory} = 2 \times L \times H_{\text{kv}} \times d_h \times S \times B \times \text{bytes\_per\_elem} \]</div>
+    (Hệ số <strong>\(2\)</strong> cho cả \(K\) lẫn \(V\); <code>bytes_per_elem = 2</code> cho FP16/BF16, <code>1</code> cho INT8/FP8).
+  </li>
+</ul>
+
+<section class="lesson-widget" data-lesson-widget="dl-kv-cache">
+  <h3>Mô phỏng tương tác: Tính dung lượng KV-Cache (MHA vs GQA vs MQA)</h3>
+  <p>Thử đổi cấu hình mẫu (LLaMA GQA vs MHA chuẩn vs MQA), số tầng \(L\), độ dài ngữ cảnh \(S\), batch size \(B\) hoặc Precision để kiểm chứng chính xác mức tiêu thụ VRAM của KV-Cache.</p>
+  <div data-widget-body>
+    <p>Bật JavaScript để dùng máy tính KV-Cache tương tác.</p>
+  </div>
+</section>

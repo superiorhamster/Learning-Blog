@@ -1,0 +1,41 @@
+<h1>Part 1 – Vanilla RNN, BPTT &amp; Vấn đề Gradient</h1>
+<p class="lead">Cấu trúc trạng thái ẩn \(h_t\) truyền qua thời gian trong Vanilla RNN, công thức đếm tham số \((D, H)\), cơ chế Backpropagation Through Time (BPTT), nguyên nhân toán học của Exploding/Vanishing Gradient và giải pháp Truncated BPTT + Gradient Clipping.</p>
+<p><em>Nguồn: <code>04-rnn/RNN-Summary.pdf</code> (Phần Vanilla RNN &amp; BPTT).</em></p>
+
+<h2>1. Phương trình Vanilla RNN &amp; Đếm tham số</h2>
+<p>Tại mỗi bước thời gian \(t = 1, \dots, T\), với vector đầu vào \(x_t \in \mathbb{R}^D\) và trạng thái ẩn trước đó \(h_{t-1} \in \mathbb{R}^H\) (thường khởi tạo \(h_0 = \mathbf{0}\)):</p>
+<div class="chapter-math">\[ h_t = \tanh\!\big(W_{xh} x_t + W_{hh} h_{t-1} + b_h\big) \]</div>
+<p>Và đầu ra (nếu bài toán cần dự đoán tại bước \(t\) với \(K\) lớp): \(\hat{y}_t = \operatorname{softmax}(W_{hy} h_t + b_y)\).</p>
+
+<ul>
+  <li><strong>Kích thước các ma trận trọng số của 1 cell Vanilla RNN:</strong> \(W_{xh} \in \mathbb{R}^{H \times D}\), \(W_{hh} \in \mathbb{R}^{H \times H}\), \(b_h \in \mathbb{R}^{H}\).</li>
+  <li><strong>Công thức đếm tham số lý thuyết (1 bias gộp):</strong>
+    <div class="chapter-math">\[ \text{Params}_{\text{RNN (slide)}} = H \cdot D + H^2 + H = H(D + H + 1) \]</div>
+  </li>
+  <li><strong>Lưu ý PyTorch <code>nn.RNN</code>:</strong> PyTorch tách riêng hai vector bias <code>bias_ih_l0</code> và <code>bias_hh_l0</code> đều cỡ \(H\), nên số tham số thực tế khi gọi <code>sum(p.numel())</code> là \(H(D + H + 2)\).</li>
+</ul>
+
+<h2>2. Trải phẳng theo thời gian (BPTT) &amp; Bùng nổ / Triệt tiêu Gradient</h2>
+<p>Khi lan truyền ngược qua \(T\) bước thời gian (Backpropagation Through Time — BPTT), gradient của Loss tại bước cuối \(L_T\) theo trạng thái ẩn quá khứ \(h_t\) phải nhân liên tiếp các ma trận Jacobian:</p>
+<div class="chapter-math">\[ \frac{\partial L_T}{\partial h_t} = \frac{\partial L_T}{\partial h_T} \prod_{k = t+1}^{T} \frac{\partial h_k}{\partial h_{k-1}} = \frac{\partial L_T}{\partial h_T} \prod_{k = t+1}^{T} \operatorname{diag}\!\big(1 - h_k^2\big) W_{hh} \]</div>
+
+<table>
+  <thead>
+    <tr><th scope="col">Hiện tượng</th><th scope="col">Nguyên nhân toán học</th><th scope="col">Hệ quả &amp; Cách xử lý</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Exploding Gradient</strong></td><td>Giá trị kỳ dị lớn nhất của \(W_{hh}\) lớn hơn \(1\) → tích lũy lũy thừa qua \(T-t\) bước tăng vọt.</td><td>Loss thành <code>NaN</code>, cập nhật nhảy vọt.<br /><strong>Khắc phục:</strong> <strong>Gradient Clipping</strong> (cắt chuẩn vector gradient <code>clip_grad_norm_(params, max_norm=1.0)</code>).</td></tr>
+    <tr><td><strong>Vanishing Gradient</strong></td><td>Đạo hàm \(\tanh' = 1 - h_k^2 \le 1\) và thừa số co của \(W_{hh}\) nhỏ hơn \(1\) → tích lũy tiêu biến về 0 theo cấp số nhân.</td><td>RNN "quên sạch" phụ thuộc dài (long-range dependencies); mạng gần như chỉ học từ vài bước gần nhất.<br /><strong>Khắc phục kiến trúc:</strong> <strong>LSTM / GRU</strong> (tạo đường truyền cộng tính).</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Truncated BPTT (Cắt ngắn BPTT cho chuỗi rất dài)</h2>
+<ul>
+  <li>Nếu chuỗi dài hàng nghìn bước, giữ đồ thị tính toán suốt cả \(T\) bước gây tràn VRAM và cập nhật quá chậm.</li>
+  <li><strong>Giải pháp Truncated BPTT:</strong> Lan truyền xuôi giữ nguyên trạng thái \(h_t\) liên tục qua toàn chuỗi, nhưng cứ sau mỗi đoạn \(K\) bước thì <strong>cắt đứt đồ thị gradient</strong> (<code>h = h.detach()</code>) và cập nhật trọng số một lần.</li>
+  <li><strong>Đánh đổi:</strong> Bộ nhớ và chi phí chỉ phụ thuộc đoạn \(K\), nhưng mô hình không lan truyền trực tiếp gradient xa hơn \(K\) bước.</li>
+</ul>
+
+<div class="callout warning">
+  <strong>Bẫy ôn thi kinh điển:</strong> Gradient Clipping giải quyết triệt để được <strong>Exploding Gradient</strong>, nhưng <strong>KHÔNG</strong> chữa được Vanishing Gradient — muốn nhớ phụ thuộc dài phải đổi cấu trúc cell sang <strong>LSTM hoặc GRU</strong> (hoặc cơ chế Self-Attention ở Transformer).
+</div>

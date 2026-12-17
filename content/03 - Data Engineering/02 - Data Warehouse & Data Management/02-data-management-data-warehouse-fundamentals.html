@@ -1,0 +1,391 @@
+<h1>Part 1 – Data Management &amp; Data Warehouse Fundamentals</h1>
+<p class="lead">Nền tảng quản lý dữ liệu, đặc tính Data Warehouse, metadata và độ chi tiết của dữ liệu.</p>
+<style>
+.chapter-two figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-two .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-two .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-two">
+<p><em>Chapter 2 – Slide 4–26 | Data Engineering – CO5173</em></p>
+<p>Phần này cung cấp kiến thức nền tảng về quản lý dữ liệu, lý do hình thành Data Warehouse, đặc tính của kho dữ liệu và những yếu tố cần cân nhắc khi thiết kế kho dữ liệu.</p>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody>
+<tr><td>Data Management</td><td>4–7</td><td>Cao</td></tr>
+<tr><td>Data Management Framework &amp; Principles</td><td>8–11</td><td>Trung bình</td></tr>
+<tr><td>Knowledge Discovery</td><td>12–14</td><td>Cao</td></tr>
+<tr><td>Data Warehouse</td><td>15–18</td><td>Rất cao</td></tr>
+<tr><td>Primitive Data &amp; Derived Data</td><td>19–20</td><td>Cao</td></tr>
+<tr><td>Metadata</td><td>21–22</td><td>Cao</td></tr>
+<tr><td>Data Granularity</td><td>23–25</td><td>Rất cao</td></tr>
+<tr><td>Operational Database vs. Data Warehouse</td><td>26</td><td>Rất cao</td></tr>
+</tbody></table>
+<hr>
+<h2>1. Data Management – Quản lý dữ liệu</h2>
+<h3>1.1. Định nghĩa (Slide 4–5)</h3>
+<p><strong>Data Management</strong> là quá trình thu thập, lưu giữ và sử dụng dữ liệu đảm bảo ba yếu tố:</p>
+<ul>
+<li><strong>Security:</strong> An toàn và bảo mật.</li>
+<li><strong>Efficiency:</strong> Hiệu quả trong lưu trữ và xử lý.</li>
+<li><strong>Cost-effectiveness:</strong> Tối ưu chi phí.</li>
+</ul>
+<p>Mục tiêu của Data Management là tối ưu việc sử dụng dữ liệu trong phạm vi các chính sách và quy định, giúp tổ chức đưa ra quyết định và thực hiện các hành động mang lại giá trị.</p>
+<p>Data Management không chỉ liên quan đến công nghệ mà còn bao gồm con người, chính sách, quy trình và yêu cầu nghiệp vụ.</p>
+<h3>1.2. Phạm vi của Data Management (Slide 6)</h3>
+<table><thead><tr><th scope="col">Hoạt động</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Data Creation &amp; Access</td><td>Tạo, truy cập và cập nhật dữ liệu</td></tr>
+<tr><td>Data Storage</td><td>Lưu trữ trên Cloud và On-premises</td></tr>
+<tr><td>High Availability</td><td>Đảm bảo tính sẵn sàng</td></tr>
+<tr><td>Disaster Recovery</td><td>Khôi phục sau sự cố</td></tr>
+<tr><td>Data Utilization</td><td>Sử dụng dữ liệu cho ứng dụng, phân tích và thuật toán</td></tr>
+<tr><td>Data Privacy &amp; Security</td><td>Bảo mật và quyền riêng tư</td></tr>
+<tr><td>Data Archiving &amp; Destruction</td><td>Lưu trữ dài hạn và tiêu hủy dữ liệu theo quy định</td></tr>
+</tbody></table>
+<h3>1.3. Big Data Management (Slide 7)</h3>
+<p>Khi dữ liệu đến từ nhiều nguồn như IoT, mạng xã hội, camera, âm thanh, các hệ thống quản lý Big Data tập trung vào ba lĩnh vực chính.</p>
+<ol class="lesson-flow" aria-label="1.3.">
+<li><div class="lesson-flow-step"><strong>Data Sources</strong><p>Database · Video · Audio · IoT · Text</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Big Data Integration</strong><p>Thu thập, tích hợp và chuyển đổi dữ liệu Batch/Streaming</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Big Data Management</strong><p>Lưu trữ và xử lý trong Data Warehouse / Data Lake</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Big Data Analysis</strong><p>Analytics · Graph Analytics · Machine Learning · AI</p></div>
+</li>
+</ol>
+<hr>
+<h2>2. Data Management Framework &amp; Principles</h2>
+<h3>2.1. DAMA-DMBOK2 Framework (Slide 8)</h3>
+<p>DAMA là viết tắt của Data Management Association.</p>
+<p>DAMA-DMBOK2 (Data Management Body of Knowledge, Second Edition) là framework mô tả các lĩnh vực kiến thức liên quan đến quản lý dữ liệu.</p>
+<p>Sơ đồ tái hiện DAMA-DMBOK2 Framework – Slide 8</p>
+<p>Trong framework này, <strong>Data Governance nằm ở trung tâm</strong>, liên quan đến tất cả các lĩnh vực còn lại.</p>
+<table><thead><tr><th scope="col">Knowledge Area</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Data Governance</td><td>Quản trị dữ liệu, chính sách và trách nhiệm</td></tr>
+<tr><td>Data Architecture</td><td>Thiết kế kiến trúc dữ liệu</td></tr>
+<tr><td>Data Modeling &amp; Design</td><td>Mô hình hóa và thiết kế dữ liệu</td></tr>
+<tr><td>Data Storage &amp; Operations</td><td>Lưu trữ và vận hành</td></tr>
+<tr><td>Data Security</td><td>Bảo mật dữ liệu</td></tr>
+<tr><td>Data Integration &amp; Interoperability</td><td>Tích hợp và trao đổi dữ liệu giữa các hệ thống</td></tr>
+<tr><td>Document &amp; Content Management</td><td>Quản lý tài liệu và nội dung</td></tr>
+<tr><td>Reference &amp; Master Data</td><td>Quản lý dữ liệu tham chiếu và dữ liệu chủ</td></tr>
+<tr><td>Data Warehousing &amp; BI</td><td>Kho dữ liệu và phân tích nghiệp vụ</td></tr>
+<tr><td>Metadata</td><td>Quản lý thông tin mô tả dữ liệu</td></tr>
+<tr><td>Data Quality</td><td>Đảm bảo chất lượng dữ liệu</td></tr>
+</tbody></table>
+<h3>2.2. Data Management Principles (Slide 9)</h3>
+<table><thead><tr><th scope="col">Nguyên tắc</th><th scope="col">Giải thích</th></tr></thead><tbody>
+<tr><td>Data is valuable</td><td>Dữ liệu là tài sản có giá trị kinh tế</td></tr>
+<tr><td>Leadership commitment</td><td>Cần sự cam kết từ ban lãnh đạo</td></tr>
+<tr><td>Business-driven</td><td>Yêu cầu quản lý dữ liệu phải xuất phát từ yêu cầu nghiệp vụ</td></tr>
+<tr><td>Data quality</td><td>Quản lý dữ liệu đồng thời là quản lý chất lượng dữ liệu</td></tr>
+<tr><td>Metadata</td><td>Muốn quản lý dữ liệu cần có metadata</td></tr>
+<tr><td>Planning</td><td>Quản lý dữ liệu cần được lập kế hoạch</td></tr>
+<tr><td>Cross-functional</td><td>Cần sự phối hợp giữa nhiều bộ phận</td></tr>
+<tr><td>Lifecycle management</td><td>Quản lý toàn bộ vòng đời của dữ liệu</td></tr>
+<tr><td>Risk management</td><td>Quản lý các rủi ro liên quan đến dữ liệu</td></tr>
+</tbody></table>
+<h3>2.3. Data Management Challenges (Slide 10–11)</h3>
+<p>Giáo trình chia các thách thức thành hai nhóm.</p>
+<p><strong>Data Challenges</strong></p>
+<hr>
+<ul>
+<li>Data valuation</li>
+<li>Data quality</li>
+<li>Metadata</li>
+<li>Data lifecycle</li>
+<li>Different data types</li>
+<li>Data risks</li>
+</ul>
+<p><strong>Management Challenges</strong></p>
+<hr>
+<ul>
+<li>Planning</li>
+<li>Cross-functional process</li>
+<li>Enterprise perspective</li>
+<li>Technology</li>
+<li>Leadership</li>
+<li>Commitment</li>
+</ul>
+<p>Người quản lý dữ liệu phải cân bằng giữa mục tiêu chiến lược, mục tiêu vận hành, yêu cầu nghiệp vụ, yêu cầu kỹ thuật, rủi ro và quy định pháp lý.</p>
+<hr>
+<h2>3. Knowledge Discovery – Khám phá tri thức</h2>
+<p><em>Slide 12–14</em></p>
+<h3>3.1. Vấn đề đặt ra</h3>
+<blockquote><p>We are data rich, but information poor.</p></blockquote>
+<p>Doanh nghiệp có thể sở hữu lượng dữ liệu rất lớn nhưng không thể khai thác hiệu quả để đưa ra quyết định.</p>
+<p>Ví dụ minh họa: Một doanh nghiệp có hàng triệu bản ghi giao dịch nhưng không biết sản phẩm nào có lợi nhuận tốt nhất, nhóm khách hàng nào tiềm năng nhất hoặc doanh thu đang tăng hay giảm.</p>
+<p>Đó là lý do cần Data Warehouse và Knowledge Discovery.</p>
+<h3>3.2. Knowledge Discovery Process (KDD)</h3>
+<ol class="lesson-flow" aria-label="3.2.">
+<li><div class="lesson-flow-step"><strong>Data Sources</strong><p>Dữ liệu từ nhiều nguồn</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Cleaning &amp; Integration</strong><p>Làm sạch và tích hợp dữ liệu</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Warehouse</strong><p>Kho dữ liệu đã được tích hợp</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Selection &amp; Transformation</strong><p>Lựa chọn và chuyển đổi dữ liệu phù hợp bài toán</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Task-relevant Data</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Data Mining</strong><p>Phát hiện các mẫu và quy luật (Patterns)</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Pattern Evaluation &amp; Presentation</strong><p>Đánh giá và trình bày kết quả</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Knowledge</strong><p>Knowledge Discovery là một quá trình phức tạp, có tính lặp và tương tác; các bước có thể quay lại dựa trên kết quả đánh giá.</p></div>
+</li>
+</ol>
+<p><strong>Lưu ý:</strong> Data Mining chỉ là một bước trong toàn bộ quá trình Knowledge Discovery, không phải toàn bộ quá trình.</p>
+<h3>3.3. Data-to-Decision Pyramid (Slide 14)</h3>
+<p>Kim tự tháp hỗ trợ ra quyết định, tái hiện từ slide 14.</p>
+<p>Càng đi lên các tầng cao hơn, dữ liệu càng được xử lý thành thông tin có giá trị hỗ trợ việc ra quyết định.</p>
+<p>Data Warehouse đóng vai trò nền tảng cung cấp dữ liệu cho các tầng phân tích phía trên.</p>
+<hr>
+<h2>4. Data Warehouse – Kho dữ liệu</h2>
+<p><em>Slide 15–18</em></p>
+<h3>4.1. Operational Processing vs. Information Processing</h3>
+<table><thead><tr><th scope="col">Operational Processing</th><th scope="col">Information Processing</th></tr></thead><tbody>
+<tr><td>Xử lý giao dịch</td><td>Xử lý và phân tích thông tin</td></tr>
+<tr><td>Phục vụ hoạt động hằng ngày</td><td>Phục vụ ra quyết định</td></tr>
+<tr><td>Thu thập, lưu trữ, cập nhật</td><td>Truy vấn, tổng hợp, phân tích</td></tr>
+<tr><td>Ví dụ: Tạo đơn hàng</td><td>Ví dụ: Phân tích doanh thu năm</td></tr>
+</tbody></table>
+<p>Việc sử dụng chung một hệ thống cho cả hai loại xử lý có thể dẫn đến cạnh tranh tài nguyên.</p>
+<h3>4.2. Tại sao cần Data Warehouse?</h3>
+<p>Theo slide 16, Data Warehouse mang lại ba lợi ích chính:</p>
+<ul>
+<li>Tập trung dữ liệu đang phân tán ở nhiều Operational Systems.</li>
+<li>Cải thiện chất lượng và tính nhất quán của dữ liệu.</li>
+<li>Giảm cạnh tranh tài nguyên giữa hệ thống giao dịch và hệ thống phân tích.</li>
+</ul>
+<h3>4.3. Định nghĩa Data Warehouse của W.H. Inmon</h3>
+<p>Data Warehouse là tập hợp dữ liệu hướng chủ đề, được tích hợp, có yếu tố thời gian và không được cập nhật trực tiếp như dữ liệu nghiệp vụ, nhằm hỗ trợ quá trình ra quyết định của nhà quản lý.</p>
+<p><strong>Bốn đặc tính bắt buộc phải nhớ:</strong></p>
+<p><strong>1. Subject-oriented – Hướng chủ đề</strong></p>
+<p>Dữ liệu được tổ chức theo các chủ đề cần phân tích thay vì chỉ theo từng ứng dụng.</p>
+<p>Ví dụ: Customer, Product, Sales, Student.</p>
+<hr>
+<p><strong>2. Integrated – Tích hợp</strong></p>
+<p>Dữ liệu từ nhiều nguồn được chuẩn hóa về cách đặt tên, định dạng, cấu trúc và mã hóa.</p>
+<p>Ví dụ: Male, M và 1 được chuyển thành một cách biểu diễn thống nhất.</p>
+<hr>
+<p><strong>3. Time-variant – Có yếu tố thời gian</strong></p>
+<p>Lưu trữ dữ liệu lịch sử để nghiên cứu xu hướng và sự thay đổi theo thời gian.</p>
+<p>Ví dụ: Doanh thu của từng tháng trong 5 năm.</p>
+<hr>
+<p><strong>4. Non-updatable – Không cập nhật trực tiếp</strong></p>
+<p>Dữ liệu chủ yếu được đọc và làm mới định kỳ, không bị thay đổi thường xuyên như dữ liệu giao dịch.</p>
+<p>Ví dụ: Nạp thêm dữ liệu bán hàng mỗi ngày thay vì ghi đè toàn bộ lịch sử.</p>
+<p>Non-updatable cũng thường được gọi là Non-volatile. Điều này không có nghĩa Data Warehouse tuyệt đối không thể thực hiện UPDATE, mà mô tả đặc tính sử dụng dữ liệu trong kiến trúc kho dữ liệu truyền thống.</p>
+<h3>4.4. Các đặc điểm bổ sung</h3>
+<p>Data Warehouse thường lưu trữ dữ liệu lịch sử trong thời gian dài, tối ưu cho các truy vấn phức tạp truy cập nhiều bản ghi, được mô hình hóa và triển khai tăng dần (incremental), đồng thời có mức độ truy cập đồng thời tương đối thấp trong mô hình truyền thống.</p>
+<p><strong>Phân biệt hai thuật ngữ:</strong></p>
+<table><thead><tr><th scope="col">Thuật ngữ</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Data Warehouse</td><td>Kho dữ liệu</td></tr>
+<tr><td>Data Warehousing</td><td>Quá trình xây dựng và sử dụng kho dữ liệu</td></tr>
+</tbody></table>
+<hr>
+<h2>5. Primitive Data &amp; Derived Data</h2>
+<p><em>Slide 19–20</em></p>
+<h3>5.1. Primitive Data</h3>
+<p>Dữ liệu chi tiết phục vụ hoạt động nghiệp vụ hằng ngày của doanh nghiệp.</p>
+<p>Ví dụ minh họa:</p>
+<table><thead><tr><th scope="col">OrderID</th><th scope="col">Product</th><th scope="col">Quantity</th><th scope="col">Price</th></tr></thead><tbody>
+<tr><td>001</td><td>Laptop</td><td>2</td><td>15.000.000</td></tr>
+<tr><td>002</td><td>Mouse</td><td>5</td><td>200.000</td></tr>
+<tr><td>003</td><td>Laptop</td><td>1</td><td>15.000.000</td></tr>
+<tr><td>004</td><td>Mouse</td><td>3</td><td>200.000</td></tr>
+</tbody></table>
+<h3>5.2. Derived Data</h3>
+<p>Dữ liệu được tính toán, tổng hợp hoặc xử lý từ dữ liệu nguồn để phục vụ nhu cầu quản lý.</p>
+<p>Từ bảng Primitive Data ở trên, ta có thể tính được:</p>
+<table><thead><tr><th scope="col">Product</th><th scope="col">Total Quantity</th><th scope="col">Total Revenue</th></tr></thead><tbody>
+<tr><td>Laptop</td><td>3</td><td>45.000.000</td></tr>
+<tr><td>Mouse</td><td>8</td><td>1.600.000</td></tr>
+</tbody></table>
+<p><strong>Primitive Data</strong></p>
+<p>4 bản ghi giao dịch</p>
+<p><code>GROUP BY Product</code></p>
+<p><code>SUM(Quantity), SUM(Quantity * Price)</code></p>
+<p><strong>Derived Data</strong></p>
+<p>2 bản ghi tổng hợp</p>
+<h3>5.3. So sánh Primitive Data và Derived Data</h3>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Primitive Data</th><th scope="col">Derived Data</th></tr></thead><tbody>
+<tr><td>Định hướng</td><td>Application-oriented</td><td>Subject-oriented</td></tr>
+<tr><td>Mức độ chi tiết</td><td>Cao</td><td>Tổng hợp hoặc tinh chỉnh</td></tr>
+<tr><td>Thời gian</td><td>Chủ yếu hiện tại</td><td>Thường là lịch sử</td></tr>
+<tr><td>Cập nhật</td><td>Có thể cập nhật</td><td>Tính toán lại từ dữ liệu nguồn</td></tr>
+<tr><td>Xử lý</td><td>Lặp lại</td><td>Linh hoạt, không lặp lại</td></tr>
+<tr><td>Truy cập</td><td>Từng đơn vị dữ liệu</td><td>Tập hợp nhiều bản ghi</td></tr>
+<tr><td>Dư thừa</td><td>Hạn chế</td><td>Có thể chấp nhận</td></tr>
+<tr><td>Mục đích</td><td>Transaction-driven</td><td>Analysis-driven</td></tr>
+<tr><td>Người dùng</td><td>Nhân viên nghiệp vụ</td><td>Nhà quản lý</td></tr>
+<tr><td>Hệ thống</td><td>Operational Systems</td><td>Decision Support Systems (DSS)</td></tr>
+</tbody></table>
+<p><strong>Điểm cần nhớ:</strong> Theo giáo trình, Derived Data có thể được tính toán lại (recalculated) nhưng không được chỉnh sửa trực tiếp một cách tùy ý.</p>
+<hr>
+<h2>6. Metadata</h2>
+<p><em>Slide 21–22</em></p>
+<h3>6.1. Định nghĩa</h3>
+<p><strong>Metadata = Data about data.</strong></p>
+<p>Metadata là dữ liệu mô tả ý nghĩa, cấu trúc, đặc điểm và cách sử dụng của dữ liệu khác.</p>
+<p>Ví dụ, xét một thuộc tính trong Data Warehouse:</p>
+<table><thead><tr><th scope="col">Metadata Property</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Attribute Name</td><td>Revenue</td></tr>
+<tr><td>Data Type</td><td>Decimal(18,2)</td></tr>
+<tr><td>Meaning</td><td>Tổng doanh thu bán hàng</td></tr>
+<tr><td>Currency</td><td>VND</td></tr>
+<tr><td>Data Source</td><td>Sales Database</td></tr>
+<tr><td>Calculation Rule</td><td>Quantity × Unit Price</td></tr>
+<tr><td>Nullable</td><td>False</td></tr>
+<tr><td>Refresh Frequency</td><td>Daily</td></tr>
+</tbody></table>
+<p>Giá trị <code>Revenue = 45.000.000</code> là data, còn thông tin mô tả thuộc tính Revenue là metadata.</p>
+<h3>6.2. Các loại Metadata trong giáo trình</h3>
+<table><thead><tr><th scope="col">Loại</th><th scope="col">Ý nghĩa</th><th scope="col">Ví dụ minh họa</th></tr></thead><tbody>
+<tr><td>Business Metadata</td><td>Giúp người dùng hiểu ý nghĩa dữ liệu có cấu trúc được báo cáo</td><td>Định nghĩa doanh thu, lợi nhuận</td></tr>
+<tr><td>Semantic Metadata</td><td>Mô tả dữ liệu theo ngữ cảnh hoặc lĩnh vực chuyên môn, dựa trên metadata model hoặc ontology</td><td>Phân loại một tài liệu thuộc lĩnh vực tài chính, xác định quan hệ giữa doanh nghiệp và ngành</td></tr>
+</tbody></table>
+<h3>6.3. Vai trò của Metadata</h3>
+<p><strong>Schema Integration:</strong> Tránh sai sót khi tích hợp các schema khác nhau bằng cách xác định tên, ý nghĩa, kiểu dữ liệu, miền giá trị và quy tắc xử lý NULL.</p>
+<p><strong>Data Mapping:</strong> Xác định cách chuyển đổi dữ liệu từ nguồn sang đích.</p>
+<p><strong>Data Summarization:</strong> Mô tả các thuật toán tổng hợp dữ liệu từ mức chi tiết sang mức tổng quát.</p>
+<figure class="lesson-semantic-diagram"><svg xmlns="http://www.w3.org/2000/svg" data-diagram-kind="metadata-integration" data-diagram-theme="auto" role="img" aria-label="Hai nguồn độc lập cùng đi vào mapping" viewBox="0 0 900 640" style="color:var(--ink);font:18px var(--font-sans)"><defs><marker id="metadata-integration-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="var(--accent)"/></marker></defs><g data-from="a" data-to="mapping" data-direction="one"><path d="M200 140L350 270" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#metadata-integration-arrow)"/></g><g data-from="b" data-to="mapping" data-direction="one"><path d="M700 140L550 270" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#metadata-integration-arrow)"/></g><g data-from="mapping" data-to="dw" data-direction="one"><path d="M450 370V510" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#metadata-integration-arrow)"/></g><g data-node-id="a"><rect x="40" y="40" width="320" height="100" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="200.0" y="85.0" text-anchor="middle" fill="currentColor"><tspan x="200.0" dy="0">Source A</tspan><tspan x="200.0" dy="24">gender: M / F</tspan></text></g><g data-node-id="b"><rect x="540" y="40" width="320" height="100" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="700.0" y="85.0" text-anchor="middle" fill="currentColor"><tspan x="700.0" dy="0">Source B</tspan><tspan x="700.0" dy="24">sex: 1 / 0</tspan></text></g><g data-node-id="mapping"><rect x="230" y="270" width="440" height="100" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="450.0" y="315.0" text-anchor="middle" fill="currentColor"><tspan x="450.0" dy="0">Metadata &amp; Mapping Rules</tspan><tspan x="450.0" dy="24">M, 1 → Male · F, 0 → Female</tspan></text></g><g data-node-id="dw"><path d="M230 524v62c0 20 440 20 440 0V524" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><ellipse cx="450.0" cy="524" rx="220.0" ry="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="450.0" y="556.0" text-anchor="middle" fill="currentColor"><tspan x="450.0" dy="0">Integrated Data Warehouse</tspan><tspan x="450.0" dy="24">gender: Male / Female</tspan></text></g></svg><figcaption>Hai nguồn song song hội tụ tại Metadata &amp; Mapping Rules. Mapping được xác nhận theo ý nghĩa thực tế của từng nguồn; không có luồng Source A → Source B.</figcaption></figure><details class="lesson-details"><summary>Đọc các quan hệ trong sơ đồ</summary><table><thead><tr><th scope="col">Từ</th><th scope="col">Đến</th><th scope="col">Quan hệ</th></tr></thead><tbody><tr><td>Source A / gender: M / F</td><td>Metadata &amp; Mapping Rules / M, 1 → Male · F, 0 → Female</td><td>Dữ liệu / điều khiển</td></tr><tr><td>Source B / sex: 1 / 0</td><td>Metadata &amp; Mapping Rules / M, 1 → Male · F, 0 → Female</td><td>Dữ liệu / điều khiển</td></tr><tr><td>Metadata &amp; Mapping Rules / M, 1 → Male · F, 0 → Female</td><td>Integrated Data Warehouse / gender: Male / Female</td><td>Dữ liệu / điều khiển</td></tr></tbody></table></details>
+<p>Ví dụ minh họa việc sử dụng metadata để thống nhất dữ liệu. Mapping phải được xác nhận theo ý nghĩa thực tế của từng nguồn.</p>
+<hr>
+<h2>7. Data Granularity – Độ chi tiết dữ liệu</h2>
+<p><em>Slide 23–25</em></p>
+<p>Đây là một trong những concept quan trọng nhất của thiết kế Data Warehouse.</p>
+<h3>7.1. Định nghĩa</h3>
+<p><strong>Data Granularity</strong> là mức độ chi tiết hoặc mức độ tổng hợp của các đơn vị dữ liệu được lưu trữ trong Data Warehouse.</p>
+<p>Hãy xác định một dòng đại diện cho điều gì. Grain càng mịn thì càng giữ được nhiều chi tiết. Khi gộp nhiều sự kiện vào một dòng, grain trở nên thô hơn.</p>
+<div class="lesson-panel-grid" role="group" aria-label="Từ từng giao dịch tới doanh thu tháng">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Grain mịn (fine-grained)</strong></div><p>High Detail</p>
+<p>Từng giao dịch bán hàng</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Tổng hợp theo ngày</strong></div><p>Medium Detail</p>
+<p>Doanh thu từng ngày</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Grain thô (coarse-grained)</strong></div><p>Low Detail</p>
+<p>Doanh thu từng tháng</p></section>
+</div>
+<h3>7.2. Ví dụ trong giáo trình (Slide 24)</h3>
+<p>Giáo trình sử dụng dữ liệu cuộc gọi điện thoại của một khách hàng trong một tháng.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Grain mịn (fine-grained)</strong></div><p>200</p><p>Records / tháng</p><p>40.000 bytes</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Grain thô (coarse-grained)</strong></div><p>1</p><p>Record / tháng</p><p>200 bytes</p></section></div>
+<hr>
+<p>Dung lượng lưu trữ</p>
+<p>Chi tiết</p>
+<p>40.000 B</p>
+<p>Tổng hợp</p>
+<p>200 B</p>
+<hr>
+<h2>Giảm 99,5% dung lượng</h2>
+<p>Đổi lại, mất thông tin chi tiết về từng cuộc gọi.</p>
+<table><thead><tr><th scope="col">Dữ liệu chi tiết</th><th scope="col">Dữ liệu tổng hợp</th></tr></thead><tbody>
+<tr><td>Ngày gọi</td><td>Tháng</td></tr>
+<tr><td>Thời gian gọi</td><td>Tổng số cuộc gọi</td></tr>
+<tr><td>Người nhận cuộc gọi</td><td>Thời lượng trung bình</td></tr>
+<tr><td>Thời lượng từng cuộc gọi</td><td>Tổng số cuộc gọi đường dài</td></tr>
+<tr><td>Trạng thái từng cuộc gọi</td><td>Tổng số cuộc gọi bị gián đoạn</td></tr>
+</tbody></table>
+<p>Dữ liệu tổng hợp không còn khả năng trả lời những câu hỏi như: Khách hàng đã gọi cho ai vào một thời điểm cụ thể?</p>
+<h3>7.3. Granularity Trade-off</h3>
+<p>Ở cùng phạm vi dữ liệu, lưu từng giao dịch cho phép lọc theo nhiều thuộc tính hơn nhưng thường cần nhiều dung lượng hơn.</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Grain mịn (fine-grained)</th><th scope="col">Grain thô (coarse-grained)</th></tr></thead><tbody>
+<tr><td>Mức độ chi tiết</td><td>Cao</td><td>Thấp</td></tr>
+<tr><td>Số lượng bản ghi</td><td>Nhiều</td><td>Ít</td></tr>
+<tr><td>Dung lượng lưu trữ</td><td>Lớn</td><td>Nhỏ</td></tr>
+<tr><td>Khả năng trả lời truy vấn</td><td>Linh hoạt</td><td>Hạn chế hơn</td></tr>
+<tr><td>Truy vấn tổng hợp</td><td>Có thể tốn nhiều tài nguyên</td><td>Thường nhanh hơn nếu đã tổng hợp</td></tr>
+<tr><td>Nguy cơ mất thông tin chi tiết</td><td>Thấp</td><td>Cao</td></tr>
+</tbody></table>
+<p><strong>Nguyên tắc quan trọng:</strong> Ta có thể tổng hợp dữ liệu chi tiết thành dữ liệu tổng quát, nhưng không thể khôi phục chính xác dữ liệu chi tiết chỉ từ dữ liệu tổng hợp.</p>
+<h3>7.4. Dual Levels of Granularity</h3>
+<p>Giải pháp được đề xuất trong slide 25 là lưu trữ dữ liệu ở nhiều mức granularity.</p>
+<div class="lesson-architecture" role="group" aria-label="Lưu trữ và khai thác ở hai mức granularity">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Operational Data</strong></div><p>Dữ liệu nguồn</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Detailed Data</strong></div><p>Grain mịn (fine-grained)</p><p>Từng giao dịch</p><p>Detailed Analysis – Truy vấn chuyên sâu</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Summarized Data</strong></div><p>Grain thô (coarse-grained)</p><p>Tổng hợp theo ngày, tháng</p><p>Reporting – Báo cáo tổng hợp nhanh</p></section></div>
+</div>
+<p>Lợi ích là vừa đảm bảo khả năng phân tích chi tiết, vừa tăng hiệu quả truy vấn tổng hợp và cân bằng chi phí lưu trữ, xử lý.</p>
+<p>Theo giáo trình, chỉ nên cân nhắc một mức granularity duy nhất khi lượng dữ liệu tương đối nhỏ.</p>
+<hr>
+<h2>8. Operational Database vs. Data Warehouse</h2>
+<p><em>Slide 26</em></p>
+<p>Đây là bảng so sánh tổng hợp cần học kỹ vì liên quan trực tiếp đến sự khác biệt giữa Chapter 1 và Chapter 2.</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Operational Database</th><th scope="col">Data Warehouse</th></tr></thead><tbody>
+<tr><td>Mục đích</td><td>Vận hành nghiệp vụ</td><td>Hỗ trợ phân tích, ra quyết định</td></tr>
+<tr><td>Người dùng</td><td>Operators, Employees</td><td>Managers, Executives</td></tr>
+<tr><td>Cách sử dụng</td><td>Predictable, Repetitive</td><td>Ad-hoc, Unstructured queries</td></tr>
+<tr><td>Nội dung</td><td>Current, Detailed Data</td><td>Historical, Summarized Data</td></tr>
+<tr><td>Tổ chức dữ liệu</td><td>Theo nhu cầu vận hành</td><td>Theo vấn đề phân tích</td></tr>
+<tr><td>Cấu trúc</td><td>Tối ưu giao dịch nhỏ</td><td>Tối ưu truy vấn phức tạp</td></tr>
+<tr><td>Tần suất truy cập</td><td>Cao</td><td>Trung bình đến thấp</td></tr>
+<tr><td>Access Type</td><td>Read, Insert, Update, Delete</td><td>Read, Append</td></tr>
+<tr><td>Records per Access</td><td>Ít</td><td>Nhiều</td></tr>
+<tr><td>Response Time</td><td>Ngắn</td><td>Có thể dài</td></tr>
+<tr><td>Concurrency</td><td>Cao</td><td>Thấp</td></tr>
+<tr><td>Lock Utilization</td><td>Cần thiết</td><td>Thường không cần theo mô hình truyền thống</td></tr>
+<tr><td>Update Frequency</td><td>Cao</td><td>Không cập nhật trực tiếp thường xuyên</td></tr>
+<tr><td>Data Redundancy</td><td>Thấp</td><td>Cao hơn</td></tr>
+<tr><td>Normalization</td><td>Normalized</td><td>Thường denormalized</td></tr>
+<tr><td>Data Modeling</td><td>ER Model</td><td>Multidimensional Model</td></tr>
+<tr><td>Implementation</td><td>Entire System</td><td>Incremental</td></tr>
+</tbody></table>
+<p>Các đặc điểm trên phản ánh sự so sánh kiến trúc truyền thống trong giáo trình, không phải giới hạn bắt buộc của mọi hệ thống hiện đại.</p>
+<h3>Ví dụ minh họa</h3>
+<p><strong>Operational Database</strong></p>
+<p>Khách hàng mua sản phẩm</p>
+<hr>
+<p>Thêm đơn hàng, cập nhật tồn kho, cập nhật trạng thái thanh toán.</p>
+<p>INSERT Order</p>
+<p>UPDATE Inventory</p>
+<p><strong>Data Warehouse</strong></p>
+<p>Nhà quản lý phân tích doanh thu</p>
+<hr>
+<p>Tổng hợp doanh thu hàng triệu đơn hàng theo sản phẩm, khu vực và năm.</p>
+<p>SELECT SUM(Revenue)</p>
+<p>GROUP BY Year, Region</p>
+<hr>
+<h2>9. Tổng hợp các Concept cần nhớ</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Nội dung cốt lõi</th></tr></thead><tbody>
+<tr><td>Data Management</td><td>Quản lý và khai thác giá trị dữ liệu</td></tr>
+<tr><td>Data Governance</td><td>Quản trị dữ liệu, chính sách và trách nhiệm</td></tr>
+<tr><td>DAMA-DMBOK2</td><td>Framework quản lý dữ liệu</td></tr>
+<tr><td>Knowledge Discovery</td><td>Quá trình chuyển dữ liệu thành tri thức</td></tr>
+<tr><td>Data Mining</td><td>Phát hiện mẫu và quy luật</td></tr>
+<tr><td>Operational Processing</td><td>Xử lý hoạt động nghiệp vụ</td></tr>
+<tr><td>Information Processing</td><td>Phân tích hỗ trợ ra quyết định</td></tr>
+<tr><td>Data Warehouse</td><td>Kho dữ liệu tích hợp phục vụ phân tích</td></tr>
+<tr><td>Data Warehousing</td><td>Quá trình xây dựng và sử dụng kho dữ liệu</td></tr>
+<tr><td>Subject-oriented</td><td>Hướng chủ đề</td></tr>
+<tr><td>Integrated</td><td>Tích hợp thống nhất</td></tr>
+<tr><td>Time-variant</td><td>Lưu trữ lịch sử</td></tr>
+<tr><td>Non-updatable</td><td>Không cập nhật trực tiếp như dữ liệu giao dịch</td></tr>
+<tr><td>Primitive Data</td><td>Dữ liệu nghiệp vụ chi tiết</td></tr>
+<tr><td>Derived Data</td><td>Dữ liệu tính toán, tổng hợp</td></tr>
+<tr><td>Metadata</td><td>Dữ liệu mô tả dữ liệu</td></tr>
+<tr><td>Data Granularity</td><td>Mức độ chi tiết hoặc tổng hợp</td></tr>
+<tr><td>Dual Levels of Granularity</td><td>Lưu trữ ở nhiều mức chi tiết</td></tr>
+<tr><td>DSS</td><td>Decision Support System</td></tr>
+</tbody></table>
+<hr>
+<h2>11. Kết luận Part 1</h2>
+<p>Nếu ôn thi trong thời gian ngắn, hãy ưu tiên 5 nội dung:</p>
+<ol start="1">
+<li>Bốn đặc tính của Data Warehouse.</li>
+<li>So sánh Primitive Data và Derived Data.</li>
+<li>Định nghĩa, phân loại và vai trò của Metadata.</li>
+<li>Data Granularity, Granularity Trade-off và Dual Levels of Granularity.</li>
+<li>So sánh Operational Database và Data Warehouse.</li>
+</ol>
+<p><strong>Concept quan trọng nhất về mặt thiết kế là Data Granularity</strong>, bởi mức độ chi tiết được lựa chọn sẽ ảnh hưởng trực tiếp đến dung lượng, hiệu năng và khả năng trả lời các truy vấn nghiệp vụ của Data Warehouse.</p>
+<p><em>Phạm vi tóm tắt: slide 4–26. Các ví dụ bán hàng, biểu đồ minh họa và mức độ ưu tiên học tập được tôi bổ sung để giúp bạn hiểu bài, không phải nội dung nguyên văn hoặc đề thi chính thức của giảng viên.</em></p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. </p>
+</div>

@@ -1,0 +1,71 @@
+<h1>Cheat Sheet – Ôn thi nhanh Chương 2 (Foundation)</h1>
+<p class="lead">Tóm gọn toàn bộ công thức, bảng ánh xạ Task–Activation–Loss–Metric, đếm tham số và bẫy hay ra đề của 9 phần Chương 2 trong một trang tra cứu nhanh.</p>
+<p><em>Tổng hợp từ 9 bộ slide <code>02-foundation/</code> (276 trang).</em></p>
+
+<h2>1. Bảng ánh xạ vàng: Task → Output → Activation → PyTorch Loss → Metric</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Bài toán</th><th scope="col">Logits / Output</th><th scope="col">Activation (xác suất)</th><th scope="col">PyTorch Loss (truyền logits!)</th><th scope="col">Metrics báo cáo</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Regression</strong></td><td>\(\hat{\mathbf{Y}} \in \mathbb{R}^{B \times K}\)</td><td>None (Linear)</td><td><code>MSELoss</code> / <code>L1Loss</code> / <code>HuberLoss</code></td><td>MAE, RMSE, \(R^2\)</td></tr>
+    <tr><td><strong>Binary</strong></td><td>\(\mathbf{Z} \in \mathbb{R}^{B \times 1}\)</td><td>Sigmoid \(\sigma(z)\)</td><td><code>BCEWithLogitsLoss</code></td><td>Cân bằng: Acc+F1 · Lệch lớp: P/R/F1, PR-AUC, BalancedAcc</td></tr>
+    <tr><td><strong>Single-label Multi-class</strong></td><td>\(\mathbf{Z} \in \mathbb{R}^{B \times K}\)</td><td>Softmax (tổng = 1)</td><td><code>CrossEntropyLoss</code></td><td>Accuracy, Macro-F1 (ưu tiên lớp hiếm), Micro-F1</td></tr>
+    <tr><td><strong>Multi-label</strong></td><td>\(\mathbf{Z} \in \mathbb{R}^{B \times K}\)</td><td>Sigmoid từng lớp</td><td><code>BCEWithLogitsLoss</code></td><td>Macro / Micro F1, mAP</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Công thức cốt lõi bắt buộc thuộc</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Chủ đề</th><th scope="col">Công thức</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Z-score (fit trên Train!)</strong></td><td>\(\tilde{x}_j = \dfrac{x_j - \mu_j}{\sigma_j}\)</td></tr>
+    <tr><td><strong>FC Layer &amp; Đếm tham số</strong></td><td>\(\mathbf{Y} = \mathbf{X}\mathbf{W}^\top + \mathbf{1}\mathbf{b}^\top\) · Số tham số (\(N \to M\)): <strong>\(M \times N + M\)</strong></td></tr>
+    <tr><td><strong>OLS / Ridge Closed-form</strong></td><td>\(\tilde{\mathbf{W}} = (\tilde{\mathbf{X}}^\top\tilde{\mathbf{X}})^{-1}\tilde{\mathbf{X}}^\top\mathbf{Y}\) (tốn \(O(D^3)\)); Ridge cộng \(\lambda\operatorname{diag}(\mathbf{I}_D, 0)\)</td></tr>
+    <tr><td><strong>\(R^2\)</strong></td><td>\(R^2 = 1 - \dfrac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}\) (\(&lt;0\) nghĩa là tệ hơn đoán \(\bar{y}\))</td></tr>
+    <tr><td><strong>BCE &amp; Categorical CE</strong></td><td>\(-[y\ln\hat{p} + (1-y)\ln(1-\hat{p})]\) · Đa lớp hard label: \(-\ln\hat{p}_y\)</td></tr>
+    <tr><td><strong>Precision / Recall / F1 / BalAcc</strong></td><td>\(P=\frac{TP}{TP+FP},\; R=\frac{TP}{TP+FN},\; F_1=\frac{2PR}{P+R},\; \text{BalAcc}=\frac{R+\text{Spec}}{2}\)</td></tr>
+    <tr><td><strong>Bias–Variance</strong></td><td>\(\mathbb{E}[(\hat{y}-y)^2] = \text{Bias}^2 + \text{Variance} + \sigma^2\)</td></tr>
+    <tr><td><strong>Đạo hàm Sigmoid / Tanh / SiLU</strong></td><td>\(\sigma'=\sigma(1-\sigma)\le 0.25\); \(\tanh'=1-\tanh^2\); \(\text{SiLU}'=\sigma + z\sigma(1-\sigma)\)</td></tr>
+    <tr><td><strong>BatchNorm</strong></td><td>\(\hat{x}_i = \frac{x_i-\mu_B}{\sqrt{\sigma_B^2+\epsilon}},\; y_i = \gamma\hat{x}_i + \beta\)</td></tr>
+    <tr><td><strong>AdamW Update</strong></td><td>\(\theta \leftarrow (1-\eta\lambda)\theta - \eta \dfrac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon}\)</td></tr>
+    <tr><td><strong>Cosine Annealing LR</strong></td><td>\(\eta_t = \dfrac{1}{2}\eta_0\left(1 + \cos\!\left(\dfrac{t}{T}\pi\right)\right)\)</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Checklist 8 bẫy hay gặp khi thi trắc nghiệm &amp; tự luận</h2>
+<ol>
+  <li><strong>Data Leakage:</strong> Tuyệt đối không tính \(\mu, \sigma\), fit encoder, loại trùng sau khi chia, hay augment trước khi split; không shuffle khi chia <em>time-series</em> (phải dùng temporal split).</li>
+  <li><strong>Double Activation trong PyTorch:</strong> <code>CrossEntropyLoss</code> và <code>BCEWithLogitsLoss</code> <em>đã bao gồm</em> Softmax/Sigmoid bên trong — <code>forward()</code> phải trả về <strong>logits thô</strong>.</li>
+  <li><strong>Chồng nhiều FC không có Activation:</strong> \(W_2(W_1 x + b_1) + b_2\) vẫn là 1 phép tuyến tính duy nhất → bắt buộc có hàm phi tuyến \(\phi\).</li>
+  <li><strong>Nhầm nguyên nhân giới hạn mô hình tuyến tính:</strong> Linear/Logistic/Softmax không tách được dữ liệu phi tuyến do <strong>hypothesis class</strong> tuyến tính, không phải do optimizer hay loss.</li>
+  <li><strong>Bẫy Accuracy trên dữ liệu mất cân bằng:</strong> Lớp âm 99% thì mô hình đoán toàn 0 vẫn đạt 99% Accuracy nhưng Recall = F1 = 0%.</li>
+  <li><strong>Khác biệt Adam vs AdamW:</strong> AdamW <em>tách rời (decouple)</em> weight decay \((1-\eta\lambda)\theta\) khỏi bước thích nghi \(\hat{m}_t/\sqrt{\hat{v}_t}\) → tổng quát tốt hơn.</li>
+  <li><strong>Khởi tạo sai cặp Activation:</strong> Sigmoid/Tanh đi với <strong>Xavier (Glorot)</strong>; ReLU/LeakyReLU đi với <strong>He (Kaiming)</strong>.</li>
+  <li><strong>BatchNorm vs LayerNorm:</strong> BatchNorm chuẩn hóa theo <em>batch</em> (hợp CNN, lệ thuộc batch size); LayerNorm chuẩn hóa theo <em>features từng mẫu</em> (hợp Transformer/RNN, độc lập batch size).</li>
+</ol>
+
+<h2>4. Tự kiểm tra nhanh (5 câu cốt lõi)</h2>
+<details class="lesson-details">
+  <summary>Câu 1: Một mạng MLP có kiến trúc <code>784 → 256 → 64 → 10</code> (có bias). Tổng số tham số học được là bao nhiêu?</summary>
+  <p><strong>Đáp án:</strong> <strong>218,058</strong> tham số:</p>
+  <div class="chapter-math">\[ (784\times 256 + 256) + (256\times 64 + 64) + (64\times 10 + 10) = 200{,}960 + 16{,}448 + 650 = 218{,}058 \]</div>
+</details>
+<details class="lesson-details">
+  <summary>Câu 2: Tăng ngưỡng phân loại \(\tau\) từ 0.5 lên 0.8 thường làm Precision và Recall thay đổi thế nào?</summary>
+  <p><strong>Đáp án:</strong> Dự đoán lớp dương khắt khe hơn → ít FP hơn nên <strong>Precision thường tăng</strong>, nhưng bỏ sót nhiều mẫu dương (tăng FN) nên <strong>Recall giảm</strong>.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 3: Vì sao AdaGrad dễ ngừng học khi huấn luyện mạng sâu lâu dài, và RMSProp sửa bằng cách nào?</summary>
+  <p><strong>Đáp án:</strong> AdaGrad cộng dồn toàn bộ bình phương gradient \(G_t = \sum g_i^2\) tăng đơn điệu mãi khiến \(\eta/\sqrt{G_t+\epsilon} \to 0\). RMSProp thay tổng cộng dồn bằng <strong>trung bình trượt hàm mũ (EMA)</strong> \(s_t = \rho s_{t-1} + (1-\rho)g_t^2\).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 4: Khi nào \(R^2 &lt; 0\) xảy ra?</summary>
+  <p><strong>Đáp án:</strong> Khi \(\text{SSE} = \sum (y_i - \hat{y}_i)^2 &gt; \text{SST} = \sum (y_i - \bar{y})^2\), tức mô hình dự đoán còn tệ hơn cả mô hình cơ sở luôn trả về giá trị trung bình \(\bar{y}\).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 5: Khi gặp Train loss thấp nhưng Val loss cao và ngày càng tăng, mô hình đang bị gì và xử lý ra sao?</summary>
+  <p><strong>Đáp án:</strong> <strong>Overfitting (High Variance)</strong>. Cách xử lý: thêm dữ liệu / Data Augmentation (chỉ trên train), thêm Regularization (Weight Decay L2, Dropout), áp Early Stopping, hoặc giảm độ phức tạp mô hình.</p>
+</details>

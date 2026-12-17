@@ -1,0 +1,32 @@
+<h1>Part 2 – Mạng đối kháng sinh (GAN) &amp; Minimax</h1>
+<p class="lead">Cơ chế hai mạng đối kháng Generator \(G_\theta\) và Discriminator \(D_\phi\), đồ thị huấn luyện tách biệt bước cập nhật cho \(D\) và \(G\), hàm mục tiêu Minimax gốc vs Non-Saturating Generator Loss và giải pháp thực hành chống bất ổn / Mode Collapse.</p>
+<p><em>Nguồn: <code>09-generative/Generative4IM.VNE.pdf</code> (Slide 32–41 / 58).</em></p>
+
+<h2>1. Ý tưởng đối kháng hai người chơi &amp; Đồ thị huấn luyện</h2>
+<ul>
+  <li><strong>Generator \(G_\theta(z)\):</strong> Nhận vector nhiễu \(z \sim p(z)\) (vd. \(\mathcal{N}(0, I)\)) → ánh xạ trực tiếp 1 bước sang ảnh giả \(\tilde{x} = G_\theta(z)\) để đánh lừa \(D\).</li>
+  <li><strong>Discriminator \(D_\phi(x)\):</strong> Bộ phân loại nhị phân phân biệt ảnh thật \(x \sim p_{\text{data}}\) (nhãn 1) và ảnh giả \(\tilde{x} = G_\theta(z)\) (nhãn 0).</li>
+  <li><strong>Khi suy luận sinh ảnh:</strong> Chỉ dùng một mình Generator \(G_\theta(z)\) (1 lần forward duy nhất → cực nhanh!); Discriminator \(D_\phi\) đóng vai trò "giám khảo" chỉ cần khi huấn luyện. GAN thuần không có Encoder \(x \mapsto z\).</li>
+</ul>
+
+<figure>
+  <img src="./_figures/gan-training-slide35.png" alt="Sơ đồ huấn luyện GAN gồm dữ liệu thật, nhiễu qua Generator G tạo mẫu giả đưa vào Discriminator D và đường lan truyền ngược riêng cho D và G" />
+  <figcaption>Trích slide 35 (<code>Generative4IM.VNE.pdf</code>): Dữ liệu thật và ảnh giả đi vào \(D_\phi\); mất mát được tính riêng và lan truyền ngược tách hai pha — cập nhật \(\phi\) cho \(D\) (giữ \(\theta\) đóng băng) rồi mới cập nhật \(\theta\) cho \(G\) (giữ \(\phi\) cố định).</figcaption>
+</figure>
+
+<h2>2. Hàm mục tiêu Minimax &amp; Non-Saturating Loss (Slide 37–41)</h2>
+<div class="chapter-math">\[ \min_\theta \max_\phi V(D_\phi, G_\theta) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D_\phi(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D_\phi(G_\theta(z)))] \]</div>
+<ul>
+  <li><strong>Bẫy bão hòa gradient ở công thức gốc của \(G\):</strong> Đầu quá trình học, \(G\) sinh rất tệ nên \(D(G(z)) \approx 0\) dễ dàng — vùng đó độ dốc của hàm \(\log(1 - D(G(z)))\) gần như bằng <strong>0 (gradient vanishing)</strong> khiến \(G\) không học nổi!</li>
+  <li><strong>Mục tiêu Non-Saturating thực dụng (đều dùng trong code):</strong> Thay vì tối thiểu hóa \(\log(1 - D(G(z)))\), ta đổi thành:
+    <div class="chapter-math">\[ \max_\theta \mathbb{E}_{z \sim p(z)}[\log D_\phi(G_\theta(z))] \quad \Longleftrightarrow \quad \text{BCEWithLogitsLoss}(D_{\text{logits}}(G(z)),\; \mathbf{1}) \]</div>
+    Cùng điểm cân bằng nhưng tạo gradient rất mạnh ở giai đoạn đầu khi \(G\) còn yếu.
+  </li>
+</ul>
+
+<h2>3. Ưu nhược điểm &amp; Mẹo ổn định GAN (Slide 37, 41)</h2>
+<ul>
+  <li><strong>Ưu:</strong> Ảnh sắc nét (không ép trung bình pixel như VAE), tốc độ suy luận chỉ 1 lượt forward \(G(z)\).</li>
+  <li><strong>Nhược:</strong> Không tính được mật độ khả tính \(p_\theta(x)\); huấn luyện dễ dao động không hội tụ nếu \(D\) quá mạnh hoặc quá yếu so với \(G\); dễ gặp <strong>Mode Collapse</strong> (Generator chỉ nhớ sinh đi sinh lại vài mẫu dễ lừa \(D\) thay vì bao phủ toàn bộ dữ liệu).</li>
+  <li><strong>Thực hành:</strong> Dùng <code>BCEWithLogitsLoss</code> (hoặc Wasserstein WGAN-GP), gán nhãn làm mượt cho ảnh thật (<code>0.9</code> thay vì <code>1.0</code> — one-sided label smoothing), cân chỉnh tỷ lệ bước cập nhật / Learning Rate \(D\) và \(G\), hoặc dùng kiến trúc tích chập <strong>DCGAN</strong> (ConvTranspose2d / BatchNorm / LeakyReLU / Tanh đầu ra \([-1, 1]\)).</li>
+</ul>

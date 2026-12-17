@@ -1,0 +1,89 @@
+<h1>Part 4 – Dilated (Atrous) Conv2D &amp; ASPP</h1>
+<p class="lead">Mở rộng Receptive Field theo cấp số nhân mà không làm giảm độ phân giải không gian và không tăng thêm tham số: cơ chế chèn lỗ hổng <code>dilation = d</code>, công thức tính \(k_{\text{eff}}\) và \(H_{\text{out}}\), hiện tượng Gridding Effect, cách khắc phục bằng HDC và kiến trúc ASPP (DeepLab).</p>
+<p><em>Nguồn: <code>03-cnn/04-Conv2d-Dilated.pdf</code> (26 trang slide).</em></p>
+
+<h2>1. Ý tưởng &amp; Công thức của Dilated Convolution</h2>
+<ul>
+  <li><strong>Khái niệm:</strong> Giữa các trọng số liền kề trong kernel \(k\times k\), chèn khoảng trống \(d - 1\) bước. Khi \(d=1\), ta thu lại Conv2D chuẩn.</li>
+  <li><strong>Kích thước kernel hiệu dụng (Effective Kernel Size):</strong>
+    <div class="chapter-math">\[ k_{\text{eff}} = k + (k - 1)(d - 1) = (k - 1)d + 1 \]</div>
+    Ví dụ: kernel \(3\times 3\) với \(d=2 \Rightarrow k_{\text{eff}} = 5\); với \(d=4 \Rightarrow k_{\text{eff}} = 9\), nhưng <strong>số trọng số vẫn chỉ là \(3\times 3 = 9\) trên mỗi cặp kênh!</strong>
+  </li>
+  <li><strong>Kích thước đầu ra tổng quát:</strong>
+    <div class="chapter-math">\[ H_{\text{out}} = \left\lfloor \frac{H_{\text{in}} + 2p - d(k - 1) - 1}{s} \right\rfloor + 1 \]</div>
+    Để giữ nguyên \(H_{\text{out}} = H_{\text{in}}\) khi \(s=1\) và \(k=3\): chọn <strong><code>padding = dilation</code></strong> (\(p = d\)).
+  </li>
+</ul>
+
+<h2>2. Gridding Issue, Giải pháp HDC &amp; Nhánh song song ASPP</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Kiến trúc Atrous Spatial Pyramid Pooling với các nhánh dilation song song" viewBox="0 0 900 260" style="color:var(--ink);font:14px var(--font-sans)">
+    <defs>
+      <marker id="dl-aspp-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.8">
+      <rect x="20" y="96" width="145" height="68" rx="8"/>
+      <rect x="230" y="14" width="210" height="40" rx="6"/>
+      <rect x="230" y="64" width="210" height="40" rx="6"/>
+      <rect x="230" y="114" width="210" height="40" rx="6"/>
+      <rect x="230" y="164" width="210" height="40" rx="6"/>
+      <rect x="230" y="214" width="210" height="36" rx="6"/>
+      <rect x="515" y="96" width="150" height="68" rx="8"/>
+      <rect x="720" y="96" width="160" height="68" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="92" y="126" font-weight="600">Feature Map X</text>
+      <text x="92" y="147" font-size="12">(B, C, H, W)</text>
+
+      <text x="335" y="39" font-size="13">1×1 Conv (d=1)</text>
+      <text x="335" y="89" font-size="13">3×3 Atrous Conv (d=6, p=6)</text>
+      <text x="335" y="139" font-size="13">3×3 Atrous Conv (d=12, p=12)</text>
+      <text x="335" y="189" font-size="13">3×3 Atrous Conv (d=18, p=18)</text>
+      <text x="335" y="237" font-size="13">Image Pooling (GAP → 1×1 → Upsample)</text>
+
+      <text x="590" y="126" font-weight="600">Concat Channels</text>
+      <text x="590" y="147" font-size="12">Gộp 5 nhánh</text>
+
+      <text x="800" y="126" font-weight="600">1×1 Conv Fusion</text>
+      <text x="800" y="147" font-size="12">Giảm kênh về C_out</text>
+    </g>
+    <g stroke="var(--accent)" stroke-width="1.8" fill="none">
+      <path d="M165 130H195V34H226" marker-end="url(#dl-aspp-arr)"/>
+      <path d="M195 130V84H226" marker-end="url(#dl-aspp-arr)"/>
+      <path d="M195 130H226" marker-end="url(#dl-aspp-arr)"/>
+      <path d="M195 130V184H226" marker-end="url(#dl-aspp-arr)"/>
+      <path d="M195 130V232H226" marker-end="url(#dl-aspp-arr)"/>
+
+      <path d="M440 34H478V130H511" marker-end="url(#dl-aspp-arr)"/>
+      <path d="M440 84H478V130" />
+      <path d="M440 134H511" marker-end="url(#dl-aspp-arr)"/>
+      <path d="M440 184H478V130" />
+      <path d="M440 232H478V130" />
+
+      <path d="M665 130H716" marker-end="url(#dl-aspp-arr)"/>
+    </g>
+  </svg>
+  <figcaption>ASPP chạy 5 nhánh song song bắt ngữ cảnh từ cục bộ (1×1) đến toàn cục (Image Pooling), rồi Concat và trộn bằng 1×1 Conv.</figcaption>
+</figure>
+
+<details class="lesson-details">
+  <summary>Đọc 5 nhánh song song của ASPP</summary>
+  <ul>
+    <li>Nhánh 1: <code>1×1 Conv</code> giữ thông tin cục bộ tại chính điểm ảnh.</li>
+    <li>Nhánh 2–4: <code>3×3 Atrous Conv</code> với tỷ lệ phổ biến <code>d = 6, 12, 18</code> (hoặc 12, 24, 36 tùy stride output) bắt vật thể ở nhiều kích cỡ.</li>
+    <li>Nhánh 5: Global Average Pooling → <code>1×1 Conv</code> → bilinear upsample về <code>(H, W)</code> cung cấp ngữ cảnh toàn ảnh.</li>
+    <li>Năm nhánh được <code>Concat</code> theo trục kênh, rồi nén qua tầng <code>1×1 Conv</code> cuối.</li>
+  </ul>
+</details>
+
+<ul>
+  <li><strong>Gridding Effect:</strong> Khi chồng nhiều tầng có cùng dilation (ví dụ cùng \(d=2,2,2\)) hoặc dilation có ước chung lớn, các pixel được lấy mẫu tạo thành lưới thưa — bỏ sót hoàn toàn thông tin lân cận giữa các lỗ.</li>
+  <li><strong>Khắc phục bằng Hybrid Dilated Convolution (HDC):</strong> Chọn dãy dilation có ước chung lớn nhất bằng 1, ví dụ răng cưa <strong><code>d = [1, 2, 5]</code></strong> thay vì <code>[2, 2, 2]</code> hay <code>[2, 4, 8]</code>, để mọi pixel trong vùng cảm nhận đều được phủ kín không sót ô.</li>
+</ul>
+
+<pre><code class="language-python"># Giữ nguyên (H, W) với k=3, dilation=d => padding=d
+conv_d2 = nn.Conv2d(64, 64, kernel_size=3, dilation=2, padding=2, bias=False)
+# Lưu ý khi dùng TensorFlow/Keras với dilation_rate > 1: strides bắt buộc phải là 1
+conv_d2_tf = tf.keras.layers.Conv2D(64, 3, dilation_rate=2, padding="same")</code></pre>

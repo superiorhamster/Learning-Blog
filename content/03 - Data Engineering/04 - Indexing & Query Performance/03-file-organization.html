@@ -1,0 +1,16 @@
+<h1>Part 2 – File Organization</h1>
+<p class="lead">So sánh Heap, Ordered và Hash File dựa trên phần tổng quan đọc được.</p>
+<div class="callout note">Chưa có bản tóm tắt Part 2 chi tiết trong chat nguồn đọc được. Bài này trích mục File Organization của tổng quan; không bổ sung dữ liệu từ PDF.</div>
+<div class="chapter-indexing">
+<h2>1. Các phương pháp tổ chức file</h2>
+<p><em>Slide 19–22</em></p>
+<p>Học ba phương pháp tổ chức data file.</p>
+<table><thead><tr><th scope="col">Đặc điểm</th><th scope="col">Heap File</th><th scope="col">Ordered File</th><th scope="col">Hash File</th></tr></thead><tbody><tr><td>Tổ chức</td><td>Không sắp xếp</td><td>Theo ordering field</td><td>Theo hash function</td></tr><tr><td>Tìm kiếm bằng khóa tổ chức</td><td>Linear search</td><td>Binary search</td><td>Hash lookup</td></tr><tr><td>Thêm dữ liệu</td><td>Đơn giản</td><td>Phải duy trì thứ tự</td><td>Phụ thuộc bucket</td></tr><tr><td>Range query</td><td>Kém</td><td>Tốt</td><td>Kém</td></tr><tr><td>Equality query</td><td>Kém</td><td>Tốt</td><td>Tốt</td></tr></tbody></table>
+<p>Cần hiểu thêm Hash Bucket, Hash Collision và Overflow Chaining.</p>
+<p>Slide 22 có bài tập sử dụng hàm băm:</p>
+<div class="chapter-math">\[
+h(K)=K\bmod M
+\]</div>
+<p><strong>Yêu cầu:</strong> Biết lựa chọn cách tổ chức file phù hợp với từng nhu cầu truy xuất dữ liệu.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b20ba03-5190-83ec-96d7-549573b78aa7" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Nội dung sử dụng bản chat đọc được; các giới hạn được ghi tại mục liên quan.</p>
+</div>

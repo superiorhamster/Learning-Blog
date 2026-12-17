@@ -1,0 +1,44 @@
+<h1>Part 2 – Quy trình suy diễn, NMS, IoU &amp; mAP</h1>
+<p class="lead">Sáu bước suy diễn chuẩn từ ảnh thô đến danh sách detection cuối, thuật toán Non-Maximum Suppression (NMS) kèm ví dụ từng bước trên 5 box, định nghĩa IoU, TP/FP/FN (box trùng lặp là FP!), AP/mAP@50:95 và mô phỏng tính IoU + NMS trực tiếp.</p>
+<p><em>Nguồn: <code>08-detection/Detection.VNE.pdf</code> (Slide 44–64 / 85) &amp; <code>Detection-overview.pdf</code> (Slide 22–28).</em></p>
+
+<h2>1. Quy trình suy diễn (Inference) &amp; Thuật toán NMS (Slide 45–52)</h2>
+<ol>
+  <li><strong>Tiền xử lý:</strong> Resize giữ tỷ lệ kèm đệm viền (<strong>letterbox</strong>) về kích thước <code>imgsz</code> (vd. 640×640) và chuẩn hóa giống lúc train.</li>
+  <li><strong>Forward:</strong> Chạy qua Backbone – Neck – Head sinh dự đoán trên \(N_a\) điểm tham chiếu.</li>
+  <li><strong>Giải mã hộp:</strong> Tính kỳ vọng DFL cho 4 cạnh rồi đổi về hệ tọa độ box.</li>
+  <li><strong>Lọc Confidence:</strong> Loại các box có độ tin cậy dưới ngưỡng <code>conf_thr</code> (giữ tối đa <code>max_det</code> ứng viên).</li>
+  <li><strong>Non-Maximum Suppression (NMS theo từng lớp):</strong>
+    <ul>
+      <li>Sắp xếp danh sách ứng viên cùng lớp theo độ tin cậy <em>giảm dần</em>.</li>
+      <li>Chọn box đứng đầu \(b_i\) đưa vào kết quả; với các box còn lại \(b_j\) (cùng lớp), nếu \(\operatorname{IoU}(b_i, b_j) &gt; \tau\) thì <strong>xóa \(b_j\)</strong>, lặp đến khi hết.</li>
+      <li><em>Ví dụ 5 bước từ Slide 48–52 (\(\tau = 0.50\)):</em> Các ứng viên cùng lớp xếp thứ tự <code>A1(0.95), B1(0.90), A2(0.82), B2(0.79), A3(0.74)</code>. Giữ <strong>A1</strong> → xóa A2 (\(\text{IoU}=0.68\)) &amp; A3 (\(\text{IoU}=0.73\)). Tiếp theo giữ <strong>B1</strong> → xóa B2 (\(\text{IoU}=0.64\)). Kết quả cuối: <strong><code>{A1, B1}</code></strong>.</li>
+    </ul>
+  </li>
+  <li><strong>Undo Letterbox:</strong> Dịch và chia tỷ lệ ngược về tọa độ ảnh gốc ban đầu (\(x_{\text{orig}} = (x_c - dx)/r\)).</li>
+</ol>
+
+<h2>2. Đánh giá Detector: IoU, TP/FP/FN &amp; AP / mAP (Slide 54–64)</h2>
+<div class="chapter-math">\[ \operatorname{IoU}(B_{\text{pred}}, B_{\text{gt}}) = \frac{|B_{\text{pred}} \cap B_{\text{gt}}|}{|B_{\text{pred}} \cup B_{\text{gt}}|} \in [0, 1], \qquad \operatorname{AP} = \int_0^1 P(R)\, dR, \qquad \operatorname{mAP} = \frac{1}{N_c} \sum_{c=1}^{N_c} \operatorname{AP}_c \]</div>
+<ul>
+  <li><strong>Quy tắc đếm TP / FP / FN:</strong>
+    <ul>
+      <li><strong>TP:</strong> Đúng lớp <strong>và</strong> \(\operatorname{IoU} \ge \tau\) (và mỗi GT chỉ được khớp bởi tối đa 1 box tốt nhất!).</li>
+      <li><strong>FP:</strong> Sai lớp, hoặc box có \(\operatorname{IoU} &lt; \tau\), hoặc <strong>box dự đoán trùng lặp thứ 2 trở đi</strong> cùng đè lên 1 GT đã có TP.</li>
+      <li><strong>FN:</strong> Có vật thật GT nhưng mô hình bỏ sót.</li>
+    </ul>
+  </li>
+  <li><strong>Hai chuẩn báo cáo mAP của COCO:</strong> <code>mAP@50</code> (khớp dễ ở \(\tau=0.50\)) và <strong><code>mAP@50:95</code></strong> (trung bình mAP tại 10 ngưỡng IoU từ \(0.50\) đến \(0.95\), bước \(0.05\) — đòi hỏi định vị khung hộp cực kỳ chính xác).</li>
+</ul>
+
+<section class="lesson-widget" data-lesson-widget="dl-iou-nms">
+  <h3>Mô phỏng tương tác: Tính Box IoU &amp; Quyết định loại bỏ NMS</h3>
+  <p>Nhập tọa độ hai hộp <code>[x1, y1, x2, y2]</code> và ngưỡng NMS \(\tau \in [0, 1]\) để tính trực tiếp diện tích giao, hợp, IoU và quyết định NMS giữ hay triệt tiêu Box B.</p>
+  <div data-widget-body>
+    <p>Bật JavaScript để thử tương tác Box IoU và NMS.</p>
+  </div>
+</section>
+
+<div class="callout warning">
+  <strong>Bad Evaluation ⇒ Bad Conclusion (Slide 61):</strong> So sánh detector sẽ vô nghĩa nếu khác kích thước <code>imgsz</code> giữa train và val, lệch mapping <code>class_id</code>, rò rỉ train/val, hoặc <strong>thay đổi cấu hình ngưỡng NMS (<code>conf</code>, <code>iou</code>) so với baseline</strong>!
+</div>

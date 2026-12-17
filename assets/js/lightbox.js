@@ -28,6 +28,7 @@ export function openLightbox(node, caption = 'Xem phóng to') {
   content.innerHTML = '';
 
   const clone = node.cloneNode(true);
+  content.dataset.diagramTheme = clone.dataset.diagramTheme === 'auto' ? 'auto' : 'fixed';
   if (clone.tagName === 'SVG' || clone.tagName === 'svg') {
     clone.removeAttribute('width');
     clone.removeAttribute('height');
@@ -52,6 +53,7 @@ export function closeLightbox() {
   if (overlay.hidden) return;
   overlay.hidden = true;
   content.innerHTML = '';
+  delete content.dataset.diagramTheme;
   document.body.style.overflow = '';
 }
 

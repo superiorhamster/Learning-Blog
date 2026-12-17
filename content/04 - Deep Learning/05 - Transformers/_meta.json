@@ -1,0 +1,5 @@
+{
+  "title": "Chương 5 – Transformers",
+  "order": 5,
+  "description": "Scaled Dot-Product Attention, Multi-Head Attention, Pre-Norm/Post-Norm, Positional Encoding/RoPE, BERT/GPT/T5/ViT và Fine-tuning/LoRA."
+}

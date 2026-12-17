@@ -1,0 +1,350 @@
+<h1>Notable Concepts</h1>
+<p class="lead">Các định nghĩa, điểm phân biệt và khái niệm dễ nhầm trong Database Design.</p>
+<style>
+.chapter-one figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-one .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-one .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-one">
+<p>Tôi đã đối chiếu nội dung lý thuyết với phần <strong>Review ở slide 320–342</strong> của giáo trình. Nếu chia nội dung ôn thi thành hai nhóm <strong>Conceptual Questions (lý thuyết)</strong> và <strong>Problem Solving (bài tập)</strong>, dưới đây là những khái niệm đáng chú ý nhất trong nhóm Conceptual Questions.</p>
+<p>Tôi tập trung vào định nghĩa, bản chất, sự khác biệt giữa các khái niệm và những phát biểu dễ gây nhầm lẫn, thay vì các bước giải bài tập tính toán.</p>
+<h2>1. Bảng tổng quan trọng tâm</h2>
+<table><thead><tr><th scope="col">Part</th><th scope="col">Notable Concepts</th><th scope="col">Ưu tiên</th></tr></thead><tbody>
+<tr><td>1. Fundamentals</td><td>Data Model, DBMS, Three-Schema Architecture, Data Independence</td><td>Rất cao</td></tr>
+<tr><td>2. Design Process</td><td>Conceptual, Logical, Physical Design; 6 phases</td><td>Cao</td></tr>
+<tr><td>3. ER &amp; EER</td><td>Entity, Attribute, Relationship, Constraints, Inheritance, Connection Traps</td><td>Rất cao</td></tr>
+<tr><td>4. Relational Model</td><td>Keys, Integrity Constraints, Relation Schema</td><td>Cao</td></tr>
+<tr><td>5. Data Model Mapping</td><td>Mapping Rules, Specialization Mapping</td><td>Cao</td></tr>
+<tr><td>6. Design Guidelines</td><td>Redundancy, Anomalies, NULL, Spurious Tuples</td><td>Rất cao</td></tr>
+<tr><td>7. Functional Dependencies</td><td>FD, Armstrong&#x27;s Axioms, Closure, Equivalence, Minimal Cover</td><td>Rất cao</td></tr>
+<tr><td>8. Normalization</td><td>Normal Forms, Lossless Join, Dependency Preservation</td><td>Rất cao</td></tr>
+<tr><td>9. Physical Design</td><td>Indexing, Partitioning, Denormalization, Query Optimization</td><td>Cao</td></tr>
+</tbody></table>
+<p>Mức độ ưu tiên được đánh giá dựa trên nội dung và câu hỏi Review của giáo trình, không phải ma trận đề thi chính thức.</p>
+<hr>
+<h2>Part 1. Database Fundamentals</h2>
+<h2>1.1. Data, Information, Knowledge, Wisdom</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Bản chất</th></tr></thead><tbody>
+<tr><td>Data</td><td>Dữ liệu thô</td></tr>
+<tr><td>Information</td><td>Dữ liệu đã được tổ chức và bổ sung ngữ cảnh</td></tr>
+<tr><td>Knowledge</td><td>Tri thức hình thành từ việc phân tích và kết nối thông tin</td></tr>
+<tr><td>Wisdom</td><td>Khả năng áp dụng tri thức để đưa ra quyết định</td></tr>
+<tr><td>Metadata</td><td>Dữ liệu mô tả dữ liệu khác</td></tr>
+</tbody></table>
+<p><strong>Notable:</strong> Metadata không phải một tầng trong DIKW Pyramid.</p>
+<h2>1.2. Data Model</h2>
+<p>Data Model là một tập hợp các khái niệm dùng để mô tả, tổ chức và thao tác dữ liệu, đồng thời cung cấp mức độ trừu tượng hóa dữ liệu.</p>
+<p>Theo E. F. Codd, một Data Model gồm ba thành phần:</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Structures</td><td>Cấu trúc tổ chức dữ liệu</td></tr>
+<tr><td>Operators / Inferencing Rules</td><td>Các phép toán trên dữ liệu</td></tr>
+<tr><td>Integrity Rules</td><td>Các ràng buộc đảm bảo dữ liệu hợp lệ</td></tr>
+</tbody></table>
+<p>Ba cấp độ Data Model:</p>
+<table><thead><tr><th scope="col">Level</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>High-level / Conceptual</td><td>ER Model</td></tr>
+<tr><td>Representational / Implementation</td><td>Relational Model</td></tr>
+<tr><td>Low-level / Physical</td><td>File, Record, Page</td></tr>
+</tbody></table>
+<p><strong>Notable:</strong> Data Model không chỉ mô tả cấu trúc dữ liệu mà còn phải mô tả phép toán và ràng buộc dữ liệu.</p>
+<h2>1.3. Database vs. DBMS vs. Database System</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Định nghĩa</th></tr></thead><tbody>
+<tr><td>Database</td><td>Tập hợp dữ liệu có liên quan và mang ý nghĩa</td></tr>
+<tr><td>DBMS</td><td>Phần mềm quản lý cơ sở dữ liệu</td></tr>
+<tr><td>Database System</td><td>Database kết hợp với DBMS</td></tr>
+</tbody></table>
+<p>Các chức năng chính của DBMS gồm Defining, Constructing, Manipulating, Sharing, Protection và Maintaining.</p>
+<h2>1.4. File Processing vs. Database System</h2>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">File Processing</th><th scope="col">Database System</th></tr></thead><tbody>
+<tr><td>Redundancy</td><td>Khó kiểm soát</td><td>Có kiểm soát</td></tr>
+<tr><td>Data Independence</td><td>Hạn chế</td><td>Được hỗ trợ</td></tr>
+<tr><td>Data Sharing</td><td>Khó khăn</td><td>Dễ dàng hơn</td></tr>
+<tr><td>Concurrency Control</td><td>Phải tự triển khai</td><td>DBMS hỗ trợ</td></tr>
+<tr><td>Integrity Control</td><td>Phụ thuộc ứng dụng</td><td>DBMS hỗ trợ</td></tr>
+<tr><td>Overhead</td><td>Thấp hơn</td><td>Có chi phí quản lý</td></tr>
+</tbody></table>
+<p><strong>Notable:</strong> Database System không loại bỏ hoàn toàn Redundancy mà kiểm soát Redundancy.</p>
+<p>DBMS cũng không phải lúc nào cũng tốt hơn File Processing, đặc biệt đối với ứng dụng rất đơn giản hoặc có yêu cầu real-time nghiêm ngặt.</p>
+<h2>1.5. Three-Schema Architecture</h2>
+
+<figure class="lesson-semantic-diagram"><svg xmlns="http://www.w3.org/2000/svg" data-diagram-kind="three-schema-notable" data-diagram-theme="auto" role="img" aria-label="Three-Schema Architecture — slide 31" viewBox="0 0 900 790" style="color:var(--ink);font:18px var(--font-sans)"><defs><marker id="three-schema-notable-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="var(--accent)"/></marker></defs><text x="450" y="30" text-anchor="middle" fill="currentColor">External Level · nhiều góc nhìn</text><text x="450" y="115" text-anchor="middle" fill="currentColor">…</text><text x="450" y="235" text-anchor="middle" fill="currentColor" font-size="17">External / Conceptual Mapping</text><g data-from="external-a" data-to="conceptual" data-direction="both"><path d="M220 155L345 300" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#three-schema-notable-arrow)" marker-start="url(#three-schema-notable-arrow)"/></g><g data-from="external-n" data-to="conceptual" data-direction="both"><path d="M695 155L555 300" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#three-schema-notable-arrow)" marker-start="url(#three-schema-notable-arrow)"/></g><g data-from="conceptual" data-to="internal" data-direction="both"><path d="M450 375V505" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#three-schema-notable-arrow)" marker-start="url(#three-schema-notable-arrow)"/><rect x="512.5" y="418" width="205" height="48" rx="4" fill="var(--bg)"/><text x="615" y="435" text-anchor="middle" fill="currentColor" font-size="16"><tspan x="615" dy="0">Conceptual / Internal</tspan><tspan x="615" dy="22">Mapping</tspan></text></g><g data-from="internal" data-to="stored" data-direction="none"><path d="M450 580V670" stroke="var(--accent)" stroke-width="2.2" fill="none"/></g><g data-node-id="external-a"><rect x="60" y="70" width="290" height="85" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="205.0" y="119.5" text-anchor="middle" fill="currentColor"><tspan x="205.0" dy="0">External View</tspan></text></g><g data-node-id="external-n"><rect x="550" y="70" width="290" height="85" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="695.0" y="119.5" text-anchor="middle" fill="currentColor"><tspan x="695.0" dy="0">External View</tspan></text></g><g data-node-id="conceptual"><rect x="270" y="300" width="360" height="75" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="450.0" y="344.5" text-anchor="middle" fill="currentColor"><tspan x="450.0" dy="0">Conceptual Schema</tspan></text></g><g data-node-id="internal"><rect x="270" y="505" width="360" height="75" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="450.0" y="549.5" text-anchor="middle" fill="currentColor"><tspan x="450.0" dy="0">Internal Schema</tspan></text></g><g data-node-id="stored"><path d="M270 684v62c0 20 360 20 360 0V684" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><ellipse cx="450.0" cy="684" rx="180.0" ry="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="450.0" y="728.0" text-anchor="middle" fill="currentColor"><tspan x="450.0" dy="0">Stored Database</tspan></text></g></svg><figcaption>Theo slide 31: nhiều External Views ánh xạ hai chiều tới một Conceptual Schema; Conceptual/Internal Mapping là nhãn quan hệ, không phải một bước xử lý.</figcaption></figure><details class="lesson-details"><summary>Đọc các quan hệ trong sơ đồ</summary><table><thead><tr><th scope="col">Từ</th><th scope="col">Đến</th><th scope="col">Quan hệ</th></tr></thead><tbody><tr><td>External View</td><td>Conceptual Schema</td><td>Hai chiều</td></tr><tr><td>External View</td><td>Conceptual Schema</td><td>Hai chiều</td></tr><tr><td>Conceptual Schema</td><td>Internal Schema</td><td>Conceptual / Internal Mapping</td></tr><tr><td>Internal Schema</td><td>Stored Database</td><td>Liên kết cấu trúc</td></tr></tbody></table></details>
+<p>Mục đích chính là tách biệt góc nhìn người dùng, cấu trúc logic và cấu trúc lưu trữ để hỗ trợ Data Independence.</p>
+<h2>1.6. Logical vs. Physical Data Independence</h2>
+<table><thead><tr><th scope="col"></th><th scope="col">Logical Independence</th><th scope="col">Physical Independence</th></tr></thead><tbody>
+<tr><td>Schema thay đổi</td><td>Conceptual</td><td>Internal</td></tr>
+<tr><td>Schema không cần thay đổi</td><td>External</td><td>Conceptual</td></tr>
+<tr><td>Ví dụ</td><td>Thêm thuộc tính mà không ảnh hưởng view cũ</td><td>Thêm index mà không thay đổi logical schema</td></tr>
+<tr><td>Độ khó thực hiện</td><td>Thường khó hơn</td><td>Thường dễ hơn</td></tr>
+</tbody></table>
+<p><strong>Notable:</strong> Data Independence là khả năng thay đổi schema ở một cấp độ mà không bắt buộc thay đổi schema ở cấp độ ngay phía trên.</p>
+<p>Các câu hỏi Review 1–4 tập trung trực tiếp vào nhóm kiến thức Part 1.</p>
+<hr>
+<h2>Part 2. Database Design Process</h2>
+<h2>2.1. Conceptual vs. Logical vs. Physical Design</h2>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Conceptual</th><th scope="col">Logical</th><th scope="col">Physical</th></tr></thead><tbody>
+<tr><td>Câu hỏi</td><td>What data?</td><td>How to organize data?</td><td>How to store and access data?</td></tr>
+<tr><td>Output</td><td>Conceptual Schema</td><td>Logical Schema</td><td>Internal Schema</td></tr>
+<tr><td>Thành phần</td><td>Entity, Attribute, Relationship</td><td>Relations, PK, FK</td><td>Index, Storage Structures</td></tr>
+<tr><td>Phụ thuộc DBMS theo quy trình giáo trình</td><td>Không</td><td>Có</td><td>Có</td></tr>
+</tbody></table>
+<p><strong>Notable:</strong> Conceptual Design không quan tâm đến cách dữ liệu được triển khai trong một DBMS cụ thể.</p>
+<h2>2.2. Six Phases of Database Design</h2>
+<table><thead><tr><th scope="col">Phase</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead><tbody>
+<tr><td>1. Requirements Analysis</td><td>Miniworld</td><td>Data &amp; Processing Requirements</td></tr>
+<tr><td>2a. Conceptual Schema Design</td><td>Data Requirements</td><td>Conceptual Schema</td></tr>
+<tr><td>2b. Transaction Design</td><td>Processing Requirements</td><td>Transaction Specifications</td></tr>
+<tr><td>3. Choice of DBMS</td><td>System Requirements</td><td>Selected DBMS</td></tr>
+<tr><td>4. Logical Design</td><td>Conceptual Schema</td><td>Logical Schema</td></tr>
+<tr><td>5. Physical Design</td><td>Logical Schema, Workload</td><td>Internal Schema</td></tr>
+<tr><td>6. Implementation &amp; Tuning</td><td>Schemas, Transactions</td><td>Operational System</td></tr>
+</tbody></table>
+<p>Phase 1 và 2 độc lập với DBMS. Phase 3 là điểm chuyển tiếp. Phase 4–6 phụ thuộc vào công nghệ quản lý dữ liệu đã chọn.</p>
+<h2>2.3. Centralized Design vs. View Integration</h2>
+<div class="lesson-panel-grid" role="group" aria-label="2.3.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Centralized Design</strong></div><p>Individual Requirements</p>
+<p>Merged Requirements</p>
+<p>Global Schema</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>View Integration</strong></div><p>Individual Requirements</p>
+<p>Individual Schemas</p>
+<p>Global Schema</p></section>
+</div>
+<p>Điểm khác biệt quan trọng là Centralized Design tích hợp <strong>Requirements</strong>, còn View Integration tích hợp <strong>Schemas</strong>.</p>
+<hr>
+<h2>Part 3. ER &amp; EER Modeling</h2>
+<h2>3.1. Entity, Entity Type và Entity Set</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Entity</td><td>Một đối tượng cụ thể</td></tr>
+<tr><td>Entity Type</td><td>Định nghĩa chung của các entity cùng loại</td></tr>
+<tr><td>Entity Set</td><td>Tập hợp các entity thuộc cùng Entity Type</td></tr>
+<tr><td>Attribute</td><td>Thuộc tính mô tả entity</td></tr>
+<tr><td>Relationship</td><td>Sự liên kết giữa các entity</td></tr>
+</tbody></table>
+<p>Có thể liên tưởng Entity Type với Class và Entity với Object trong OOP.</p>
+<h2>3.2. Attribute Classification</h2>
+<table><thead><tr><th scope="col">Attribute</th><th scope="col">Đặc điểm</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Simple</td><td>Không chia nhỏ trong mô hình</td><td>SSN</td></tr>
+<tr><td>Composite</td><td>Có nhiều thành phần</td><td>Address</td></tr>
+<tr><td>Single-valued</td><td>Một giá trị</td><td>Birthdate</td></tr>
+<tr><td>Multivalued</td><td>Nhiều giá trị</td><td>Phone numbers</td></tr>
+<tr><td>Stored</td><td>Được lưu trực tiếp</td><td>Birthdate</td></tr>
+<tr><td>Derived</td><td>Được suy ra</td><td>Age</td></tr>
+<tr><td>Complex</td><td>Kết hợp Composite và Multivalued</td><td>Nhiều địa chỉ, mỗi địa chỉ có nhiều số điện thoại</td></tr>
+<tr><td>Key</td><td>Xác định duy nhất entity</td><td>StudentID</td></tr>
+<tr><td>Partial Key</td><td>Xác định weak entity trong phạm vi owner</td><td>DependentName</td></tr>
+</tbody></table>
+<p><strong>Notable:</strong> Một thuộc tính có thể thuộc nhiều nhóm phân loại cùng lúc. Simple Attribute không nhất thiết là Single-valued Attribute.</p>
+<h2>3.3. Strong Entity vs. Weak Entity</h2>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="3.3. Strong Entity vs. Weak Entity" viewBox="0 0 340 145" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none" stroke-width="1.2"><rect x="3" y="76" width="89" height="34" /><rect x="248" y="76" width="89" height="34" /><rect x="252" y="80" width="81" height="26" /><path d="M104 93 L170 55 L236 93 L170 131 Z M113 93 L170 62 L227 93 L170 124 Z" /><path d="M92 93 H104 M232 91 H248 M232 95 H248" /><ellipse cx="47" cy="25" rx="30" ry="16" /><ellipse cx="292" cy="25" rx="32" ry="16" /><path d="M47 41 V76 M292 41 V76" /><path d="M278 32 H306" stroke-dasharray="3 2" /></g><g font-size="10" text-anchor="middle" fill="currentColor"><text x="47" y="29" text-decoration="underline">SSN</text><text x="292" y="29">Name</text><text x="47" y="97">EMPLOYEE</text><text x="292" y="97">DEPENDENT</text><text x="170" y="90">DEPENDENTS</text><text x="170" y="102">_OF</text><text x="98" y="82">1</text><text x="242" y="82">N</text></g></svg><figcaption>3.3. Strong Entity vs. Weak Entity</figcaption></figure>
+<p>EMPLOYEE là Owner Entity, DEPENDENT là Weak Entity.</p>
+<table><thead><tr><th scope="col">Strong Entity</th><th scope="col">Weak Entity</th></tr></thead><tbody>
+<tr><td>Có khóa xác định độc lập</td><td>Không có khóa xác định độc lập</td></tr>
+<tr><td>Không cần owner để định danh</td><td>Cần Owner Entity</td></tr>
+<tr><td>Hình chữ nhật đơn</td><td>Hình chữ nhật đôi</td></tr>
+<tr><td>Key Attribute</td><td>Partial Key</td></tr>
+</tbody></table>
+<p>Weak Entity phải có Total Participation trong Identifying Relationship.</p>
+<p>Khi mapping:</p>
+<div class="chapter-math">\[
+PK_{weak}=PK_{owner}\cup PartialKey
+\]</div>
+<p><strong>Notable:</strong> Một entity phụ thuộc tồn tại vào entity khác chưa chắc là Weak Entity. Weak Entity còn liên quan đến sự phụ thuộc về định danh.</p>
+<h2>3.4. Relationship Degree vs. Cardinality vs. Participation</h2>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Câu hỏi cần trả lời</th></tr></thead><tbody>
+<tr><td>Degree</td><td>Có bao nhiêu vai trò entity tham gia vào relationship?</td></tr>
+<tr><td>Cardinality</td><td>Một entity có thể liên kết tối đa bao nhiêu?</td></tr>
+<tr><td>Participation</td><td>Entity có bắt buộc tham gia không?</td></tr>
+<tr><td>Role</td><td>Entity đóng vai trò gì trong relationship?</td></tr>
+</tbody></table>
+<h3>Participation</h3>
+<table><thead><tr><th scope="col">Constraint</th><th scope="col">Ký hiệu</th><th scope="col">Minimum</th></tr></thead><tbody>
+<tr><td>Partial Participation</td><td>Đường đơn</td><td>0</td></tr>
+<tr><td>Total Participation</td><td>Đường đôi</td><td>Ít nhất 1</td></tr>
+</tbody></table>
+<p>Cardinality và Participation là hai khái niệm độc lập. Quan hệ 1:N không có nghĩa rằng tất cả entity đều bắt buộc tham gia.</p>
+<h2>3.5. Specialization vs. Generalization</h2>
+<table><thead><tr><th scope="col">Specialization</th><th scope="col">Generalization</th></tr></thead><tbody>
+<tr><td>Top-down</td><td>Bottom-up</td></tr>
+<tr><td>Superclass → Subclasses</td><td>Subclasses → Superclass</td></tr>
+<tr><td>Tìm đặc điểm riêng</td><td>Tìm đặc điểm chung</td></tr>
+</tbody></table>
+<p>Cả hai đều có thể tạo ra cùng một cấu trúc Superclass–Subclass.</p>
+<p>Subclass kế thừa Attribute và Relationship của Superclass.</p>
+<h2>3.6. Disjointness vs. Completeness Constraints</h2>
+<ul>
+<li>Disjointness xác định số subclass tối đa mà entity có thể thuộc vào.</li>
+<li>Completeness xác định entity có bắt buộc thuộc ít nhất một subclass hay không.</li>
+</ul>
+<h2>3.7. Multiple Inheritance vs. Category (Union Type)</h2>
+<div class="lesson-panel-grid" role="group" aria-label="3.7.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Multiple Inheritance</strong></div><figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="3.7. Multiple Inheritance vs. Category (Union Type)" viewBox="0 0 150 105" width="100%" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="concept_intersect"><circle cx="54" cy="52" r="40" /></clipPath></defs><circle cx="54" cy="52" r="40" stroke="var(--accent)" fill="none" /><circle cx="96" cy="52" r="40" stroke="var(--accent)" fill="none" /><circle cx="96" cy="52" r="40" fill="var(--accent-soft)" clip-path="url(#concept_intersect)" /><g font-size="13" text-anchor="middle" fill="currentColor"><text x="34" y="57">A</text><text x="116" y="57">B</text></g></svg><figcaption>3.7. Multiple Inheritance vs. Category (Union Type)</figcaption></figure>
+<p>\(C\subseteq A\cap B\)</p>
+<p>Intersection – AND</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Category</strong></div><figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="3.7. Multiple Inheritance vs. Category (Union Type)" viewBox="0 0 150 105" width="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="54" cy="52" r="40" stroke="var(--accent)" fill="var(--accent-soft)" /><circle cx="96" cy="52" r="40" stroke="var(--accent)" fill="var(--accent-soft)" /><g font-size="13" text-anchor="middle" fill="currentColor"><text x="34" y="57">A</text><text x="116" y="57">B</text></g></svg><figcaption>3.7. Multiple Inheritance vs. Category (Union Type)</figcaption></figure>
+<p>\(C\subseteq A\cup B\)</p>
+<p>Union – OR</p></section>
+</div>
+<p>Multiple Inheritance: STUDENT_ASSISTANT vừa là STUDENT vừa là EMPLOYEE.</p>
+<p>Category: OWNER có thể là PERSON, BANK hoặc COMPANY.</p>
+<h2>3.8. Connection Traps – Fan Trap và Chasm Trap</h2>
+<p>Đây là nội dung rất đáng chú ý vì xuất hiện trực tiếp trong <strong>Review Question 14, slide 328–334</strong>, mặc dù nằm ở cuối chương.</p>
+<h3>Fan Trap</h3>
+<p>Xảy ra khi sơ đồ biểu diễn sự liên kết giữa các Entity Type nhưng đường liên kết giữa những entity cụ thể lại không rõ ràng.</p>
+<p>Thường xuất hiện khi hai hoặc nhiều quan hệ 1:N cùng xuất phát từ một entity.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Fan Trap" viewBox="0 0 340 165" width="100%" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="105" y="5" width="130" height="34" rx="4" fill="var(--accent-soft)" /><rect x="8" y="110" width="126" height="34" rx="4" /><rect x="206" y="110" width="126" height="34" rx="4" /><path d="M145 39 V70 H71 V110 M195 39 V70 H269 V110" /><path d="M134 127 H206" stroke="var(--accent)" stroke-dasharray="5 4" stroke-width="2" /></g><g text-anchor="middle" font-size="12" fill="currentColor"><text x="170" y="26">DEPARTMENT</text><text x="71" y="131">EMPLOYEE</text><text x="269" y="131">PROJECT</text><text x="158" y="53">1</text><text x="208" y="53">1</text><text x="82" y="103">N</text><text x="280" y="103">N</text><text x="170" y="121" fill="var(--accent)" font-size="18">?</text></g></svg><figcaption>Fan Trap</figcaption></figure>
+<p>Biết nhân viên và dự án thuộc cùng phòng ban không có nghĩa biết nhân viên làm dự án nào.</p>
+<p>Giải pháp: bổ sung relationship WORKS_ON giữa EMPLOYEE và PROJECT nếu nghiệp vụ yêu cầu lưu thông tin đó.</p>
+<h3>Chasm Trap</h3>
+<p>Xảy ra khi sơ đồ gợi ý rằng có đường liên kết giữa các entity nhưng đường liên kết đó không tồn tại đối với một số entity cụ thể.</p>
+<p>Thường liên quan đến Optional Participation.</p>
+<p>PROPERTY chưa được phân công STAFF có thể không truy ra được BRANCH qua đường liên kết hiện tại.</p>
+<table><thead><tr><th scope="col">Fan Trap</th><th scope="col">Chasm Trap</th></tr></thead><tbody>
+<tr><td>Có đường đi nhưng mơ hồ</td><td>Đường đi không tồn tại trong một số trường hợp</td></tr>
+<tr><td>Ambiguous pathway</td><td>Missing pathway</td></tr>
+<tr><td>Thường liên quan nhiều quan hệ 1:N</td><td>Thường liên quan Optional Participation</td></tr>
+</tbody></table>
+<p><strong>Notable:</strong> Đây không phải lỗi cố hữu của ER Model mà là vấn đề mô hình hóa chưa đầy đủ hoặc chưa đúng với nghiệp vụ.</p>
+<hr>
+<h2>Part 4. Relational Data Model</h2>
+<h2>4.1. Relation Terminology</h2>
+<table><thead><tr><th scope="col">Relational Model</th><th scope="col">Cách gọi thông thường</th></tr></thead><tbody>
+<tr><td>Relation</td><td>Table</td></tr>
+<tr><td>Tuple</td><td>Row</td></tr>
+<tr><td>Attribute</td><td>Column</td></tr>
+<tr><td>Domain</td><td>Tập giá trị hợp lệ</td></tr>
+<tr><td>Degree</td><td>Số thuộc tính</td></tr>
+<tr><td>Cardinality</td><td>Số tuple</td></tr>
+<tr><td>Relation Schema</td><td>Định nghĩa cấu trúc relation</td></tr>
+<tr><td>Relation State</td><td>Dữ liệu tại một thời điểm</td></tr>
+</tbody></table>
+<p><strong>Notable:</strong> Cardinality trong Relational Model là số lượng tuple, khác với Cardinality Ratio trong ER Model.</p>
+<h2>4.2. Key Concepts</h2>
+<table><thead><tr><th scope="col">Key</th><th scope="col">Bản chất</th></tr></thead><tbody>
+<tr><td>Superkey</td><td>Tập thuộc tính xác định duy nhất tuple</td></tr>
+<tr><td>Candidate Key</td><td>Superkey tối tiểu</td></tr>
+<tr><td>Primary Key</td><td>Candidate Key được chọn</td></tr>
+<tr><td>Secondary Key</td><td>Candidate Key còn lại</td></tr>
+<tr><td>Foreign Key</td><td>Tham chiếu đến khóa hợp lệ của relation</td></tr>
+<tr><td>Composite Key</td><td>Khóa gồm nhiều thuộc tính</td></tr>
+<tr><td>Surrogate Key</td><td>Khóa nhân tạo</td></tr>
+</tbody></table>
+<p>Prime Attribute là thuộc tính thuộc ít nhất một Candidate Key, không nhất thiết phải thuộc Primary Key.</p>
+<h2>4.3. Integrity Constraints</h2>
+<table><thead><tr><th scope="col">Constraint</th><th scope="col">Điều kiện</th></tr></thead><tbody>
+<tr><td>Domain Constraint</td><td>Giá trị thuộc miền dữ liệu hợp lệ</td></tr>
+<tr><td>Key Constraint</td><td>Không trùng lặp giá trị khóa</td></tr>
+<tr><td>Entity Integrity</td><td>Primary Key không được NULL</td></tr>
+<tr><td>Referential Integrity</td><td>FK phải tham chiếu đến giá trị khóa tồn tại hoặc NULL nếu được phép</td></tr>
+<tr><td>Semantic Constraint</td><td>Tuân thủ các quy tắc nghiệp vụ</td></tr>
+</tbody></table>
+<p>Ví dụ, khi xóa một record đang được tham chiếu bởi FK, hệ thống có thể áp dụng RESTRICT, CASCADE, SET NULL hoặc SET DEFAULT tùy cấu hình.</p>
+<p><strong>Notable:</strong> Foreign Key có thể NULL trong những trường hợp được schema cho phép; Primary Key thì không.</p>
+<hr>
+<h2>Part 5. Data Model Mapping</h2>
+<h2>5.1. Nine Mapping Rules</h2>
+<table><thead><tr><th scope="col">ER/EER Component</th><th scope="col">Quy tắc quan trọng</th></tr></thead><tbody>
+<tr><td>Regular Entity</td><td>Tạo relation</td></tr>
+<tr><td>Weak Entity</td><td>Owner Key + Partial Key</td></tr>
+<tr><td>Binary 1:1</td><td>FK có UNIQUE, gộp relation hoặc tạo relation riêng</td></tr>
+<tr><td>Binary 1:N</td><td>Đưa PK phía 1 vào phía N làm FK</td></tr>
+<tr><td>Binary M:N</td><td>Tạo Junction Table</td></tr>
+<tr><td>Multivalued Attribute</td><td>Tạo relation riêng</td></tr>
+<tr><td>N-ary Relationship</td><td>Tạo relation chứa FK của các entity tham gia</td></tr>
+<tr><td>Specialization</td><td>Có bốn phương pháp mapping</td></tr>
+<tr><td>Category</td><td>Có thể cần Surrogate Key</td></tr>
+</tbody></table>
+<p>Các concept cần đặc biệt lưu ý:</p>
+<p><strong>1:1 Relationship:</strong> FK phải có ràng buộc UNIQUE để không biến thành quan hệ 1:N.</p>
+<p><strong>M:N Relationship:</strong> Relationship Attribute thuộc bảng trung gian.</p>
+<p><strong>N-ary Relationship:</strong> Primary Key phụ thuộc vào Cardinality Constraints, không phải lúc nào cũng gồm toàn bộ Foreign Keys.</p>
+<h2>5.2. Four Specialization Mapping Options</h2>
+<table><thead><tr><th scope="col">Phương pháp</th><th scope="col">Total Disjoint</th><th scope="col">Partial Disjoint</th><th scope="col">Total Overlap</th><th scope="col">Partial Overlap</th></tr></thead><tbody>
+<tr><td>Superclass + Subclasses</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Subclasses Only</td><td>✓</td><td>✗</td><td>✓*</td><td>✗</td></tr>
+<tr><td>Single Type Attribute</td><td>✓</td><td>✓</td><td>✗</td><td>✗</td></tr>
+<tr><td>Multiple Type Attributes</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+</tbody></table>
+<p>(*) Có thể gây dư thừa dữ liệu.</p>
+<p>Đây là bảng rất đáng học thuộc nếu đề thi yêu cầu nhận diện phương pháp mapping phù hợp.</p>
+<h2>5.3. Constraint Classification</h2>
+<table><thead><tr><th scope="col">Loại Constraint</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Inherent Model-based</td><td>Ràng buộc vốn có của Data Model</td></tr>
+<tr><td>Schema-based</td><td>Ràng buộc được khai báo trong Schema</td></tr>
+<tr><td>Application-based</td><td>Ràng buộc được thực thi bằng logic ứng dụng hoặc cơ chế bổ sung</td></tr>
+</tbody></table>
+<p><strong>Notable:</strong> Không phải mọi ràng buộc của ER/EER đều có thể được biểu diễn đầy đủ chỉ bằng PK và FK.</p>
+<hr>
+<h2>Part 6. Database Design Guidelines</h2>
+<h2>6.1. Four Informal Design Guidelines</h2>
+<table><thead><tr><th scope="col">Guideline</th><th scope="col">Mục tiêu</th></tr></thead><tbody>
+<tr><td>Clear Attribute Semantics</td><td>Ý nghĩa của mỗi relation rõ ràng</td></tr>
+<tr><td>Reduce Redundant Values</td><td>Giảm dữ liệu dư thừa</td></tr>
+<tr><td>Reduce NULL Values</td><td>Giảm giá trị NULL không cần thiết</td></tr>
+<tr><td>Avoid Spurious Tuples</td><td>Không sinh tuple sai khi JOIN</td></tr>
+</tbody></table>
+<p>Đây là các tiêu chí phi hình thức (Informal Measures of Quality), trước khi sử dụng Functional Dependencies và Normalization để đánh giá một cách hình thức.</p>
+<h2>6.2. Three Data Anomalies</h2>
+<table><thead><tr><th scope="col">Anomaly</th><th scope="col">Bản chất</th></tr></thead><tbody>
+<tr><td>Insertion Anomaly</td><td>Khó hoặc không thể thêm dữ liệu hợp lệ</td></tr>
+<tr><td>Deletion Anomaly</td><td>Xóa một thông tin làm mất thông tin khác</td></tr>
+<tr><td>Modification Anomaly</td><td>Thay đổi một thông tin nhưng phải cập nhật nhiều tuple</td></tr>
+</tbody></table>
+<p>Ví dụ:</p>
+<table><thead><tr><th scope="col">Employee</th><th scope="col">DepartmentID</th><th scope="col">DepartmentName</th></tr></thead><tbody>
+<tr><td>John</td><td>1</td><td>Research</td></tr>
+<tr><td>Alex</td><td>1</td><td>Research</td></tr>
+<tr><td>David</td><td>2</td><td>Accounting</td></tr>
+</tbody></table>
+<p>Insertion Anomaly: không thể thêm phòng ban chưa có nhân viên nếu Employee là khóa bắt buộc.</p>
+<p>Deletion Anomaly: xóa David làm mất thông tin Accounting.</p>
+<p>Modification Anomaly: đổi tên Research phải cập nhật cả John và Alex.</p>
+<h2>6.3. Three Interpretations of NULL</h2>
+<table><thead><tr><th scope="col">Interpretation</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Not Applicable</td><td>Thuộc tính không áp dụng</td></tr>
+<tr><td>Unknown</td><td>Không biết giá trị</td></tr>
+<tr><td>Known but Not Recorded</td><td>Giá trị chưa được ghi nhận</td></tr>
+</tbody></table>
+<p><strong>Notable:</strong> NULL khác với 0, chuỗi rỗng và FALSE.</p>
+<h2>6.4. Spurious Tuples</h2>
+<p>Tuple không tồn tại trong dữ liệu nghiệp vụ ban đầu nhưng được tạo ra khi JOIN những relation được phân rã hoặc liên kết không phù hợp.</p>
+<p><strong>EMPLOYEE_LOCATION</strong></p>
+<table><thead><tr><th scope="col">Employee</th><th scope="col">Location</th></tr></thead><tbody>
+<tr><td>E1</td><td>HCMC</td></tr>
+<tr><td>E2</td><td>HCMC</td></tr>
+</tbody></table>
+<p><strong>PROJECT</strong></p>
+<table><thead><tr><th scope="col">Project</th><th scope="col">Location</th></tr></thead><tbody>
+<tr><td>P1</td><td>HCMC</td></tr>
+<tr><td>P2</td><td>HCMC</td></tr>
+</tbody></table>
+<p>JOIN theo Location</p>
+<p>Spurious Tuples là lý do quan trọng cần đảm bảo Lossless Join khi thực hiện Decomposition.</p>
+<p>Các câu hỏi Review 19–23 bao quát toàn bộ bốn Design Guidelines.</p>
+<hr>
+<h2>Part 7. Functional Dependencies</h2>
+<h2>7.1. Functional Dependency (FD)</h2>
+<div class="chapter-math">\[
+X\rightarrow Y
+\]</div>
+<p>Có nghĩa là cùng giá trị X thì bắt buộc có cùng giá trị Y.</p>
+<div class="chapter-math">\[
+t_1[X]=t_2[X]\Rightarrow t_1[Y]=t_2[Y]
+\]</div>
+<p>Những tính chất quan trọng:</p>
+<ul>
+<li>FD được xác định từ Semantics của dữ liệu.</li>
+<li>FD phải đúng trên mọi trạng thái hợp lệ của relation.</li>
+<li>\(X\to Y\) không suy ra \(Y\to X\).</li>
+<li>Không thể khẳng định FD luôn đúng chỉ vì nó đúng trên một dataset mẫu.</li>
+</ul>
+<h2>7.2. Armstrong&#x27;s Axioms</h2>
+<table><thead><tr><th scope="col">Rule</th><th scope="col">Công thức</th></tr></thead><tbody>
+<tr><td>Reflexivity</td><td>\(Y\subseteq X\Rightarrow X\to Y\)</td></tr>
+<tr><td>Augmentation</td><td>\(X\to Y\Rightarrow XZ\to YZ\)</td></tr>
+<tr><td>Transitivity</td><td>\(X\to Y,Y\to Z\Rightarrow X\to Z\)</td></tr>
+<tr><td>Decomposition</td><td>\(X\to YZ\Rightarrow X\to Y,X\to Z\)</td></tr>
+<tr><td>Union</td><td>\(X\to Y,X\to Z\Rightarrow X\to YZ\)</td></tr>
+<tr><td>Pseudotransitivity</td><td>\(X\to Y,WY\to Z\Rightarrow WX\to Z\)</td></tr>
+</tbody></table>
+<p>Ba quy tắc đầu tiên là Armstrong&#x27;s Axioms. Ba quy tắc còn lại có thể được suy ra từ chúng.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b200927-e0c8-83ec-94e9-5e53e14a9789" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Bản chat khôi phục đến bảng quy tắc suy diễn của Part 7. Các mục tiếp theo chưa có trong nguồn khôi phục.</p>
+</div>

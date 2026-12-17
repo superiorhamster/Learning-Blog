@@ -1,0 +1,55 @@
+<h1>Part 3 – Downstream Probe/Fine-tune, Code &amp; Cheat Sheet Chương 6</h1>
+<p class="lead">Cách đánh giá và sử dụng lại Encoder sau tiền huấn luyện SSL (Linear Probe vs Fine-tune), mã mẫu vòng lặp SimCLR trong PyTorch, các bẫy sai lầm hay gặp và 5 câu hỏi ôn thi theo đúng bài tập Chương 6.</p>
+<p><em>Nguồn: <code>06-selfsupervised/Lecture-SelfSupervised-slides.pdf</code> (Slide 59–72) &amp; <code>SelfSupervised-notes.pdf</code> (§9–11).</em></p>
+
+<h2>1. Hai chế độ Downstream sau Pretraining SSL</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Tiêu chí</th><th scope="col">Linear Probe</th><th scope="col">Fine-tuning</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Trạng thái Encoder \(f_\theta\)</strong></td><td><strong>Đóng băng hoàn toàn</strong>; chỉ train một lớp Linear trên \(h\)</td><td><strong>Mở khóa và cập nhật \(f_\theta\)</strong> (thường dùng LR nhỏ hơn Head) + Task Head</td></tr>
+    <tr><td><strong>Ý nghĩa / Khi nào dùng</strong></td><td>"Bài kiểm tra khắc nghiệt" xem đặc trưng \(h\) đã tách tuyến tính tốt chưa; cực nhanh, cần rất ít nhãn.</td><td>Tối đa hóa độ chính xác cho bài toán cụ thể khi có lượng nhãn vừa đủ; tránh LR quá lớn làm trôi đặc trưng đã học.</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Pseudocode vòng lặp SimCLR chuẩn PyTorch</h2>
+<pre><code class="language-python">for x in unlabeled_loader:
+    x1, x2 = augment(x), augment(x)           # Hai góc nhìn độc lập từ cùng 1 ảnh gốc
+    h1, h2 = encoder(x1), encoder(x2)         # Chia sẻ trọng số Encoder f
+    z1, z2 = projector(h1), projector(h2)     # Chia sẻ Projector g (tính loss rồi sẽ bỏ)
+    loss = nt_xent(z1, z2, tau=0.1)
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+
+# Sang Phase 2 (Downstream): vứt bỏ projector, chỉ giữ lại encoder(x) -> h!</code></pre>
+
+<h2>3. Bẫy hay gặp &amp; Checklist khi áp dụng SSL</h2>
+<ul>
+  <li><strong>Đánh giá nhầm Pretext Accuracy thay cho Downstream Metric:</strong> Đoán góc xoay đạt 99% không chắc biểu diễn \(h\) đã phân loại tốt vật thể — luôn kiểm tra sớm bằng <strong>Linear Probe</strong> trên tập Val thật.</li>
+  <li><strong>Data Leakage trong Mask/Augment:</strong> Thiết kế phép tăng cường hoặc che vùng vô tình để lộ đáp án (shortcuts); chia tách Train/Val không kỹ.</li>
+  <li><strong>Domain Shift &amp; Dữ liệu nhỏ:</strong> SSL phát huy mạnh khi nhãn hiếm và dữ liệu không nhãn dồi dào cùng miền; nếu dữ liệu quá ít mà khác hẳn miền hạ nguồn, mô hình pretrained công cộng (DINOv2 / CLIP) thường hiệu quả hơn tự pretrain từ đầu.</li>
+</ul>
+
+<h2>4. Tự kiểm tra nhanh Chương 6 (5 câu cốt lõi theo Exercises §11)</h2>
+<details class="lesson-details">
+  <summary>Câu 1: Sau Phase 1 của SimCLR (gồm Encoder \(f\) và Projector MLP \(g\)), sang Phase 2 ta giữ phần nào và bỏ phần nào?</summary>
+  <p><strong>Đáp án:</strong> <strong>Giữ lại Encoder \(f\)</strong> (trích xuất đặc trưng \(h\)) và <strong>vứt bỏ Projector \(g\)</strong> (cùng embedding \(z\)), vì \(g\) chuyên biệt hóa để tối ưu hàm NT-Xent bất biến với các phép tăng cường nên thường làm mất bớt thông tin hữu ích cho tác vụ hạ nguồn (như màu sắc hay hướng).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 2: So sánh Pretext Target của Autoencoder (AE) vs SimCLR.</summary>
+  <p><strong>Đáp án:</strong> AE chọn <strong>chính ảnh đầu vào \(x\) (pixel)</strong> làm mục tiêu tái tạo thông qua loss L2/L1; còn SimCLR không tái tạo pixel mà dùng <strong>chỉ số ghép cặp góc nhìn trong không gian ẩn</strong> (cặp \((z_i, z_j)\) từ cùng 1 ảnh gốc là dương, mọi cặp còn lại trong batch là âm).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 3: Trong một mini-batch SimCLR gồm \(N = 2\) ảnh gốc (4 views), mỗi hàng của ma trận tương đồng \(4\times 4\) có bao nhiêu cặp bỏ qua, bao nhiêu cặp dương, bao nhiêu cặp âm?</summary>
+  <p><strong>Đáp án:</strong> Mỗi view (hàng) có: <strong>1 ô đường chéo</strong> bị bỏ qua (chính nó), <strong>1 cặp dương (+)</strong> (góc nhìn còn lại của cùng ảnh đó), và <strong>\(2N - 2 = 2\) cặp âm (−)</strong> (hai views của ảnh còn lại).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 4: Giải thích vai trò của \(m \approx 0.996\) trong cập nhật Teacher \(\theta_t \leftarrow m\theta_t + (1-m)\theta_s\) và tác dụng của Centering ở DINO.</summary>
+  <p><strong>Đáp án:</strong> Hệ số \(m\) gần 1 giúp trọng số Teacher thay đổi cực kỳ chậm theo trung bình trượt mũ (EMA) của Student → tạo mục tiêu mềm ổn định cho việc chưng cất. <strong>Centering</strong> (trừ đi vector tâm chạy \(\mathbb{E}[\ell_t]\)) chặn tình trạng một chiều logit áp đảo tuyệt đối ở mọi ảnh gây sụp đổ hằng số (tức cả hai phép Centering + Sharpening phối hợp ngăn sụp đổ biểu diễn).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 5: Phân biệt Next-Token Prediction vs Masked Prediction về khả năng "nhìn tương lai" và nguồn nhãn.</summary>
+  <p><strong>Đáp án:</strong> Cả hai đều lấy nhãn trực tiếp từ dữ liệu thô (token bị che hoặc token kế tiếp). Tuy nhiên <strong>Next-Token Prediction</strong> (GPT) dùng Causal Mask nên tuyệt đối không thấy token tương lai; còn <strong>Masked Prediction</strong> (BERT/MAE) dùng ngữ cảnh hai chiều từ tất cả phần không bị che (cả trái lẫn phải) để điền khuyết phần bị ẩn.</p>
+</details>

@@ -1,0 +1,23 @@
+{
+  "sourceDir": "/home/anhpd/HCMUT Learning on Linux/HK261/CO5085_DeepLearning/updated-slide-oct26/updated-slide-oct26/03-cnn",
+  "mode": "pdf-slides-concise-notes",
+  "excludedMerged": ["03-cnn_merged.pdf"],
+  "figures": [
+    "_figures/conv2d-single-filter-slide10.png",
+    "_figures/conv2d-multi-channel-slide13.png",
+    "_figures/conv2d-multi-filter-slide15.png"
+  ],
+  "lessons": [
+    { "file": "01-tong-quan.html", "title": "Tổng quan Chương 3 – CNN", "sourcePdf": "01..09 (9 PDFs)", "pages": "349" },
+    { "file": "02-conv2d-overview.html", "title": "Part 1 – Conv2D cơ bản, Shapes & Receptive Field", "sourcePdf": "01-Conv2d-Overview.pdf", "pages": "1–39" },
+    { "file": "03-conv2d-efficient.html", "title": "Part 2 – Efficient Conv2D (Depthwise, Pointwise & Grouped)", "sourcePdf": "02-Conv2d-Efficient.pdf", "pages": "1–29" },
+    { "file": "04-conv2d-transposed.html", "title": "Part 3 – Transposed Conv2D & Upsampling", "sourcePdf": "03-Conv2d-Transposed.pdf", "pages": "1–25" },
+    { "file": "05-conv2d-dilated.html", "title": "Part 4 – Dilated (Atrous) Conv2D & ASPP", "sourcePdf": "04-Conv2d-Dilated.pdf", "pages": "1–26" },
+    { "file": "06-normalization.html", "title": "Part 5 – Normalization Layers (BN, IN, LN, GN)", "sourcePdf": "05-Normalization.pdf", "pages": "1–39" },
+    { "file": "07-pooling-dropout.html", "title": "Part 6 – Pooling & Dropout", "sourcePdf": "06-Pool-Dropout.pdf", "pages": "1–40" },
+    { "file": "08-cnn-building-blocks.html", "title": "Part 7 – CNN Building Blocks (Residual, Bottleneck, MBConv, SE)", "sourcePdf": "07-CNN-Building-Blocks.pdf", "pages": "1–40" },
+    { "file": "09-cnn-architectures.html", "title": "Part 8 – Tiến hóa kiến trúc CNN & Fine-tuning", "sourcePdf": "08-CNN-Architectures.pdf", "pages": "1–61" },
+    { "file": "10-data-pipeline-augmentation.html", "title": "Part 9 – Data Splits, Augmentation & DataLoader", "sourcePdf": "09-Augmentation.pdf", "pages": "1–50" },
+    { "file": "11-cheat-sheet.html", "title": "Cheat Sheet – Ôn thi Chương 3", "sourcePdf": "01..09 (tổng hợp)", "pages": "349" }
+  ]
+}

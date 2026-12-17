@@ -1,0 +1,16 @@
+{
+  "sourceDir": "/home/anhpd/HCMUT Learning on Linux/HK261/CO5085_DeepLearning/updated-slide-oct26/updated-slide-oct26/08-detection",
+  "mode": "pdf-slides-concise-notes",
+  "excludedMerged": [],
+  "figures": [
+    "_figures/yolo-dataset-format-slide13.png",
+    "_figures/yolo-dfl-head-slide20.png",
+    "_figures/detr-architecture-slide69.png"
+  ],
+  "lessons": [
+    { "file": "01-tong-quan.html", "title": "Tổng quan Chương 8 – Object Detection & Định dạng dữ liệu", "sourcePdf": "Detection-overview.pdf & Detection.VNE.pdf", "pages": "1–14 / 85" },
+    { "file": "02-yolo-backbone-neck-head-loss.html", "title": "Part 1 – Kiến trúc YOLO (v8/11/26), DFL, Assigner & Loss", "sourcePdf": "Detection.VNE.pdf & Detection.ENE.pdf", "pages": "15–43, 66–68 / 85" },
+    { "file": "03-inference-nms-evaluation-metrics.html", "title": "Part 2 – Quy trình suy diễn, NMS, IoU & mAP", "sourcePdf": "Detection.VNE.pdf & Detection-overview.pdf", "pages": "44–64 / 85" },
+    { "file": "04-detr-hungarian-cheat-sheet.html", "title": "Part 3 – DETR, Hungarian Matching & Cheat Sheet Chương 8", "sourcePdf": "Detection.VNE.pdf", "pages": "69–85 / 85" }
+  ]
+}

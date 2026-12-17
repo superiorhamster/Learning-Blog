@@ -1,0 +1,12 @@
+{
+  "sourceDir": "/home/anhpd/HCMUT Learning on Linux/HK261/CO5085_DeepLearning/updated-slide-oct26/updated-slide-oct26/10-llms",
+  "mode": "pdf-slides-concise-notes",
+  "excludedMerged": ["10-llms_merged.pdf"],
+  "figures": [],
+  "lessons": [
+    { "file": "01-tong-quan-text-generation.html", "title": "Tổng quan Chương 10 – Sinh văn bản tự hồi quy & Decoding", "sourcePdf": "01-Gen4TXT.ENE.pdf & 03-ModernLLMs.ENE.pdf", "pages": "1–18 / 1–20" },
+    { "file": "02-causal-lm-and-gpt-architecture.html", "title": "Part 1 – Kiến trúc GPT Decoder Stack, SwiGLU, GQA & KV-Cache", "sourcePdf": "02-GPTDecArch.ENE.pdf & 01-Gen4TXT.ENE.pdf", "pages": "1–20 / 14" },
+    { "file": "03-lora-qlora-quantization.html", "title": "Part 2 – LoRA, Quantization (NF4) & QLoRA Deep Dive", "sourcePdf": "03-ModernLLMs.ENE.pdf", "pages": "24–49 / 60" },
+    { "file": "04-llm-apis-eval-cheat-sheet.html", "title": "Part 3 – LLM APIs, Automation, Evaluation & Cheat Sheet Chương 10", "sourcePdf": "03-ModernLLMs.ENE.pdf", "pages": "50–60 / 60" }
+  ]
+}

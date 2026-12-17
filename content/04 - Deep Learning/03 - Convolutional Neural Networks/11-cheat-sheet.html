@@ -1,0 +1,54 @@
+<h1>Cheat Sheet – Ôn thi Chương 3 (CNN)</h1>
+<p class="lead">Tóm tắt toàn bộ công thức tính Output Shape, Tham số, MACs, Receptive Field, quy tắc biến thể Conv2D, Normalization, Dropout2d, Building Blocks và 5 câu tự kiểm tra trọng tâm của Chương 3.</p>
+<p><em>Tổng hợp từ 9 bộ slide <code>03-cnn/</code> (349 trang).</em></p>
+
+<h2>1. Bảng công thức vàng các biến thể Conv2D</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Loại lớp</th><th scope="col">Kích thước đầu ra \(H_{\text{out}}\)</th><th scope="col">Số tham số trọng số (chưa tính bias)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Standard Conv2D</strong></td><td>\(\left\lfloor\dfrac{H + 2p - k}{s}\right\rfloor + 1\)</td><td>\(C_{\text{out}} \cdot C_{\text{in}} \cdot k^2\) (+ \(C_{\text{out}}\) nếu có bias)</td></tr>
+    <tr><td><strong>Depthwise + Pointwise (DW-Sep)</strong></td><td>Giống Standard Conv (\(k, s, p\))</td><td>\(C_{\text{in}} k^2 + C_{\text{in}} C_{\text{out}}\) · tỷ lệ \(\approx \frac{1}{C_{\text{out}}} + \frac{1}{k^2}\)</td></tr>
+    <tr><td><strong>Grouped Conv (\(G\) nhóm)</strong></td><td>\(\left\lfloor\dfrac{H + 2p - k}{s}\right\rfloor + 1\)</td><td>\(\dfrac{C_{\text{out}} \cdot C_{\text{in}} \cdot k^2}{G}\)</td></tr>
+    <tr><td><strong>Dilated Conv (rate \(d\))</strong></td><td>\(\left\lfloor\dfrac{H + 2p - d(k-1) - 1}{s}\right\rfloor + 1\)</td><td>\(C_{\text{out}} \cdot C_{\text{in}} \cdot k^2\) (tham số không đổi dù \(k_{\text{eff}} = (k-1)d + 1\))</td></tr>
+    <tr><td><strong>Transposed Conv2D</strong></td><td>\((H - 1)s - 2p + d(k - 1) + o + 1\)</td><td>\(C_{\text{in}} \cdot C_{\text{out}} \cdot k^2\)</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Tóm tắt Norm, Pooling, Dropout &amp; Blocks</h2>
+<ul>
+  <li><strong>Receptive Field 2 tầng:</strong> \(\text{RF}_2 = k_1 + (k_2 - 1)s_1\). Hai tầng \(3\times 3 (s=1)\) tương đương RF \(5\times 5\).</li>
+  <li><strong>Norm trên \((N, C, H, W)\):</strong> BN lấy \((N, H, W)\); IN lấy \((H, W)\); LN lấy \((C, H, W)\); GN lấy \((C/G, H, W)\). Tắt <code>bias=False</code> ở Conv trước BN; bật <code>model.eval()</code> khi test để BN dùng <code>running_mean/var</code> và Dropout tắt hoàn toàn.</li>
+  <li><strong>GAP + Head vs Flatten + FC:</strong> GAP <code>AdaptiveAvgPool2d((1,1))</code> có <strong>0 tham số</strong> và ép chiều không gian về 1×1 giúp giảm hàng chục lần tham số đầu ra.</li>
+  <li><strong>Spatial Dropout (<code>Dropout2d</code>):</strong> Tắt <em>cả feature map kênh</em> thay vì từng pixel rời rạc để tránh lọt thông tin qua pixel lân cận.</li>
+  <li><strong>Inverted Residual (MBConv):</strong> <code>1×1 Expand → 3×3 DW → 1×1 Linear Project</code> (không dùng ReLU6 ở đầu ra cuối; có skip khi <code>s=1</code> và <code>C_in == C_out</code>).</li>
+  <li><strong>SE Block:</strong> \(2C^2 / r\) tham số (không bias); <code>GAP → FC(C/r) → ReLU → FC(C) → Sigmoid</code>.</li>
+  <li><strong>Data Pipeline:</strong> Group split theo bệnh nhân/video, Augment sau khi split và chỉ trên Train; Mask segmentation Resize bằng <code>Nearest</code>; custom <code>collate_fn</code> cho Detection.</li>
+</ul>
+
+<h2>3. Tự kiểm tra nhanh (5 câu hay xuất hiện trong đề thi)</h2>
+<details class="lesson-details">
+  <summary>Câu 1: Cho input \((1, 64, 32, 32)\) qua tầng Conv2D với \(C_{\text{out}}=128, k=3, s=1, p=1\) (có bias). Tính output shape, số tham số Standard vs Depthwise Separable.</summary>
+  <p><strong>Đáp án:</strong> Output shape đều là <strong>\((1, 128, 32, 32)\)</strong> (\(H_{\text{out}} = \lfloor(32+2-3)/1\rfloor + 1 = 32\)).</p>
+  <ul>
+    <li><strong>Standard Conv:</strong> \(128 \times 64 \times 9 + 128 = \mathbf{73{,}856}\) tham số.</li>
+    <li><strong>DW + PW (có bias mỗi tầng):</strong> \((64 \times 9 + 64) + (128 \times 64 \times 1 + 128) = 640 + 8{,}320 = \mathbf{8{,}960}\) tham số (tiết kiệm ~<strong>87.9%</strong>).</li>
+  </ul>
+</details>
+<details class="lesson-details">
+  <summary>Câu 2: Cần phóng feature map \(7\times 7\) thành \(14\times 14\) bằng <code>ConvTranspose2d</code> với \(k=3, s=2, p=1\). Phải đặt <code>output_padding</code> bằng bao nhiêu, và cách nào tránh sọc caro tốt hơn?</summary>
+  <p><strong>Đáp án:</strong> Áp dụng \(H_{\text{out}} = (7-1)\times 2 - 2(1) + 2 + o + 1 = 13 + o = 14 \Rightarrow \mathbf{o = 1}\). Để tránh sọc caro (checkerboard artifacts do \(k=3\) không chia hết cho \(s=2\)), nên dùng <code>nn.Upsample(scale_factor=2, mode="bilinear")</code> nối với <code>Conv2d(k=3, p=1)</code>.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 3: Vì sao không nên xếp chồng 3 tầng Dilated Conv cùng hệ số \(d=2, 2, 2\), và sửa như thế nào?</summary>
+  <p><strong>Đáp án:</strong> Cùng \(d=2\) (ước chung &gt; 1) tạo ra <strong>Gridding Effect</strong> khiến nhiều pixel giữa các lỗ không bao giờ được lấy mẫu. Khắc phục bằng <strong>HDC (Hybrid Dilated Convolution)</strong> với dãy coprime răng cưa như \(d = [1, 2, 5]\).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 4: Khi huấn luyện Object Detection chỉ đủ VRAM cho <code>batch_size=2</code>, nên thay BatchNorm2d bằng lớp Norm nào và vì sao?</summary>
+  <p><strong>Đáp án:</strong> Thay bằng <strong>GroupNorm</strong> (hoặc SyncBatchNorm trên nhiều GPU), vì BatchNorm tính thống kê trên trục \((N, H, W)\) nên cực kỳ nhiễu khi \(N=2\), trong khi GroupNorm tính trên \((C/G, H, W)\) của từng ảnh nên hoàn toàn <strong>độc lập Batch Size</strong>.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 5: Một sinh viên tăng cường tập 1,000 ảnh X-quang của 200 bệnh nhân thành 5,000 ảnh bằng lật/xoay rồi mới chia ngẫu nhiên 80/20 Train/Test. Nêu 2 lỗi Data Leakage trong quy trình trên.</summary>
+  <p><strong>Đáp án:</strong> (1) <strong>Augment trước khi Split:</strong> các phiên bản biến đổi của cùng 1 ảnh gốc rơi vào cả Train lẫn Test; (2) <strong>Không Group Split theo bệnh nhân:</strong> nhiều ảnh chụp của cùng một bệnh nhân xuất hiện ở cả Train và Test khiến mô hình học vẹt đặc điểm riêng của bệnh nhân đó.</p>
+</details>

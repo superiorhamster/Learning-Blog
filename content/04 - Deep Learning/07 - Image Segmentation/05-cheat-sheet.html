@@ -1,0 +1,34 @@
+<h1>Cheat Sheet – Ôn thi Chương 7 (Image Segmentation)</h1>
+<p class="lead">Tóm tắt công thức phân biệt Semantic / Instance / Panoptic, kiến trúc UNet, bảng Loss &amp; Metric, quy trình thực hành project và 5 câu hỏi ôn thi Chương 7.</p>
+<p><em>Tổng hợp từ <code>07-segmentation/Segmentation.VNE.pdf</code> (92 trang, Slide 88–92).</em></p>
+
+<h2>1. Tóm tắt trọng tâm cần thuộc lòng</h2>
+<ul>
+  <li><strong>Shape hợp đồng:</strong> Input \((B, 3, H, W)\) → Logits \((B, K, H, W)\) → Target index mask \((B, H, W)\) kiểu <code>long</code>.</li>
+  <li><strong>UNet = Encoder + Bottleneck + Decoder + Skip Links:</strong> Skip bằng <code>Concat</code> giữ chi tiết biên sắc nét; nếu lệch kích thước không gian, nội suy <em>logits</em> bằng <code>bilinear</code> (tuyệt đối không bilinear trên mask!).</li>
+  <li><strong>Dice &amp; IoU:</strong> \(\text{Dice} = \frac{2TP}{2TP+FP+FN} = \frac{2\,\text{IoU}}{1+\text{IoU}}\); chọn <code>CE + Dice</code> để vừa ổn định tối ưu vừa tốt trên vật thể nhỏ; chọn <strong>Tversky</strong> khi phạt FP khác FN; dùng <strong>HD95</strong> khi biên giới quyết định rủi ro.</li>
+  <li><strong>Panoptic Quality:</strong> \(PQ = SQ \times RQ\) (đo cả độ khớp mask \(TP\) lẫn \(F_1\) phát hiện đúng đối tượng).</li>
+  <li><strong>Công thức thực hành 4 bước (Slide 89):</strong> (1) Chốt task type &amp; metric chính → (2) Khóa dataset contract &amp; vẽ overlay sanity check → (3) Baseline UNet + CE rồi mới cộng thêm Dice/IoU → (4) Debug bằng <em>per-class IoU</em> &amp; lưới dự đoán định tính.</li>
+</ul>
+
+<h2>2. Tự kiểm tra nhanh Chương 7 (5 câu cốt lõi)</h2>
+<details class="lesson-details">
+  <summary>Câu 1: Một mô hình dự đoán ra <code>TP = 60</code>, <code>FP = 20</code>, <code>FN = 20</code> pixel foreground. Tính IoU và Dice Score.</summary>
+  <p><strong>Đáp án:</strong> \(\text{IoU} = \frac{60}{60 + 20 + 20} = \mathbf{0.60}\); \(\text{Dice} = \frac{2\times 60}{120 + 20 + 20} = \frac{120}{160} = \mathbf{0.75}\) (kiểm tra: \(\frac{2\times 0.6}{1.6} = 0.75\)).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 2: Tại sao không bao giờ được dùng nội suy <code>bilinear</code> khi resize ground-truth class-index mask?</summary>
+  <p><strong>Đáp án:</strong> Nội suy bilinear lấy trung bình trọng số các chỉ số lớp nguyên ở biên (vd. trung bình giữa lớp 0 nền và lớp 2 xe → tạo ra giá trị <code>1</code> giả mạo hoặc số thực <code>1.3</code>), làm hỏng hoàn toàn nhãn thật; luôn dùng <code>nearest-neighbor</code> cho mask và <code>bilinear</code> cho tensor logits/xác suất liên tục.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 3: Phân biệt vai trò của Decoder, Neck và SegHead trong taxonomy hiện đại.</summary>
+  <p><strong>Đáp án:</strong> <strong>Decoder</strong> khôi phục dần độ phân giải không gian \((H, W)\) (nhờ upsample + skip); <strong>Neck</strong> (tùy chọn) là tầng tinh chế/trộn đa tỷ lệ như ASPP hay FPN; <strong>Head</strong> thường chỉ là tầng <code>Conv2d(C, K, 1)</code> chiếu \(C\) kênh đặc trưng sang \(K\) logits phân lớp.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 4: Khi ảnh X-quang khối u chỉ chiếm 1.5% diện tích ảnh, vì sao Pixel Accuracy 98.5% lại vô nghĩa và nên dùng Loss / Metric nào?</summary>
+  <p><strong>Đáp án:</strong> Đoán toàn bộ ảnh là nền (0) đã đạt 98.5% Pixel Accuracy dù khối u có IoU = 0. Cần đánh giá bằng <strong>per-class IoU / mIoU / Dice</strong> (kèm <strong>HD95</strong> nếu nhạy biên) và huấn luyện bằng <strong>Hybrid CE + Dice</strong> (hoặc Focal/Tversky nếu muốn giảm FN).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 5: Khi kích thước <code>target</code> và <code>mask</code> có nhãn <code>ignore_index=255</code>, quên gán tạm <code>t[~valid]=0</code> trước khi gọi <code>F.one_hot</code> gây lỗi gì?</summary>
+  <p><strong>Đáp án:</strong> Gây lỗi tràn chỉ số (IndexError / CUDA assert) vì giá trị <code>255</code> vượt quá số lớp \(K\). Bắt buộc tạo mask <code>valid = (target != 255)</code>, thay tạm các vị trí không hợp lệ về <code>0</code> trước khi <code>one_hot</code>, rồi nhân mask <code>valid</code> để loại khỏi tử số/mẫu số của Dice Loss.</p>
+</details>

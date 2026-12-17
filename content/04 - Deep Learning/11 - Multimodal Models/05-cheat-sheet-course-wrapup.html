@@ -1,0 +1,48 @@
+<h1>Cheat Sheet Chương 11 &amp; Bản đồ tổng kết toàn khóa CO5085</h1>
+<p class="lead">Tóm tắt trọng tâm ôn thi Chương 11 (Multimodal &amp; Multitask Learning) với 5 câu tự kiểm tra, đồng thời hệ thống hóa bức tranh toàn cảnh 11 chương môn Học sâu (CO5085 Deep Learning) từ nền tảng ANN đến hệ thống VLM/LLM hiện đại.</p>
+<p><em>Nguồn: <code>11-mm/mm.VNE.pdf</code> (Slide 93–94) &amp; tổng kết toàn khóa Chương 01–11.</em></p>
+
+<h2>1. Tự kiểm tra nhanh Chương 11 (5 câu cốt lõi)</h2>
+<details class="lesson-details">
+  <summary>Câu 1: Tại sao một mô hình Object Detection có 2 nhánh đầu ra (<code>cls_head</code> + <code>box_head</code>) là Multi-head nhưng thường không gọi là Multitask?</summary>
+  <p><strong>Đáp án:</strong> Vì <strong>Multi-head</strong> chỉ mô tả cấu trúc tách nhánh kỹ thuật của kiến trúc mạng để dự đoán hai khía cạnh của <em>cùng một nhiệm vụ phát hiện vật thể</em>; còn <strong>Multitask</strong> đòi hỏi mô hình cùng chia sẻ biểu diễn để giải đồng thời nhiều bài toán ngữ nghĩa phân biệt (vd. vừa Detection, vừa Segmentation, vừa Depth Estimation).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 2: So sánh nhanh CLIP vs Grounding DINO về khả năng giải quyết truy vấn "người mặc áo đỏ bên trái chiếc xe".</summary>
+  <p><strong>Đáp án:</strong> <strong>CLIP</strong> nén toàn bộ ảnh thành 1 vector toàn cục (Dual-Encoder) nên rất nhanh cho retrieval hàng triệu ảnh nhưng <em>mất vị trí chi tiết và quan hệ trái/phải</em> (dễ nhầm "người + áo đỏ + xe" nằm ở bất cứ đâu). <strong>Grounding DINO</strong> dùng token-level Cross-Attention giữa Object Queries, patch ảnh và text tokens nên định vị chính xác bounding box cho cụm từ chỉ định.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 3: Điểm khác biệt kiến trúc giữa cầu nối <strong>BLIP-2 (Q-Former)</strong> và <strong>LLaVA (MLP Projector)</strong> khi đưa ảnh vào LLM?</summary>
+  <p><strong>Đáp án:</strong> <strong>LLaVA</strong> chiếu toàn bộ chuỗi patch tokens \((B, N, D_v)\) thẳng qua một MLP Projector thành visual tokens nối trực tiếp với text tokens (đơn giản, mạnh instruction-chat nhưng tốn nhiều context length trong LLM). <strong>BLIP-2</strong> chèn khối <strong>Q-Former</strong> dùng số lượng ít Learned Queries (vd. 32) để cross-attend và chắt lọc thông tin ảnh trước khi chiếu sang LLM.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 4: Trong Q-Former, 3 mặt nạ Self-Attention trên chuỗi ghép <code>[Q; T]</code> thay đổi như thế nào giữa 3 bài toán ITM, ITG và ITC?</summary>
+  <p><strong>Đáp án:</strong> <strong>ITM:</strong> Bidirectional (Q và T đều thấy nhau); <strong>ITG:</strong> Multimodal Causal (Q thấy lẫn nhau; T thấy toàn bộ Q và phần T bên trái nó để sinh chữ); <strong>ITC:</strong> Unimodal (Q chỉ thấy Q, T chỉ thấy T — tách biệt hoàn toàn để đối chiếu tương đồng mà không lộ thông tin chéo).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 5: Khi thấy loss tổng giảm đẹp trong mô hình Multitask nhưng metric của tác vụ chính tụt so với khi train riêng lẻ, hiện tượng đó là gì và 2 cách xử lý?</summary>
+  <p><strong>Đáp án:</strong> Đó là <strong>Negative Transfer</strong> (thường đi kèm tích vô hướng gradient âm \(\nabla\mathcal{L}_a \cdot \nabla\mathcal{L}_b &lt; 0\)). Cách xử lý: (1) Điều chỉnh lại hệ số cân bằng loss bằng Uncertainty Weighting / GradNorm / DWA; (2) Dùng <strong>PCGrad</strong> chiếu loại bỏ thành phần gradient xung đột; hoặc xem xét tách riêng một phần tầng thân (multi-gate / shared-private) cho hai task trái nghịch.</p>
+</details>
+
+<h2>2. Bản đồ tổng kết toàn khóa 11 Chương — Deep Learning (CO5085)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Chương</th><th scope="col">Chủ đề</th><th scope="col">Khái niệm &amp; Công thức xương sống</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>01–02</strong></td><td>Course Intro &amp; Foundation</td><td>Pipeline DL 5 khâu, Linear/Logistic/Softmax, MSE/MAE/BCE/CE/Focal, Confusion Matrix/Macro-F1, MLP &amp; Backprop/AdamW.</td></tr>
+    <tr><td><strong>03</strong></td><td>Convolutional Neural Networks</td><td>Output shape, Params/MACs, Receptive Field, DW/PW Separable, Dilated/ASPP, Transposed vs Upsample+Conv, BN/LN/IN/GN, Residual/MBConv/SE, Anti-leakage Splits.</td></tr>
+    <tr><td><strong>04</strong></td><td>Recurrent Neural Networks</td><td>5 sequence patterns, Vanilla RNN + BPTT (Exploding vs Vanishing), LSTM (4 gates + băng chuyền \(c_t\)) vs GRU (3 gates), BiRNN &amp; <code>pack_padded_sequence</code>.</td></tr>
+    <tr><td><strong>05</strong></td><td>Transformers</td><td>SDPA \(\operatorname{softmax}(QK^\top/\sqrt{d_h} + M)V\), MHA \(4d^2\) + FFN \(8d^2\), Pre-Norm vs Post-Norm, RoPE, BERT/GPT/T5/ViT &amp; LoRA.</td></tr>
+    <tr><td><strong>06</strong></td><td>Self-Supervised Learning</td><td>2-Phase SSL (giữ \(f_\theta\), bỏ \(g\)), AE/Rotation/Jigsaw, SimCLR NT-Xent, DINO (EMA + Centering + Sharpening), MAE/Next-token &amp; Linear Probe.</td></tr>
+    <tr><td><strong>07</strong></td><td>Image Segmentation</td><td>Semantic/Instance/Panoptic (\(PQ=SQ\times RQ\)), UNet Skip Connections, Pixel CE + Dice/IoU/Tversky, mIoU/HD95, Nearest-neighbor resize mask.</td></tr>
+    <tr><td><strong>08</strong></td><td>Object Detection</td><td>YOLOv8/11/26 (Backbone–FPN/PAN–Decoupled DFL Head), TaskAlignedAssigner, Greedy NMS, mAP@50:95, DETR &amp; Hungarian 1-1 Matching.</td></tr>
+    <tr><td><strong>09</strong></td><td>Generative Models for Images</td><td>VAE (ELBO + Reparameterization \(z=\mu+\sigma\odot\epsilon\)), GAN (Minimax vs Non-saturating + Mode Collapse), DDPM (đóng theo \(\bar{\alpha}_t\) + Algorithm 2).</td></tr>
+    <tr><td><strong>10</strong></td><td>Large Language Models</td><td>BPE + Shifted-label Teacher Forcing, Decoding (T/Top-k/Top-p), SwiGLU + GQA + KV-Cache, LoRA + QLoRA (NF4 &amp; Double Quant) &amp; LLM APIs.</td></tr>
+    <tr><td><strong>11</strong></td><td>Multimodal Models</td><td>7 cấp Fusion, CLIP InfoNCE vs SigLIP Sigmoid, Grounding DINO + SAM, BLIP-2 Q-Former vs LLaVA vs Flamingo, Multitask Negative Transfer.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout note">
+  <strong>Thông điệp xuyên suốt môn học:</strong> Bất kể mô hình phức tạp đến đâu (CNN, UNet, YOLO, DETR, Diffusion, LLM hay VLM), thành công luôn đứng trên một hợp đồng nhất quán: <strong>Dữ liệu &amp; Split sạch (chống leakage) → Tensor shape chuẩn → Loss khớp với Task → Metric khớp với Rủi ro triển khai → Kiểm chứng công bằng trên Val/Test</strong>.
+</div>

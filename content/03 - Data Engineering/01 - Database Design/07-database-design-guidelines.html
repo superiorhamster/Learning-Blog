@@ -1,0 +1,278 @@
+<h1>Part 6 – Database Design Guidelines</h1>
+<p class="lead">Bốn nguyên tắc thiết kế: ngữ nghĩa rõ, giảm dư thừa, giảm NULL và tránh spurious tuples.</p>
+<style>
+.chapter-one figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-one .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-one .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-one">
+<p>Sau khi chuyển đổi ER/EER Diagram thành Relational Database Schema ở Part 5, câu hỏi tiếp theo là: <strong>Database được thiết kế như vậy đã tốt hay chưa?</strong></p>
+<p>Part 6 cung cấp các tiêu chí để đánh giá chất lượng của một Relational Schema, nhận diện những vấn đề trong thiết kế và tạo nền tảng cho Functional Dependencies (Part 7) và Normalization (Part 8).</p>
+<h2>1. Hướng dẫn đọc slide</h2>
+<table><thead><tr><th scope="col">Slide</th><th scope="col">Nội dung</th><th scope="col">Ưu tiên</th></tr></thead><tbody>
+<tr><td>195</td><td>Top-down và Bottom-up Design</td><td>Cao</td></tr>
+<tr><td>196</td><td>Tổng quan bốn Design Guidelines</td><td>Rất cao</td></tr>
+<tr><td>197–198</td><td>Semantics of Relation Attributes</td><td>Cao</td></tr>
+<tr><td>199–200</td><td>Data Redundancy</td><td>Cao</td></tr>
+<tr><td>201</td><td>Insertion Anomaly</td><td>Rất cao</td></tr>
+<tr><td>202</td><td>Deletion Anomaly</td><td>Rất cao</td></tr>
+<tr><td>203</td><td>Modification Anomaly</td><td>Rất cao</td></tr>
+<tr><td>204</td><td>Reducing NULL Values</td><td>Cao</td></tr>
+<tr><td>205–207</td><td>Spurious Tuples</td><td>Rất cao</td></tr>
+<tr><td>208–209</td><td>Tổng kết</td><td>Cao</td></tr>
+</tbody></table>
+<h2>2. Hai phương pháp thiết kế Relational Database (Slide 195)</h2>
+<div class="lesson-panel-grid" role="group" aria-label="2. Hai phương pháp">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Top-down Design</strong></div><p>Design by Analysis</p>
+<p>Initial Relation</p>
+<p>A, B, C, D, E, F</p>
+<p>R1</p>
+<p>A, B, C</p>
+<p>R2</p>
+<p>C, D, E, F</p>
+<p>Bắt đầu từ các nhóm thuộc tính có sẵn, phân tích và phân rã thành các relation nhỏ hơn.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Bottom-up Design</strong></div><p>Design by Synthesis</p>
+<p>R1</p>
+<p>A, B, C</p>
+<p>R2</p>
+<p>D, E, F</p>
+<p>Bắt đầu từ các thuộc tính riêng lẻ, phân tích mối liên hệ để xây dựng relation.</p></section>
+</div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Top-down</th><th scope="col">Bottom-up</th></tr></thead><tbody>
+<tr><td>Tên gọi</td><td>Design by Analysis</td><td>Design by Synthesis</td></tr>
+<tr><td>Điểm bắt đầu</td><td>Các relation ban đầu</td><td>Các attribute riêng lẻ</td></tr>
+<tr><td>Phương pháp</td><td>Decomposition</td><td>Synthesis</td></tr>
+<tr><td>Hướng tiếp cận</td><td>Tổng thể → Chi tiết</td><td>Chi tiết → Tổng thể</td></tr>
+<tr><td>Tính phổ biến</td><td>Phổ biến hơn</td><td>Ít phổ biến trong thực tế</td></tr>
+</tbody></table>
+<p>Theo giáo trình, Bottom-up ít phổ biến trong thực tế vì có quá nhiều mối liên hệ giữa các thuộc tính cần xem xét.</p>
+<h2>3. Bốn nguyên tắc thiết kế Database (Slide 196)</h2>
+<p>Đây là nội dung bao quát toàn bộ Part 6.</p>
+<hr>
+<h2>4. Guideline 1 – Semantics of Relation Attributes (Slide 197–198)</h2>
+<h3>4.1. Semantics là gì?</h3>
+<p>Semantics là ý nghĩa của các thuộc tính trong một relation và cách các giá trị thuộc tính trong cùng một tuple liên hệ với nhau.</p>
+<p>Một relation được thiết kế tốt phải có ý nghĩa rõ ràng, dễ giải thích và tránh sự nhập nhằng.</p>
+<h3>4.2. Ví dụ thiết kế chưa tốt</h3>
+<p>Giả sử lưu thông tin EMPLOYEE và DEPARTMENT trong cùng một bảng <code>EMP_DEPT</code>.</p>
+<p>Worse Relation – EMP_DEPT</p>
+<p>Employee attributes</p>
+<p>Department attributes</p>
+<p>Mỗi tuple đang mô tả đồng thời hai đối tượng khác nhau.</p>
+<p>Vấn đề là một bảng chứa cả thông tin nhân viên và thông tin phòng ban, làm cho ý nghĩa của relation trở nên kém rõ ràng và có thể gây dư thừa dữ liệu.</p>
+<h3>4.3. Thiết kế tốt hơn</h3>
+<p>Better Relations</p>
+<div class="lesson-schema-grid" role="group" aria-label="4.3.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>EMPLOYEE</strong></div><p>Ssn (PK), Ename, Salary, Dnumber (FK)</p>
+<p>Mỗi tuple mô tả một nhân viên.</p>
+<p>Foreign Key → Primary Key</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="box" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><strong>DEPARTMENT</strong></div><p>Dnumber (PK), Dname, Mgr_ssn</p>
+<p>Mỗi tuple mô tả một phòng ban.</p></section>
+</div>
+<p><strong>Nguyên tắc:</strong> Không trộn lẫn tùy tiện các thuộc tính mô tả nhiều Entity Type và Relationship Type khác nhau vào một relation.</p>
+<p>Điều này không có nghĩa là một bảng không được chứa Foreign Key của entity khác. FK là cần thiết để biểu diễn mối quan hệ giữa các entity.</p>
+<hr>
+<h2>5. Guideline 2 – Reducing Redundant Values (Slide 199–203)</h2>
+<h3>5.1. Data Redundancy</h3>
+<p>Data Redundancy là hiện tượng cùng một thông tin bị lưu trữ lặp lại không cần thiết.</p>
+<p>Ví dụ minh họa rút gọn từ bảng EMP_DEPT trong giáo trình:</p>
+<p><strong>EMP_DEPT</strong></p>
+<p>Thông tin tên và người quản lý phòng ban số 5 bị lưu lặp lại bốn lần.</p>
+<p>Data Redundancy gây tốn dung lượng lưu trữ và phát sinh ba loại Data Anomalies:</p>
+<ul>
+<li>Insertion Anomaly.</li>
+<li>Deletion Anomaly.</li>
+<li>Modification Anomaly (Update Anomaly).</li>
+</ul>
+<h3>5.2. Insertion Anomaly – Bất thường khi thêm dữ liệu</h3>
+<p>Xảy ra khi thiết kế relation gây khó khăn hoặc không cho phép thêm dữ liệu hợp lệ.</p>
+<p><strong>Trường hợp 1: Thêm nhân viên mới vào phòng ban đã tồn tại.</strong></p>
+<p>Khi thêm nhân viên vào phòng ban số 5, bạn phải nhập lại tên phòng ban và mã người quản lý một cách chính xác. Nếu nhập sai sẽ gây Data Inconsistency.</p>
+<p><strong>Trường hợp 2: Thêm phòng ban chưa có nhân viên.</strong></p>
+<table><thead><tr><th scope="col">Ssn (PK)</th><th scope="col">Ename</th><th scope="col">Dnumber</th><th scope="col">Dname</th></tr></thead><tbody>
+<tr><td>NULL</td><td>NULL</td><td>10</td><td>Sales</td></tr>
+</tbody></table>
+<p>Không thể thêm tuple trên vì <code>Ssn</code> là Primary Key và không được phép NULL.</p>
+<p>Như vậy, dù phòng ban Sales tồn tại trong thế giới thực, thiết kế database lại không cho phép lưu thông tin này một cách độc lập.</p>
+<h3>5.3. Deletion Anomaly – Bất thường khi xóa dữ liệu</h3>
+<p>Xảy ra khi xóa một thông tin lại vô tình làm mất thông tin khác.</p>
+<p>Trong slide 202, giảng viên sử dụng chính trường hợp xóa nhân viên cuối cùng của phòng ban để minh họa hiện tượng Data Loss.</p>
+<h3>5.4. Modification Anomaly – Bất thường khi cập nhật</h3>
+<p>Xảy ra khi thay đổi một thông tin nhưng phải cập nhật nhiều tuple khác nhau để đảm bảo tính nhất quán.</p>
+<p>Yêu cầu: đổi tên Research thành Research &amp; Development.</p>
+<section class="lesson-widget" data-lesson-widget="anomaly" ><h3>Mô phỏng Modification và Deletion Anomaly</h3><p>Sử dụng bốn nhân viên thuộc phòng ban 5 trong ví dụ EMP_DEPT của bài.</p><div data-widget-body><p>Cần bật JavaScript để dùng mô phỏng này. Phần lý thuyết và dữ liệu gốc vẫn có trong bài.</p></div></section>
+
+<h3>5.5. Giải pháp cho Data Anomalies</h3>
+<p>Phân rã EMP_DEPT thành EMPLOYEE và DEPARTMENT.</p>
+<p>Trước khi phân rã</p>
+<table><thead><tr><th scope="col">Ssn</th><th scope="col">Ename</th><th scope="col">Dnumber</th><th scope="col">Dname</th></tr></thead><tbody>
+<tr><td>E01</td><td>John</td><td>5</td><td>Research</td></tr>
+<tr><td>E02</td><td>Joyce</td><td>5</td><td>Research</td></tr>
+<tr><td>E03</td><td>Ramesh</td><td>5</td><td>Research</td></tr>
+<tr><td>E04</td><td>Franklin</td><td>5</td><td>Research</td></tr>
+</tbody></table>
+<p>Decomposition</p>
+<p>Sau khi phân rã</p>
+<p><strong>EMPLOYEE</strong></p>
+<table><thead><tr><th scope="col">Ssn</th><th scope="col">Ename</th><th scope="col">Dnumber</th></tr></thead><tbody>
+<tr><td>E01</td><td>John</td><td>5</td></tr>
+<tr><td>E02</td><td>Joyce</td><td>5</td></tr>
+<tr><td>E03</td><td>Ramesh</td><td>5</td></tr>
+<tr><td>E04</td><td>Franklin</td><td>5</td></tr>
+</tbody></table>
+<p><strong>DEPARTMENT</strong></p>
+<table><thead><tr><th scope="col">Dnumber</th><th scope="col">Dname</th></tr></thead><tbody>
+<tr><td>5</td><td>Research</td></tr>
+</tbody></table>
+<p>Sau khi phân rã, có thể thêm phòng ban chưa có nhân viên, xóa nhân viên mà không mất thông tin phòng ban và chỉ cần cập nhật một tuple khi đổi tên phòng ban.</p>
+<p>Giáo trình khuyến nghị sử dụng các Base Relation không có anomaly, sau đó tạo View bằng JOIN nếu thường xuyên cần truy xuất thông tin kết hợp.</p>
+<pre><code class="language-sql">CREATE VIEW EMP_DEPT_VIEW AS
+SELECT E.Ssn, E.Ename, D.Dnumber, D.Dname
+FROM EMPLOYEE E
+JOIN DEPARTMENT D
+    ON E.Dnumber = D.Dnumber;</code></pre>
+<p>Đây cũng chính là động lực của Database Normalization sẽ được học ở Part 8.</p>
+<hr>
+<h2>6. Guideline 3 – Reducing NULL Values (Slide 204)</h2>
+<h3>6.1. Ba ý nghĩa của NULL</h3>
+<p>Theo giáo trình, NULL có thể mang ba ý nghĩa khác nhau.</p>
+<table><thead><tr><th scope="col">Ý nghĩa</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Not Applicable</td><td>Nhân viên chưa kết hôn nên không có tên vợ/chồng</td></tr>
+<tr><td>Unknown</td><td>Không biết ngày sinh của nhân viên</td></tr>
+<tr><td>Known but Not Recorded</td><td>Biết nhân viên có số điện thoại nhưng chưa nhập vào hệ thống</td></tr>
+</tbody></table>
+<p>Không nên mặc định NULL luôn có nghĩa là dữ liệu không tồn tại.</p>
+<h3>6.2. Những vấn đề của NULL</h3>
+<p>NULL có thể gây lãng phí không gian lưu trữ, gây khó khăn khi diễn giải ý nghĩa dữ liệu, khi thực hiện JOIN và khi thực hiện các Aggregate Functions như COUNT, SUM, AVG.</p>
+<p>Ví dụ:</p>
+<table><thead><tr><th scope="col">EmployeeID</th><th scope="col">Salary</th></tr></thead><tbody>
+<tr><td>E01</td><td>1000</td></tr>
+<tr><td>E02</td><td>2000</td></tr>
+<tr><td>E03</td><td>NULL</td></tr>
+</tbody></table>
+<table><thead><tr><th scope="col">Phép toán SQL</th><th scope="col">Kết quả</th></tr></thead><tbody>
+<tr><td><code>COUNT(*)</code></td><td>3</td></tr>
+<tr><td><code>COUNT(Salary)</code></td><td>2</td></tr>
+<tr><td><code>SUM(Salary)</code></td><td>3000</td></tr>
+<tr><td><code>AVG(Salary)</code></td><td>1500</td></tr>
+</tbody></table>
+<p><code>COUNT(Salary)</code> và <code>AVG(Salary)</code> bỏ qua NULL, trong khi <code>COUNT(*)</code> đếm tất cả các hàng.</p>
+<h3>6.3. Cách giảm NULL Values</h3>
+<p>Ví dụ bổ sung: Một công ty chỉ có một số ít nhân viên được cấp xe công ty.</p>
+<p>Worse Relation</p>
+<table><thead><tr><th scope="col">EmployeeID</th><th scope="col">Name</th><th scope="col">CarID</th></tr></thead><tbody>
+<tr><td>E01</td><td>John</td><td>NULL</td></tr>
+<tr><td>E02</td><td>Alex</td><td>NULL</td></tr>
+<tr><td>E03</td><td>James</td><td>C01</td></tr>
+<tr><td>E04</td><td>David</td><td>NULL</td></tr>
+<tr><td>E05</td><td>Peter</td><td>NULL</td></tr>
+</tbody></table>
+<p>Better Relations</p>
+<p><strong>EMPLOYEE</strong></p>
+<table><thead><tr><th scope="col">EmployeeID</th><th scope="col">Name</th></tr></thead><tbody>
+<tr><td>E01</td><td>John</td></tr>
+<tr><td>E02</td><td>Alex</td></tr>
+<tr><td>E03</td><td>James</td></tr>
+<tr><td>E04</td><td>David</td></tr>
+<tr><td>E05</td><td>Peter</td></tr>
+</tbody></table>
+<p><strong>EMP_CAR</strong></p>
+<table><thead><tr><th scope="col">EmployeeID</th><th scope="col">CarID</th></tr></thead><tbody>
+<tr><td>E03</td><td>C01</td></tr>
+</tbody></table>
+<p><strong>Nguyên tắc:</strong> Tránh đặt những thuộc tính thường xuyên có giá trị NULL vào Base Relation. Nếu NULL không thể tránh được, nên đảm bảo chúng chỉ xuất hiện trong những trường hợp ngoại lệ.</p>
+<hr>
+<h2>7. Guideline 4 – Avoiding Spurious Tuples (Slide 205–207)</h2>
+<p>Đây là phần khó nhất của Part 6 và liên quan trực tiếp đến <strong>Lossless Join Decomposition</strong> ở Part 8.</p>
+<h3>7.1. Spurious Tuple là gì?</h3>
+<p>Spurious Tuple là bản ghi không hợp lệ, không tồn tại trong Miniworld, nhưng lại được sinh ra khi JOIN các relation được thiết kế không đúng.</p>
+<p>Giáo trình minh họa bằng việc so sánh JOIN theo mã dự án với JOIN theo địa điểm dự án.</p>
+<h3>7.2. Ví dụ Proper Design</h3>
+<p>Giả sử có hai bảng sau:</p>
+<p><strong>PROJECT</strong></p>
+<table><thead><tr><th scope="col">Pnumber</th><th scope="col">Plocation</th></tr></thead><tbody>
+<tr><td>P01</td><td>HCMC</td></tr>
+<tr><td>P02</td><td>HCMC</td></tr>
+<tr><td>P03</td><td>Hanoi</td></tr>
+</tbody></table>
+<p><strong>WORKS_ON</strong></p>
+<table><thead><tr><th scope="col">Essn</th><th scope="col">Pno</th></tr></thead><tbody>
+<tr><td>E01</td><td>P01</td></tr>
+<tr><td>E02</td><td>P02</td></tr>
+<tr><td>E03</td><td>P03</td></tr>
+</tbody></table>
+<p>Thực hiện JOIN theo Primary Key và Foreign Key:</p>
+<pre><code class="language-sql">SELECT W.Essn, P.Pnumber, P.Plocation
+FROM PROJECT P
+JOIN WORKS_ON W ON P.Pnumber = W.Pno;</code></pre>
+<p>Kết quả:</p>
+<table><thead><tr><th scope="col">Essn</th><th scope="col">Pnumber</th><th scope="col">Plocation</th></tr></thead><tbody>
+<tr><td>E01</td><td>P01</td><td>HCMC</td></tr>
+<tr><td>E02</td><td>P02</td><td>HCMC</td></tr>
+<tr><td>E03</td><td>P03</td><td>Hanoi</td></tr>
+</tbody></table>
+<p>Kết quả hoàn toàn phù hợp với dữ liệu thực tế.</p>
+<h3>7.3. Ví dụ Improper Design</h3>
+<p>Giả sử thay vì lưu mã dự án mà nhân viên tham gia, ta chỉ lưu địa điểm làm việc của nhân viên.</p>
+<p><strong>PROJECT</strong></p>
+<table><thead><tr><th scope="col">Pnumber</th><th scope="col">Plocation</th></tr></thead><tbody>
+<tr><td>P01</td><td>HCMC</td></tr>
+<tr><td>P02</td><td>HCMC</td></tr>
+<tr><td>P03</td><td>Hanoi</td></tr>
+</tbody></table>
+<p><strong>EMPLOYEE_PLOCATION</strong></p>
+<table><thead><tr><th scope="col">Essn</th><th scope="col">Plocation</th></tr></thead><tbody>
+<tr><td>E01</td><td>HCMC</td></tr>
+<tr><td>E02</td><td>HCMC</td></tr>
+<tr><td>E03</td><td>Hanoi</td></tr>
+</tbody></table>
+<p>Bây giờ thực hiện JOIN theo <code>Plocation</code>:</p>
+<pre><code class="language-sql">SELECT E.Essn, P.Pnumber, P.Plocation
+FROM PROJECT P
+JOIN EMPLOYEE_PLOCATION E
+    ON P.Plocation = E.Plocation;</code></pre>
+<p>Quan hệ đúng</p>
+<p>Quan hệ sai</p>
+<hr>
+<p><strong>JOIN Result</strong></p>
+<p>Hai tuple <code>(E01, P02)</code> và <code>(E02, P01)</code> là dữ liệu sai vì chúng không tồn tại trong nghiệp vụ ban đầu.</p>
+<h3>7.4. Nguyên nhân và cách phòng tránh</h3>
+<p>Nguyên nhân là thuộc tính <code>Plocation</code> không đủ để xác định duy nhất một PROJECT. Nhiều dự án có thể có cùng địa điểm.</p>
+<p>Giáo trình khuyến nghị thiết kế các relation có thể JOIN thông qua Primary Key và Foreign Key phù hợp, tránh những thiết kế làm mất thông tin liên kết ban đầu.</p>
+<p>Lưu ý rằng JOIN trên thuộc tính không phải PK/FK không phải lúc nào cũng sai. Vấn đề thực sự là liệu thiết kế và điều kiện JOIN có đảm bảo tạo ra đúng thông tin mong muốn hay không.</p>
+<hr>
+<h2>8. Tổng hợp bốn Design Guidelines</h2>
+<table><thead><tr><th scope="col">Guideline</th><th scope="col">Vấn đề</th><th scope="col">Hậu quả</th><th scope="col">Giải pháp</th></tr></thead><tbody>
+<tr><td>Clear Semantics</td><td>Trộn nhiều đối tượng trong một relation</td><td>Ý nghĩa không rõ ràng</td><td>Tách theo ý nghĩa nghiệp vụ</td></tr>
+<tr><td>Reduce Redundancy</td><td>Dữ liệu lặp lại</td><td>Tốn bộ nhớ, Data Anomalies</td><td>Phân rã relation</td></tr>
+<tr><td>Reduce NULLs</td><td>Quá nhiều NULL</td><td>Khó JOIN, Aggregate và diễn giải</td><td>Tách thuộc tính thường xuyên NULL</td></tr>
+<tr><td>Avoid Spurious Tuples</td><td>Liên kết relation không phù hợp</td><td>Sinh ra thông tin sai</td><td>Bảo toàn thông tin liên kết khi phân rã</td></tr>
+</tbody></table>
+<h3>Phân biệt ba loại Data Anomalies</h3>
+<table><thead><tr><th scope="col">Anomaly</th><th scope="col">Thao tác</th><th scope="col">Dấu hiệu nhận biết</th></tr></thead><tbody>
+<tr><td>Insertion</td><td>INSERT</td><td>Không thể thêm dữ liệu hợp lệ hoặc phải nhập lại thông tin dư thừa</td></tr>
+<tr><td>Deletion</td><td>DELETE</td><td>Xóa một thông tin làm mất thông tin khác</td></tr>
+<tr><td>Modification</td><td>UPDATE</td><td>Phải cập nhật nhiều tuple cho cùng một thông tin</td></tr>
+</tbody></table>
+<h2>9. Mối liên hệ với Part 7 và Part 8</h2>
+<ol class="lesson-flow" aria-label="9. Mối liên hệ">
+<li><div class="lesson-flow-step"><strong>Part 5 – Data Model Mapping</strong><p>Làm thế nào để tạo Relational Schema?</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Part 6 – Design Guidelines</strong><p>Schema có những vấn đề gì?</p>
+<p>Redundancy, Anomalies, NULLs, Spurious Tuples</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Part 7 – Functional Dependencies</strong><p>Làm thế nào để phân tích các phụ thuộc giữa thuộc tính một cách hình thức?</p>
+<p>\(X\rightarrow Y\)</p></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Part 8 – Normalization</strong><p>Làm thế nào để cải thiện schema một cách có hệ thống?</p>
+<p>1NF → 2NF → 3NF → BCNF</p></div>
+</li>
+</ol>
+<p>Part 6 chủ yếu đưa ra các tiêu chí đánh giá phi hình thức (Informal Measures of Quality). Part 7 và Part 8 sẽ cung cấp cơ sở lý thuyết và thuật toán để phân tích, giải quyết các vấn đề đó.</p>
+<p>Các bảng dữ liệu và mô phỏng trong bản tóm tắt được tôi đơn giản hóa từ ví dụ trong giáo trình để bạn dễ hiểu hơn.</p>
+<p><strong>Kết luận:</strong> Part 6 tương đối ngắn và không có nhiều thuật toán. Bạn nên dành khoảng 30–45 phút, tập trung vào bốn Design Guidelines, ba loại Data Anomalies và cách Spurious Tuples được sinh ra. Đây là những kiến thức cần hiểu bản chất trước khi học Functional Dependencies và Normalization.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b200927-e0c8-83ec-94e9-5e53e14a9789" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. </p>
+</div>

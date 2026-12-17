@@ -1,0 +1,51 @@
+<h1>Part 3 – DETR, Hungarian Matching &amp; Cheat Sheet Chương 8</h1>
+<p class="lead">Cách DETR loại bỏ Anchor và hậu xử lý NMS bằng kiến trúc Encoder–Decoder Transformer kết hợp Object Queries và thuật toán ghép 1-1 Hungarian Matching, ví dụ ma trận chi phí \(3\times 4\) và 5 câu tự kiểm tra Chương 8.</p>
+<p><em>Nguồn: <code>08-detection/Detection.VNE.pdf</code> (Slide 69–85 / 85).</em></p>
+
+<h2>1. DETR (DEtection TRansformer) — Set Prediction &amp; Tensor Flow</h2>
+<figure>
+  <img src="./_figures/detr-architecture-slide69.png" alt="Kiến trúc tổng quan DETR gồm CNN Backbone, Transformer Encoder, Transformer Decoder với Object Queries và Prediction Heads" />
+  <figcaption>Trích slide 69 (<code>Detection.VNE.pdf</code>): DETR không quét 8,400 điểm lưới như YOLO mà dùng cố định \(N_q\) (vd. 100) Object Queries học được, cho phép mỗi query dự đoán trực tiếp một cặp <code>(class hoặc no-object, box)</code>.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Đường đi kích thước Tensor qua DETR (Slide 71–73):</strong>
+    <ol>
+      <li><strong>Backbone + Flatten + Pos Encoding:</strong> \(I = \operatorname{CNN}(\text{Images}) \in \mathbb{R}^{B\times C\times H\times W} \to X = \operatorname{Flatten}(I) + PE \in \mathbb{R}^{B\times HW\times C}\).</li>
+      <li><strong>Transformer Encoder (Self-Attention):</strong> \(F = \operatorname{Encoder}(X, X, X) \in \mathbb{R}^{B\times HW\times C}\) gom ngữ cảnh toàn ảnh.</li>
+      <li><strong>Transformer Decoder (Cross-Attention với Object Queries \(Q_0\)):</strong> \(Q_f = \operatorname{Decoder}(Q_0, F, F) \in \mathbb{R}^{B\times N_q\times C}\) (mở rộng \(Q_0 \in \mathbb{R}^{N_q\times C}\) theo batch).</li>
+      <li><strong>FFN Heads:</strong> \(\hat{p} \in \mathbb{R}^{B\times N_q\times (N_c + 1)}\) (có thêm lớp <strong>no-object</strong>) và \(\hat{b} \in \mathbb{R}^{B\times N_q\times 4}\).</li>
+    </ol>
+  </li>
+</ul>
+
+<h2>2. Hungarian Matching &amp; Hàm Loss của DETR (Slide 75–79)</h2>
+<ul>
+  <li><strong>Ma trận chi phí \(C \in \mathbb{R}^{N_{\text{gt}} \times N_q}\):</strong> Mỗi phần tử đo mức sai lệch nếu ghép Ground-truth \(i\) với Query \(j\):
+    <div class="chapter-math">\[ C_{ij} = \underbrace{-\log \hat{p}_j(c_i)}_{\text{class cost}} + \underbrace{\lambda_1 \|b_i - \hat{b}_j\|_1}_{\text{L1 box cost}} + \underbrace{\lambda_g \mathcal{L}_{\text{giou}}(b_i, \hat{b}_j)}_{\text{GIoU cost}} \]</div>
+  </li>
+  <li><strong>Ràng buộc ghép Một–Một toàn cục (One-to-One):</strong> Thuật toán Hungarian tìm hoán vị \(\sigma^* = \arg\min_{\sigma} \sum_{i=1}^{N_{\text{gt}}} C_{i, \sigma(i)}\) sao cho <em>mỗi GT chỉ ghép đúng 1 Query và mỗi Query nhận tối đa 1 GT</em> (không được chọn cục bộ theo hàng vì hai GT dễ đụng vào cùng một Query!). Các Query dư thừa tự động gán nhãn <code>no-object</code>.</li>
+  <li><strong>Ví dụ Slide 76–78:</strong> Ma trận chi phí \(3 \times 4\): GT1 khớp tốt nhất với Q1 (\(0.32\)), GT2 với Q2 (\(0.25\)), GT3 với Q3 (\(0.21\)); Q4 dư nhận nhãn <code>no-object</code>. Nhờ khớp 1-1 khi train, mỗi vật thể chỉ sinh 1 dự đoán mạnh → <strong>thường không cần NMS</strong> lúc inference.</li>
+</ul>
+
+<h2>3. Tự kiểm tra nhanh Chương 8 (5 câu cốt lõi)</h2>
+<details class="lesson-details">
+  <summary>Câu 1: Ảnh đầu vào kích thước <code>640×640</code> qua YOLO Backbone với 3 mức \(P_3(s=8), P_4(s=16), P_5(s=32)\). Tổng số điểm dự đoán \(N_a\) và tổng số kênh xuất ra ở mỗi điểm (với \(N_r=16, N_c=80\)) là bao nhiêu?</summary>
+  <p><strong>Đáp án:</strong> Kích thước 3 mức là \(80\times 80\), \(40\times 40\), \(20\times 20\) nên \(N_a = 6400 + 1600 + 400 = \mathbf{8{,}400}\) điểm tham chiếu. Mỗi điểm xuất ra \(4N_r + N_c = 4(16) + 80 = \mathbf{144}\) giá trị (64 logits cho phân phối DFL 4 cạnh và 80 class logits).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 2: Trong DFL, nếu cạnh <code>left</code> của hộp GT nằm ở độ lệch liên tục \(y = 2.45\), hai bin cận và trọng số nhãn mềm \(w^-, w^+\) là bao nhiêu?</summary>
+  <p><strong>Đáp án:</strong> Hai bin cận là \(y^- = \lfloor 2.45 \rfloor = \mathbf{2}\) và \(y^+ = \lceil 2.45 \rceil = \mathbf{3}\). Trọng số đặt sát bin gần hơn: \(w^- = 3 - 2.45 = \mathbf{0.55}\) và \(w^+ = 2.45 - 2 = \mathbf{0.45}\).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 3: Phân biệt chiến lược gán nhãn trong YOLOv8 (<code>TaskAlignedAssigner</code>) vs DETR (<code>Hungarian Matching</code>).</summary>
+  <p><strong>Đáp án:</strong> YOLOv8 gán <strong>One-to-Many</strong> (1 GT có thể gán cho top-\(r\) ứng viên dựa trên điểm căn chỉnh \(t_{ik} = \sigma^\alpha \cdot \operatorname{IoU}^\beta\), cung cấp nhiều gradient dương nên hội tụ nhanh nhưng phải dùng <strong>NMS</strong> khi suy luận). DETR gán <strong>One-to-One</strong> toàn cục (mỗi GT đúng 1 Query, query dư thành <code>no-object</code> nên không cần NMS).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 4: Trong đánh giá Object Detection, nếu một đối tượng thật được dự đoán đúng lớp bởi 2 box đều có \(\text{IoU} &gt; 0.5\) (do sót sau NMS), cách tính TP/FP ra sao?</summary>
+  <p><strong>Đáp án:</strong> Chỉ box tốt nhất (confidence cao nhất / khớp đầu tiên) được tính là <strong>1 TP</strong>; box thứ hai trùng lặp cùng đè lên GT đã được gán sẽ bị tính là <strong>1 FP</strong> (kéo Precision và mAP giảm xuống).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 5: Nêu điểm khác biệt chính giữa YOLOv8, YOLO11 và YOLOv26 khi đọc theo 3 module Backbone – Neck – Head.</summary>
+  <p><strong>Đáp án:</strong> <strong>YOLO11</strong> giữ khung FPN/PAN và DFL head của YOLOv8 nhưng đổi block đặc trưng <code>C2f → C3k2</code>, bổ sung chú ý <code>C2PSA</code> và tối ưu head bằng Depthwise+Pointwise Conv. <strong>YOLOv26</strong> giữ triết lý backbone/neck nhưng dùng <strong>Dual Detect Heads</strong> (One-to-Many + One-to-One cùng train) để khi suy luận chỉ dùng nhánh One-to-One sạch trùng lặp.</p>
+</details>

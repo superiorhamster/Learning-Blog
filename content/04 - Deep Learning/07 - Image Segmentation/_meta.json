@@ -1,0 +1,5 @@
+{
+  "title": "Chương 7 – Image Segmentation",
+  "order": 7,
+  "description": "Semantic, Instance & Panoptic Segmentation, kiến trúc Encoder-Decoder & UNet, Dice/IoU/CE/Focal/Tversky Loss, HD95/mIoU/PQ, Data Pipeline và DeepLab/SegFormer/Mask2Former/SAM."
+}

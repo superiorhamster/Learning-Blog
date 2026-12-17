@@ -1,0 +1,22 @@
+<h1>Part 3 – Data Distribution</h1>
+<p class="lead">Partitioning, Replication và định tuyến yêu cầu trong hệ thống dữ liệu phân tán.</p>
+
+<div class="chapter-four">
+<p><em>Slide 9</em></p>
+<p>Hai kỹ thuật quan trọng để mở rộng hệ thống dữ liệu là Partitioning và Replication.</p>
+<h2>3.1. Partitioning / Sharding</h2>
+<p>Chia dữ liệu thành nhiều phần để phân bố tải xử lý và lưu trữ.</p>
+<p>Các vấn đề cần giải quyết:</p>
+<ul><li>Partition Key: lựa chọn khóa phân vùng.</li><li>Shard Skew: dữ liệu hoặc tải phân bố không đều.</li><li>Hot Key: một số khóa được truy cập quá nhiều.</li><li>Rebalancing: cân bằng lại dữ liệu và tải.</li><li>Resharding: thay đổi cách phân chia shard.</li></ul>
+<h2>3.2. Replication</h2>
+<p>Tạo nhiều bản sao của dữ liệu nhằm tăng Availability và Fault Tolerance.</p>
+<p>Các khái niệm liên quan gồm Leader, Replica, Replica Lag, Quorum và Consensus.</p>
+<p>Quorum và Consensus giúp phối hợp ghi dữ liệu và thay đổi leader trong các hệ thống sử dụng những cơ chế này.</p>
+<h2>3.3. So sánh Partitioning và Replication</h2>
+<div class="lesson-panel-grid"><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="2" width="8" height="5" rx="1"/><rect x="2" y="17" width="7" height="5" rx="1"/><rect x="15" y="17" width="7" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/></svg><strong>Partitioning</strong></div><p>Chia dữ liệu thành các phần khác nhau → Scalability</p></section><section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6m-6 11h6"/></svg><strong>Replication</strong></div><p>Tạo các bản sao tương ứng → Availability</p></section></div><table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Partitioning</th><th scope="col">Replication</th></tr></thead><tbody><tr><td>Cách thực hiện</td><td>Chia dữ liệu</td><td>Sao chép dữ liệu</td></tr><tr><td>Mục tiêu chính</td><td>Scalability</td><td>Availability</td></tr><tr><td>Dữ liệu trên các node</td><td>Các phần khác nhau</td><td>Các bản sao tương ứng</td></tr><tr><td>Vấn đề</td><td>Hotspot, shard skew</td><td>Replica lag, consistency</td></tr></tbody></table>
+<p>Hai kỹ thuật thường được kết hợp trong hệ thống phân tán.</p>
+<p>Sơ đồ tại slide 9 mô tả quá trình định tuyến yêu cầu:</p>
+<ol class="lesson-flow" aria-label="Định tuyến yêu cầu – slide 9"><li><div class="lesson-flow-step"><strong>Client</strong><p>Request</p></div><svg class="lesson-icon lesson-flow-arrow" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></li><li><div class="lesson-flow-step"><strong>Partition Map</strong><p>Key → Shard</p></div><svg class="lesson-icon lesson-flow-arrow" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></li><li><div class="lesson-flow-step"><strong>Replica Set</strong><p>Leader / Quorum</p></div><svg class="lesson-icon lesson-flow-arrow" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></li><li><div class="lesson-flow-step"><strong>Region</strong><p>Local reads</p></div></li></ol>
+<p>Trade-off cần quan tâm gồm Cross-shard Transactions, Network Partitions, Tail Latency và Consistency. Trong môi trường production cần kiểm tra shard skew, replica lag, quorum availability, rebalance time, failover và restore.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b1273a6-736c-83ec-8e8f-2639a946ca13" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn Chương 4</a>. Chỉ sử dụng nội dung chat đọc được, bỏ qua PDF.</p>
+</div>

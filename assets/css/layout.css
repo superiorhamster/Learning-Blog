@@ -8,6 +8,7 @@ html,
 body {
   margin: 0;
   padding: 0;
+  overflow-x: clip;
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -276,7 +277,7 @@ body[data-focus="true"] .sidebar {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
 }
 
 .chapter-btn {
@@ -284,11 +285,11 @@ body[data-focus="true"] .sidebar {
   text-align: left;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: 7px;
+  padding: 9px 6px;
   border-radius: var(--radius-sm);
-  font-size: 0.88rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
   color: var(--ink-secondary);
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
@@ -298,18 +299,34 @@ body[data-focus="true"] .sidebar {
   color: var(--ink);
 }
 
-.chapter-btn[aria-current="true"] {
-  background: var(--surface-elevated);
+.chapter-btn.is-active {
   color: var(--accent);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .chapter-title {
+  flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+.navigation-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.chapter-chevron {
+  flex-shrink: 0;
+  width: 10px;
+  text-align: center;
+  font-size: 1.2rem;
+  line-height: 1;
+  transition: transform var(--transition-fast);
+}
+
+.chapter-btn[aria-expanded="true"] .chapter-chevron {
+  transform: rotate(90deg);
 }
 
 .chapter-count {
@@ -323,10 +340,76 @@ body[data-focus="true"] .sidebar {
   border: 1px solid var(--border);
 }
 
-.chapter-btn[aria-current="true"] .chapter-count {
+.chapter-btn.is-active .chapter-count {
   color: var(--accent);
   border-color: var(--accent-soft);
   background: var(--accent-soft);
+}
+
+.chapter-lessons {
+  list-style: none;
+  margin: 2px 0 8px 20px;
+  padding: 0 0 0 8px;
+  border-left: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.chapter-lessons[hidden] {
+  display: none;
+}
+
+.sidebar-lesson {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--ink-secondary);
+  font-size: 0.79rem;
+  line-height: 1.5;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.sidebar-lesson .navigation-icon {
+  margin-top: 1px;
+  color: var(--ink-muted);
+}
+
+.sidebar-lesson-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-lesson:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.sidebar-lesson[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.sidebar-lesson[aria-current="page"] .navigation-icon,
+.lesson-done-marker {
+  color: var(--accent);
+}
+
+.lesson-done-marker {
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.chapter-empty {
+  padding: 8px;
+  color: var(--ink-muted);
+  font-size: 0.79rem;
 }
 
 .sidebar-foot {
@@ -349,70 +432,18 @@ body[data-focus="true"] .sidebar {
   flex-direction: column;
 }
 
-/* Lesson Sub-Tabs Bar */
-.lesson-subtabs-bar {
+/* Lesson Actions */
+.lesson-toolbar {
   position: sticky;
   top: var(--topbar-height);
   z-index: 25;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   padding: 8px 24px;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
-}
-
-.lesson-subtabs-scroll {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  min-width: 0;
-  scrollbar-width: none;
-}
-
-.lesson-subtabs-scroll::-webkit-scrollbar {
-  display: none;
-}
-
-.lesson-subtab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--ink-secondary);
-  border: 1px solid transparent;
-  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
-}
-
-.lesson-subtab:hover {
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.lesson-subtab[aria-selected="true"] {
-  background: var(--surface-elevated);
-  border-color: var(--border-strong);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.lesson-done-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 0.65rem;
-  font-weight: 700;
 }
 
 .lesson-bar-actions {
@@ -604,7 +635,9 @@ body[data-focus="true"] .toc-aside {
 }
 
 @media (max-width: 820px) {
-  .workspace {
+  .workspace,
+  body[data-sidebar-collapsed="true"] .workspace,
+  body[data-focus="true"] .workspace {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -634,7 +667,7 @@ body[data-focus="true"] .toc-aside {
     z-index: 44;
   }
 
-  .lesson-subtabs-bar {
+  .lesson-toolbar {
     padding: 8px 14px;
   }
 
@@ -654,3 +687,54 @@ body[data-focus="true"] .toc-aside {
     grid-column: 1;
   }
 }
+
+@media (max-width: 600px) {
+  :root {
+    --topbar-height: 96px;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 4px 8px;
+    padding: 6px 12px;
+  }
+
+  .topbar-left {
+    gap: 4px;
+  }
+
+  .brand > span:last-child {
+    display: none;
+  }
+
+  .topbar-actions {
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .subject-tabs-wrap {
+    order: 1;
+    flex: 1 0 100%;
+  }
+
+  .subject-tab {
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
+}
+
+/* PDF export controls remain separate from navigation links and buttons. */
+.chapter-export-row, .lesson-export-row { display: flex; align-items: center; min-width: 0; }
+.chapter-export-row > .chapter-btn, .lesson-export-row > .sidebar-lesson { flex: 1; min-width: 0; }
+.export-icon-btn, .export-action { border: 1px solid var(--border); background: var(--surface); color: var(--ink-secondary); border-radius: 6px; cursor: pointer; }
+.export-icon-btn { flex: none; width: 30px; height: 30px; margin-inline: 2px; }
+.export-action { padding: 6px 9px; margin-top: 10px; font: inherit; font-size: .78rem; }
+.export-icon-btn:hover, .export-action:hover { color: var(--accent); border-color: var(--accent); }
+.export-dialog { width: min(440px, calc(100vw - 32px)); padding: 24px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.export-dialog::backdrop { background: rgba(0,0,0,.55); }
+.export-dialog h2 { margin: 0 0 12px; }
+.export-choice { display: flex; align-items: flex-start; gap: 9px; margin: 20px 0 12px; }
+.export-hint { font-size: .85rem; color: var(--ink-secondary); }
+.export-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.export-dialog-actions button { padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-elevated); color: var(--ink); cursor: pointer; font: inherit; }

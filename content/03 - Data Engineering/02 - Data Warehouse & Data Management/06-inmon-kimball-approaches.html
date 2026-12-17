@@ -1,0 +1,335 @@
+<h1>Part 5 – Inmon &amp; Kimball Approaches</h1>
+<p class="lead">Hai cách tiếp cận xây dựng Data Warehouse; bốn bước Kimball, Bus Matrix và các loại Dimension.</p>
+<style>
+.chapter-two figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-two .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-two .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-two">
+<p><em>Chapter 2 – Slide 69–99 | Data Engineering – CO5173</em></p>
+<p>Phần này trình bày các phương pháp xây dựng Data Warehouse, trong đó tập trung vào hai trường phái thiết kế của <strong>Bill Inmon và Ralph Kimball</strong>.</p>
+<p>Nếu Part 4 giúp bạn hiểu cấu trúc Fact Table, Dimension Table và Star Schema, thì Part 5 hướng dẫn cách áp dụng những kiến thức đó để xây dựng một hệ thống Data Warehouse hoàn chỉnh, xuất phát từ yêu cầu của doanh nghiệp.</p>
+<h2>1. Tổng quan nội dung cần học</h2>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody>
+<tr><td>Four Data Warehouse Development Approaches</td><td>69–70</td><td>Cao</td></tr>
+<tr><td>Inmon&#x27;s Approach</td><td>71–80</td><td>Rất cao</td></tr>
+<tr><td>Kimball&#x27;s Business Dimensional Lifecycle</td><td>81</td><td>Cao</td></tr>
+<tr><td>Fundamental Goals of Data Warehouse</td><td>82–83</td><td>Cao</td></tr>
+<tr><td>Four-Step Dimensional Design Process</td><td>84–88</td><td>Rất cao</td></tr>
+<tr><td>Data Warehouse Bus Matrix</td><td>89</td><td>Rất cao</td></tr>
+<tr><td>Order Transaction Fact &amp; Dimensions</td><td>90–92</td><td>Rất cao</td></tr>
+<tr><td>Common Data Warehousing Mistakes</td><td>93–95</td><td>Cao</td></tr>
+<tr><td>Further Reading</td><td>96</td><td>Thấp</td></tr>
+<tr><td>Inmon vs. Kimball</td><td>97</td><td>Rất cao</td></tr>
+<tr><td>Best Practices</td><td>98</td><td>Cao</td></tr>
+<tr><td>Data Warehouse Risks</td><td>99</td><td>Cao</td></tr>
+</tbody></table>
+<hr>
+<h2>2. Four Approaches to Building a Data Warehouse</h2>
+<p><em>Slide 69–70</em></p>
+<p>Giáo trình giới thiệu bốn phương pháp xây dựng Data Warehouse.</p>
+<div class="lesson-panel-grid" role="group" aria-label="2. Four Approaches">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>1. Top-down Approach</strong></div><p>Xây dựng Data Warehouse tập trung làm nền tảng, sau đó phát triển các thành phần phân tích và Data Mart dựa trên kho dữ liệu chung.</p>
+<p>Đại diện: Bill Inmon.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>2. Bottom-up Approach</strong></div><p>Phát triển các Multidimensional Data Marts theo từng nghiệp vụ để nhanh chóng mang lại giá trị, sau đó tích hợp chúng thành kiến trúc Data Warehouse thống nhất.</p>
+<p>Đại diện: Ralph Kimball.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>3. Hybrid Approach</strong></div><p>Kết hợp Top-down và Bottom-up, tận dụng quy hoạch tổng thể đồng thời phát triển từng phần để đáp ứng nhu cầu nghiệp vụ.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>4. Federated Approach</strong></div><p>Sử dụng các phương thức tích hợp phù hợp để kết nối những tài nguyên phân tích và hệ thống khác biệt, đáp ứng các điều kiện nghiệp vụ thay đổi.</p>
+<p>Hai phương pháp cần tập trung học kỹ nhất là Top-down của Inmon và Bottom-up của Kimball.</p></section>
+</div>
+<h2>3. Inmon&#x27;s Approach – Top-down</h2>
+<p><em>Slide 71–80</em></p>
+<h3>3.1. Tư tưởng thiết kế</h3>
+<p>Inmon tiếp cận bài toán Data Warehouse từ góc độ dữ liệu của toàn doanh nghiệp (Enterprise-wide Data Model).</p>
+<p>Thay vì bắt đầu từ từng nhu cầu báo cáo cụ thể, Inmon xây dựng mô hình dữ liệu tổng thể làm nền tảng cho cả Operational Database và Data Warehouse.</p>
+<div role="group" aria-label="3.1. Tư tưởng thiết kế"><div class="lesson-flow-step"><strong>Corporate Data Model</strong><p>Mô hình dữ liệu tổng thể của doanh nghiệp</p></div><div class="lesson-connector" aria-hidden="true">↙ &nbsp; ↘</div><div class="lesson-panel-grid"><section class="lesson-panel"><strong>Operational Data Model</strong><p>Phục vụ nghiệp vụ</p><p>Operational DB</p></section><section class="lesson-panel"><strong>Data Warehouse Model</strong><p>Phục vụ phân tích</p><p>Enterprise DW</p></section></div></div>
+
+<p>Sơ đồ tổng hợp tư tưởng Inmon từ slide 74–76 và 97.</p>
+<p>Hai vấn đề thiết kế quan trọng nhất được nhấn mạnh tại slide 71:</p>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Granularity</td><td>Lựa chọn mức độ chi tiết của dữ liệu</td></tr>
+<tr><td>Data Partitioning</td><td>Phân chia dữ liệu thành các phần để quản lý và xử lý hiệu quả</td></tr>
+</tbody></table>
+<h3>3.2. Ba cấp độ Data Modeling</h3>
+<p>Theo Inmon, Data Model được xây dựng ở ba cấp độ:</p>
+<table><thead><tr><th scope="col">Level</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>High-level Model</td><td>Mô hình tổng thể, mô tả các chủ đề dữ liệu chính</td></tr>
+<tr><td>Mid-level Model</td><td>Chi tiết hóa Entity, Attribute và Relationship</td></tr>
+<tr><td>Low-level Model</td><td>Chi tiết thiết kế cơ sở dữ liệu và các yếu tố triển khai</td></tr>
+</tbody></table>
+<p>Các cấp độ này giúp chuyển từ mô hình nghiệp vụ tổng thể sang thiết kế cơ sở dữ liệu cụ thể.</p>
+<h3>3.3. Iterative &amp; Heuristic Development</h3>
+<p><em>Slide 71–72</em></p>
+<p>Một điểm rất quan trọng: <strong>Inmon sử dụng Top-down Approach nhưng không có nghĩa là phải xây dựng toàn bộ Data Warehouse trong một lần.</strong></p>
+<p>Theo giáo trình, yêu cầu của Data Warehouse không thể được biết đầy đủ ngay từ đầu (<em>cannot be known a priori</em>).</p>
+<p>Data Warehouse được xây dựng theo phương pháp lặp và dựa trên kinh nghiệm, phản hồi thực tế.</p>
+<p>Quy trình phát triển lặp theo Inmon – Slide 72.</p>
+<p>Feedback Loop tiếp tục trong suốt vòng đời của Data Warehouse.</p>
+<p><strong>Không nên nhầm lẫn Top-down với Waterfall.</strong> Top-down mô tả hướng tiếp cận kiến trúc, còn Iterative mô tả cách thức phát triển.</p>
+<h3>3.4. Managing Data Volume – Data Condensation</h3>
+<p><em>Slide 73</em></p>
+<p>Khi Data Warehouse lưu trữ dữ liệu trong thời gian dài, lượng dữ liệu có thể tăng lên rất lớn. Inmon nhấn mạnh vai trò của việc tổng hợp và cô đọng dữ liệu.</p>
+<p>Data Condensation giúp kiểm soát khối lượng dữ liệu. Các số khối chỉ mang tính minh họa.</p>
+<p>Nếu không quản lý Granularity và khối lượng dữ liệu, kích thước Data Warehouse có thể trở thành trở ngại đối với mục tiêu phân tích.</p>
+<p>Kiến thức này liên quan trực tiếp đến Dual Levels of Granularity đã học ở Part 1.</p>
+<h3>3.5. Corporate Model, Operational Model và DW Model</h3>
+<p><em>Slide 74–76</em></p>
+<p>Hai loại mô hình đều được phát triển dựa trên Corporate Data Model, nhưng có những điều chỉnh khác nhau.</p>
+<table><thead><tr><th scope="col">Operational Data Model</th><th scope="col">Data Warehouse Model</th></tr></thead><tbody>
+<tr><td>Dựa trên Corporate Data Model</td><td>Dựa trên Corporate Data Model</td></tr>
+<tr><td>Bổ sung các yếu tố hiệu năng</td><td>Loại bỏ dữ liệu chỉ phục vụ vận hành</td></tr>
+<tr><td>Tối ưu xử lý nghiệp vụ</td><td>Bổ sung yếu tố thời gian vào khóa</td></tr>
+<tr><td>Quản lý dữ liệu giao dịch</td><td>Bổ sung Derived Data khi phù hợp</td></tr>
+<tr><td></td><td>Tạo các Artifacts of Relationships</td></tr>
+</tbody></table>
+<p>Ví dụ minh họa:</p>
+<p>Operational Database:</p>
+<table><thead><tr><th scope="col">Customer_ID</th><th scope="col">City</th></tr></thead><tbody>
+<tr><td>C001</td><td>Hà Nội</td></tr>
+</tbody></table>
+<p>Data Warehouse:</p>
+<table><thead><tr><th scope="col">Customer_ID</th><th scope="col">Timestamp</th><th scope="col">City</th></tr></thead><tbody>
+<tr><td>C001</td><td>2025-01-01</td><td>TP.HCM</td></tr>
+<tr><td>C001</td><td>2026-01-01</td><td>Hà Nội</td></tr>
+</tbody></table>
+<p>Việc bổ sung yếu tố thời gian giúp lưu trữ và phân tích các trạng thái lịch sử.</p>
+<h3>3.6. Referential Integrity trong Data Warehouse</h3>
+<p><em>Slide 77</em></p>
+<p>Trong Operational Database, các quan hệ thường được quản lý bằng Referential Integrity.</p>
+<p>Tuy nhiên, môi trường Data Warehouse có những đặc điểm khác biệt:</p>
+<ul>
+<li>Khối lượng dữ liệu lớn hơn nhiều.</li>
+<li>Dữ liệu đã nạp thường không thay đổi trực tiếp.</li>
+<li>Cần biểu diễn những Business Rules khác nhau theo thời gian.</li>
+<li>Việc loại bỏ dữ liệu lịch sử giữa các bảng không nhất thiết được đồng bộ chặt chẽ.</li>
+</ul>
+<p>Inmon đề cập đến các <strong>Artifacts of Relationships</strong>, cho phép biểu diễn những thông tin liên quan đến mối quan hệ theo cách có thể quản lý độc lập, truy cập hiệu quả và không cần cập nhật thường xuyên.</p>
+<p>Điều này không có nghĩa Data Warehouse không cần đảm bảo tính toàn vẹn dữ liệu. Đây là sự khác biệt trong cách quản lý các mối quan hệ ở môi trường dữ liệu lịch sử.</p>
+<h3>3.7. Metadata trong Inmon&#x27;s Approach</h3>
+<p><em>Slide 78</em></p>
+<p>Metadata đóng vai trò giống một danh mục chỉ dẫn nội dung của Data Warehouse, giúp xác định dữ liệu nào đang nằm ở đâu.</p>
+<table><thead><tr><th scope="col">Metadata</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Programmer View</td><td>Cấu trúc dữ liệu theo góc nhìn lập trình viên</td></tr>
+<tr><td>DSS Analyst View</td><td>Cấu trúc dữ liệu theo góc nhìn nhà phân tích</td></tr>
+<tr><td>Source Data</td><td>Nguồn cung cấp dữ liệu</td></tr>
+<tr><td>Transformation</td><td>Các phép chuyển đổi dữ liệu</td></tr>
+<tr><td>Data Model</td><td>Mô hình dữ liệu</td></tr>
+<tr><td>Model Relationships</td><td>Quan hệ giữa Data Model và Warehouse</td></tr>
+<tr><td>History of Extracts</td><td>Lịch sử trích xuất dữ liệu</td></tr>
+</tbody></table>
+<h3>3.8. Cấu trúc Data Warehouse Record</h3>
+<p><em>Slide 79</em></p>
+<p>Theo Inmon, cấu trúc cơ bản của một Data Warehouse Record gồm bốn thành phần.</p>
+<p>Ở mức Low-level Design, Inmon vẫn cho phép <strong>Slight Denormalization</strong> thông qua các kỹ thuật như:</p>
+<ul>
+<li>Tạo các mảng dữ liệu.</li>
+<li>Tạo dữ liệu dư thừa một cách có cân nhắc.</li>
+<li>Sử dụng các chiến lược indexing phù hợp.</li>
+</ul>
+<p>Do đó, Inmon không yêu cầu mọi thành phần của Data Warehouse phải được chuẩn hóa tuyệt đối.</p>
+<h3>3.9. Wrinkle of Time</h3>
+<p><em>Slide 80</em></p>
+<p><strong>Wrinkle of Time</strong> mô tả khoảng thời gian chênh lệch giữa lúc dữ liệu được cập nhật trong Operational Database và lúc dữ liệu được đưa vào Data Warehouse.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="3.9. Wrinkle of Time" viewBox="0 0 340 127" width="100%" xmlns="http://www.w3.org/2000/svg"><line x1="32" y1="60" x2="310" y2="60" stroke="var(--accent)" stroke-width="2" /><circle cx="40" cy="60" r="6" fill="var(--accent)" /><circle cx="300" cy="60" r="6" fill="var(--accent)" /><rect x="46" y="50" width="248" height="20" rx="4" fill="var(--accent)" fill-opacity=".17" /><text x="170" y="40" text-anchor="middle" font-size="12" fill="var(--accent)" font-weight="bold">Wrinkle of Time</text><text x="40" y="17" text-anchor="middle" font-size="10" fill="currentColor">T₀</text><text x="300" y="17" text-anchor="middle" font-size="10" fill="currentColor">T₁</text><text x="40" y="85" text-anchor="middle" font-size="10" fill="currentColor">Operational</text><text x="40" y="98" text-anchor="middle" font-size="10" fill="currentColor">Update</text><text x="300" y="85" text-anchor="middle" font-size="10" fill="currentColor">Warehouse</text><text x="300" y="98" text-anchor="middle" font-size="10" fill="currentColor">Load</text></svg><figcaption>3.9. Wrinkle of Time</figcaption></figure>
+<p>Trong ví dụ truyền thống của Inmon, dữ liệu có thể được giữ ở hệ thống nguồn đến 24 giờ trước khi chuyển vào Warehouse. Đây không phải giới hạn bắt buộc của các hệ thống hiện đại.</p>
+<p>Việc tạo một Data Warehouse Record có thể được kích hoạt bởi hai loại sự kiện:</p>
+<table><thead><tr><th scope="col">Trigger</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>Business Event</td><td>Phát sinh một giao dịch bán hàng</td></tr>
+<tr><td>Passage of Time</td><td>Kết thúc ngày, tuần hoặc tháng</td></tr>
+</tbody></table>
+<hr>
+<h2>4. Kimball&#x27;s Approach – Bottom-up</h2>
+<p><em>Slide 81–92</em></p>
+<h3>4.1. Tư tưởng thiết kế</h3>
+<p>Kimball tiếp cận Data Warehouse từ các hoạt động nghiệp vụ (Business Processes) và nhu cầu phân tích của người dùng cuối.</p>
+<p>Thay vì xây dựng một Enterprise Data Warehouse chuẩn hóa trước, Kimball xây dựng các Dimensional Data Marts và tích hợp chúng thông qua <strong>Data Warehouse Bus và Conformed Dimensions</strong>.</p>
+<ol class="lesson-flow" aria-label="4.1.">
+<li><div class="lesson-flow-step"><strong>Operational Data Sources</strong></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+</li>
+<li><div class="lesson-flow-step"><strong>Enterprise Data Warehouse Bus</strong><p>Conformed Dimensions · Consistent Business Definitions</p></div>
+</li>
+</ol>
+<p>Lưu ý: Bottom-up của Kimball không đồng nghĩa với Independent Data Marts thiếu liên kết. Các Data Marts phải được thiết kế để có thể tích hợp với nhau.</p>
+<h3>4.2. Business Dimensional Lifecycle</h3>
+<p><em>Slide 81</em></p>
+<p>Kimball sử dụng Business Dimensional Lifecycle đã được giới thiệu tại slide 52.</p>
+<figure class="lesson-source-diagram"><img src="./_figures/business-dimensional-lifecycle-slide52.png" alt="Ba nhánh Technical Architecture, Dimensional Modeling và Analytic Application hội tụ tại Deployment; Project Management xuyên suốt; Maintenance/Growth phản hồi về Planning" loading="lazy"/><figcaption>Business dimensional lifecycle — hình gốc slide 52. Ba nhánh song song cùng hội tụ tại Deployment; Project Management không phải bước cuối.</figcaption></figure><details class="lesson-details"><summary>Chú giải các thành phần</summary><ul><li><strong>Project Planning</strong></li><li><strong>Business Requirements Definition</strong><p>Deployment</p>
+<p>Maintenance &amp; Growth</p></li><li><strong>Project Management</strong><p>Xuyên suốt vòng đời dự án</p></li></ul></details>
+<p>Điểm xuất phát của quá trình thiết kế là <strong>Business Requirements Definition</strong>, từ đó triển khai đồng thời ba hướng Technology, Data và Application.</p>
+<h3>4.3. Fundamental Goals of Data Warehouse</h3>
+<p><em>Slide 82–83</em></p>
+<p>Kimball xác định mục tiêu của Data Warehouse bằng cách lắng nghe các vấn đề thực tế của nhà quản lý và người dùng nghiệp vụ.</p>
+<table><thead><tr><th scope="col">Vấn đề của người dùng</th><th scope="col">Yêu cầu đối với Data Warehouse</th></tr></thead><tbody>
+<tr><td>Có nhiều dữ liệu nhưng không thể truy cập</td><td>Accessible Information</td></tr>
+<tr><td>Muốn phân tích theo nhiều góc nhìn</td><td>Flexible Analysis</td></tr>
+<tr><td>Người dùng nghiệp vụ khó khai thác dữ liệu</td><td>Understandable Data</td></tr>
+<tr><td>Muốn biết thông tin nào quan trọng</td><td>Decision Support</td></tr>
+<tr><td>Hai người báo cáo cùng KPI nhưng khác kết quả</td><td>Consistent Information</td></tr>
+<tr><td>Muốn quyết định dựa trên dữ liệu thực tế</td><td>Fact-based Decision Making</td></tr>
+</tbody></table>
+<p>Từ đó, slide 83 xác định sáu mục tiêu chính:</p>
+<table><thead><tr><th scope="col">Goal</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Accessibility</td><td>Thông tin dễ truy cập và dễ hiểu</td></tr>
+<tr><td>Consistency</td><td>Thông tin đáng tin cậy và nhất quán</td></tr>
+<tr><td>Adaptability</td><td>Có khả năng thích nghi với thay đổi</td></tr>
+<tr><td>Security</td><td>Bảo vệ tài sản thông tin</td></tr>
+<tr><td>Improved Decision Making</td><td>Nâng cao chất lượng ra quyết định</td></tr>
+<tr><td>Business Acceptance</td><td>Được cộng đồng người dùng nghiệp vụ chấp nhận</td></tr>
+</tbody></table>
+<p>Một Data Warehouse được triển khai thành công về kỹ thuật nhưng không được Business Users sử dụng thì chưa thể được xem là thành công hoàn toàn.</p>
+<hr>
+<h2>5. Four-Step Dimensional Design Process</h2>
+<p><em>Slide 84–88</em></p>
+<p><strong>Đây là nội dung quan trọng nhất của Part 5 về mặt bài tập thiết kế.</strong></p>
+<ol class="lesson-numbered-steps" start="1">
+<li><strong>Select the Business Process</strong><p>Xác định hoạt động nghiệp vụ cần mô hình hóa.</p></li>
+<li><strong>Declare the Grain</strong><p>Xác định chính xác một dòng Fact Table đại diện cho điều gì.</p></li><li><strong>Choose the Dimensions</strong><p>Xác định các chiều mô tả mỗi dòng Fact Table.</p></li><li><strong>Identify the Numeric Facts</strong><p>Xác định các giá trị cần đo lường trong mỗi dòng Fact Table.</p></li></ol><h3>Step 1. Select the Business Process (Slide 85)</h3>
+<p>Business Process là hoạt động nghiệp vụ tự nhiên của doanh nghiệp, thường được hỗ trợ bởi một hệ thống thu thập dữ liệu.</p>
+<table><thead><tr><th scope="col">Business Process</th><th scope="col">Fact Table có thể xây dựng</th></tr></thead><tbody>
+<tr><td>Sales</td><td>Fact_Sales</td></tr>
+<tr><td>Inventory</td><td>Fact_Inventory</td></tr>
+<tr><td>Shipment</td><td>Fact_Shipment</td></tr>
+<tr><td>Customer Orders</td><td>Fact_Order</td></tr>
+<tr><td>Purchasing</td><td>Fact_Purchase</td></tr>
+</tbody></table>
+<p>Theo Kimball, lắng nghe người dùng là cách hiệu quả nhất để lựa chọn Business Process.</p>
+<h3>Step 2. Declare the Grain (Slide 86)</h3>
+<p>Grain trả lời câu hỏi:</p>
+<p><strong>Một dòng trong Fact Table đại diện cho điều gì?</strong></p>
+<p>Ví dụ với Business Process là Sales:</p>
+<table><thead><tr><th scope="col">Grain</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Order-level</td><td>Một đơn hàng</td></tr>
+<tr><td>Order-line-level</td><td>Một dòng sản phẩm trong đơn hàng</td></tr>
+<tr><td>Daily-level</td><td>Một sản phẩm tại một cửa hàng trong một ngày</td></tr>
+<tr><td>Monthly-level</td><td>Một sản phẩm tại một cửa hàng trong một tháng</td></tr>
+</tbody></table>
+<p>Ví dụ dữ liệu nguồn:</p>
+<table><thead><tr><th scope="col">Order_ID</th><th scope="col">Product</th><th scope="col">Quantity</th><th scope="col">Amount</th></tr></thead><tbody>
+<tr><td>O001</td><td>Laptop</td><td>1</td><td>1.000</td></tr>
+<tr><td>O001</td><td>Mouse</td><td>2</td><td>40</td></tr>
+<tr><td>O002</td><td>Laptop</td><td>2</td><td>2.000</td></tr>
+</tbody></table>
+<p>Nếu chọn Order-line-level thì Fact Table chứa ba bản ghi. Nếu chọn Order-level thì Fact Table chỉ chứa hai bản ghi.</p>
+<p>Grain phải được xác định trước Dimensions và Measures, vì nó quyết định thông tin nào có thể xuất hiện hợp lệ trong mỗi dòng Fact.</p>
+<h3>Step 3. Choose the Dimensions (Slide 87)</h3>
+<p>Dimensions được xác định bằng câu hỏi: Người dùng nghiệp vụ mô tả dữ liệu phát sinh từ hoạt động này như thế nào?</p>
+<table><thead><tr><th scope="col">Câu hỏi</th><th scope="col">Dimension</th></tr></thead><tbody>
+<tr><td>Sản phẩm nào?</td><td>Product</td></tr>
+<tr><td>Khách hàng nào?</td><td>Customer</td></tr>
+<tr><td>Khi nào?</td><td>Date</td></tr>
+<tr><td>Ai phụ trách bán hàng?</td><td>Sales Representative</td></tr>
+<tr><td>Chương trình ưu đãi nào?</td><td>Deal</td></tr>
+</tbody></table>
+<p>Một Dimension được chọn cần có giá trị xác định phù hợp với từng dòng Fact tại Grain đã khai báo.</p>
+<h3>Step 4. Identify the Numeric Facts (Slide 88)</h3>
+<p>Numeric Facts trả lời câu hỏi: Chúng ta đang đo lường điều gì?</p>
+<p>Ví dụ:</p>
+<table><thead><tr><th scope="col">Measure</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Order Quantity</td><td>Số lượng đặt hàng</td></tr>
+<tr><td>Gross Amount</td><td>Giá trị trước giảm giá</td></tr>
+<tr><td>Discount Amount</td><td>Giá trị giảm giá</td></tr>
+<tr><td>Net Amount</td><td>Giá trị sau giảm giá</td></tr>
+</tbody></table>
+<p><strong>Nguyên tắc đặc biệt quan trọng tại slide 88:</strong> Các Facts thuộc Grain khác nhau phải được đặt trong những Fact Tables riêng biệt.</p>
+<p>Ví dụ, nếu Fact_Sales có grain là một dòng sản phẩm trong đơn hàng, không nên đưa tổng doanh thu của cả tháng vào từng dòng Fact_Sales. Điều đó sẽ gây ra sai lệch khi tổng hợp dữ liệu.</p>
+<hr>
+<h2>6. Data Warehouse Bus Matrix</h2>
+<p><em>Slide 89</em></p>
+<h3>6.1. Định nghĩa</h3>
+<p>Data Warehouse Bus Matrix là một ma trận thể hiện mối liên hệ giữa các Business Processes và Dimensions được sử dụng trong toàn bộ Data Warehouse.</p>
+<ul>
+<li>Mỗi hàng: Một Business Process.</li>
+<li>Mỗi cột: Một Dimension.</li>
+<li>Dấu X: Business Process sử dụng Dimension tương ứng.</li>
+</ul>
+<h2>Order Management Bus Matrix</h2>
+
+<p class="lesson-visual-note">Nội dung ô ma trận của widget không có trong bản chat đọc lại; phần mô tả các Conformed Dimensions bên dưới được giữ nguyên.</p>
+<p>Ví dụ Bus Matrix theo Figure 5.1 tại slide 89.</p>
+<p>Trong ví dụ này, Date, Product, Customer, Deal và Sales Rep được sử dụng trong cả bốn Business Processes. Ship From và Shipper chỉ xuất hiện trong Shipments và Invoicing.</p>
+<h3>6.3. Conformed Dimensions</h3>
+<p>Conformed Dimensions là các Dimension có định nghĩa và nội dung tương thích, được sử dụng nhất quán giữa nhiều Fact Tables hoặc Data Marts.</p>
+<p>Ví dụ:</p>
+<p>Nhiều Fact Tables sử dụng các Dimension thống nhất.</p>
+<p>Nhờ đó, doanh nghiệp có thể phân tích số lượng đã đặt, số lượng đã giao và doanh thu đã lập hóa đơn theo cùng một sản phẩm hoặc khách hàng.</p>
+<p>Đây chính là cơ chế giúp Kimball đảm bảo tính nhất quán trên phạm vi toàn doanh nghiệp dù xây dựng Data Warehouse theo hướng Bottom-up.</p>
+<hr>
+<h2>7. Order Transaction Fact Table – Ví dụ Kimball</h2>
+<p><em>Slide 90–92</em></p>
+<h3>7.1. Star Schema trong giáo trình</h3>
+<p>Order Transaction Fact – Figure 5.2, slide 90. Tên thuộc tính được rút gọn trong sơ đồ.</p>
+<div class="lesson-star" role="group" aria-label="Order Transaction Fact">
+<section class="lesson-panel lesson-star-fact"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Order Transaction Fact</strong></div><p>Quantity</p><p>Gross Amount</p><p>Discount Amount</p><p>Net Amount</p></section>
+<section class="lesson-panel lesson-star-north"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Date Dimension</strong></div><p>Order Date · Requested Ship Date</p></section>
+<section class="lesson-panel lesson-star-west"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Product</strong></div></section>
+<section class="lesson-panel lesson-star-east"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Customer Ship To</strong></div></section>
+<section class="lesson-panel lesson-star-south"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Sales Rep / Deal</strong></div></section>
+</div><p class="lesson-visual-note">Dimension → Fact: quan hệ 1:N, liên kết khóa PK → FK.</p>
+
+<p>Áp dụng Four-Step Dimensional Design Process để đọc mô hình:</p>
+<table><thead><tr><th scope="col">Step</th><th scope="col">Kết quả</th></tr></thead><tbody>
+<tr><td>Business Process</td><td>Order Transaction</td></tr>
+<tr><td>Grain</td><td>Một dòng sản phẩm trong đơn đặt hàng</td></tr>
+<tr><td>Dimensions</td><td>Order Date, Requested Ship Date, Product, Customer Ship To, Sales Rep, Deal</td></tr>
+<tr><td>Numeric Facts</td><td>Quantity, Gross Amount, Discount Amount, Net Amount</td></tr>
+</tbody></table>
+<h3>7.2. Role-playing Dimensions</h3>
+<p>Trong slide 90, Date Dimension xuất hiện dưới hai vai trò:</p>
+<table><thead><tr><th scope="col">Date Role</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Order Date</td><td>Ngày đặt hàng</td></tr>
+<tr><td>Requested Ship Date</td><td>Ngày yêu cầu giao hàng</td></tr>
+</tbody></table>
+<div class="lesson-architecture" role="group" aria-label="Role-playing Date Dimension">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Date Dimension</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Order Date</strong></div><p>order_date_key</p></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Requested Ship Date</strong></div><p>requested_ship_date_key</p></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Order Transaction Fact</strong></div></section>
+</div>
+<p>Đây là ví dụ về Role-playing Dimension: cùng một Dimension được sử dụng với nhiều vai trò nghiệp vụ khác nhau.</p>
+<h3>7.3. Degenerate Dimension (DD)</h3>
+<p>Slide 90 có hai thuộc tính đặc biệt:</p>
+<table><thead><tr><th scope="col">Attribute</th><th scope="col">Loại</th></tr></thead><tbody>
+<tr><td>Order Number</td><td>DD</td></tr>
+<tr><td>Order Line Number</td><td>DD</td></tr>
+</tbody></table>
+<p><strong>Degenerate Dimension</strong> là thuộc tính mang tính định danh nghiệp vụ được lưu trực tiếp trong Fact Table mà không cần một Dimension Table riêng.</p>
+<p>Ví dụ Order Number giúp truy vết các dòng thuộc cùng một đơn hàng, ngay cả khi không có bảng Dim_Order.</p>
+<h3>7.4. Customer Ship To Dimension (Slide 91)</h3>
+<p>Dimension này mô tả thông tin khách hàng và địa điểm nhận hàng.</p>
+<table><thead><tr><th scope="col">Nhóm thuộc tính</th><th scope="col">Ví dụ trong slide</th></tr></thead><tbody>
+<tr><td>Identification</td><td>Customer Ship To Key, Customer Ship To ID</td></tr>
+<tr><td>Customer Information</td><td>Customer Ship To Name</td></tr>
+<tr><td>Geography</td><td>Address, City, State, ZIP, Region</td></tr>
+<tr><td>Billing</td><td>Customer Bill To Name, Address Attributes</td></tr>
+<tr><td>Organization</td><td>Customer Organization Name, Corporate Parent Name</td></tr>
+<tr><td>Credit</td><td>Customer Credit Rating</td></tr>
+<tr><td>Sales Organization</td><td>Assigned Sales Rep, Team, District, Region</td></tr>
+</tbody></table>
+<p>Dimension chứa nhiều thuộc tính mô tả để người dùng có thể lọc, nhóm và phân tích đơn hàng theo nhiều góc nhìn.</p>
+<h3>7.5. Deal Dimension (Slide 92)</h3>
+<p>Deal Dimension lưu thông tin mô tả các thỏa thuận và chương trình ưu đãi liên quan đến đơn hàng.</p>
+<table><thead><tr><th scope="col">Attribute</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Deal Key</td><td>Khóa định danh</td></tr>
+<tr><td>Deal Description</td><td>Mô tả thỏa thuận</td></tr>
+<tr><td>Deal Terms Description</td><td>Mô tả điều khoản</td></tr>
+<tr><td>Deal Terms Type Description</td><td>Loại điều khoản</td></tr>
+<tr><td>Allowance Description</td><td>Mô tả khoản hỗ trợ</td></tr>
+<tr><td>Allowance Type Description</td><td>Loại khoản hỗ trợ</td></tr>
+<tr><td>Special Incentive Description</td><td>Mô tả ưu đãi đặc biệt</td></tr>
+<tr><td>Special Incentive Type Description</td><td>Loại ưu đãi</td></tr>
+</tbody></table>
+<hr>
+<h2>8. Common Data Warehousing Mistakes</h2>
+<p><em>Slide 93–95</em></p>
+<p>Giáo trình trình bày 10 sai lầm thường gặp trong quá trình xây dựng Data Warehouse.</p>
+<p>Các sai lầm này được viết dưới dạng lời khuyên mỉa mai. Vì vậy, cần hiểu theo hướng <strong>những việc nên tránh</strong>, không phải hướng dẫn thực hiện.</p>
+<table><thead><tr><th scope="col">STT</th><th scope="col">Sai lầm cần tránh</th><th scope="col">Bài học</th></tr></thead><tbody>
+<tr><td>10</td><td>Không phối hợp với người phụ trách hệ thống nguồn</td><td>Cần sự hợp tác của Source System Owners</td></tr>
+<tr><td>9</td><td>Chỉ lên kế hoạch giao tiếp với Business Users sau triển khai</td><td>Giao tiếp ngay từ đầu</td></tr>
+<tr><td>8</td><td>Đội ngũ hỗ trợ tách biệt khỏi người dùng</td><td>Hỗ trợ người dùng thuận tiện</td></tr>
+<tr><td>7</td><td>Dạy toàn bộ tính năng công cụ bằng dữ liệu giả rồi tuyên bố thành công</td><td>Đào tạo dựa trên dữ liệu và nhu cầu thực tế</td></tr>
+</tbody></table>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Phần cuối tin nhắn nguồn bị cắt. Bảng Common Data Warehousing Mistakes chỉ khôi phục được các mục 10–7.</p>
+</div>

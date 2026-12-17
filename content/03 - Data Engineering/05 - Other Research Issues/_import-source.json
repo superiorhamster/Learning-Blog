@@ -1,0 +1,145 @@
+{
+  "conversation": "https://chatgpt.com/c/6b1273a6-736c-83ec-8e8f-2639a946ca13",
+  "lessons": [
+    {
+      "file": "01-tong-quan.html",
+      "title": "Tổng quan Chương 4 – Other Research Issues about Data Engineering",
+      "sourceMessages": [
+        "d79153e4-0538-4828-a6ea-050f4608b62c",
+        "8add7413-8679-40c2-a969-3d9dd5682a5c"
+      ],
+      "incomplete": false
+    },
+    {
+      "file": "02-modern-database-applications.html",
+      "title": "Part 1 – Modern Database Applications",
+      "sourceMessages": [
+        "d79153e4-0538-4828-a6ea-050f4608b62c"
+      ],
+      "incomplete": false
+    },
+    {
+      "file": "03-workload-analysis.html",
+      "title": "Part 2 – Workload Analysis",
+      "sourceMessages": [
+        "d79153e4-0538-4828-a6ea-050f4608b62c"
+      ],
+      "incomplete": false
+    },
+    {
+      "file": "04-data-distribution.html",
+      "title": "Part 3 – Data Distribution",
+      "sourceMessages": [
+        "d79153e4-0538-4828-a6ea-050f4608b62c"
+      ],
+      "incomplete": false
+    },
+    {
+      "file": "05-data-engineering-challenges.html",
+      "title": "Part 4 – Data Engineering Challenges",
+      "sourceMessages": [
+        "d79153e4-0538-4828-a6ea-050f4608b62c"
+      ],
+      "incomplete": false
+    },
+    {
+      "file": "06-reference-architecture.html",
+      "title": "Part 5 – Reference Architecture",
+      "sourceMessages": [
+        "d79153e4-0538-4828-a6ea-050f4608b62c"
+      ],
+      "incomplete": false
+    },
+    {
+      "file": "07-batch-cdc-streaming.html",
+      "title": "Part 6 – Batch, CDC and Streaming",
+      "sourceMessages": [
+        "d79153e4-0538-4828-a6ea-050f4608b62c"
+      ],
+      "incomplete": false
+    },
+    {
+      "file": "08-lakehouse-medallion-architecture.html",
+      "title": "Part 7 – Lakehouse Architecture",
+      "sourceMessages": [
+        "d79153e4-0538-4828-a6ea-050f4608b62c"
+      ],
+      "incomplete": false
+    },
+    {
+      "file": "09-data-serving-ai.html",
+      "title": "Part 8 – Data Serving & AI Applications",
+      "sourceMessages": [
+        "d79153e4-0538-4828-a6ea-050f4608b62c"
+      ],
+      "incomplete": true
+    }
+  ],
+  "sourceMessages": [
+    {
+      "id": "8add7413-8679-40c2-a969-3d9dd5682a5c",
+      "truncated": false,
+      "readCharacters": 2436
+    },
+    {
+      "id": "d79153e4-0538-4828-a6ea-050f4608b62c",
+      "truncated": true,
+      "readCharacters": 20000
+    }
+  ],
+  "limitations": [
+    "Không đọc / nhập PDF. Hai tin nhắn chat đã được đọc hết một trang, không có chat tóm tắt từng phần riêng được tham chiếu.",
+    "Công cụ đọc giới hạn bản chi tiết ở 20.000 ký tự, giữa hàng Citation / … của bảng mục 8.2. Chưa có đầy đủ Part 8 và nội dung Part 9–13; không tạo bài chi tiết giả từ các tên trong bảng lộ trình.",
+    "Một số hình native chỉ có nhãn, chưa có node/đường nối/dataset. Khôi phục cấu trúc khi đủ căn cứ từ prose/bảng, ghi giới hạn tại mục còn thiếu.",
+    "Browser chat nguồn hiện trả Not Found và hiển thị Log in; không lấy được phần cuối qua đường dẫn web."
+  ],
+  "report": "../../../docs/chapter4-import-audit.md",
+  "renderingAudit": {
+    "date": "2026-12-15",
+    "report": "../../../docs/chapter4-rendering-audit.md",
+    "reviewedLessons": 9,
+    "changedLessons": 8,
+    "contentRegionsChanged": 9,
+    "decorativeIconsChanged": 15,
+    "preservedCompleteTables": 21,
+    "arrowCenteringChangeUndone": true,
+    "sourceLimitationsRemain": true
+  },
+  "diagramSlideReview": {
+    "date": "2026-12-15",
+    "report": "../../../docs/chapter345-diagram-slide-review.md",
+    "slidesRestored": [
+      12,
+      15
+    ],
+    "updatedLessons": [
+      "06-reference-architecture.html",
+      "09-data-serving-ai.html"
+    ],
+    "scope": "Visually inventoried slide decks and compared selected diagrams; does not assert all individual diagrams are identical to the slides."
+  },
+  "notableConcepts": {
+    "type": "Authored exam cheatsheet based on chapter lessons and original slides, retaining the knowledge reference alongside general problem-solving methods; not an additional recovered chat message.",
+    "lesson": "10-notable-concepts.html",
+    "sources": [
+      "modern-database-applications",
+      "workload-analysis",
+      "data-distribution",
+      "data-serving-ai",
+      "data-engineering-challenges",
+      "reference-architecture",
+      "batch-cdc-streaming",
+      "lakehouse-medallion-architecture"
+    ],
+    "pdf": "../../../output/pdf/data-engineering-chapter-4-notable-concepts.pdf",
+    "pages": 14,
+    "layout": "Equal 50/50 columns: content on the left, monochrome white handwriting area on the right; body text 11px.",
+    "sourceLimitationsRemain": true,
+    "contentAudit": "../../../docs/notable-concepts-audit.md",
+    "report": "../../../docs/notable-concepts-cheatsheets.md",
+    "coverage": "../../../docs/notable-concepts-coverage.md",
+    "format": "Knowledge reference plus general problem-solving methods. Method sections contain no worked examples or per-question answers.",
+    "knowledgeCards": 15,
+    "methods": 14
+  }
+}

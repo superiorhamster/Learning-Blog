@@ -1,0 +1,103 @@
+<h1>Part 1 – Kiến trúc Encoder–Decoder, UNet, Neck &amp; Head</h1>
+<p class="lead">Tại sao CNN phân loại ảnh thuần túy đánh mất vị trí pixel, cơ chế chữ U (Encoder + Bottleneck + Decoder + Skip Connections) khôi phục biên sắc nét, phân biệt Concat vs Add ở nhánh Skip, ánh xạ các mô hình hiện đại vào Taxonomy và khung code PyTorch của UNet.</p>
+<p><em>Nguồn: <code>07-segmentation/Segmentation.VNE.pdf</code> (Slide 12–46 / 92).</em></p>
+
+<h2>1. Tại sao phải dùng Encoder–Decoder + Skip Connections (UNet)?</h2>
+<ul>
+  <li><strong>CNN phân loại ảnh</strong> chỉ gồm Encoder → Global Pooling → mất toàn bộ tọa độ không gian \((H, W)\).</li>
+  <li><strong>UNet tách vai trò rõ rệt:</strong>
+    <ul>
+      <li><strong>Encoder:</strong> Trích xuất đặc trưng phân cấp qua các tầng <code>DoubleConv → MaxPool</code>: độ phân giải giảm dần, Receptive Field rộng dần, ngữ nghĩa tăng ("cái gì").</li>
+      <li><strong>Bottleneck:</strong> Tầng sâu nhất, thô nhất, nhiều kênh nhất, nắm ngữ cảnh toàn cục.</li>
+      <li><strong>Decoder:</strong> Tăng độ phân giải trở lại bằng <code>ConvTranspose2d</code> hoặc <code>Interpolate + Conv</code>. <em>Nếu thiếu Skip Connection,</em> upsampling đơn thuần cho mask mờ nhòe biên.</li>
+      <li><strong>Skip Connections:</strong> Nối thẳng feature map độ phân giải cao từ Encoder sang tầng tương ứng của Decoder để truyền thông tin định vị ("ở đâu") giúp vẽ biên sắc nét.</li>
+    </ul>
+  </li>
+</ul>
+
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Sơ đồ cấu trúc chữ U của UNet với đường Skip Connections" viewBox="0 0 900 245" style="color:var(--ink);font:13px var(--font-sans)">
+    <defs>
+      <marker id="dl-unet-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6">
+      <rect x="24" y="24" width="160" height="46" rx="7"/>
+      <rect x="115" y="96" width="160" height="46" rx="7"/>
+      <rect x="330" y="168" width="240" height="52" rx="7"/>
+      <rect x="625" y="96" width="160" height="46" rx="7"/>
+      <rect x="716" y="24" width="160" height="46" rx="7"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="104" y="45" font-weight="600">Enc 1 (H, W, C₁)</text>
+      <text x="104" y="61" font-size="11">Chi tiết biên độ phân giải cao</text>
+
+      <text x="195" y="117" font-weight="600">Enc 2 (H/2, W/2, C₂)</text>
+      <text x="195" y="133" font-size="11">MaxPool ↓</text>
+
+      <text x="450" y="191" font-weight="600">Bottleneck (H/L, W/L, C_max)</text>
+      <text x="450" y="209" font-size="11">Ngữ cảnh ngữ nghĩa sâu nhất</text>
+
+      <text x="705" y="117" font-weight="600">Dec 2 (Upsample + Cat)</text>
+      <text x="705" y="133" font-size="11">DoubleConv tinh chế</text>
+
+      <text x="796" y="45" font-weight="600">Dec 1 → 1×1 Head</text>
+      <text x="796" y="61" font-size="11">Logits (B, K, H, W)</text>
+    </g>
+    <g stroke="var(--accent)" stroke-width="2" fill="none">
+      <path d="M104 70V119H111" marker-end="url(#dl-unet-arr)"/>
+      <path d="M195 142V194H326" marker-end="url(#dl-unet-arr)"/>
+      <path d="M570 194H705V146" marker-end="url(#dl-unet-arr)"/>
+      <path d="M705 96V47H712" marker-end="url(#dl-unet-arr)"/>
+      <path d="M184 47H712" stroke-dasharray="6 4" marker-end="url(#dl-unet-arr)"/>
+      <path d="M275 119H621" stroke-dasharray="6 4" marker-end="url(#dl-unet-arr)"/>
+    </g>
+    <text x="450" y="39" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600">Skip Connection (Concat theo chiều kênh — crop/resize nếu lệch H,W)</text>
+    <text x="450" y="111" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600">Skip Connection tầng giữa</text>
+  </svg>
+  <figcaption>Kiến trúc UNet đối xứng: đường Downsampling trích ngữ nghĩa, đường Upsampling khôi phục tọa độ nhờ các đường nối tắt Skip ngang.</figcaption>
+</figure>
+
+<h2>2. Chi tiết kỹ thuật &amp; Taxonomy các họ mô hình (Slide 19, 29–38)</h2>
+<ul>
+  <li><strong>Concatenation (UNet) vs Addition (FPN/ResUNet):</strong> <code>Concat</code> giữ nguyên vẹn đặc trưng biên từ Encoder và đặc trưng ngữ nghĩa từ Decoder trong hai dải kênh riêng biệt (an toàn cho biên sắc nét nhưng tốn VRAM); <code>Add</code> đòi hỏi cùng số kênh, tiết kiệm bộ nhớ hơn.</li>
+  <li><strong>Xử lý lệch kích thước giữa Logits \((H', W')\) và Mask \((H, W)\):</strong> Khi <code>H' != H</code>, <strong>resize bản đồ <code>logits</code> liên tục bằng <code>bilinear</code></strong> theo kích thước <code>target</code> — <strong>KHÔNG BAO GIỜ dùng <code>bilinear</code> resize mask nhãn nguyên (phải dùng <code>nearest</code>)!</strong></li>
+</ul>
+
+<table>
+  <thead>
+    <tr><th scope="col">Mô hình</th><th scope="col">Backbone</th><th scope="col">Neck</th><th scope="col">Head</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Classical UNet</strong> (2015)</td><td>DoubleConv Enc–Bot–Dec + Skips</td><td>Identity / None</td><td>\(1\times 1\) Conv</td></tr>
+    <tr><td><strong>ResUNet / Attention UNet / UNet++</strong></td><td>ResNet / Attention / Nested skips</td><td>Optional Conv / Gate</td><td>\(1\times 1\) Conv</td></tr>
+    <tr><td><strong>DeepLabv3+</strong> (2017)</td><td>CNN Encoder + Decoder nhẹ</td><td>ASPP đa tỷ lệ + Refine</td><td>\(1\times 1\) Conv</td></tr>
+    <tr><td><strong>SegFormer</strong> (2021)</td><td>Hierarchical Transformer Encoder</td><td>Lightweight MLP Fusion</td><td>Linear / \(1\times 1\)</td></tr>
+    <tr><td><strong>Mask2Former / SAM</strong></td><td>Encoder (CNN/ViT) + Query/Prompt Decoder</td><td>Query / Prompt Refinement</td><td>Mask-Class / Prompt Head</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Code View: Các module lõi của UNet trong PyTorch (Slide 39–46)</h2>
+<pre><code class="language-python">class DoubleConv(nn.Module):
+    def __init__(self, in_ch, out_ch):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(in_ch, out_ch, 3, padding=1, bias=False), nn.BatchNorm2d(out_ch), nn.ReLU(inplace=True),
+            nn.Conv2d(out_ch, out_ch, 3, padding=1, bias=False), nn.BatchNorm2d(out_ch), nn.ReLU(inplace=True),
+        )
+    def forward(self, x): return self.net(x)
+
+class Up(nn.Module):
+    def __init__(self, in_ch, out_ch):
+        super().__init__()
+        self.up = nn.ConvTranspose2d(in_ch, in_ch // 2, kernel_size=2, stride=2)
+        self.conv = DoubleConv(in_ch, out_ch)
+    def forward(self, x, skip):
+        x = self.up(x)
+        if skip.shape[-2:] != x.shape[-2:]:
+            skip = skip[..., : x.size(-2), : x.size(-1)]  # Căn khớp (H, W) nếu ảnh không chia hết 2^L
+        return self.conv(torch.cat([x, skip], dim=1))
+
+# SegHead dùng Conv 1x1; KHÔNG đặt Softmax khi train với CrossEntropyLoss!
+# Target mask cho nn.CrossEntropyLoss(ignore_index=255) có dtype=torch.long và shape (B, H, W).</code></pre>

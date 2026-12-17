@@ -1,0 +1,5 @@
+{
+  "title": "Chương 4 – Other Research Issues about Data Engineering",
+  "order": 4,
+  "description": "Ứng dụng hiện đại, workload, phân phối dữ liệu, thách thức, kiến trúc tham chiếu, Batch/CDC/Streaming, Lakehouse và AI. Nguồn chi tiết hiện bị cắt giữa Part 8."
+}

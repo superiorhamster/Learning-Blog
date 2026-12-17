@@ -1,0 +1,59 @@
+<h1>Part 1 – Kiến trúc YOLO (v8/11/26), DFL, Assigner &amp; Loss</h1>
+<p class="lead">Phân tích kiến trúc Detector một giai đoạn theo 3 module học thuật Backbone – Neck – Head (khác cách nhóm YAML của Ultralytics), cơ chế Distribution Focal Loss (DFL) trên 16 bin cạnh hộp, gán nhãn One-to-Many với <code>TaskAlignedAssigner</code>, hàm tổng Loss 3 nhánh và tiến hóa YOLOv8 → YOLO11 → YOLOv26.</p>
+<p><em>Nguồn: <code>08-detection/Detection.VNE.pdf</code> (Slide 15–43, 66–68 / 85, đối chiếu <code>Detection.ENE.pdf</code>).</em></p>
+
+<h2>1. Luồng Shape Tensor từ Ảnh vào đến Detection Head (Slide 15–28)</h2>
+<ul>
+  <li><strong>Backbone (P3, P4, P5):</strong> Với ảnh đầu vào \((B, 3, 640, 640)\), Backbone trích xuất 3 bản đồ đặc trưng đa tỷ lệ:
+    <ul>
+      <li>\(P_3\) (<code>stride = 8</code>) → \((B, C_3, 80, 80)\): độ phân giải mịn, phát hiện <strong>vật nhỏ</strong>.</li>
+      <li>\(P_4\) (<code>stride = 16</code>) → \((B, C_4, 40, 40)\): vật trung bình.</li>
+      <li>\(P_5\) (<code>stride = 32</code>) → \((B, C_5, 20, 20)\): ngữ cảnh rộng, phát hiện <strong>vật lớn</strong>.</li>
+    </ul>
+    Tổng số điểm tham chiếu (anchor points) trước NMS là:
+    <div class="chapter-math">\[ N_a = 80^2 + 40^2 + 20^2 = 6400 + 1600 + 400 = \mathbf{8400} \text{ điểm / ảnh } (640\times 640) \]</div>
+  </li>
+  <li><strong>Neck (FPN + PAN):</strong> <strong>FPN</strong> truyền ngữ nghĩa từ sâu xuống nông (\(P_5 \to P_4 \to P_3\) qua upsample + concat); <strong>PAN</strong> truyền ngược chi tiết định vị từ nông lên sâu (\(P_3 \to P_4 \to P_5\) qua downsample + concat) tạo \(P_3^*, P_4^*, P_5^*\) cân bằng cả ngữ nghĩa lẫn vị trí.</li>
+  <li><strong>Decoupled Head:</strong> Tại mỗi mức \(P_m^*\), tách hai nhánh riêng:
+    <ul>
+      <li><strong>Box branch:</strong> Xuất \(4 \times N_r\) kênh (với \(N_r = \texttt{reg\_max} = 16\) mức cho 4 khoảng cách cạnh <code>l, t, r, b</code> từ tâm ô \((j+0.5)s_m, (i+0.5)s_m\)). Tensor gộp: <code>loc: (B, N_a, 4·N_r)</code>.</li>
+      <li><strong>Class branch:</strong> Xuất \(N_c\) logits dùng <strong>Sigmoid + BCE</strong> (không có lớp background riêng). Tensor gộp: <code>cls: (B, N_a, N_c)</code>.</li>
+    </ul>
+  </li>
+</ul>
+
+<figure>
+  <img src="./_figures/yolo-dfl-head-slide20.png" alt="Cách Distribution Focal Loss biểu diễn 4 độ lệch cạnh hộp bằng kỳ vọng phân phối trên N_r bin" />
+  <figcaption>Trích slide 20 (<code>Detection.VNE.pdf</code>): Với mỗi trong 4 độ lệch (<code>LT.dx, LT.dy, RB.dx, RB.dy</code>), head dự đoán \(N_r=16\) logits → qua Softmax ra xác suất \(p_0 \dots p_{15}\) rồi lấy kỳ vọng \(\sum_{x=0}^{N_r-1} x \cdot p_x\).</figcaption>
+</figure>
+
+<h2>2. TaskAlignedAssigner &amp; Tổng hàm Loss 3 thành phần (Slide 29–33)</h2>
+<ul>
+  <li><strong>Gán nhãn One-to-Many (<code>TaskAlignedAssigner</code>):</strong> Một GT có thể gán cho nhiều điểm dự đoán dương cùng lúc (\(m_{ik} = 1\) theo top-\(r\) ứng viên đạt điểm căn chỉnh cao nhất) để cung cấp tín hiệu gradient dồi dào:
+    <div class="chapter-math">\[ t_{ik} = \sigma(z_{i, c_k})^\alpha \cdot \operatorname{IoU}(b_i, b_k^{\text{gt}})^\beta \qquad (\alpha, \beta &gt; 0) \]</div>
+  </li>
+  <li><strong>Hàm tổng Loss của YOLO:</strong>
+    <div class="chapter-math">\[ \mathcal{L} = w_{\text{box}} \mathcal{L}_{\text{box}} + w_{\text{cls}} \mathcal{L}_{\text{cls}} + w_{\text{dfl}} \mathcal{L}_{\text{dfl}} \]</div>
+    <ul>
+      <li><strong>\(\mathcal{L}_{\text{cls}}\) (trên cả \(N_a\) ô):</strong> BCE từng lớp độc lập \(\sigma(z_{i,c})\) (ô âm mang vector nhãn 0).</li>
+      <li><strong>\(\mathcal{L}_{\text{box}}\) (chỉ trên mẫu dương \(m_{ik}=1\)):</strong> \(1 - \operatorname{CIoU}(b_i, b_k^{\text{gt}})\).</li>
+      <li><strong>\(\mathcal{L}_{\text{dfl}}\) (chỉ trên mẫu dương):</strong> Vì khoảng cách thật liên tục \(y\) (vd. \(2.45\)) nằm giữa hai bin nguyên \(y^- = \lfloor y \rfloor = 2\) và \(y^+ = \lceil y \rceil = 3\), DFL dùng nhãn mềm \(w^- = y^+ - y,\; w^+ = y - y^-\) (\(w^- + w^+ = 1\)) rồi tính CE có trọng số: \(\mathcal{L}_{\text{dfl}}^{\text{cạnh}} = -\big[w^- \log \hat{p}_{y^-} + w^+ \log \hat{p}_{y^+}\big]\).</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>3. So sánh YOLOv8, YOLO11 và YOLOv26 (Slide 34–43, 66–68)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Phiên bản</th><th scope="col">Backbone &amp; Neck Blocks</th><th scope="col">Detection Head &amp; Huấn luyện</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>YOLOv8</strong></td><td><code>Conv + C2f + SPPF</code>; Neck FPN/PAN dùng <code>C2f</code></td><td>Decoupled Head anchor-free, DFL (\(4N_r\)), Sigmoid+BCE (\(N_c\)), TaskAlignedAssigner (One-to-Many) + NMS.</td></tr>
+    <tr><td><strong>YOLO11</strong></td><td>Thay <code>C2f</code> bằng <strong><code>C3k2</code></strong>, thêm block chú ý <strong><code>C2PSA</code></strong> trong backbone</td><td>Giữ nguyên triết lý Decoupled Head + DFL + FPN/PAN, nhưng tối ưu nhánh bằng <strong>Depthwise + Pointwise Conv</strong>.</td></tr>
+    <tr><td><strong>YOLOv26</strong></td><td>Giữ khung Backbone–Neck P3/P4/P5</td><td><strong>Dual Detect Heads</strong> có cấu trúc giống nhau nhưng khác nhãn: train song song <strong>One-to-Many Head</strong> (học nhanh, recall cao) + <strong>One-to-One Head</strong> (giảm trùng lặp, inference sạch ít/không phụ thuộc NMS).</td></tr>
+  </tbody>
+</table>
+
+<div class="callout note">
+  <strong>Bẫy đọc file cấu hình YAML của Ultralytics:</strong> Phần khai báo <code>head:</code> trong YAML của YOLO gộp cả <strong>Neck (FPN/PAN)</strong> lẫn <strong>lớp Detect cuối</strong>. Khi phân tích kiến trúc, luôn tách đúng 3 vai trò học thuật: <em>Backbone → Neck → Head</em>.
+</div>

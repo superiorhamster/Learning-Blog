@@ -1,0 +1,78 @@
+<h1>Part 2 – Datasets, Splits &amp; Batching</h1>
+<p class="lead">Hình dạng tensor theo từng loại dữ liệu, làm sạch &amp; chuẩn hóa chống Data Leakage, chiến lược chia tập (Stratified / K-Fold / Temporal), mất cân bằng lớp, Augmentation và PyTorch Dataset/DataLoader.</p>
+<p><em>Nguồn: <code>02-foundation/02-Datasets.pdf</code> (Slide 1–33)</em></p>
+
+<h2>1. Các dạng dữ liệu &amp; Batch Tensor Shape (Slide 7–11)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Loại dữ liệu</th><th scope="col">1 mẫu (\(\mathbf{x}_i\))</th><th scope="col">1 Mini-batch (\(\mathbf{X}_{\text{batch}}\))</th><th scope="col">Lưu ý kỹ thuật</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Tabular</strong></td><td>\(\mathbb{R}^{d}\)</td><td>\(\mathbb{R}^{B \times d}\)</td><td>Mỗi hàng là 1 mẫu; khớp với PyTorch/Keras.</td></tr>
+    <tr><td><strong>Image</strong></td><td>\(\mathbb{R}^{C \times H \times W}\)</td><td>\(\mathbb{R}^{B \times C \times H \times W}\)</td><td>PyTorch dùng chuẩn <strong>NCHW</strong> (vd. CIFAR-10: <code>(32, 3, 32, 32)</code>).</td></tr>
+    <tr><td><strong>Text</strong></td><td>\(\mathbb{R}^{T}\) hoặc \(\mathbb{R}^{T \times D}\)</td><td>\(\mathbb{R}^{B \times T_{\max}}\) / \(\mathbb{R}^{B \times T_{\max} \times D}\)</td><td>Pad về \(T_{\max}\) + dùng <strong>attention mask / lengths</strong> để bỏ qua pad khi tính loss.</td></tr>
+    <tr><td><strong>Time-series</strong></td><td>\(\mathbb{R}^{T \times F}\)</td><td>\(\mathbb{R}^{B \times T \times F}\)</td><td>\(T\) bước thời gian, \(F\) đặc trưng/bước (univariate \(F=1\)).</td></tr>
+    <tr><td><strong>Graph</strong></td><td>Nodes, Edges, Features</td><td>Batch đồ thị (GNN)</td><td>Không có lưới cố định như ảnh/chuỗi.</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Chất lượng dữ liệu &amp; Tiền xử lý (Slide 13–14, 23)</h2>
+<ul>
+  <li><strong>5 lỗi dữ liệu thường gặp:</strong> Missing values (impute mean/median hoặc bỏ), Noise &amp; Outliers (robust scaling/clipping), Label noise (clean hoặc loss chịu nhiễu), Duplicate samples (<strong>loại trùng trước khi split</strong> để không đội điểm val/test), Data bias.</li>
+  <li><strong>Chuẩn hóa Z-score (Standardization):</strong>
+    <div class="chapter-math">\[ \tilde{x}_j = \frac{x_j - \mu_j}{\sigma_j} \]</div>
+  </li>
+  <li><strong>Biến phân loại (Categorical):</strong> One-hot encoding hoặc Embedding.</li>
+</ul>
+
+<div class="callout warning">
+  <strong>Quy tắc vàng chống Data Leakage (Slide 14, 23):</strong> Mọi thống kê tiền xử lý (\(\mu_j, \sigma_j\), bộ encoder, imputer) <strong>chỉ được fit trên tập Training</strong>, sau đó áp cùng tham số đó lên Validation/Test. Tuyệt đối không chuẩn hóa trên toàn tập rồi mới chia, và <strong>chỉ augment trên tập Training</strong> (không augment trước khi split).
+</div>
+
+<h2>3. Chiến lược chia tập &amp; Đánh giá (Slide 16–19)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Kỹ thuật</th><th scope="col">Khi nào dùng</th><th scope="col">Điểm cốt lõi</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Train / Val / Test</strong></td><td>Mặc định (vd. 70/15/15 hoặc 80/10/10)</td><td>Train học \(\theta\); Val chọn hyperparameter/early stopping; Test báo cáo cuối cùng 1 lần.</td></tr>
+    <tr><td><strong>Stratified Split</strong></td><td>Bài toán Classification (đặc biệt có lớp hiếm)</td><td>Giữ nguyên tỷ lệ các lớp trong cả 3 tập (<code>stratify=y</code>, <code>StratifiedKFold</code>).</td></tr>
+    <tr><td><strong>K-Fold Cross-Validation</strong></td><td>Dữ liệu ít</td><td>Chia tập train thành \(K\) fold; chạy \(K\) lần (train \(K-1\), val 1) rồi lấy trung bình; vẫn giữ riêng tập Test.</td></tr>
+    <tr><td><strong>Temporal Split</strong></td><td>Time-series / dữ liệu có thứ tự thời gian</td><td><strong>Không shuffle rồi chia</strong>; train ở quá khứ → val giai đoạn kế → test tương lai để tránh rò rỉ tương lai.</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Mini-batch, Shuffling, Imbalance &amp; Augmentation (Slide 21–26)</h2>
+<ul>
+  <li><strong>Mini-batch (\(\mathbf{X}_b \in \mathbb{R}^{B \times d}\)):</strong> Nhanh hơn full-batch nhờ GPU song song; nhiễu gradient từ mini-batch đóng vai trò regularization tự nhiên.</li>
+  <li><strong>Shuffling:</strong> Hoán vị ngẫu nhiên dữ liệu Train sau mỗi epoch để tránh học theo thứ tự mẫu và giúp SGD hội tụ ổn định hơn.</li>
+  <li><strong>Xử lý Class Imbalance (lệch lớp):</strong>
+    <ul>
+      <li><em>Metrics:</em> Không tin Accuracy đơn lẻ; dùng Precision, Recall, F1, PR-AUC, ROC-AUC.</li>
+      <li><em>Data-level:</em> Oversampling lớp thiểu số (vd. SMOTE), undersampling lớp đa số.</li>
+      <li><em>Algorithm-level:</em> Class weights trong loss, Focal Loss, chỉnh ngưỡng quyết định \(\tau\).</li>
+    </ul>
+  </li>
+  <li><strong>Data Augmentation:</strong>
+    <ul>
+      <li><em>Ảnh:</em> Crop, flip, rotate, color jitter, cutout, MixUp — áp dụng động (<em>on-the-fly</em>) mỗi epoch.</li>
+      <li><em>Văn bản/Chuỗi:</em> Back-translation, synonym replacement (cẩn trọng không làm sai nhãn).</li>
+      <li><em>Bắt buộc:</em> Chỉ augment <strong>tập Train</strong>; giữ nguyên Val/Test để đánh giá công bằng.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>5. Benchmarks &amp; PyTorch Dataset / DataLoader (Slide 28–32)</h2>
+<ul>
+  <li><strong>Benchmarks chuẩn:</strong> Vision (MNIST, CIFAR-10/100, ImageNet, COCO), Tabular (UCI, Kaggle), Text (GLUE, SQuAD, WikiText), Graph/RecSys (MovieLens, OGB).</li>
+</ul>
+
+<table>
+  <thead>
+    <tr><th scope="col">Thành phần PyTorch</th><th scope="col">Trách nhiệm chính</th><th scope="col">Tham số / Phương thức trọng tâm</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Dataset</code></td><td>Lưu/tải từng mẫu và áp <code>transform</code> theo chỉ số</td><td>Cài đặt <code>__len__()</code> và <code>__getitem__(idx)</code>.</td></tr>
+    <tr><td><code>DataLoader</code></td><td>Gom batch (collate), xáo trộn và tải song song</td><td><code>batch_size</code>, <code>shuffle=True</code> (train), <code>num_workers</code> (&gt;0 tải đa tiến trình), <code>pin_memory=True</code> (tăng tốc CPU→GPU), <code>drop_last</code> (bỏ batch cuối thiếu mẫu).</td></tr>
+  </tbody>
+</table>

@@ -1,0 +1,47 @@
+<h1>Part 9 – Data Splits, Augmentation &amp; DataLoader Pipeline</h1>
+<p class="lead">Tổ chức pipeline dữ liệu sạch cho thị giác máy tính: tránh 3 lỗi Data Leakage kinh điển, đồng bộ phép biến đổi hình học cho Classification/Segmentation/Detection, tùy biến <code>collate_fn</code> khi số box khác nhau, xử lý mất cân bằng lớp và giữ tái lập (reproducibility) đa luồng DataLoader.</p>
+<p><em>Nguồn: <code>03-cnn/09-Augmentation.pdf</code> (50 trang slide).</em></p>
+
+<h2>1. Nguyên tắc Chia tập &amp; Tránh Data Leakage trên Ảnh</h2>
+<ul>
+  <li><strong>Chia theo thực thể / nhóm (Group Split), không chỉ chia ngẫu nhiên theo ảnh:</strong> Nhiều ảnh chụp từ cùng một <em>bệnh nhân</em>, cùng <em>đoạn video</em>, hoặc cùng <em>góc camera/sản phẩm</em> phải nằm trọn trong đúng 1 tập (Train <em>hoặc</em> Val <em>hoặc</em> Test). Chia ngẫu nhiên mức ảnh làm mô hình "nhìn trước" phông nền/đối tượng của tập Test!</li>
+  <li><strong>Luôn Augment SAU KHI Split và CHỈ trên tập Train:</strong> Nếu sinh ảnh tăng cường rồi mới chia Train/Val/Test, các bản xoay/lật của cùng một ảnh gốc sẽ rơi sang tập đánh giá → điểm Val/Test ảo. Tập Val/Test chỉ Resize/CenterCrop + Normalize tất định.</li>
+</ul>
+
+<h2>2. Đồng bộ Transform theo từng bài toán</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Bài toán</th><th scope="col">Photometric (Brightness, ColorJitter, Blur)</th><th scope="col">Geometric (Flip, Rotate, Crop, Scale)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Classification</strong></td><td>Áp lên ảnh <code>X</code></td><td>Áp lên ảnh <code>X</code> (cẩn thận lật ngang nếu phân biệt chữ số/hướng trái-phải)</td></tr>
+    <tr><td><strong>Segmentation</strong></td><td>CHỈ áp lên ảnh <code>X</code> (<strong>giữ nguyên Mask</strong>)</td><td>Bắt buộc áp <strong>cùng ma trận/hạt giống</strong> lên cả <code>X</code> và <code>Mask</code>; <strong>Mask dùng <code>Nearest</code></strong> để không sinh lớp giả phân số!</td></tr>
+    <tr><td><strong>Object Detection</strong></td><td>CHỈ áp lên ảnh <code>X</code> (không đổi tọa độ box)</td><td>Áp đồng bộ lên cả ảnh và bounding boxes (lật ảnh phải đảo tọa độ \(x_{\min}, x_{\max}\); cập nhật/lọc box bị cắt mất)</td></tr>
+  </tbody>
+</table>
+
+<h2>3. DataLoader, Custom <code>collate_fn</code>, Imbalance &amp; Reproducibility</h2>
+<pre><code class="language-python"># 1) Custom collate_fn cho Detection (mỗi ảnh có N_i bounding box khác nhau)
+def detection_collate_fn(batch):
+    images = torch.stack([item[0] for item in batch], dim=0)   # Ảnh cùng kích thước -> stack
+    targets = [item[1] for item in batch]                      # Giữ list dict/tensor độ dài khác nhau
+    return images, targets
+
+# 2) Tái lập ngẫu nhiên cho num_workers &gt; 0
+def seed_worker(worker_id):
+    worker_seed = torch.initial_seed() % 2**32
+    np.random.seed(worker_seed)
+    random.seed(worker_seed)
+
+g = torch.Generator().manual_seed(42)
+train_loader = DataLoader(
+    train_ds, batch_size=32, shuffle=True,
+    num_workers=4, pin_memory=True, persistent_workers=True, prefetch_factor=2,
+    worker_init_fn=seed_worker, generator=g,
+)</code></pre>
+
+<ul>
+  <li><strong>Tối ưu I/O GPU:</strong> <code>num_workers &gt; 0</code> giải nén ảnh song song trên CPU; <code>pin_memory=True</code> tăng tốc copy CPU → CUDA; <code>persistent_workers=True</code> tránh khởi tạo lại tiến trình sau mỗi epoch.</li>
+  <li><strong>Xử lý mất cân bằng lớp:</strong> Dùng <code>WeightedRandomSampler</code> (chỉ định trọng số nghịch đảo tần suất cho từng mẫu; chú ý phải đặt <code>shuffle=False</code> khi dùng <code>sampler</code>), <em>hoặc</em> truyền <code>weight</code> vào <code>CrossEntropyLoss</code> / dùng <strong>Focal Loss</strong>.</li>
+  <li><strong>Tăng cường hiện đại:</strong> Ngoài Flip/Crop/ColorJitter, bài toán phân loại hay dùng <strong>RandAugment</strong>, <strong>MixUp</strong> (trộn tuyến tính 2 ảnh và 2 nhãn one-hot), <strong>CutMix</strong> (dán vùng chữ nhật ảnh này lên ảnh kia kèm tỷ lệ diện tích nhãn).</li>
+</ul>

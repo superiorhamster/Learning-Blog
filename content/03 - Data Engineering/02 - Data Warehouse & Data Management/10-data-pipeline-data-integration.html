@@ -1,0 +1,405 @@
+<h1>Part 9 – Data Pipeline &amp; Data Integration</h1>
+<p class="lead">Data pipeline, bốn trụ cột kỹ thuật, ETL/ELT, tích hợp dữ liệu và các ví dụ kiến trúc cloud.</p>
+<style>
+.chapter-two figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-two .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-two .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-two">
+<p><em>Chapter 2 – Slide 127–143 | Data Engineering – CO5173</em></p>
+<p>Đây là phần có tính ứng dụng thực tế rất cao đối với Data Engineer. Những phần trước tập trung vào kiến trúc lưu trữ, thiết kế Data Warehouse và khai thác dữ liệu. Phần này tập trung vào <strong>cách xây dựng, tự động hóa, tích hợp và vận hành các luồng dữ liệu giữa nhiều hệ thống khác nhau</strong>.</p>
+<h2>1. Tổng quan nội dung cần học</h2>
+<table><thead><tr><th scope="col">Nội dung</th><th scope="col">Slide</th><th scope="col">Mức độ quan trọng</th></tr></thead><tbody>
+<tr><td>Data Pipeline Development</td><td>127</td><td>Rất cao</td></tr>
+<tr><td>Four Core Engineering Pillars</td><td>128</td><td>Rất cao</td></tr>
+<tr><td>Google BigQuery Pipeline</td><td>129–130</td><td>Cao</td></tr>
+<tr><td>Microsoft Azure Data Pipeline</td><td>131–133</td><td>Cao</td></tr>
+<tr><td>Oracle Data Lakehouse</td><td>134–135</td><td>Cao</td></tr>
+<tr><td>AWS Data Warehouse Workflow</td><td>136</td><td>Cao</td></tr>
+<tr><td>Data Integration</td><td>137</td><td>Rất cao</td></tr>
+<tr><td>ETL vs. ELT</td><td>138</td><td>Rất cao</td></tr>
+<tr><td>Data Integration Development Lifecycle</td><td>139–143</td><td>Rất cao</td></tr>
+</tbody></table>
+<hr>
+<h2>2. Data Pipeline Development</h2>
+<p><em>Slide 127</em></p>
+<h3>2.1. Định nghĩa</h3>
+<p><strong>Data Pipeline Development</strong> là quá trình có hệ thống nhằm thiết kế, xây dựng, tự động hóa và bảo trì kiến trúc cần thiết để tiếp nhận, vận chuyển, chuyển đổi và lưu trữ dữ liệu từ nhiều nguồn khác nhau đến các hệ thống đích.</p>
+<p>Dữ liệu sau khi xử lý được sử dụng cho:</p>
+<ul>
+<li>Analytics và Business Intelligence.</li>
+<li>Machine Learning.</li>
+<li>Operational Consumption – phục vụ các hệ thống vận hành.</li>
+<li>Các nhu cầu khai thác dữ liệu khác.</li>
+</ul>
+<h3>2.2. Kiến trúc Data Pipeline cơ bản</h3>
+<div class="lesson-architecture" role="group" aria-label="Data Pipeline">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Ingestion</strong></div><p>Batch · Streaming · API · CDC</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Transport &amp; Transformation</strong></div><p>Cleaning · Validation · Integration · Enrichment</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Storage</strong></div><p>Data Warehouse · Data Lake · Lakehouse</p></section>
+</div><aside class="lesson-crosscutting"><strong>Orchestration · Monitoring · Governance</strong><p>Quản lý xuyên suốt quá trình xử lý dữ liệu</p></aside>
+<p>Sơ đồ tổng hợp minh họa định nghĩa Data Pipeline ở slide 127 và các nguyên tắc ở slide 128.</p>
+<h3>2.3. Input và Output của từng thành phần</h3>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead><tbody>
+<tr><td>Ingestion</td><td>Dữ liệu nguồn</td><td>Dữ liệu được tiếp nhận</td></tr>
+<tr><td>Transport</td><td>Dữ liệu cần vận chuyển</td><td>Dữ liệu đến hệ thống xử lý hoặc lưu trữ</td></tr>
+<tr><td>Transformation</td><td>Dữ liệu thô</td><td>Dữ liệu đã xử lý</td></tr>
+<tr><td>Storage</td><td>Dữ liệu được nạp</td><td>Datasets, Tables, Files</td></tr>
+<tr><td>Consumption</td><td>Dữ liệu sẵn sàng khai thác</td><td>Reports, Models, Applications</td></tr>
+</tbody></table>
+<p>Điểm cần nhớ: Data Pipeline không đơn giản là một đoạn script đọc và ghi dữ liệu. Nó là một hệ thống cần được thiết kế để có thể vận hành, tự động hóa và bảo trì lâu dài.</p>
+<hr>
+<h2>3. Four Core Engineering Pillars</h2>
+<p><em>Slide 128</em></p>
+<p>Đây là một trong những slide quan trọng nhất của Part 9. Giáo trình xác định bốn trụ cột kỹ thuật khi phát triển Data Pipeline.</p>
+<h3>3.1. Deterministic Workflow Automation</h3>
+<p>Tự động hóa luồng xử lý, xác định thứ tự và các điều kiện phụ thuộc giữa những tác vụ.</p>
+<p>Giáo trình đề cập đến <strong>DAG (Directed Acyclic Graph)</strong> – đồ thị có hướng không có chu trình – hoặc cây thực thi tuần tự.</p>
+<p>Ví dụ minh họa DAG: tác vụ tích hợp chỉ chạy khi cả hai nhánh dữ liệu đã được xử lý.</p>
+<p>Các concept cần biết:</p>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Task</td><td>Một đơn vị công việc</td></tr>
+<tr><td>Dependency</td><td>Quan hệ phụ thuộc giữa các Task</td></tr>
+<tr><td>Scheduling</td><td>Lập lịch thực thi</td></tr>
+<tr><td>Retry</td><td>Tự động chạy lại khi thất bại</td></tr>
+<tr><td>Orchestration</td><td>Điều phối toàn bộ Workflow</td></tr>
+<tr><td>DAG</td><td>Mô hình hóa thứ tự thực thi không có chu trình</td></tr>
+</tbody></table>
+<p>Ví dụ công cụ hiện thực: Apache Airflow, Dagster, Prefect.</p>
+<h3>3.2. Schema Enforcement &amp; Data Contracts</h3>
+<p>Thiết lập các quy tắc về kiểu dữ liệu, định dạng và cấu trúc nhằm ngăn những thay đổi từ hệ thống nguồn làm hỏng các ứng dụng phân tích phía sau.</p>
+<p>Ví dụ một bảng Orders có schema:</p>
+<table><thead><tr><th scope="col">Attribute</th><th scope="col">Data Type</th></tr></thead><tbody>
+<tr><td>Order_ID</td><td>INTEGER</td></tr>
+<tr><td>Order_Date</td><td>DATE</td></tr>
+<tr><td>Customer_ID</td><td>INTEGER</td></tr>
+<tr><td>Amount</td><td>DECIMAL</td></tr>
+</tbody></table>
+<p>Giả sử hệ thống nguồn thay đổi <code>Amount</code> từ số sang chuỗi <code>&quot;100 USD&quot;</code> mà không thông báo. Pipeline tính tổng doanh thu có thể bị lỗi.</p>
+<p>Expected Schema</p>
+<p>Amount: DECIMAL</p>
+<p><code>100.00</code></p>
+<p>Incoming Data</p>
+<p>Amount: STRING</p>
+<p><code>&quot;100 USD&quot;</code></p>
+<p><strong>Schema Validation</strong></p>
+<p>Schema mismatch detected</p>
+<p>Chặn hoặc cách ly dữ liệu không hợp lệ và phát cảnh báo.</p>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Schema Enforcement</td><td>Kiểm tra và thực thi cấu trúc dữ liệu</td></tr>
+<tr><td>Data Contract</td><td>Quy định cam kết dữ liệu giữa Producer và Consumer</td></tr>
+<tr><td>Upstream</td><td>Thành phần cung cấp dữ liệu</td></tr>
+<tr><td>Downstream</td><td>Thành phần sử dụng dữ liệu</td></tr>
+</tbody></table>
+<p>Data Contract giúp các hệ thống hiểu dữ liệu phải có cấu trúc và ý nghĩa như thế nào trước khi trao đổi.</p>
+<h3>3.3. Scalability &amp; Fault Tolerance</h3>
+<p>Pipeline phải có khả năng xử lý khối lượng dữ liệu lớn theo Batch hoặc Streaming, đồng thời phục hồi khi gặp sự cố.</p>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Scalability</td><td>Khả năng mở rộng để xử lý khối lượng dữ liệu tăng lên</td></tr>
+<tr><td>Fault Tolerance</td><td>Khả năng chịu lỗi và phục hồi</td></tr>
+<tr><td>Idempotency</td><td>Thực hiện lại cùng một thao tác mà không làm thay đổi kết quả ngoài ý muốn</td></tr>
+<tr><td>Batch Processing</td><td>Xử lý dữ liệu theo từng lô</td></tr>
+<tr><td>Stream Processing</td><td>Xử lý dữ liệu liên tục theo luồng</td></tr>
+</tbody></table>
+<p>Các sự cố được đề cập trong slide 128 gồm mất kết nối mạng, giới hạn API và lỗi phần cứng.</p>
+<p><strong>Idempotency</strong> là concept đặc biệt quan trọng khi Pipeline có cơ chế Retry.</p>
+<p>Ví dụ một tác vụ nạp 100 đơn hàng. Sau khi nạp thành công, hệ thống gặp lỗi trước khi ghi nhận trạng thái hoàn thành, khiến tác vụ được chạy lại.</p>
+<h2>Minh họa Idempotency</h2>
+<p>Mỗi lần thực thi xử lý cùng một lô 100 đơn hàng.</p>
+<section class="lesson-widget" data-lesson-widget="retry" ><h3>Retry và Idempotency</h3><div data-widget-body><p>Cần bật JavaScript để dùng mô phỏng này. Phần lý thuyết và dữ liệu gốc vẫn có trong bài.</p></div></section>
+
+<p>Một số cách hiện thực Idempotency là sử dụng Unique Keys, UPSERT, MERGE hoặc Deduplication. Idempotency hỗ trợ xử lý lại an toàn, nhưng không tự đảm bảo rằng toàn bộ Pipeline sẽ không mất dữ liệu.</p>
+<h3>3.4. Observability &amp; Monitoring</h3>
+<p>Theo dõi tình trạng hoạt động của Pipeline và phát hiện những bất thường liên quan đến dữ liệu.</p>
+<p>Slide 128 nhấn mạnh Telemetry, Logging và Automated Alerting.</p>
+<h2>Ví dụ Data Pipeline Monitoring</h2>
+<p>Dashboard minh họa với số liệu giả định</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><strong>Pipeline Success Rate</strong><p>99.2%</p></section><section class="lesson-panel"><strong>Data Freshness</strong><p>5 phút</p></section><section class="lesson-panel"><strong>Processed Records</strong><p>1.240.000</p></section><section class="lesson-panel"><strong>Failed Tasks</strong><p>2</p></section></div>
+<hr>
+<p><strong>Data Volume Monitoring</strong></p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="Ví dụ Data Pipeline Monitoring" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 290" width="100%"><text x="65" y="20" fill="currentColor" font-size="14">Data Volume Monitoring</text><path d="M65 235.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="239.0" fill="currentColor" text-anchor="end" font-size="11">0</text><path d="M65 185.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="189.0" fill="currentColor" text-anchor="end" font-size="11">31750</text><path d="M65 135.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="139.0" fill="currentColor" text-anchor="end" font-size="11">63500</text><path d="M65 85.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="89.0" fill="currentColor" text-anchor="end" font-size="11">95250</text><path d="M65 35.0 H620" stroke="currentColor" opacity=".15"/><text x="57" y="39.0" fill="currentColor" text-anchor="end" font-size="11">127000</text><text x="104.64285714285714" y="258" fill="currentColor" text-anchor="middle" font-size="11">T2</text><text x="183.92857142857144" y="258" fill="currentColor" text-anchor="middle" font-size="11">T3</text><text x="263.2142857142857" y="258" fill="currentColor" text-anchor="middle" font-size="11">T4</text><text x="342.5" y="258" fill="currentColor" text-anchor="middle" font-size="11">T5</text><text x="421.78571428571433" y="258" fill="currentColor" text-anchor="middle" font-size="11">T6</text><text x="501.0714285714286" y="258" fill="currentColor" text-anchor="middle" font-size="11">T7</text><text x="580.3571428571429" y="258" fill="currentColor" text-anchor="middle" font-size="11">CN</text><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="104.64285714285714,46.02362204724409 183.92857142857144,39.7244094488189 263.2142857142857,47.5984251968504 342.5,38.14960629921259 421.78571428571433,200.35433070866142 501.0714285714286,41.299212598425214 580.3571428571429,35.0"/><circle cx="104.64285714285714" cy="46.02362204724409" r="4" fill="var(--accent)"/><circle cx="183.92857142857144" cy="39.7244094488189" r="4" fill="var(--accent)"/><circle cx="263.2142857142857" cy="47.5984251968504" r="4" fill="var(--accent)"/><circle cx="342.5" cy="38.14960629921259" r="4" fill="var(--accent)"/><circle cx="421.78571428571433" cy="200.35433070866142" r="4" fill="var(--accent)"/><circle cx="501.0714285714286" cy="41.299212598425214" r="4" fill="var(--accent)"/><circle cx="580.3571428571429" cy="35.0" r="4" fill="var(--accent)"/><text x="65" y="282" fill="var(--accent)" font-size="11">Records</text></svg><figcaption>Ví dụ Data Pipeline Monitoring</figcaption></figure>
+<table><thead><tr><th scope="col">day</th><th scope="col">Records</th></tr></thead><tbody>
+<tr><td>T2</td><td>120000</td></tr>
+<tr><td>T3</td><td>124000</td></tr>
+<tr><td>T4</td><td>119000</td></tr>
+<tr><td>T5</td><td>125000</td></tr>
+<tr><td>T6</td><td>22000</td></tr>
+<tr><td>T7</td><td>123000</td></tr>
+<tr><td>CN</td><td>127000</td></tr>
+</tbody></table>
+<p><strong>Volume Anomaly</strong></p>
+<p>Số lượng bản ghi ngày thứ Sáu giảm bất thường, cần kiểm tra nguồn và quá trình ingestion.</p>
+<table><thead><tr><th scope="col">Metric</th><th scope="col">Mục đích</th></tr></thead><tbody>
+<tr><td>Data Freshness</td><td>Kiểm tra dữ liệu có được cập nhật đúng thời hạn</td></tr>
+<tr><td>Data Volume</td><td>Phát hiện lượng dữ liệu tăng hoặc giảm bất thường</td></tr>
+<tr><td>Execution Health</td><td>Theo dõi trạng thái thực thi</td></tr>
+<tr><td>Error Logs</td><td>Phân tích nguyên nhân lỗi</td></tr>
+<tr><td>Latency</td><td>Theo dõi độ trễ xử lý</td></tr>
+<tr><td>Alerting</td><td>Thông báo khi phát hiện vấn đề</td></tr>
+</tbody></table>
+<h3>Tổng hợp bốn trụ cột</h3>
+<table><thead><tr><th scope="col">Pillar</th><th scope="col">Câu hỏi cần trả lời</th></tr></thead><tbody>
+<tr><td>Workflow Automation</td><td>Pipeline có chạy đúng thứ tự không?</td></tr>
+<tr><td>Schema &amp; Contracts</td><td>Dữ liệu có đúng cấu trúc cam kết không?</td></tr>
+<tr><td>Scalability &amp; Fault Tolerance</td><td>Pipeline có xử lý được dữ liệu lớn và phục hồi khi lỗi không?</td></tr>
+<tr><td>Observability &amp; Monitoring</td><td>Làm sao biết Pipeline và dữ liệu có đang hoạt động tốt?</td></tr>
+</tbody></table>
+<hr>
+<h2>4. Google BigQuery Data Pipeline</h2>
+<p><em>Slide 129–130</em></p>
+<h3>4.1. Data Ingestion Architecture (Slide 129)</h3>
+<p>Google BigQuery được sử dụng để minh họa cách tích hợp dữ liệu từ nhiều nguồn thông qua những dịch vụ khác nhau.</p>
+<p><strong>Google BigQuery</strong></p>
+<p>Centralized Analytical Data Warehouse</p>
+<p>Sơ đồ giản lược kiến trúc tích hợp dữ liệu vào BigQuery tại slide 129.</p>
+<table><thead><tr><th scope="col">Service</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Cloud Storage</td><td>Lưu trữ các file dữ liệu như CSV, JSON, Avro</td></tr>
+<tr><td>BigQuery Data Transfer Service (DTS)</td><td>Tự động chuyển dữ liệu vào BigQuery</td></tr>
+<tr><td>Cloud Data Fusion</td><td>Xây dựng các luồng tích hợp và chuyển đổi dữ liệu</td></tr>
+<tr><td>Dataflow</td><td>Xử lý dữ liệu theo Batch hoặc Streaming</td></tr>
+<tr><td>Apache Beam</td><td>Mô hình lập trình các tác vụ xử lý dữ liệu</td></tr>
+<tr><td>Partner Integration</td><td>Tích hợp thông qua các đối tác và công cụ bên ngoài</td></tr>
+<tr><td>BigQuery</td><td>Lưu trữ và phân tích dữ liệu</td></tr>
+</tbody></table>
+<h3>4.2. End-to-end Data Pipeline (Slide 130)</h3>
+<p>Slide 130 trình bày năm giai đoạn của một Data Pipeline hoàn chỉnh.</p>
+<ol class="lesson-numbered-steps" start="1">
+<li><strong>Trigger</strong><p>Mobile · Web · Data Store · IoT</p><p>Các hệ thống nguồn phát sinh dữ liệu và sự kiện.</p></li>
+<li><strong>Ingest</strong><p>Google Cloud Pub/Sub</p><p>Tiếp nhận và truyền tải các sự kiện.</p></li><li><strong>Enrich</strong><p>Apache Beam SDK + Dataflow Streaming</p><p>Xử lý, chuyển đổi và làm giàu dữ liệu.</p></li><li><strong>Analyze</strong><p>Lưu trữ, truy vấn và phân tích dữ liệu.</p></li><li><strong>Activate</strong></li></ol>
+<p>Data Studio · Third-party BI · Cloud Functions</p>
+<p>Đưa kết quả phân tích vào dashboard và ứng dụng thực tế.</p>
+<hr>
+<p><strong>Backfill / Reprocess</strong></p>
+<p>Dataflow Batch hỗ trợ xử lý bổ sung hoặc xử lý lại dữ liệu.</p>
+<p>Điểm cần hiểu từ kiến trúc này là sự kết hợp giữa Streaming Processing để xử lý các sự kiện mới và Batch Processing để bổ sung hoặc xử lý lại dữ liệu lịch sử.</p>
+<hr>
+<h2>5. Microsoft Azure Data Pipeline</h2>
+<p><em>Slide 131–133</em></p>
+<h3>5.1. Modern Data Warehouse for Small and Medium Business</h3>
+<p><em>Slide 131</em></p>
+<p>Microsoft trình bày kiến trúc Data Warehouse hiện đại dành cho doanh nghiệp vừa và nhỏ, hỗ trợ nhiều loại nguồn dữ liệu và nhiều phương thức khai thác.</p>
+<div class="lesson-architecture" role="group" aria-label="Azure Modern Data Warehouse: lưu trữ, xử lý và khai thác">
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Azure Data Lake Storage</strong></div></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>SQL Database</strong></div></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Processing &amp; Analytics</strong></div><p>Azure Synapse · Stream Analytics · Machine Learning</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Consumers</strong></div><p>Power BI · Business Applications · Web Apps</p></section>
+</div>
+<p>Luồng xử lý tổng quát được giản lược từ slide 131, không thể hiện tất cả kết nối riêng giữa các dịch vụ.</p>
+<h3>5.2. Azure Synapse Analytics Architecture</h3>
+<p><em>Slide 132</em></p>
+<p>Kiến trúc này được chia thành bốn nhóm chức năng chính: Ingest &amp; Prep, Store, Model &amp; Serve và Visualize.</p>
+<div class="lesson-architecture" role="group" aria-label="Azure Synapse: bốn nhóm chức năng">
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Sources</strong></div><p>Logs · Media · Files · Business Applications</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Ingest &amp; Prep</strong></div></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Store</strong></div><p>Azure Data Lake Storage</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Model &amp; Serve</strong></div><p>Azure Synapse Analytics</p><p>SQL Pools, Spark, Link</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Visualize</strong></div><p>Power BI</p></section>
+</div>
+<p>Kiến trúc Modern Data Warehouse với Azure Synapse Analytics – slide 132.</p>
+<table><thead><tr><th scope="col">Layer</th><th scope="col">Responsibility</th></tr></thead><tbody>
+<tr><td>Ingest &amp; Prep</td><td>Tiếp nhận và chuẩn bị dữ liệu</td></tr>
+<tr><td>Store</td><td>Lưu trữ dữ liệu</td></tr>
+<tr><td>Model &amp; Serve</td><td>Mô hình hóa, truy vấn và cung cấp dữ liệu</td></tr>
+<tr><td>Visualize</td><td>Trình bày dữ liệu cho người dùng</td></tr>
+</tbody></table>
+<h3>5.3. Exploratory Data Analysis Architecture</h3>
+<p><em>Slide 133</em></p>
+<p>Slide này minh họa cách khai thác dữ liệu trực tiếp từ Data Lake hoặc Lakehouse bằng Azure Synapse Serverless.</p>
+<p>Exploratory Data Analysis Pipeline – slide 133.</p>
+<p>Điểm đáng chú ý là dữ liệu được lưu dưới các định dạng Parquet, CSV hoặc Delta. Synapse Spark hỗ trợ làm giàu dữ liệu, còn Synapse SQL Serverless đọc dữ liệu trong Lake để phục vụ BI và Ad-hoc Queries.</p>
+<p>Không nhất thiết phải nạp toàn bộ dữ liệu vào một Relational Data Warehouse riêng trước khi khai thác.</p>
+<hr>
+<h2>6. Oracle Data Lakehouse</h2>
+<p><em>Slide 134–135</em></p>
+<h3>6.1. Data Lakehouse Reference Architecture</h3>
+<p>Slide 134 trình bày một kiến trúc tham chiếu bao phủ toàn bộ quá trình quản lý và khai thác dữ liệu.</p>
+<hr>
+<div class="lesson-panel-grid" role="group" aria-label="6.1.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Governance</strong></div></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Security, Identity &amp; Access Management</strong></div></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Flexible Compute &amp; Storage</strong></div></section>
+</div>
+<p>Các tầng quản trị, bảo mật và hạ tầng hỗ trợ xuyên suốt kiến trúc tại slide 134.</p>
+<table><thead><tr><th scope="col">Thành phần chính</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>Data Refinery</td><td>Tiếp nhận và xử lý dữ liệu từ nhiều nguồn</td></tr>
+<tr><td>Data Persistence &amp; Processing</td><td>Lưu trữ và xử lý dữ liệu</td></tr>
+<tr><td>Access &amp; Interpretation</td><td>Phân tích và diễn giải dữ liệu</td></tr>
+<tr><td>Data Consumers</td><td>Các hệ thống sử dụng dữ liệu</td></tr>
+</tbody></table>
+<h3>6.2. Retail Use-case Architecture</h3>
+<p><em>Slide 135</em></p>
+<p>Slide 135 áp dụng Oracle Data Lakehouse vào lĩnh vực bán lẻ.</p>
+<div class="lesson-architecture" role="group" aria-label="Retail Data Lakehouse: batch và real-time">
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Real-time Ingest</strong></div></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Batch Ingest</strong></div></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Data Lakehouse</strong></div><p>Cloud Object Storage</p><p>Batch Processing</p><p>Serving Data Warehouse</p></section>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<div class="lesson-panel-grid"><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Real-time Analytics</strong></div></section><section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Batch Analysis &amp; Prediction</strong></div></section></div>
+<svg class="lesson-icon lesson-flow-arrow" data-icon="arrow-down" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>
+<section class="lesson-panel "><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="database" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Retail Applications</strong></div><p>Recommendations · Reports · Augmented Analytics · ML Models</p></section>
+</div>
+<p>Sơ đồ tổng hợp rút gọn từ Retail Use-case Architecture tại slide 135.</p>
+<p>Ví dụ này cho thấy Data Lakehouse có thể kết hợp dữ liệu giao dịch bán hàng, dữ liệu quản lý doanh nghiệp và các file để phục vụ cả phân tích truyền thống lẫn Machine Learning.</p>
+<hr>
+<h2>7. AWS Enterprise Data Warehouse Workflow</h2>
+<p><em>Slide 136</em></p>
+<p>Đây là một ví dụ rất đáng học vì sơ đồ thể hiện đồng thời hai luồng dữ liệu: Batch và Streaming.</p>
+<h3>7.1. Kiến trúc</h3>
+<p>Tái hiện Enterprise Data Warehouse Workflow tại slide 136.</p>
+<h3>7.2. Bảy bước trong sơ đồ AWS</h3>
+<table><thead><tr><th scope="col">Bước</th><th scope="col">Thành phần</th><th scope="col">Vai trò</th></tr></thead><tbody>
+<tr><td>1</td><td>Amazon S3</td><td>Tiếp nhận dữ liệu từ cửa hàng bán lẻ</td></tr>
+<tr><td>2</td><td>AWS Glue</td><td>Xử lý và tích hợp dữ liệu</td></tr>
+<tr><td>3</td><td>Amazon EMR</td><td>Xử lý dữ liệu lớn</td></tr>
+<tr><td>4</td><td>AWS Glue Data Catalog</td><td>Quản lý metadata của dữ liệu</td></tr>
+<tr><td>5</td><td>Amazon Redshift</td><td>Tiếp nhận dữ liệu đã xử lý từ S3</td></tr>
+<tr><td>6</td><td>Amazon Kinesis &amp; S3</td><td>Tiếp nhận dữ liệu Clickstream theo luồng và đưa đến Warehouse</td></tr>
+<tr><td>7</td><td>Amazon QuickSight</td><td>Trực quan hóa và khai thác dữ liệu</td></tr>
+</tbody></table>
+<p>Các số trên tương ứng với các vị trí được đánh số trong slide, không phải tất cả đều phải thực thi tuần tự.</p>
+<h3>7.3. Hai luồng dữ liệu chính</h3>
+<div class="lesson-panel-grid" role="group" aria-label="7.3.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Batch Pipeline:</strong></div><p>Retail Store Data → S3 → AWS Glue / EMR → S3 → Redshift → QuickSight.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Streaming Pipeline:</strong></div><p>Online Clickstream → Kinesis Data Streams → Kinesis Data Firehose → S3 → Redshift → QuickSight.</p></section>
+</div>
+<p>Cả hai luồng đều cung cấp dữ liệu cho Amazon Redshift để hỗ trợ phân tích.</p>
+<hr>
+<h2>8. So sánh các Cloud Data Pipeline</h2>
+<p><em>Slide 129–136</em></p>
+<p>Bảng sau tổng hợp vai trò tương ứng của những dịch vụ xuất hiện trong các kiến trúc minh họa.</p>
+<table><thead><tr><th scope="col">Function</th><th scope="col">Google Cloud</th><th scope="col">Microsoft Azure</th><th scope="col">AWS</th></tr></thead><tbody>
+<tr><td>Event Ingestion</td><td>Pub/Sub</td><td>Event Hubs</td><td>Kinesis</td></tr>
+<tr><td>Data Integration</td><td>Data Fusion, DTS</td><td>Data Factory</td><td>AWS Glue</td></tr>
+<tr><td>Object Storage</td><td>Cloud Storage</td><td>Data Lake Storage</td><td>Amazon S3</td></tr>
+<tr><td>Data Processing</td><td>Dataflow</td><td>Spark, Synapse, Databricks</td><td>EMR, Glue</td></tr>
+<tr><td>Data Warehouse</td><td>BigQuery</td><td>Synapse Analytics</td><td>Redshift</td></tr>
+<tr><td>Machine Learning</td><td>Vertex AI</td><td>Azure Machine Learning</td><td>Không trình bày trong sơ đồ slide 136</td></tr>
+<tr><td>Visualization</td><td>Data Studio</td><td>Power BI</td><td>QuickSight</td></tr>
+</tbody></table>
+<p>Oracle được minh họa theo kiến trúc tham chiếu Data Lakehouse và Retail Use Case, với các nhóm chức năng tương tự như Ingestion, Processing, Storage, Analytics và AI.</p>
+<p><strong>Không cần học thuộc toàn bộ tên dịch vụ.</strong> Điều quan trọng là nhìn vào bất kỳ kiến trúc nào cũng xác định được dữ liệu đến từ đâu, được xử lý bằng thành phần nào, lưu trữ ở đâu và phục vụ ai.</p>
+<hr>
+<h2>9. Data Integration</h2>
+<p><em>Slide 137</em></p>
+<h3>9.1. Định nghĩa</h3>
+<p><strong>Data Integration</strong> là quá trình hợp nhất dữ liệu thành các dạng nhất quán (consistent forms), có thể dưới dạng vật lý hoặc dạng ảo.</p>
+<p>Giáo trình nhấn mạnh ba mục tiêu:</p>
+<div class="lesson-panel-grid" role="group" aria-label="9.1.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Where</strong></div><p>Đúng nơi cần dữ liệu</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>When</strong></div><p>Đúng thời điểm</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Form</strong></div><p>Đúng định dạng</p></section>
+</div>
+<h3>9.2. Structure-level và Instance-level Integration</h3>
+<p>Slide 137 phân biệt hai khía cạnh cần tích hợp.</p>
+<table><thead><tr><th scope="col">Level</th><th scope="col">Liên quan đến</th><th scope="col">Mục tiêu</th></tr></thead><tbody>
+<tr><td>Structure</td><td>Metadata</td><td>Thống nhất schema, kiểu dữ liệu và cấu trúc</td></tr>
+<tr><td>Instance</td><td>Values</td><td>Thống nhất giá trị dữ liệu thực tế</td></tr>
+</tbody></table>
+<p>Ví dụ minh họa với hai nguồn dữ liệu khách hàng:</p>
+<p><strong>Source A</strong></p>
+<table><thead><tr><th scope="col">Customer_ID</th><th scope="col">Gender</th></tr></thead><tbody>
+<tr><td>C001</td><td>M</td></tr>
+<tr><td>C002</td><td>F</td></tr>
+</tbody></table>
+<p><strong>Source B</strong></p>
+<table><thead><tr><th scope="col">ClientCode</th><th scope="col">Sex</th></tr></thead><tbody>
+<tr><td>C001</td><td>Male</td></tr>
+<tr><td>C003</td><td>Female</td></tr>
+</tbody></table>
+<p>Structure Integration thực hiện ánh xạ:</p>
+<table><thead><tr><th scope="col">Source Attribute</th><th scope="col">Target Attribute</th></tr></thead><tbody>
+<tr><td>Customer_ID</td><td>CustomerKey</td></tr>
+<tr><td>ClientCode</td><td>CustomerKey</td></tr>
+<tr><td>Gender</td><td>Gender</td></tr>
+<tr><td>Sex</td><td>Gender</td></tr>
+</tbody></table>
+<p>Instance Integration thống nhất các giá trị:</p>
+<table><thead><tr><th scope="col">Source Value</th><th scope="col">Target Value</th></tr></thead><tbody>
+<tr><td>M</td><td>Male</td></tr>
+<tr><td>Male</td><td>Male</td></tr>
+<tr><td>F</td><td>Female</td></tr>
+<tr><td>Female</td><td>Female</td></tr>
+</tbody></table>
+<p>Kết quả sau khi tích hợp và loại bỏ bản ghi trùng:</p>
+<table><thead><tr><th scope="col">CustomerKey</th><th scope="col">Gender</th></tr></thead><tbody>
+<tr><td>C001</td><td>Male</td></tr>
+<tr><td>C002</td><td>Female</td></tr>
+<tr><td>C003</td><td>Female</td></tr>
+</tbody></table>
+<h3>9.3. Physical Integration vs. Virtual Integration</h3>
+<div class="lesson-panel-grid" role="group" aria-label="9.3.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Physical Integration</strong></div><p>Sao chép và tích hợp dữ liệu vào hệ thống lưu trữ đích.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Virtual Integration</strong></div><p>Cung cấp góc nhìn thống nhất mà không cần sao chép toàn bộ dữ liệu nguồn.</p></section>
+</div>
+<p>Giáo trình xác định Data Transformation Engine hoặc ETL Tool là một trong những công cụ trung tâm của chương trình tích hợp dữ liệu doanh nghiệp.</p>
+<hr>
+<h2>10. ETL vs. ELT</h2>
+<p><em>Slide 138</em></p>
+<p>Đây là một trong những nội dung quan trọng nhất của Part 9.</p>
+<h3>10.1. ETL – Extract, Transform, Load</h3>
+<figure class="lesson-source-diagram"><img src="./_figures/etl-slide138.png" alt="Extract nạp Staging Datastore; Transform đọc/ghi Staging với Lookups/Mappings; Load từ Staging sang Target" loading="lazy"/><figcaption>ETL — nửa trái slide 138. Transform đọc/ghi staging trước khi Load sang Target.</figcaption></figure><details class="lesson-details"><summary>Chú giải các thành phần</summary><ul><li><strong>Source Datastore</strong></li><li><strong>E – Extract</strong><p>Staging Environment</p></li><li><strong>T – Transform</strong><p>Lookups · Mappings · Cleaning · Integration</p>
+<p>Staging Datastore</p></li><li><strong>L – Load</strong></li><li><strong>Target Datastore</strong><p>Transformed Data</p></li></ul></details>
+<p>Dữ liệu được trích xuất và chuyển đổi trong môi trường trung gian trước khi nạp vào Target Datastore.</p>
+<h3>10.2. ELT – Extract, Load, Transform</h3>
+<figure class="lesson-source-diagram"><img src="./_figures/elt-slide138.png" alt="Extract và Load vào Target; Transform đọc/ghi trực tiếp Target với Lookups/Mappings" loading="lazy"/><figcaption>ELT — nửa phải slide 138. Transform đọc/ghi Target sau khi dữ liệu đã được Load.</figcaption></figure><details class="lesson-details"><summary>Chú giải các thành phần</summary><ul><li><strong>Source Datastore</strong></li><li><strong>E – Extract</strong></li><li><strong>L – Load</strong></li><li><strong>Target Datastore</strong><p>Raw Data</p></li><li><strong>T – Transform</strong><p>Lookups · Mappings · SQL Processing</p>
+<p>Transformed Data</p></li></ul></details>
+<p>Dữ liệu được nạp vào Target Datastore trước, sau đó tận dụng khả năng xử lý của hệ thống đích để chuyển đổi dữ liệu.</p>
+<h3>10.3. Trả lời câu hỏi tại slide 138</h3>
+<table><thead><tr><th scope="col">Hình minh họa</th><th scope="col">Đáp án</th></tr></thead><tbody>
+<tr><td>Hình bên trái</td><td><strong>ETL</strong></td></tr>
+<tr><td>Hình bên phải</td><td><strong>ELT</strong></td></tr>
+</tbody></table>
+<p>Hình bên trái có Staging Datastore và thực hiện Transformation trước Load. Hình bên phải thực hiện Load trước, sau đó Transform tại Target Datastore.</p>
+<h3>10.4. So sánh ETL và ELT</h3>
+<p>Bảng dưới đây mở rộng ý nghĩa từ hai sơ đồ trong giáo trình.</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">ETL</th><th scope="col">ELT</th></tr></thead><tbody>
+<tr><td>Execution Order</td><td>Extract → Transform → Load</td><td>Extract → Load → Transform</td></tr>
+<tr><td>Transformation Location</td><td>Trước hệ thống đích</td><td>Trong hệ thống đích</td></tr>
+<tr><td>Raw Data in Target</td><td>Không bắt buộc</td><td>Thường được nạp trước</td></tr>
+<tr><td>Compute Resources</td><td>ETL Engine</td><td>Target Platform</td></tr>
+<tr><td>Initial Loading</td><td>Phụ thuộc quá trình Transform</td><td>Có thể nạp dữ liệu trước</td></tr>
+<tr><td>Typical Architecture</td><td>Traditional Data Warehouse</td><td>Cloud DW, Lakehouse</td></tr>
+<tr><td>Reprocessing</td><td>Phụ thuộc dữ liệu thô còn lưu</td><td>Thuận lợi nếu còn Raw Data</td></tr>
+<tr><td>Security</td><td>Có thể loại bỏ dữ liệu nhạy cảm trước khi nạp</td><td>Cần bảo vệ Raw Data trong hệ thống đích</td></tr>
+</tbody></table>
+<h3>10.5. Ví dụ thực hành</h3>
+<p>Ví dụ giả định: chuẩn hóa dữ liệu đơn hàng.</p>
+<p><strong>Source Data</strong></p>
+<table><thead><tr><th scope="col">Order ID</th><th scope="col">Amount</th></tr></thead><tbody>
+<tr><td>001</td><td>&quot;100 USD&quot;</td></tr>
+<tr><td>002</td><td>&quot;200 USD&quot;</td></tr>
+</tbody></table>
+<section class="lesson-widget" data-lesson-widget="etl" ><h3>So sánh thứ tự và vị trí Transform trong ETL/ELT</h3><div data-widget-body><p>Cần bật JavaScript để dùng mô phỏng này. Phần lý thuyết và dữ liệu gốc vẫn có trong bài.</p></div></section>
+
+<hr>
+<p>ETL và ELT khác nhau chủ yếu ở <strong>thứ tự và vị trí thực hiện Transformation</strong>, không phải ở mục tiêu cuối cùng.</p>
+<hr>
+<h2>11. Data Integration Development Lifecycle</h2>
+<p><em>Slide 139–143</em></p>
+<p>Giáo trình trình bày bốn giai đoạn phát triển giải pháp tích hợp dữ liệu.</p>
+<h3>11.1. Phase 1 – Plan and Analyze</h3>
+<p><em>Slide 140</em></p>
+<p>Giai đoạn này tập trung vào việc hiểu yêu cầu, các nguồn dữ liệu và những quy tắc cần tuân thủ trước khi thiết kế giải pháp.</p>
+<table><thead><tr><th scope="col">Activity</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Define Integration &amp; Lifecycle Requirements</td><td>Xác định mục tiêu nghiệp vụ, dữ liệu cần thiết, công nghệ, quy định pháp luật và chính sách lưu giữ dữ liệu</td></tr>
+<tr><td>Metadata Discovery</td><td>Tạo và khám phá metadata có giá trị</td></tr>
+<tr><td>Data Discovery</td><td>Tìm hiểu các nguồn dữ liệu hiện có</td></tr>
+<tr><td>Document Data Lineage</td><td>Ghi nhận nguồn gốc, quy tắc biến đổi và tần suất thay đổi dữ liệu</td></tr>
+<tr><td>Profile Data</td><td>Khám phá cấu trúc, giá trị, phân phối và mối quan hệ của dữ liệu</td></tr>
+<tr><td>Collect Business Rules</td><td>Thu thập các quy tắc ràng buộc hoạt động nghiệp vụ</td></tr>
+</tbody></table>
+<h3>Phân biệt ba concept quan trọng</h3>
+<table><thead><tr><th scope="col">Concept</th><th scope="col">Câu hỏi</th></tr></thead><tbody>
+<tr><td>Data Discovery</td><td>Dữ liệu nào đang tồn tại và nằm ở đâu?</td></tr>
+<tr><td>Data Profiling</td><td>Dữ liệu có đặc điểm và chất lượng như thế nào?</td></tr>
+<tr><td>Data Lineage</td><td>Dữ liệu đến từ đâu và đã trải qua những biến đổi nào?</td></tr>
+</tbody></table>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b129fb9-3dfc-83ec-8259-ace9efebee7e" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. Phần cuối nguồn bị cắt trong Data Integration Development Lifecycle: khôi phục được Phase 1; ví dụ Data Lineage và các phase tiếp theo chưa có đầy đủ.</p>
+</div>

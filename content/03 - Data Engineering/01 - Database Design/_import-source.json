@@ -1,0 +1,138 @@
+{
+  "conversation": "https://chatgpt.com/c/6b200927-e0c8-83ec-94e9-5e53e14a9789",
+  "lessons": [
+    {
+      "file": "01-tong-quan.html",
+      "title": "Tổng quan Chương 1 – Database Design",
+      "sourceMessage": "f0d902ec-79a1-4a9e-91a7-88f15ecdc334",
+      "note": ""
+    },
+    {
+      "file": "02-database-fundamentals.html",
+      "title": "Part 1 – Database Fundamentals",
+      "sourceMessage": "655560fb-cb3a-4095-ab5a-164f3cfa4b5e",
+      "note": ""
+    },
+    {
+      "file": "03-database-design-process.html",
+      "title": "Part 2 – Database Design Process",
+      "sourceMessage": "f4c0a9fe-d11d-4ec2-941a-78fe9bec5a0f",
+      "note": ""
+    },
+    {
+      "file": "04-er-eer-modeling.html",
+      "title": "Part 3 – ER & EER Modeling",
+      "sourceMessage": "7e288b8d-ca9b-4060-89b9-8289e4b0f224",
+      "note": "Tin nhắn nguồn dài bị cắt; bài giữ các mục khôi phục trọn vẹn. Phần cuối chưa khôi phục đầy đủ."
+    },
+    {
+      "file": "05-relational-data-model.html",
+      "title": "Part 4 – Relational Data Model",
+      "sourceMessage": "a89048d8-a9e7-4972-8421-db75d1997f98",
+      "note": "Phần này lấy từ mục Part 4 của Notable Concepts trong cùng cuộc trò chuyện."
+    },
+    {
+      "file": "06-data-model-mapping.html",
+      "title": "Part 5 – Data Model Mapping",
+      "sourceMessage": "30491256-dda8-48a8-b576-37b5417aa97b",
+      "note": "Tin nhắn nguồn dài bị cắt; bài giữ các mục khôi phục trọn vẹn. Phần cuối chưa khôi phục đầy đủ."
+    },
+    {
+      "file": "07-database-design-guidelines.html",
+      "title": "Part 6 – Database Design Guidelines",
+      "sourceMessage": "68ac64f7-7afe-4427-b791-a62173d3a166",
+      "note": ""
+    },
+    {
+      "file": "08-functional-dependencies.html",
+      "title": "Part 7 – Functional Dependencies",
+      "sourceMessage": "69408733-3cc4-4620-a663-797e2382bdd7",
+      "note": "Tin nhắn nguồn dài bị cắt; bài giữ các mục khôi phục trọn vẹn. Phần cuối chưa khôi phục đầy đủ."
+    },
+    {
+      "file": "09-normalization-decomposition.html",
+      "title": "Part 8 – Normalization & Decomposition",
+      "sourceMessage": "c119cf3d-12d5-4189-91f3-d6f58f8694ee",
+      "note": "Tin nhắn nguồn dài bị cắt; bài giữ các mục khôi phục trọn vẹn. Phần cuối chưa khôi phục đầy đủ."
+    },
+    {
+      "file": "10-physical-design-optimization.html",
+      "title": "Part 9 – Physical Design & Optimization",
+      "sourceMessage": "dbbd6e13-913a-4cf0-8b1a-9841828fcb1b",
+      "note": "Tin nhắn nguồn dài bị cắt; bài giữ các mục khôi phục trọn vẹn. Phần cuối chưa khôi phục đầy đủ."
+    },
+    {
+      "file": "11-notable-concepts.html",
+      "title": "Notable Concepts",
+      "sourceMessage": "a89048d8-a9e7-4972-8421-db75d1997f98",
+      "note": "Bản chat khôi phục đến bảng quy tắc suy diễn của Part 7. Các mục tiếp theo chưa có trong nguồn khôi phục."
+    },
+    {
+      "file": "12-cheat-sheet.html",
+      "title": "Cheat Sheet – Functional Dependencies",
+      "sourceMessage": "69408733-3cc4-4620-a663-797e2382bdd7",
+      "note": "Trích nguyên mục Cheat Sheet của Part 7 trong chat."
+    }
+  ],
+  "limitations": [
+    "Một số tin nhắn dài chỉ khôi phục được phần đầu; các dòng và bảng dang dở đã được bỏ.",
+    "Nội dung câu hỏi quiz và trạng thái widget gốc không có trong nguồn đọc. Đã dựng lại các mô phỏng có đủ dữ liệu; chưa nhập quiz.",
+    "SVG có dữ liệu đầy đủ được giữ và hỗ trợ Lightbox; icon/mũi tên trang trí không mở Lightbox. Các luồng, thẻ so sánh và sơ đồ bị làm phẳng đã dựng lại bằng HTML/CSS/SVG theo theme."
+  ],
+  "renderingAudit": {
+    "report": "../../../docs/chapter-rendering-audit.md",
+    "reviewedLessons": 12,
+    "repairedLessons": 10,
+    "widgets": "Các mô phỏng được xây dựng lại cục bộ từ dữ liệu ví dụ có trong chat; không phải runtime widget gốc.",
+    "latestSemanticReview": {
+      "date": "2026-12-15",
+      "report": "../../../docs/diagram-semantics-audit.md",
+      "repairedFiles": [
+        "01-tong-quan.html",
+        "02-database-fundamentals.html",
+        "09-normalization-decomposition.html",
+        "11-notable-concepts.html"
+      ],
+      "slideVerification": {
+        "authorizedBy": "User requested inspecting slides to verify diagram meaning",
+        "slidesVisuallyChecked": [
+          10,
+          23,
+          31,
+          32
+        ],
+        "source": "Slides attached to the chapter conversation",
+        "imageAssets": [
+          "./_figures/dbms-components-slide23.png"
+        ],
+        "pdfFilesAdded": false
+      },
+      "scope": "Verified the repaired relationships and representative source diagrams; not a full audit of every slide or missing chat content."
+    }
+  },
+  "notableConcepts": {
+    "type": "Authored exam cheatsheet based on chapter lessons and original slides, retaining the knowledge reference alongside general problem-solving methods; not an additional recovered chat message.",
+    "lesson": "11-notable-concepts.html",
+    "sources": [
+      "database-fundamentals",
+      "database-design-process",
+      "er-eer-modeling",
+      "data-model-mapping",
+      "relational-data-model",
+      "functional-dependencies",
+      "database-design-guidelines",
+      "normalization-decomposition",
+      "physical-design-optimization"
+    ],
+    "pdf": "../../../output/pdf/data-engineering-chapter-1-notable-concepts.pdf",
+    "pages": 23,
+    "layout": "Equal 50/50 columns: content on the left, monochrome white handwriting area on the right; body text 11px.",
+    "sourceLimitationsRemain": true,
+    "contentAudit": "../../../docs/notable-concepts-audit.md",
+    "report": "../../../docs/notable-concepts-cheatsheets.md",
+    "coverage": "../../../docs/notable-concepts-coverage.md",
+    "format": "Knowledge reference plus general problem-solving methods. Method sections contain no worked examples or per-question answers.",
+    "knowledgeCards": 15,
+    "methods": 25
+  }
+}

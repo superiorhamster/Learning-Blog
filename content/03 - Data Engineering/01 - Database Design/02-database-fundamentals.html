@@ -1,0 +1,222 @@
+<h1>Part 1 – Database Fundamentals</h1>
+<p class="lead">Nền tảng dữ liệu, mô hình dữ liệu, DBMS, kiến trúc ba mức và tính độc lập dữ liệu.</p>
+<style>
+.chapter-one figure > svg { display: block; max-width: 100%; max-height: 340px; margin-inline: auto; }
+.chapter-one .chapter-math { overflow-x: auto; margin-block: 1rem; }
+.chapter-one .chapter-source { margin-top: 2rem; font-size: .9em; color: var(--ink-secondary); }
+</style>
+<div class="chapter-one">
+<p>Phần này tập trung vào kiến thức nền tảng của cơ sở dữ liệu. Bạn cần hiểu bản chất của dữ liệu, cách mô hình hóa dữ liệu, chức năng của DBMS và kiến trúc của một Database System.</p>
+<h2>1. Data, Information, Knowledge, Wisdom (Slide 4–10)</h2>
+<h3>1.1. Mô hình DIKW</h3>
+<p>DIKW mô tả quá trình chuyển đổi dữ liệu thô thành tri thức và quyết định có giá trị.</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="1.1. Mô hình DIKW" viewBox="0 0 340 238" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M170 8 L207 62 H133 Z" fill="var(--accent)" /><path d="M129 68 H211 L248 120 H92 Z" fill="var(--accent)" /><path d="M88 126 H252 L289 178 H51 Z" fill="var(--accent)" /><path d="M47 184 H293 L329 236 H11 Z" fill="var(--accent)" /><g fill="var(--surface)" text-anchor="middle" font-size="12" font-weight="600"><text x="170" y="51" font-size="10">Wisdom</text><text x="170" y="96">Knowledge</text><text x="170" y="111" font-size="10" font-weight="400">How?</text><text x="170" y="149">Information</text><text x="170" y="165" font-size="10" font-weight="400">Who? What? When? Where?</text><text x="170" y="207">Data</text><text x="170" y="223" font-size="10" font-weight="400">Raw facts</text></g></svg><figcaption>1.1. Mô hình DIKW</figcaption></figure>
+<p>Càng lên cao, dữ liệu càng được bổ sung ngữ cảnh và giá trị.</p>
+<table><thead><tr><th scope="col">Khái niệm</th><th scope="col">Định nghĩa</th><th scope="col">Ví dụ minh họa</th></tr></thead><tbody>
+<tr><td>Data</td><td>Dữ liệu thô, chưa được tổ chức</td><td>38.5, 120, 90</td></tr>
+<tr><td>Information</td><td>Dữ liệu được tổ chức, bổ sung ngữ cảnh</td><td>Bệnh nhân có nhiệt độ 38.5°C</td></tr>
+<tr><td>Knowledge</td><td>Kết nối thông tin để hiểu và áp dụng</td><td>Quy tắc nhận biết triệu chứng sốt</td></tr>
+<tr><td>Wisdom</td><td>Áp dụng tri thức để đưa ra quyết định phù hợp</td><td>Quyết định cần thực hiện xét nghiệm nào</td></tr>
+</tbody></table>
+<h3>1.2. Metadata</h3>
+<p>Metadata là <strong>dữ liệu mô tả dữ liệu khác</strong>.</p>
+<p>Ví dụ đối với một bảng <code>STUDENT</code>:</p>
+<table><thead><tr><th scope="col">Data</th><th scope="col">Metadata</th></tr></thead><tbody>
+<tr><td>2252001</td><td>Tên cột: StudentID</td></tr>
+<tr><td>Nguyễn Văn A</td><td>Kiểu dữ liệu: VARCHAR</td></tr>
+<tr><td>8.5</td><td>Kiểu dữ liệu: FLOAT</td></tr>
+<tr><td>Một bản ghi sinh viên</td><td>Thời điểm tạo bản ghi</td></tr>
+</tbody></table>
+<h3>1.3. Bài tập slide 10</h3>
+<p>Slide 10 đưa ra một hệ thống hỗ trợ chẩn đoán bệnh trực tuyến.</p>
+<figure class="lesson-semantic-diagram"><svg xmlns="http://www.w3.org/2000/svg" data-diagram-kind="diagnosis-support" data-diagram-theme="auto" role="img" aria-label="Hệ thống hỗ trợ chẩn đoán — slide 10" viewBox="0 0 1000 850" style="color:var(--ink);font:18px var(--font-sans)"><defs><marker id="diagnosis-support-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="var(--accent)"/></marker></defs><g data-from="users" data-to="diagnosis" data-direction="one"><path d="M400 90V205" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#diagnosis-support-arrow)"/><rect x="345.0" y="128" width="160" height="26" rx="4" fill="var(--bg)"/><text x="425" y="145" text-anchor="middle" fill="currentColor" font-size="16"><tspan x="425" dy="0">Patient symptoms</tspan></text></g><g data-from="diagnosis" data-to="users" data-direction="one"><path d="M260 205V90" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#diagnosis-support-arrow)"/><rect x="156.5" y="128" width="97" height="26" rx="4" fill="var(--bg)"/><text x="205" y="145" text-anchor="middle" fill="currentColor" font-size="16"><tspan x="205" dy="0">Diagnoses</tspan></text></g><g data-from="users" data-to="update" data-direction="one"><path d="M750 90L780 205" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#diagnosis-support-arrow)"/><rect x="783.5" y="115" width="133" height="48" rx="4" fill="var(--bg)"/><text x="850" y="132" text-anchor="middle" fill="currentColor" font-size="16"><tspan x="850" dy="0">Physicians:</tspan><tspan x="850" dy="22">New knowledge</tspan></text></g><g data-from="diagnosis" data-to="engine" data-direction="one"><path d="M400 270V365" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#diagnosis-support-arrow)"/><rect x="350.0" y="303" width="160" height="26" rx="4" fill="var(--bg)"/><text x="430" y="320" text-anchor="middle" fill="currentColor" font-size="16"><tspan x="430" dy="0">Patient symptoms</tspan></text></g><g data-from="engine" data-to="diagnosis" data-direction="one"><path d="M260 365V270" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#diagnosis-support-arrow)"/><rect x="156.5" y="303" width="97" height="26" rx="4" fill="var(--bg)"/><text x="205" y="320" text-anchor="middle" fill="currentColor" font-size="16"><tspan x="205" dy="0">Diagnoses</tspan></text></g><g data-from="update" data-to="knowledge" data-direction="one"><path d="M790 270V585" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#diagnosis-support-arrow)"/><rect x="808.5" y="463" width="133" height="26" rx="4" fill="var(--bg)"/><text x="875" y="480" text-anchor="middle" fill="currentColor" font-size="16"><tspan x="875" dy="0">New knowledge</tspan></text></g><g data-from="knowledge" data-to="engine" data-direction="one"><path d="M665 585L480 405" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#diagnosis-support-arrow)"/><rect x="534.5" y="483" width="61" height="26" rx="4" fill="var(--bg)"/><text x="565" y="500" text-anchor="middle" fill="currentColor" font-size="16"><tspan x="565" dy="0">Rules</tspan></text></g><g data-from="diagnosis" data-to="cases" data-direction="one"><path d="M180 238H65V630H180" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#diagnosis-support-arrow)"/><rect x="37.5" y="473" width="115" height="48" rx="4" fill="var(--bg)"/><text x="95" y="490" text-anchor="middle" fill="currentColor" font-size="16"><tspan x="95" dy="0">Session</tspan><tspan x="95" dy="22">Information</tspan></text></g><g data-from="cases" data-to="analyst" data-direction="one"><path d="M330 675V775" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#diagnosis-support-arrow)"/><rect x="343.5" y="713" width="133" height="26" rx="4" fill="var(--bg)"/><text x="410" y="730" text-anchor="middle" fill="currentColor" font-size="16"><tspan x="410" dy="0">Historic data</tspan></text></g><g data-node-id="users"><rect x="200" y="20" width="600" height="70" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="500.0" y="62.0" text-anchor="middle" fill="currentColor"><tspan x="500.0" dy="0">Patients / Physicians</tspan></text></g><g data-node-id="diagnosis"><rect x="180" y="205" width="300" height="65" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="330.0" y="244.5" text-anchor="middle" fill="currentColor"><tspan x="330.0" dy="0">Diagnosis Interface</tspan></text></g><g data-node-id="update"><rect x="620" y="205" width="320" height="65" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="780.0" y="232.5" text-anchor="middle" fill="currentColor"><tspan x="780.0" dy="0">Knowledge Update</tspan><tspan x="780.0" dy="24">Interface</tspan></text></g><g data-node-id="engine"><rect x="180" y="365" width="300" height="65" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="330.0" y="404.5" text-anchor="middle" fill="currentColor"><tspan x="330.0" dy="0">Inference Engine</tspan></text></g><g data-node-id="cases"><path d="M180 599v62c0 20 300 20 300 0V599" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><ellipse cx="330.0" cy="599" rx="150.0" ry="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="330.0" y="643.0" text-anchor="middle" fill="currentColor"><tspan x="330.0" dy="0">Case Repository</tspan></text></g><g data-node-id="knowledge"><path d="M640 599v62c0 20 300 20 300 0V599" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><ellipse cx="790.0" cy="599" rx="150.0" ry="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="790.0" y="643.0" text-anchor="middle" fill="currentColor"><tspan x="790.0" dy="0">Knowledge Base</tspan></text></g><g data-node-id="analyst"><rect x="180" y="775" width="300" height="55" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="330.0" y="809.5" text-anchor="middle" fill="currentColor"><tspan x="330.0" dy="0">Analyst</tspan></text></g></svg><figcaption>Đối chiếu slide 10: triệu chứng và chẩn đoán đi hai chiều; Rules từ Knowledge Base vào Inference Engine; Session Information từ Diagnosis Interface tới Case Repository. Nhánh cập nhật tri thức được giữ đầy đủ.</figcaption></figure><details class="lesson-details"><summary>Đọc các quan hệ trong sơ đồ</summary><table><thead><tr><th scope="col">Từ</th><th scope="col">Đến</th><th scope="col">Quan hệ</th></tr></thead><tbody><tr><td>Patients / Physicians</td><td>Diagnosis Interface</td><td>Patient symptoms</td></tr><tr><td>Diagnosis Interface</td><td>Patients / Physicians</td><td>Diagnoses</td></tr><tr><td>Patients / Physicians</td><td>Knowledge Update / Interface</td><td>Physicians: New knowledge</td></tr><tr><td>Diagnosis Interface</td><td>Inference Engine</td><td>Patient symptoms</td></tr><tr><td>Inference Engine</td><td>Diagnosis Interface</td><td>Diagnoses</td></tr><tr><td>Knowledge Update / Interface</td><td>Knowledge Base</td><td>New knowledge</td></tr><tr><td>Knowledge Base</td><td>Inference Engine</td><td>Rules</td></tr><tr><td>Diagnosis Interface</td><td>Case Repository</td><td>Session Information</td></tr><tr><td>Case Repository</td><td>Analyst</td><td>Historic data</td></tr></tbody></table></details>
+<p>Cách phân loại có thể áp dụng cho hệ thống:</p>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Phân loại</th></tr></thead><tbody>
+<tr><td>Patient symptoms</td><td>Data đầu vào</td></tr>
+<tr><td>Historic data</td><td>Data lịch sử</td></tr>
+<tr><td>Diagnoses</td><td>Information được suy ra</td></tr>
+<tr><td>Rules</td><td>Knowledge</td></tr>
+<tr><td>New knowledge</td><td>Knowledge</td></tr>
+<tr><td>Quyết định điều trị dựa trên tri thức</td><td>Wisdom</td></tr>
+<tr><td>Session ID, timestamp, thông tin mô tả phiên</td><td>Metadata</td></tr>
+</tbody></table>
+<p><strong>Lưu ý:</strong> Session Information có thể chứa cả data, information và metadata. Không thể mặc định toàn bộ Session Information là metadata nếu chưa biết nội dung cụ thể. Slide 10 đặt câu hỏi phân loại chứ không cung cấp đáp án chính thức.</p>
+<hr>
+<h2>2. Các loại dữ liệu (Slide 11–12)</h2>
+
+<div class="lesson-panel-grid" role="group" aria-label="2. Các loại dữ liệu">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Structured</strong></div><p>SQL, CSV dạng bảng</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="2. Các loại dữ liệu (Slide 11–12)" viewBox="0 0 100 90" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="12" width="84" height="66" rx="3" stroke="currentColor" fill="none" /><rect x="8" y="12" width="84" height="16" fill="var(--accent)" opacity=".4" /><path d="M36 12 V78 M64 12 V78 M8 28 H92 M8 45 H92 M8 61 H92" stroke="currentColor" opacity=".7" /></svg><figcaption>2. Các loại dữ liệu (Slide 11–12)</figcaption></figure></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Semi-structured</strong></div><p>JSON, XML</p>
+<figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="2. Các loại dữ liệu (Slide 11–12)" viewBox="0 0 100 90" width="100%" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" font-family="monospace" font-size="11"><text x="7" y="20">{</text><text x="13" y="36">"id": 1,</text><text x="13" y="51">"name":</text><text x="20" y="66">"Alex"</text><text x="7" y="81">}</text></g></svg><figcaption>2. Các loại dữ liệu (Slide 11–12)</figcaption></figure></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Unstructured</strong></div><p>Ảnh, video, văn bản tự do</p><figure><svg role="img" style="color: var(--ink); background: var(--surface-elevated)" aria-label="2. Các loại dữ liệu (Slide 11–12)" viewBox="0 0 100 90" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="9" y="12" width="54" height="45" rx="3" stroke="currentColor" fill="none" /><circle cx="24" cy="24" r="5" fill="var(--accent)" /><path d="M10 55 L29 34 L40 45 L50 31 L62 46 V56 Z" fill="var(--accent)" /><rect x="46" y="49" width="45" height="29" rx="4" fill="var(--accent)" /><path d="M64 56 L76 64 L64 72 Z" fill="var(--surface)" /></svg><figcaption>2. Các loại dữ liệu (Slide 11–12)</figcaption></figure></section>
+</div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Structured</th><th scope="col">Semi-structured</th><th scope="col">Unstructured</th></tr></thead><tbody>
+<tr><td>Cấu trúc</td><td>Cố định</td><td>Linh hoạt</td><td>Không có định dạng tổ chức dữ liệu định trước</td></tr>
+<tr><td>Schema</td><td>Rõ ràng</td><td>Có tính linh hoạt</td><td>Không có schema dạng bảng cố định</td></tr>
+<tr><td>Tổ chức</td><td>Hàng, cột</td><td>Tags, keys, markers</td><td>Nội dung tự do</td></tr>
+<tr><td>Xử lý</td><td>Tương đối dễ</td><td>Trung bình</td><td>Phức tạp hơn</td></tr>
+</tbody></table>
+<p>Theo cách phân loại trong slide 12:</p>
+<ul>
+<li><strong>Simple Data:</strong> Structured Data.</li>
+<li><strong>Complex Data:</strong> Semi-structured Data và Unstructured Data.</li>
+</ul>
+<hr>
+<h2>3. Database và Data Model (Slide 13–19)</h2>
+<h3>3.1. Database là gì?</h3>
+<p>Database là tập hợp các dữ liệu có liên quan với nhau và mang ý nghĩa nhất định.</p>
+<p>Database có bốn đặc điểm:</p>
+<ul>
+<li>Đại diện cho một phần của thế giới thực, gọi là <strong>Miniworld</strong> hoặc Universe of Discourse (UoD).</li>
+<li>Dữ liệu có sự liên kết logic với nhau.</li>
+<li>Được thiết kế và xây dựng cho một mục đích cụ thể.</li>
+<li>Có kích thước và độ phức tạp khác nhau.</li>
+</ul>
+<p>Ví dụ: Database quản lý trường đại học đại diện cho miniworld gồm sinh viên, giảng viên, môn học và điểm số.</p>
+<h3>3.2. Data Model là gì?</h3>
+<p>Data Model là một dạng trừu tượng hóa dữ liệu (<strong>Data Abstraction</strong>), giúp biểu diễn dữ liệu thông qua các đối tượng, thuộc tính và mối quan hệ, đồng thời che giấu chi tiết lưu trữ và triển khai.</p>
+<p>Theo E. F. Codd tại slide 16, Data Model bắt buộc gồm ba thành phần:</p>
+<div class="lesson-panel-grid" role="group" aria-label="3.2.">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Structures</strong></div><p>Cấu trúc dữ liệu</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Operations</strong></div><p>Phép toán xử lý</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Integrity Rules</strong></div><p>Ràng buộc toàn vẹn</p></section>
+</div>
+<table><thead><tr><th scope="col">Thành phần</th><th scope="col">Ý nghĩa</th><th scope="col">Ví dụ trong Relational Model</th></tr></thead><tbody>
+<tr><td>Data Structures</td><td>Dữ liệu được tổ chức như thế nào?</td><td>Table, Row, Column</td></tr>
+<tr><td>Operators / Inferencing Rules</td><td>Có thể truy xuất, xử lý dữ liệu như thế nào?</td><td>Selection, Projection, Join</td></tr>
+<tr><td>Integrity Rules</td><td>Trạng thái dữ liệu nào được xem là hợp lệ?</td><td>Primary Key, Foreign Key</td></tr>
+</tbody></table>
+<h3>3.3. Mục đích của Data Model</h3>
+<p>Slide 17 nêu sáu mục đích chính: xác định cấu trúc dữ liệu hợp lệ, xây dựng phương pháp thiết kế database, hỗ trợ sự thay đổi của database, phát triển ngôn ngữ truy vấn, làm cơ sở cho kiến trúc DBMS và nghiên cứu các cách tổ chức dữ liệu khác nhau.</p>
+<h3>3.4. Ba cấp độ Data Model</h3>
+<table><thead><tr><th scope="col">Data Model</th><th scope="col">Mục đích</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>High-level / Conceptual</td><td>Biểu diễn dữ liệu gần với cách con người nhận thức</td><td>ER Model</td></tr>
+<tr><td>Representational / Implementation</td><td>Tổ chức dữ liệu dưới dạng có thể triển khai trên máy tính</td><td>Relational, Object-oriented Model</td></tr>
+<tr><td>Low-level / Physical</td><td>Mô tả chi tiết cách dữ liệu được lưu trữ</td><td>File, Page, Record</td></tr>
+</tbody></table>
+<h3>3.5. Các Data Model phổ biến</h3>
+<p>Câu hỏi đặt ra ở slide 19: Liệu một Data Model có thể đáp ứng tất cả nhu cầu quản lý dữ liệu không?</p>
+<p>Câu trả lời về mặt thực tế là không. Mỗi mô hình phù hợp với những cấu trúc dữ liệu và nhu cầu xử lý khác nhau.</p>
+<hr>
+<h2>4. Data Management – Data Lifecycle (Slide 20)</h2>
+<p>Data Management không chỉ là lưu trữ dữ liệu mà còn quản lý toàn bộ vòng đời của dữ liệu.</p>
+<table><thead><tr><th scope="col">Giai đoạn</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Create</td><td>Tạo hoặc thu thập dữ liệu</td></tr>
+<tr><td>Store</td><td>Lưu trữ dữ liệu</td></tr>
+<tr><td>Use</td><td>Khai thác và xử lý dữ liệu</td></tr>
+<tr><td>Share</td><td>Chia sẻ dữ liệu</td></tr>
+<tr><td>Archive</td><td>Lưu trữ lâu dài</td></tr>
+<tr><td>Destroy</td><td>Hủy dữ liệu khi không còn cần thiết</td></tr>
+</tbody></table>
+<hr>
+<h2>5. Database Management System – DBMS (Slide 21–27)</h2>
+<h3>5.1. DBMS là gì?</h3>
+<p>DBMS là hệ thống phần mềm cho phép người dùng tạo lập, thao tác, chia sẻ và duy trì cơ sở dữ liệu.</p>
+<p>Ví dụ: PostgreSQL, MySQL, Oracle, MongoDB.</p>
+<h3>5.2. Sáu chức năng cơ bản</h3>
+<table><thead><tr><th scope="col">Chức năng</th><th scope="col">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>Defining</td><td>Định nghĩa kiểu dữ liệu, cấu trúc và constraints</td></tr>
+<tr><td>Constructing</td><td>Lưu dữ liệu lên phương tiện lưu trữ</td></tr>
+<tr><td>Manipulating</td><td>Truy vấn, cập nhật và tạo báo cáo</td></tr>
+<tr><td>Sharing</td><td>Cho phép nhiều người dùng truy cập đồng thời</td></tr>
+<tr><td>Protection</td><td>Bảo vệ dữ liệu trước sự cố và truy cập trái phép</td></tr>
+<tr><td>Maintaining</td><td>Duy trì và hỗ trợ database phát triển theo yêu cầu</td></tr>
+</tbody></table>
+<h3>5.3. Các thành phần của DBMS (Slide 23)</h3>
+<figure class="lesson-source-diagram"><img src="./_figures/dbms-components-slide23.png" alt="Thành phần DBMS: query compiler, execution engine, transaction manager, DDL compiler, logging/recovery, concurrency control, lock table, buffer và storage" loading="lazy"/><figcaption>Hình gốc slide 23. Nét liền: luồng điều khiển/dữ liệu; nét đứt: dữ liệu; khung đôi: cấu trúc trong bộ nhớ. Bấm hình để phóng to.</figcaption></figure>
+<p>Hình giữ nguyên các đường điều khiển, dữ liệu và metadata của kiến trúc DBMS trong slide 23; xem chú giải ở góc dưới bên trái.</p>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Nhiệm vụ</th></tr></thead><tbody>
+<tr><td>Query Compiler</td><td>Phân tích và xây dựng execution plan</td></tr>
+<tr><td>Execution Engine</td><td>Thực thi execution plan</td></tr>
+<tr><td>DDL Compiler</td><td>Xử lý lệnh định nghĩa schema và metadata</td></tr>
+<tr><td>Transaction Manager</td><td>Quản lý các giao dịch</td></tr>
+<tr><td>Concurrency Control</td><td>Kiểm soát truy cập đồng thời</td></tr>
+<tr><td>Logging &amp; Recovery</td><td>Ghi log và phục hồi dữ liệu</td></tr>
+<tr><td>Index/File/Record Manager</td><td>Quản lý index, file và record</td></tr>
+<tr><td>Buffer Manager</td><td>Quản lý dữ liệu trong bộ nhớ đệm</td></tr>
+<tr><td>Storage Manager</td><td>Quản lý việc đọc và ghi dữ liệu vật lý</td></tr>
+</tbody></table>
+<h3>5.4. Lịch sử phát triển DBMS (Slide 24)</h3>
+<ol class="lesson-numbered-steps" start="1">
+<li><strong>1960s – Navigational DBMS</strong><p>Hierarchical Model, Network Model</p></li>
+<li><strong>1970s–1980s – Relational DBMS</strong><p>SQL, Oracle, DB2, MySQL</p></li><li><strong>1990s – Object-oriented DBMS</strong><p>Object-oriented và Object-relational</p></li><li><strong>2000s – NoSQL và NewSQL</strong><p>MongoDB, HBase, Cassandra, VoltDB</p></li></ol><h3>5.5. Database System</h3>
+<div class="chapter-math">\[
+\boxed{\text{Database System}=\text{Database}+\text{DBMS}}
+\]</div>
+<p>Đây là ba thuật ngữ rất dễ nhầm lẫn:</p>
+<table><thead><tr><th scope="col">Thuật ngữ</th><th scope="col">Bản chất</th></tr></thead><tbody>
+<tr><td>Database</td><td>Tập hợp dữ liệu và định nghĩa cấu trúc dữ liệu</td></tr>
+<tr><td>DBMS</td><td>Phần mềm quản lý dữ liệu</td></tr>
+<tr><td>Database System</td><td>Sự kết hợp của Database và DBMS</td></tr>
+</tbody></table>
+<h3>5.6. Khi nào không nên sử dụng DBMS?</h3>
+<p>DBMS không phải lúc nào cũng là lựa chọn cần thiết. Theo slide 27, có thể không cần DBMS khi ứng dụng rất đơn giản, yêu cầu ít thay đổi, không cần nhiều người truy cập đồng thời, chi phí triển khai quá cao hoặc overhead của DBMS gây ảnh hưởng đến yêu cầu real-time nghiêm ngặt.</p>
+<hr>
+<h2>6. File Processing vs. Database System (Slide 28–30)</h2>
+<div class="lesson-panel-grid" role="group" aria-label="6. File Processing">
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>File Processing</strong></div><p>Mỗi ứng dụng quản lý file dữ liệu riêng.</p></section>
+<section class="lesson-panel"><div class="lesson-panel-heading"><svg class="lesson-icon" data-icon="layers" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><strong>Database System</strong></div><p>Nhiều ứng dụng chia sẻ database thông qua DBMS.</p></section>
+</div>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">File Processing</th><th scope="col">Database System</th></tr></thead><tbody>
+<tr><td>Data Redundancy</td><td>Không được kiểm soát</td><td>Được kiểm soát</td></tr>
+<tr><td>Program-Data Independence</td><td>Không có</td><td>Có</td></tr>
+<tr><td>Maintenance</td><td>Khó khăn</td><td>Dễ dàng hơn</td></tr>
+<tr><td>Data Sharing</td><td>Hạn chế</td><td>Được hỗ trợ</td></tr>
+<tr><td>DBMS Overhead</td><td>Không có</td><td>Có</td></tr>
+</tbody></table>
+<p>Điểm cần nhớ: Database System không nhất thiết loại bỏ hoàn toàn dữ liệu dư thừa mà giúp <strong>kiểm soát sự dư thừa dữ liệu (Controlled Data Redundancy)</strong>.</p>
+<hr>
+<h2>7. Three-Schema Architecture (Slide 31–33)</h2>
+<p>(Trọng tâm Part 1)</p>
+<p>Đây là phần quan trọng nhất về kiến trúc trong Part 1.</p>
+<figure class="lesson-semantic-diagram"><svg xmlns="http://www.w3.org/2000/svg" data-diagram-kind="three-schema-fundamentals" data-diagram-theme="auto" role="img" aria-label="Three-Schema Architecture — slide 31" viewBox="0 0 900 790" style="color:var(--ink);font:18px var(--font-sans)"><defs><marker id="three-schema-fundamentals-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="var(--accent)"/></marker></defs><text x="450" y="30" text-anchor="middle" fill="currentColor">External Level · nhiều góc nhìn</text><text x="450" y="115" text-anchor="middle" fill="currentColor">…</text><text x="450" y="235" text-anchor="middle" fill="currentColor" font-size="17">External / Conceptual Mapping</text><g data-from="external-a" data-to="conceptual" data-direction="both"><path d="M220 155L345 300" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#three-schema-fundamentals-arrow)" marker-start="url(#three-schema-fundamentals-arrow)"/></g><g data-from="external-n" data-to="conceptual" data-direction="both"><path d="M695 155L555 300" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#three-schema-fundamentals-arrow)" marker-start="url(#three-schema-fundamentals-arrow)"/></g><g data-from="conceptual" data-to="internal" data-direction="both"><path d="M450 375V505" stroke="var(--accent)" stroke-width="2.2" fill="none" marker-end="url(#three-schema-fundamentals-arrow)" marker-start="url(#three-schema-fundamentals-arrow)"/><rect x="512.5" y="418" width="205" height="48" rx="4" fill="var(--bg)"/><text x="615" y="435" text-anchor="middle" fill="currentColor" font-size="16"><tspan x="615" dy="0">Conceptual / Internal</tspan><tspan x="615" dy="22">Mapping</tspan></text></g><g data-from="internal" data-to="stored" data-direction="none"><path d="M450 580V670" stroke="var(--accent)" stroke-width="2.2" fill="none"/></g><g data-node-id="external-a"><rect x="60" y="70" width="290" height="85" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="205.0" y="119.5" text-anchor="middle" fill="currentColor"><tspan x="205.0" dy="0">External View</tspan></text></g><g data-node-id="external-n"><rect x="550" y="70" width="290" height="85" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="695.0" y="119.5" text-anchor="middle" fill="currentColor"><tspan x="695.0" dy="0">External View</tspan></text></g><g data-node-id="conceptual"><rect x="270" y="300" width="360" height="75" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="450.0" y="344.5" text-anchor="middle" fill="currentColor"><tspan x="450.0" dy="0">Conceptual Schema</tspan></text></g><g data-node-id="internal"><rect x="270" y="505" width="360" height="75" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="450.0" y="549.5" text-anchor="middle" fill="currentColor"><tspan x="450.0" dy="0">Internal Schema</tspan></text></g><g data-node-id="stored"><path d="M270 684v62c0 20 360 20 360 0V684" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><ellipse cx="450.0" cy="684" rx="180.0" ry="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="450.0" y="728.0" text-anchor="middle" fill="currentColor"><tspan x="450.0" dy="0">Stored Database</tspan></text></g></svg><figcaption>Theo slide 31: nhiều External Views ánh xạ hai chiều tới một Conceptual Schema; Conceptual/Internal Mapping là nhãn quan hệ, không phải một bước xử lý.</figcaption></figure><details class="lesson-details"><summary>Đọc các quan hệ trong sơ đồ</summary><table><thead><tr><th scope="col">Từ</th><th scope="col">Đến</th><th scope="col">Quan hệ</th></tr></thead><tbody><tr><td>External View</td><td>Conceptual Schema</td><td>Hai chiều</td></tr><tr><td>External View</td><td>Conceptual Schema</td><td>Hai chiều</td></tr><tr><td>Conceptual Schema</td><td>Internal Schema</td><td>Conceptual / Internal Mapping</td></tr><tr><td>Internal Schema</td><td>Stored Database</td><td>Liên kết cấu trúc</td></tr></tbody></table></details>
+
+
+
+<h3>7.1. Ba tầng kiến trúc</h3>
+<table><thead><tr><th scope="col">Level</th><th scope="col">Mô tả</th><th scope="col">Ví dụ</th></tr></thead><tbody>
+<tr><td>External Level</td><td>Góc nhìn của từng nhóm người dùng</td><td>Sinh viên chỉ xem điểm của mình</td></tr>
+<tr><td>Conceptual Level</td><td>Cấu trúc tổng thể của database</td><td>Các bảng, quan hệ, constraints</td></tr>
+<tr><td>Internal Level</td><td>Cách dữ liệu được lưu trữ vật lý</td><td>Index, file organization, pages</td></tr>
+</tbody></table>
+<h3>7.2. Data Independence</h3>
+<p>Data Independence là khả năng thay đổi schema tại một cấp độ mà không cần thay đổi schema ở cấp độ ngay phía trên.</p>
+<div class="lesson-panel-grid"><section class="lesson-panel"><strong>Logical Data Independence</strong><dl><dt>External Schema</dt><dd>Không cần thay đổi</dd><dt>Conceptual Schema</dt><dd>Thay đổi</dd><dt>Internal Schema</dt><dd>Mức cấu trúc lưu trữ</dd></dl><p>Ví dụ: thêm cột Email vào bảng STUDENT mà ứng dụng cũ vẫn hoạt động.</p></section><section class="lesson-panel"><strong>Physical Data Independence</strong><dl><dt>External Schema</dt><dd>Góc nhìn của người dùng</dd><dt>Conceptual Schema</dt><dd>Không cần thay đổi</dd><dt>Internal Schema</dt><dd>Thay đổi</dd></dl><p>Ví dụ: thêm B-Tree Index mà không phải thay đổi cấu trúc bảng hay câu SQL.</p></section></div>
+<p><strong>Mẹo nhớ:</strong></p>
+<ul>
+<li>Logical → thay đổi Conceptual Schema, không cần thay đổi External Schema hoặc application.</li>
+<li>Physical → thay đổi Internal Schema, không cần thay đổi Conceptual Schema.</li>
+</ul>
+<hr>
+<h2>8. DBMS Technologies (Slide 34–36)</h2>
+<p>Ba slide cuối giới thiệu các tiêu chí so sánh công nghệ DBMS.</p>
+<table><thead><tr><th scope="col">Nhóm tiêu chí</th><th scope="col">Nội dung</th></tr></thead><tbody>
+<tr><td>Integrity</td><td>ACID, Referential Integrity</td></tr>
+<tr><td>Transaction</td><td>Transactions, Locking, MVCC</td></tr>
+<tr><td>Interface</td><td>SQL, API, GUI</td></tr>
+<tr><td>Storage Limits</td><td>Maximum database, table, row size</td></tr>
+<tr><td>Data Types</td><td>Unicode, Type Inference, BLOB, CLOB</td></tr>
+<tr><td>NoSQL Models</td><td>Key-value, Document, Wide-column, Graph, Multi-model...</td></tr>
+</tbody></table>
+<p>Bạn chỉ cần hiểu ý nghĩa của các tiêu chí lựa chọn DBMS, không cần học thuộc các thông số giới hạn của từng sản phẩm trong bảng.</p>
+<hr>
+<h2>9. Tổng hợp kiến thức cần nhớ để thi</h2>
+<table><thead><tr><th scope="col">Kiến thức</th><th scope="col">Slide</th><th scope="col">Ưu tiên</th></tr></thead><tbody>
+<tr><td>DIKW &amp; Metadata</td><td>4–10</td><td>Cao</td></tr>
+<tr><td>Phân loại dữ liệu</td><td>11–12</td><td>Cao</td></tr>
+<tr><td>Định nghĩa Database</td><td>13–14</td><td>Trung bình</td></tr>
+<tr><td>Ba thành phần của Data Model</td><td>15–17</td><td>Rất cao</td></tr>
+<tr><td>Ba cấp độ Data Model</td><td>18–19</td><td>Rất cao</td></tr>
+<tr><td>Data Lifecycle</td><td>20</td><td>Trung bình</td></tr>
+<tr><td>DBMS Functions &amp; Components</td><td>21–23</td><td>Cao</td></tr>
+<tr><td>Lịch sử DBMS</td><td>24</td><td>Thấp</td></tr>
+<tr><td>Database System</td><td>25–27</td><td>Cao</td></tr>
+<tr><td>File Processing vs. DBMS</td><td>28–30</td><td>Cao</td></tr>
+<tr><td>Three-Schema Architecture</td><td>31–32</td><td>Rất cao</td></tr>
+<tr><td>Data Independence</td><td>32–33</td><td>Rất cao</td></tr>
+<tr><td>DBMS Technologies</td><td>34–36</td><td>Thấp</td></tr>
+</tbody></table>
+<p>Mức độ ưu tiên trên là đánh giá phục vụ ôn tập, không phải phân bố điểm thi chính thức.</p>
+<p class="chapter-source"><a href="https://chatgpt.com/c/6b200927-e0c8-83ec-94e9-5e53e14a9789" target="_blank" rel="noopener noreferrer">Cuộc trò chuyện nguồn</a>. </p>
+</div>

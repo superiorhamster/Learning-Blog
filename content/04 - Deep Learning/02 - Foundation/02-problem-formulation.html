@@ -1,0 +1,71 @@
+<h1>Part 1 – Problem Formulation &amp; Notation</h1>
+<p class="lead">Quy ước ký hiệu toán học xuyên suốt khóa học, bài toán Học có giám sát (Regression vs Classification), mục tiêu cực tiểu hóa rủi ro thực nghiệm và vai trò của Inductive Bias.</p>
+<p><em>Nguồn: <code>02-foundation/01-ProblemFormulation.pdf</code> (Slide 1–15)</em></p>
+
+<h2>1. Quy ước ký hiệu chuẩn của khóa học (Slide 3, 9)</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Đối tượng</th><th scope="col">Ký hiệu</th><th scope="col">Quy ước &amp; Shape chuẩn</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Vector cột</td><td>\(\mathbf{x}, \mathbf{w}, \mathbf{b}\)</td><td>Chữ thường in đậm; mặc định là <strong>column vector</strong> (\(\mathbb{R}^{D \times 1}\)).</td></tr>
+    <tr><td>Ma trận / Tensor</td><td>\(\mathbf{X}, \mathbf{W}, \mathbf{Z}\)</td><td>Chữ in hoa in đậm.</td></tr>
+    <tr><td>Batch Tabular</td><td>\(\mathbf{X} \in \mathbb{R}^{B \times D}\)</td><td>Xếp các \(\mathbf{x}_n^\top\) theo <strong>hàng</strong> (row \(n\) là mẫu \(n\)).</td></tr>
+    <tr><td>Batch Ảnh (PyTorch)</td><td>\((B, C, H, W)\)</td><td>Channel-first (NCHW): Batch, Channels, Height, Width.</td></tr>
+    <tr><td>Batch Chuỗi</td><td>\((B, T)\) hoặc \((B, T, D)\)</td><td>Token IDs hoặc sau Embedding chiều \(D\).</td></tr>
+    <tr><td>Đầu ra &amp; Nhãn</td><td>\(\hat{\mathbf{Y}}, \mathbf{Y}, \mathbf{Z}, \hat{\mathbf{P}}\)</td><td>Model output, ground truth, logits (trước activation), xác suất.</td></tr>
+    <tr><td>Tham số &amp; Kích thước</td><td>\(\theta, \mathbf{W}, \mathbf{b};\; B, D, K, N\)</td><td>\(B\): batch size; \(D\): số đặc trưng; \(K\): số lớp/đầu ra; \(N\): tổng mẫu.</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Thiết lập bài toán Supervised Learning (Slide 5–8, 13)</h2>
+<ul>
+  <li>Cho tập dữ liệu \(\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^N\), tìm hàm tham số hóa \(f_\theta: \mathbf{x} \mapsto y\) tổng quát tốt trên dữ liệu chưa thấy.</li>
+  <li><strong>Không gian đầu ra (Output Space) quyết định Activation và Loss Function:</strong></li>
+</ul>
+
+<table>
+  <thead>
+    <tr><th scope="col">Loại bài toán</th><th scope="col">Không gian nhãn \(y\)</th><th scope="col">Đầu ra mong muốn</th><th scope="col">Ví dụ điển hình</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Regression (Scalar)</strong></td><td>\(y \in \mathbb{R}\)</td><td>Giá trị thực \(\hat{y} = f_\theta(\mathbf{x})\)</td><td>Dự đoán giá nhà, nhiệt độ</td></tr>
+    <tr><td><strong>Regression (Vector)</strong></td><td>\(\mathbf{y} \in \mathbb{R}^K\)</td><td>Vector thực \(\hat{\mathbf{y}} \in \mathbb{R}^K\)</td><td>Tọa độ bounding box, tín hiệu</td></tr>
+    <tr><td><strong>Binary Classification</strong></td><td>\(y \in \{0, 1\}\)</td><td>\(P(y=1 \mid \mathbf{x}) \in (0,1)\)</td><td>Spam / không spam, bệnh / khỏe</td></tr>
+    <tr><td><strong>Single-label Multi-class</strong></td><td>\(y \in \{1, \dots, K\}\)</td><td>Phân phối \(\sum_{k=1}^K P(y=k\mid\mathbf{x}) = 1\)</td><td>Phân loại ảnh CIFAR-10 / ImageNet</td></tr>
+    <tr><td><strong>Multi-label Classification</strong></td><td>\(\mathbf{y} \in \{0, 1\}^K\)</td><td>\(K\) xác suất độc lập (nhiều nhãn cùng đúng)</td><td>Gắn nhiều thẻ (tags) cho một ảnh</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Mục tiêu học &amp; Generalization (Slide 10–12, 15)</h2>
+<ul>
+  <li><strong>Mục tiêu lý thuyết (Expected Risk)</strong> trên phân phối chưa biết \((\mathbf{x}, y) \sim P(\mathbf{x}, y)\):
+    <div class="chapter-math">\[ \min_\theta \; \mathbb{E}_{(\mathbf{x}, y) \sim P}\!\left[\ell\big(f_\theta(\mathbf{x}), y\big)\right] \]</div>
+  </li>
+  <li><strong>Mục tiêu thực tế (Empirical Risk Minimization)</strong> trên tập huấn luyện hữu hạn \(N\) mẫu:
+    <div class="chapter-math">\[ \theta^* = \arg\min_\theta \; \frac{1}{N} \sum_{i=1}^N \ell\big(f_\theta(\mathbf{x}_i), y_i\big) \]</div>
+  </li>
+  <li><strong>Chia 3 tập dữ liệu:</strong>
+    <ul>
+      <li><strong>Training set:</strong> học tham số \(\theta\).</li>
+      <li><strong>Validation set:</strong> tinh chỉnh siêu tham số (hyperparameters), chọn mô hình, early stopping.</li>
+      <li><strong>Test set:</strong> đánh giá khách quan cuối cùng — <strong>chỉ chạm 1 lần duy nhất</strong>, tuyệt đối không dùng khi train/tune.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>4. Parametric Models &amp; Inductive Bias (Slide 14)</h2>
+<ul>
+  <li><strong>Inductive Bias (Thiên kiến quy nạp):</strong> tập giả định có sẵn của kiến trúc về dạng nghiệm — <em>không thể tổng quát hóa nếu thiếu inductive bias</em>.</li>
+  <li><strong>Ví dụ bắt buộc nhớ:</strong>
+    <ul>
+      <li><strong>Linear models:</strong> giả định quan hệ tuyến tính giữa đặc trưng và đầu ra.</li>
+      <li><strong>CNN:</strong> giả định tính cục bộ (<em>locality</em>) và bất biến tịnh tiến (<em>translation invariance/equivariance</em>).</li>
+      <li><strong>Transformer:</strong> giả định tương tác toàn cục giữa các token qua cơ chế <em>Attention</em>.</li>
+    </ul>
+  </li>
+</ul>
+
+<div class="callout warning">
+  <strong>Bẫy ôn thi:</strong> Phân biệt rõ <strong>Single-label Multi-class</strong> (\(y \in \{1,\dots,K\}\), chọn đúng 1 lớp, tổng xác suất = 1) với <strong>Multi-label</strong> (\(\mathbf{y} \in \{0,1\}^K\), mỗi lớp độc lập có/không, tổng xác suất không nhất thiết bằng 1).
+</div>

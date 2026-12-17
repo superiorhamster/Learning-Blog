@@ -1,0 +1,40 @@
+<h1>Cheat Sheet – Ôn thi Chương 5 (Transformers)</h1>
+<p class="lead">Tóm tắt toàn bộ công thức SDPA, đếm tham số MHA + FFN + LoRA, độ phức tạp \(O(n^2 d + nd^2)\), bảng ánh xạ 4 họ mô hình và 5 bài tập tự kiểm tra chuẩn theo đề cương Chương 5.</p>
+<p><em>Tổng hợp từ <code>Lecture1</code> (57p), <code>Lecture2</code> (55p) và <code>Transformers-notes.pdf</code> (17p).</em></p>
+
+<h2>1. Bảng công thức lõi Chương 5</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Thành phần</th><th scope="col">Công thức / Kết quả</th><th scope="col">Ghi chú ôn thi</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>SDPA</strong></td><td>\(A = \operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_h}} + M\right),\; Y = AV\)</td><td>Mask \(M \in \{0, -\infty\}\) cộng <strong>trước</strong> Softmax; \(d_h = d/h\).</td></tr>
+    <tr><td><strong>Tham số MHA</strong></td><td>\(4d^2\) trọng số (+ \(4d\) nếu có bias)</td><td>\(W_Q, W_K, W_V, W_O \in \mathbb{R}^{d\times d}\). Không tăng theo số heads \(h\)!</td></tr>
+    <tr><td><strong>Tham số FFN</strong></td><td>\(2 d d_{\text{ff}}\) trọng số (\(= 8d^2\) khi \(d_{\text{ff}} = 4d\))</td><td>Tổng trọng số ma trận 1 tầng Encoder/Decoder-only \(\approx 12 d^2\).</td></tr>
+    <tr><td><strong>Độ phức tạp</strong></td><td>MHA: \(O(nd^2 + n^2 d)\) · FFN: \(O(nd d_{\text{ff}})\)</td><td>Chuỗi ngắn: FFN/chiếu chiếm ưu thế; chuỗi dài (\(n \gg d\)): \(O(n^2 d)\) thống trị.</td></tr>
+    <tr><td><strong>ViT Patch Tokens</strong></td><td>\(n = \frac{H \cdot W}{P^2}\) (+1 nếu có <code>[CLS]</code>)</td><td>Chiếu tuyến tính từ \(P^2 C_{\text{in}} \to d\).</td></tr>
+    <tr><td><strong>LoRA Params</strong></td><td>\(r(d_{\text{in}} + d_{\text{out}})\) cho 1 ma trận \(d_{\text{out}} \times d_{\text{in}}\)</td><td>\(\Delta W = \frac{\alpha}{r}BA\); hợp nhất khi suy luận không thêm độ trễ.</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Tự kiểm tra nhanh (5 câu cốt lõi theo Exercises §13)</h2>
+<details class="lesson-details">
+  <summary>Câu 1: Cho mô hình Transformer width \(d = 768\), số heads \(h = 12\), \(d_{\text{ff}} = 3072\). Tính \(d_h\), số tham số trọng số của 1 khối MHA + FFN (bỏ qua bias và LN).</summary>
+  <p><strong>Đáp án:</strong> \(d_h = 768 / 12 = \mathbf{64}\). Trọng số MHA = \(4 \times 768^2 = \mathbf{2{,}359{,}296}\); trọng số FFN = \(2 \times 768 \times 3072 = \mathbf{4{,}718{,}592}\) (\(= 8 \times 768^2\)). Tổng 1 tầng = \(12 \times 768^2 = \mathbf{7{,}077{,}888}\) (~7.08M tham số).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 2: Trong chuỗi độ dài \(n = 4\) (2 token cuối là <code>&lt;PAD&gt;</code>), vẽ dạng mặt nạ \(M \in \mathbb{R}^{4\times 4}\) cho BERT (Padding) vs GPT (Causal trên 4 token thật).</summary>
+  <p><strong>Đáp án:</strong> Với BERT Padding mask, cả 4 hàng đều có 2 cột cuối là \(-\infty\) (tất cả đều không được đọc 2 cột PAD); còn với GPT Causal mask, hàng \(i\) có các phần tử \(j \le i\) bằng \(0\) và tam giác trên \(j &gt; i\) bằng \(-\infty\).</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 3: Tại sao phải chia tích vô hướng \(QK^\top\) cho \(\sqrt{d_h}\) trước khi đưa vào Softmax?</summary>
+  <p><strong>Đáp án:</strong> Nếu \(q_k, k_k \sim (0, 1)\), tích vô hướng tổng \(d_h\) số hạng có phương sai bằng \(d_h\). Chia cho \(\sqrt{d_h}\) đưa phương sai trở về ~1, ngăn logits quá lớn làm Softmax bão hòa (đẩy xác suất về 0 hoặc 1) và làm triệt tiêu gradient.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 4: Ảnh kích thước \(224\times 224\times 3\) đi qua ViT với kích thước patch \(16\times 16\) và có token <code>[CLS]</code>. Độ dài chuỗi \(n\) đưa vào Encoder là bao nhiêu?</summary>
+  <p><strong>Đáp án:</strong> Số patch = \((224/16) \times (224/16) = 14 \times 14 = 196\) patches. Cộng thêm 1 token <code>[CLS]</code> → tổng cộng <strong>\(n = 197\) tokens</strong>.</p>
+</details>
+<details class="lesson-details">
+  <summary>Câu 5: Khi chuyển đổi từ RNN sang GPT Decoder-only để sinh văn bản dài, tại sao suy luận từng token lại cần <strong>KV Cache</strong>?</summary>
+  <p><strong>Đáp án:</strong> Vì token thứ \(t\) chỉ cần truy vấn vào các Key và Value của \(t-1\) token trước nó. Nếu không cache \(K_{&lt;t}, V_{&lt;t}\), mỗi bước sinh token mới ta phải chạy lại toàn bộ tiền tố độ dài \(t\) qua tất cả \(L\) tầng Transformer.</p>
+</details>

@@ -1,0 +1,17 @@
+{
+  "sourceDir": "/home/anhpd/HCMUT Learning on Linux/HK261/CO5085_DeepLearning/updated-slide-oct26/updated-slide-oct26/09-generative",
+  "mode": "pdf-slides-concise-notes",
+  "excludedMerged": [],
+  "figures": [
+    "_figures/gan-training-slide35.png",
+    "_figures/ddpm-forward-slide46.png",
+    "_figures/ddpm-training-slide47.png",
+    "_figures/ddpm-reverse-slide48.png"
+  ],
+  "lessons": [
+    { "file": "01-tong-quan.html", "title": "Tổng quan Chương 9 – Mô hình sinh ảnh & Giao thức", "sourcePdf": "Generative4IM.VNE.pdf & Generative4IM.ENE.pdf", "pages": "1–12 / 58" },
+    { "file": "02-vae-elbo-reparameterization.html", "title": "Part 1 – Variational Autoencoder (VAE), ELBO & Reparameterization", "sourcePdf": "Generative4IM.VNE.pdf & Generative4IM.ENE.pdf", "pages": "13–31 / 58" },
+    { "file": "03-gan-minimax-dcgan.html", "title": "Part 2 – Mạng đối kháng sinh (GAN) & Minimax", "sourcePdf": "Generative4IM.VNE.pdf & Generative4IM.ENE.pdf", "pages": "32–41 / 58" },
+    { "file": "04-ddpm-diffusion-cheat-sheet.html", "title": "Part 3 – DDPM Diffusion, So sánh VAE/GAN/DDPM & Cheat Sheet Chương 9", "sourcePdf": "Generative4IM.VNE.pdf & Generative4IM.ENE.pdf", "pages": "42–58 / 58" }
+  ]
+}

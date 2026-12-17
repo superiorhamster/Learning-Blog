@@ -1,0 +1,47 @@
+<h1>Part 2 – LoRA, Quantization (NF4) &amp; QLoRA Deep Dive</h1>
+<p class="lead">Tối ưu huấn luyện LLM trên GPU giới hạn VRAM: toán học phân tách hạng thấp LoRA (\(W_0 + \frac{\alpha}{r}BA\)), chọn <code>target_modules</code> trong <code>peft</code>, lượng tử hóa 4-bit NormalFloat4 (NF4), kỹ thuật nén hai tầng Double Quantization và cấu hình thực chiến QLoRA.</p>
+<p><em>Nguồn: <code>10-llms/03-ModernLLMs.ENE.pdf</code> (Slide 24–49 / 60).</em></p>
+
+<h2>1. LoRA (Low-Rank Adaptation) — Huấn luyện ít hơn 99% tham số</h2>
+<ul>
+  <li><strong>Nút thắt bộ nhớ khi Full Fine-tune:</strong> Một mô hình 7B lưu ở FP16 đã chiếm ~14 GB chỉ riêng cho trọng số (chưa tính gradients và optimizer states của AdamW vốn tốn thêm gấp nhiều lần).</li>
+  <li><strong>Ý tưởng LoRA:</strong> Đóng băng toàn bộ trọng số gốc \(W_0 \in \mathbb{R}^{d\times k}\) (không tính gradient, không lưu optimizer state cho \(W_0\)), gắn nhánh cập nhật hạng thấp:
+    <div class="chapter-math">\[ W = W_0 + \Delta W = W_0 + \frac{\alpha}{r}\, B A, \qquad A \in \mathbb{R}^{r \times k},\; B \in \mathbb{R}^{d \times r},\; r \ll \min(d, k) \]</div>
+    Khởi tạo \(B = 0\) và \(A \sim \mathcal{N}(0, \sigma^2)\) sao cho tại bước 0 thì \(\Delta W = 0\), giữ nguyên hành vi pretrained ban đầu.</li>
+  <li><strong>Bốn siêu tham số chính trong thư viện <code>peft</code>:</strong>
+    <ul>
+      <li><code>r</code>: Hạng (rank) của ma trận — \(r\) nhỏ (vd. 8, 16) ít tham số, an toàn trên tập nhỏ; \(r\) lớn tăng sức biểu diễn.</li>
+      <li><code>lora_alpha</code>: Hệ số tỷ lệ (\(\text{scaling} = \alpha / r\)) điều chỉnh biên độ ảnh hưởng của \(\Delta W\).</li>
+      <li><code>lora_dropout</code>: Dropout trên nhánh adapter để chống overfitting.</li>
+      <li><code>target_modules</code>: Danh sách tên chuỗi con các <code>nn.Linear</code> cần gắn LoRA (nên bắt đầu ổn định với <code>["q_proj", "v_proj"]</code>; nếu cần sức chứa cao hơn thì mở rộng ra toàn bộ <code>q, k, v, o_proj</code> và <code>gate, up, down_proj</code>).</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>2. Quantization &amp; QLoRA (NF4 + Double Quantization)</h2>
+<ul>
+  <li><strong>Quantization là nén mất mát (như JPEG cho LLM):</strong> Ánh xạ trọng số liên tục \(w\) (FP16/32) sang mức rời rạc (vd. 8-bit / 4-bit) trong từng khối nhỏ có hệ số phóng (block-wise scaling factor \(s\)): \(w \approx s \cdot q\).</li>
+  <li><strong>Hai phát kiến cốt lõi của QLoRA (Dettmers et al., 2023):</strong>
+    <ol>
+      <li><strong>NF4 (4-bit NormalFloat):</strong> Trọng số mạng nơ-ron sau pretrain thường tuân theo <em>phân phối chuẩn Gaussian tập trung quanh 0</em>. Thay vì chia đều 16 mức như INT4, NF4 bố trí nhiều mức biểu diễn hơn quanh 0 → giảm mạnh sai số lượng tử \(\epsilon = \hat{w} - w\).</li>
+      <li><strong>Double Quantization (Lượng tử hóa 2 lần):</strong> Nếu giữ các hệ số scale \(s\) của từng block ở FP32/FP16, metadata vẫn tốn bộ nhớ đáng kể. Double Quant nén tiếp cả các hệ số scale \(s \approx s_2 \cdot q_s\) → tiết kiệm thêm ~10–20% VRAM!</li>
+    </ol>
+  </li>
+  <li><strong>Cách tính Forward của QLoRA:</strong> Lưu \(W_0\) ở dạng <strong>4-bit</strong> trong VRAM, khi thực thi phép nhân từng khối thì giải lượng tử tức thời về <strong>BF16 / FP16</strong> để tính \(y = W_0 x + \frac{\alpha}{r} B A x\), và chỉ cập nhật gradient cho các adapter \(A, B\) ở độ chính xác cao!</li>
+</ul>
+
+<pre><code class="language-python">from transformers import BitsAndBytesConfig
+from peft import LoraConfig, get_peft_model
+
+bnb_config = BitsAndBytesConfig(
+    load_in_4bit=True,
+    bnb_4bit_quant_type="nf4",
+    bnb_4bit_use_double_quant=True,
+    bnb_4bit_compute_dtype=torch.bfloat16,   # hoặc torch.float16
+)
+lora_cfg = LoraConfig(
+    r=8, lora_alpha=16, lora_dropout=0.05,
+    task_type="CAUSAL_LM",
+    target_modules=["q_proj", "v_proj"],     # có thể mở rộng thêm k, o, gate, up, down
+)
+# Lưu ý lúc train QLoRA/LoRA: bật gradient_checkpointing và đặt model.config.use_cache = False!</code></pre>

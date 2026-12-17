@@ -1,0 +1,5 @@
+{
+  "title": "Chương 3.5 – Indexing & Query Performance",
+  "order": 3.5,
+  "description": "12 phần về physical storage, tổ chức file, single/multilevel index, B/B+-tree, LSM/R-tree, Hash/Bloom/Bitmap và query performance."
+}

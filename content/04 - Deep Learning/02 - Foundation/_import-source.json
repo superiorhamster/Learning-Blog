@@ -1,0 +1,25 @@
+{
+  "sourceDir": "/home/anhpd/HCMUT Learning on Linux/HK261/CO5085_DeepLearning/updated-slide-oct26/updated-slide-oct26/02-foundation",
+  "mode": "pdf-slides-concise-notes",
+  "excludedMerged": ["02-foundation_merged.pdf"],
+  "figures": [
+    "_figures/linear-capacity-slide4.png",
+    "_figures/logistic-capacity-slide9.png",
+    "_figures/softmax-capacity-slide11.png",
+    "_figures/loss-surface-gd-slide5.png",
+    "_figures/computational-graph-slide20.png"
+  ],
+  "lessons": [
+    { "file": "01-tong-quan.html", "title": "Tổng quan Chương 2 – Foundation", "sourcePdf": "01..09 (9 PDFs)", "pages": "276" },
+    { "file": "02-problem-formulation.html", "title": "Part 1 – Problem Formulation", "sourcePdf": "01-ProblemFormulation.pdf", "pages": "1–16" },
+    { "file": "03-datasets-splits-batching.html", "title": "Part 2 – Datasets, Splits & Batching", "sourcePdf": "02-Datasets.pdf", "pages": "1–34" },
+    { "file": "04-linear-regression.html", "title": "Part 3 – Linear Regression", "sourcePdf": "03-RegressionSummary.pdf", "pages": "1–22" },
+    { "file": "05-logistic-softmax-classification.html", "title": "Part 4 – Logistic & Softmax Classification", "sourcePdf": "04-ClassificationSummary.pdf", "pages": "1–29" },
+    { "file": "06-loss-functions.html", "title": "Part 5 – Loss Functions", "sourcePdf": "05-Losses.pdf", "pages": "1–25" },
+    { "file": "07-evaluation-metrics.html", "title": "Part 6 – Evaluation Metrics", "sourcePdf": "06-Metrics.pdf", "pages": "1–22" },
+    { "file": "08-model-capacity-inductive-bias.html", "title": "Part 7 – Model Capacity & Inductive Bias", "sourcePdf": "07-ModelCapacity.pdf", "pages": "1–26" },
+    { "file": "09-multilayer-perceptron.html", "title": "Part 8 – Multilayer Perceptron (MLP)", "sourcePdf": "08-MLP.pdf", "pages": "1–31" },
+    { "file": "10-training-ann.html", "title": "Part 9 – Training Algorithms for ANN", "sourcePdf": "09-TrainingANN.pdf", "pages": "1–71" },
+    { "file": "11-cheat-sheet.html", "title": "Cheat Sheet – Ôn thi Chương 2", "sourcePdf": "01..09 (tổng hợp)", "pages": "276" }
+  ]
+}

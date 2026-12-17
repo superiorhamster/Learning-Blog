@@ -1,0 +1,80 @@
+<h1>Tổng quan Chương 4 – Recurrent Neural Networks</h1>
+<p class="lead">Tư duy xử lý dữ liệu tuần tự (chuỗi văn bản, âm thanh, cảm biến thời gian): tại sao MLP/CNN thuần không đủ cho chuỗi độ dài thay đổi, 5 mẫu kiến trúc Input–Output của RNN và lộ trình chuyển tiếp từ Vanilla RNN sang LSTM, GRU rồi Transformers.</p>
+<p><em>Nguồn: <code>04-rnn/RNN-Summary.pdf</code> (42 trang slide).</em></p>
+
+<h2>1. Tại sao cần Mạng Hồi quy (RNN) cho dữ liệu chuỗi?</h2>
+<ul>
+  <li><strong>Độ dài biến thiên \(T\):</strong> Câu văn, chuỗi gen, tín hiệu EEG có độ dài \(T\) khác nhau ở mỗi mẫu; MLP đòi kích thước đầu vào cố định.</li>
+  <li><strong>Phụ thuộc ngữ cảnh theo thời gian:</strong> Ý nghĩa tại bước \(t\) phụ thuộc trạng thái các bước \(t-1, t-2, \dots\) trước đó.</li>
+  <li><strong>Chia sẻ trọng số theo trục thời gian (Weight Sharing across Time):</strong> Dù chuỗi dài hay ngắn, RNN chỉ dùng <strong>cùng một bộ ma trận trọng số</strong> \((W_{xh}, W_{hh}, b_h)\) lặp qua mọi bước \(t = 1 \dots T\).</li>
+</ul>
+
+<h2>2. Năm mẫu kiến trúc chuỗi (Sequence Patterns)</h2>
+<figure class="lesson-semantic-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" data-diagram-theme="auto" role="img" aria-label="Năm mẫu kiến trúc Input-Output trong RNN" viewBox="0 0 920 230" style="color:var(--ink);font:13px var(--font-sans)">
+    <g fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6">
+      <rect x="14" y="20" width="166" height="190" rx="8"/>
+      <rect x="195" y="20" width="166" height="190" rx="8"/>
+      <rect x="376" y="20" width="166" height="190" rx="8"/>
+      <rect x="557" y="20" width="166" height="190" rx="8"/>
+      <rect x="738" y="20" width="168" height="190" rx="8"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="97" y="48" font-weight="600">1. One-to-One</text>
+      <text x="97" y="74" fill="var(--accent)" font-weight="600">x → y</text>
+      <text x="97" y="106" font-size="12">Mạng truyền thẳng</text>
+      <text x="97" y="124" font-size="12">chuẩn (MLP/CNN)</text>
+      <text x="97" y="158" font-size="12">Vd: Phân loại ảnh</text>
+
+      <text x="278" y="48" font-weight="600">2. One-to-Many</text>
+      <text x="278" y="74" fill="var(--accent)" font-weight="600">x → (y₁, y₂, …, y_T)</text>
+      <text x="278" y="106" font-size="12">Từ 1 vector cố định</text>
+      <text x="278" y="124" font-size="12">sinh chuỗi đầu ra</text>
+      <text x="278" y="158" font-size="12">Vd: Image Captioning</text>
+
+      <text x="459" y="48" font-weight="600">3. Many-to-One</text>
+      <text x="459" y="74" fill="var(--accent)" font-weight="600">(x₁…x_T) → y</text>
+      <text x="459" y="106" font-size="12">Đọc hết chuỗi rồi lấy</text>
+      <text x="459" y="124" font-size="12">h_T cuối dự đoán 1 nhãn</text>
+      <text x="459" y="158" font-size="12">Vd: Sentiment Analysis</text>
+
+      <text x="640" y="48" font-weight="600">4. Many-to-Many (Sync)</text>
+      <text x="640" y="74" fill="var(--accent)" font-weight="600">(x₁…x_T) → (y₁…y_T)</text>
+      <text x="640" y="106" font-size="12">Mỗi bước t sinh ngay</text>
+      <text x="640" y="124" font-size="12">1 đầu ra y_t tương ứng</text>
+      <text x="640" y="158" font-size="12">Vd: NER, POS Tagging</text>
+
+      <text x="822" y="48" font-weight="600">5. Many-to-Many (Delay)</text>
+      <text x="822" y="74" fill="var(--accent)" font-weight="600">Encoder → Decoder</text>
+      <text x="822" y="106" font-size="12">Đọc hết chuỗi nguồn Tx</text>
+      <text x="822" y="124" font-size="12">mới sinh chuỗi đích Ty</text>
+      <text x="822" y="158" font-size="12">Vd: Dịch máy (Seq2Seq)</text>
+    </g>
+  </svg>
+  <figcaption>5 mẫu bài toán tuần tự kinh điển. Điểm mấu chốt khi code PyTorch/Keras: Many-to-One lấy <code>h_T</code> (<code>return_sequences=False</code>), còn Many-to-Many đồng bộ lấy toàn bộ chuỗi <code>h_1..h_T</code> (<code>return_sequences=True</code>).</figcaption>
+</figure>
+
+<details class="lesson-details">
+  <summary>Đọc nhanh ánh xạ mẫu bài toán sang ứng dụng &amp; cấu hình đầu ra</summary>
+  <table>
+    <thead><tr><th scope="col">Mẫu bài toán</th><th scope="col">Đầu ra sử dụng</th><th scope="col">Ví dụ điển hình</th></tr></thead>
+    <tbody>
+      <tr><td>One-to-Many</td><td>Mọi bước decoder \(y_1 \dots y_T\)</td><td>Image Captioning, sinh nhạc theo seed.</td></tr>
+      <tr><td>Many-to-One</td><td>Chỉ \(h_T\) (hoặc Mean/Max Pool qua \(T\))</td><td>Phân tích cảm xúc, phân loại chuỗi thời gian.</td></tr>
+      <tr><td>Many-to-Many (Synced)</td><td>Cả chuỗi trạng thái ẩn \((h_1, \dots, h_T)\)</td><td>Gán nhãn thực thể NER, phân loại từng khung video.</td></tr>
+      <tr><td>Many-to-Many (Delayed / Seq2Seq)</td><td>Context vector \(c = h_{T_x}\) → Decoder</td><td>Dịch máy, tóm tắt văn bản (lộ điểm yếu nghẽn cổ chai context \(c\) → tạo động lực cho Attention!).</td></tr>
+    </tbody>
+  </table>
+</details>
+
+<h2>3. Lộ trình học Chương 4</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Bài học</th><th scope="col">Nội dung trọng tâm</th><th scope="col">Slide nguồn</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Part 1 – Vanilla RNN &amp; BPTT</strong></td><td>Phương trình chuyển trạng thái ẩn, đếm tham số, trải phẳng theo thời gian BPTT, Exploding vs Vanishing Gradient &amp; Truncated BPTT.</td><td>Slide 11–22</td></tr>
+    <tr><td><strong>Part 2 – LSTM, GRU &amp; Bidirectional</strong></td><td>Cổng kiểm soát dòng thông tin (Forget/Input/Output ở LSTM; Reset/Update ở GRU), giải mã từng hình cell và mạng hai chiều.</td><td>Slide 23–37</td></tr>
+    <tr><td><strong>Part 3 – PyTorch/Keras API &amp; Cheat Sheet</strong></td><td><code>batch_first=True</code>, <code>pack_padded_sequence</code>, <code>return_sequences</code>, so sánh RNN vs Transformer &amp; câu hỏi ôn thi.</td><td>Slide 38–42</td></tr>
+  </tbody>
+</table>
